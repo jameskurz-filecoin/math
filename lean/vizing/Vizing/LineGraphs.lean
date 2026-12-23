@@ -1,7 +1,11 @@
-import Vizing.BlockCertificates
-import Mathlib.Combinatorics.SimpleGraph.Bipartite
-import Mathlib.Combinatorics.SimpleGraph.LineGraph
-import Mathlib.Combinatorics.SimpleGraph.CompleteMultipartite
+module
+
+public import Vizing.BlockCertificates
+public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+public import Mathlib.Combinatorics.SimpleGraph.LineGraph
+public import Mathlib.Combinatorics.SimpleGraph.CompleteMultipartite
+
+@[expose] public section
 
 /-!
 # Weighted star certificates for line graphs

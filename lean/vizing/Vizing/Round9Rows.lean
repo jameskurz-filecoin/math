@@ -1,4 +1,8 @@
-import Vizing.Cert07006
+module
+
+public import Vizing.Cert07006
+
+@[expose] public section
 
 /-! Symbolic forms of the compact rows, before clearing the positive denominators. -/
 namespace Vizing.Round9

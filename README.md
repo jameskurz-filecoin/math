@@ -49,4 +49,4 @@ Different claims carry different verification boundaries, documented explicitly 
 
 ## License
 
-Code, Lean 4 formalizations, and verification scripts are released under the **MIT License**. Manuscripts and documentation are released under **CC BY 4.0**. See [LICENSE](LICENSE).
+This repository is released under the **MIT License** (see [LICENSE](LICENSE)). The standalone Zenodo and Hexagon manuscripts in `papers/` are additionally distributed under CC BY 4.0 on Zenodo.

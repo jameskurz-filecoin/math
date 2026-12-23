@@ -1,4 +1,8 @@
-import Vizing.MathlibBridge
+module
+
+public import Vizing.MathlibBridge
+
+@[expose] public section
 
 /-! Coupling the row supports through the actual neighbors of a missed label. -/
 namespace Vizing.Round13

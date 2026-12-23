@@ -1,0 +1,191 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Vizing's Conjecture for Distance-Hereditary Graphs"
+  description: >-
+    Machine-checked Lean 4 formalization over Mathlib proving Vizing's conjecture
+    gamma(G) * gamma(H) <= gamma(G box H) with exact constant 1 for every finite
+    simple graph G and every finite distance-hereditary graph H, via hereditary
+    integral fair reception. The proof strengthens Brešar and Rall's (2009)
+    integral fair reception from the full vertex set to arbitrary target subsets
+    X subseteq V(H) (`PalomarDH.IsDistanceHereditary.good`) by a six-state split
+    induction verifying all 108 composition transitions across Bandelt–Mulder
+    pendant and twin extensions, and deduces exact Vizing's inequality against
+    Mathlib's SimpleGraph.boxProd (`PalomarDH.vizing_distanceHereditary`). Both
+    theorems depend only on standard axioms [propext, Classical.choice, Quot.sound].
+    Explicit formalization boundary: `IsDistanceHereditary H` formalizes the
+    Bandelt–Mulder (1986) constructive characterization (isolated vertices,
+    disjoint union, pendant attachment, true twin, and false twin); the classical
+    equivalence with the isometric-induced-subgraph definition of
+    distance-hereditary graphs is cited from Bandelt and Mulder (1986) and is not
+    formalized in Lean.
+  authors:
+    - James Kurz
+  responsible_maintainers:
+    - James Kurz
+  license: MIT
+
+classification:
+  arxiv:
+    - math.CO
+  msc2020:
+    - 05C69
+    - 05C76
+    - 05C12
+    - 05C75
+
+sources:
+  - title: "Vizing's Conjecture for Distance-Hereditary Graphs"
+    authors:
+      - James Kurz
+    id: "10.5281/zenodo.25581302"
+    type: paper
+    location: "https://doi.org/10.5281/zenodo.25581302 (Concept DOI 10.5281/zenodo.25581301; Hexagon hexagon:2612.06756v1 at https://hexagonmath.org/2612.06756v1; manuscript pinned in repository at papers/01-vizing-distance-hereditary/paper.pdf)"
+    relationship: formalizes
+    author_endorsement: participated
+    note: >-
+      Preprint by James Kurz (ORCID 0009-0005-1784-7675), archived on Zenodo and
+      Hexagon. Formalizes Theorem 1 (parts (i) and (ii)): hereditary integral fair
+      reception for every target subset X subseteq V(H) and exact Vizing's
+      conjecture for all finite distance-hereditary graphs H.
+  - title: "Distance-hereditary graphs"
+    authors:
+      - Hans-Jürgen Bandelt
+      - Henry Martyn Mulder
+    id: "10.1016/0095-8956(86)90043-2"
+    type: paper
+    location: "J. Combin. Theory Ser. B 41 (1986), no. 2, 182–208"
+    relationship: background
+    note: >-
+      Establishes the equivalence between the isometric-induced-subgraph definition
+      of connected distance-hereditary graphs and their constructive generation by
+      pendant vertices, true twins, and false twins. This equivalence is cited as a
+      literature dependency and is not formalized in Lean; the Lean predicate
+      IsDistanceHereditary formalizes the constructive characterization directly.
+  - title: "Fair reception and Vizing's conjecture"
+    authors:
+      - Boštjan Brešar
+      - Douglas F. Rall
+    id: "10.1002/jgt.20366"
+    type: paper
+    location: "J. Graph Theory 61 (2009), no. 1, 45–54"
+    relationship: background
+    note: "Introduces fair reception for Vizing's conjecture; our Lean proof strengthens integral fair reception to arbitrary target subsets X."
+  - title: "Some unsolved problems in graph theory"
+    authors:
+      - Vadim G. Vizing
+    id: "Uspekhi Mat. Nauk 23 (1968), no. 6, 117–134"
+    type: paper
+    relationship: background
+    note: "Original statement of Vizing's conjecture."
+  - title: "Vizing's conjecture for chordal graphs"
+    authors:
+      - Ron Aharoni
+      - Tibor Szabó
+    id: "10.1016/j.disc.2008.02.025"
+    type: paper
+    location: "Discrete Math. 309 (2009), no. 6, 1766–1768"
+    relationship: background
+    note: "Proves Vizing's conjecture for chordal graphs (covering trees and ptolemaic graphs, but not non-chordal distance-hereditary graphs such as those containing 4-cycles)."
+  - title: "The external stability number of the Cartesian product of graphs"
+    authors:
+      - A. M. Barcalkin
+      - L. F. German
+    id: "Bul. Akad. Stiince RSS Moldoven. (1979), no. 1, 5–8"
+    type: paper
+    relationship: background
+    note: "Classic spanning-subgraph decomposability criterion for Vizing's conjecture."
+  - title: "Vizing's conjecture: a survey and recent results"
+    authors:
+      - Boštjan Brešar
+      - Paul Dorbec
+      - Wayne Goddard
+      - Bert L. Hartnell
+      - Michael A. Henning
+      - Sandi Klavžar
+      - Douglas F. Rall
+    id: "10.1002/jgt.20565"
+    type: paper
+    location: "J. Graph Theory 69 (2012), no. 1, 46–76"
+    relationship: background
+    note: "Survey of Vizing's conjecture and known graph classes."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    End-to-end Lean 4 proof of hereditary integral fair reception and Vizing's
+    conjecture for all finite graphs satisfying the Bandelt–Mulder constructive
+    characterization IsDistanceHereditary. The equivalence between
+    IsDistanceHereditary and the metric (isometric-induced-subgraph) definition
+    of distance-hereditary graphs is cited from Bandelt and Mulder (1986) and is
+    outside Lean. Auxiliary empirical checks (exhaustive 11-vertex decomposability
+    search and randomized tests in papers/01-vizing-distance-hereditary/verify/)
+    are also outside Lean and are not relied upon by the theorems.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  main_results:
+    - declaration: PalomarDH.vizing_distanceHereditary
+      file: lean/vizing/PalomarDHSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/vizing/comparator_dh.json
+      literature_dependencies:
+        - statement: "A finite graph is distance-hereditary (every connected induced subgraph is isometric) if and only if each connected component can be constructed from a single vertex by repeatedly adding a pendant vertex, a true twin, or a false twin (matching IsDistanceHereditary)."
+          source: "Bandelt and Mulder (1986), Distance-hereditary graphs, J. Combin. Theory Ser. B 41(2), 182–208"
+    - declaration: PalomarDH.IsDistanceHereditary.good
+      file: lean/vizing/PalomarDHSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/vizing/comparator_dh.json
+      literature_dependencies:
+        - statement: "Equivalence between the isometric-induced-subgraph definition of distance-hereditary graphs and the constructive Bandelt–Mulder characterization IsDistanceHereditary."
+          source: "Bandelt and Mulder (1986), Distance-hereditary graphs, J. Combin. Theory Ser. B 41(2), 182–208"
+
+alignment:
+  - informal_claim: "gamma(G) * gamma(H) <= gamma(G box H) for every finite simple graph G and every finite distance-hereditary graph H"
+    declaration: PalomarDH.vizing_distanceHereditary
+    module: PalomarDHChallenge
+    status: proved
+    note: >-
+      Formalized over Mathlib's SimpleGraph.boxProd under the constructive
+      Bandelt–Mulder characterization IsDistanceHereditary H; equivalence with the
+      isometric-induced-subgraph definition is cited from Bandelt–Mulder (1986)
+      and not formalized in Lean.
+  - informal_claim: "Every target subset X of a finite distance-hereditary graph H admits an optimal disjoint integral fair family"
+    declaration: PalomarDH.IsDistanceHereditary.good
+    module: PalomarDHChallenge
+    status: proved
+    note: >-
+      Pairwise disjointness is not listed as a separate clause of FairIn because it
+      follows directly from FairIn applied to singleton center sets D = {x}.
+
+automation:
+  methods:
+    - method: agent
+      models:
+        - Codex
+        - Claude Opus
+        - Grok
+        - Gemini
+      tool_setup: >-
+        Human-directed proof discovery, six-state split induction design, Lean 4
+        formalization, and adversarial auditing orchestrated by James Kurz across
+        Codex, Claude Opus, Grok, and Gemini with local Lean 4 kernel verification
+        and GitHub Actions CI.
+      notes: >-
+        James Kurz directed the research program, verified definitions and scope
+        boundaries, and takes full responsibility for the repository and companion
+        manuscript.
+
+review:
+  status: self-assessed
+  notes: >-
+    Verified mechanically by the Lean 4 kernel (v4.37.0, zero sorry, standard axioms
+    only) and subjected to author-directed AI adversarial checks on definitions,
+    statement alignment, and scope boundaries. Not externally peer-reviewed.

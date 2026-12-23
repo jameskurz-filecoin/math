@@ -1,4 +1,8 @@
-import Vizing.Admissible
+module
+
+public import Vizing.Admissible
+
+@[expose] public section
 
 /-!
 # Layer 4c: Directional Costs, Matching Set `T_p`, and `c ≥ x + (1 - x) y₂` (Section 3, Eq. 10)

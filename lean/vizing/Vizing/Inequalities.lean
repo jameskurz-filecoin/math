@@ -1,4 +1,8 @@
-import Vizing.Thinning
+module
+
+public import Vizing.Thinning
+
+@[expose] public section
 
 /-!
 # Layer 5c: Main Thinning & Small-Ratio Inequalities (Eqs. 25 & 27 of `codex_round4.md`)

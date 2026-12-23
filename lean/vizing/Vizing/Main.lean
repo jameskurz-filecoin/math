@@ -1,7 +1,11 @@
-import Vizing.Cert070
-import Vizing.Round6Core
-import Vizing.MixedCover
-import Vizing.ThinningJ3
+module
+
+public import Vizing.Cert070
+public import Vizing.Round6Core
+public import Vizing.MixedCover
+public import Vizing.ThinningJ3
+
+@[expose] public section
 
 /-!
 # Complete End-to-End Lean 4 Kernel Proof of Vizing's Conjecture ≥ 7/10

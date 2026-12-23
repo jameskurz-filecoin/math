@@ -1,7 +1,11 @@
-import Mathlib.Combinatorics.SimpleGraph.Basic
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.Lattice.Fold
-import Mathlib.Tactic
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Tactic
+
+@[expose] public section
 
 /-!
 # Layer 1: Closed neighborhoods, dominating sets, packings, and covering lemmas

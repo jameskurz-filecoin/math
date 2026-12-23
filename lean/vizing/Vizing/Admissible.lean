@@ -1,5 +1,9 @@
-import Vizing.PotentialTheorem
-import Vizing.TwoPacking
+module
+
+public import Vizing.PotentialTheorem
+public import Vizing.TwoPacking
+
+@[expose] public section
 
 /-!
 # Layer 4b: Admissible `j = 3` Intercepts and Packing Potential Inequalities (Eqs. 5, 7, 9)

@@ -1,0 +1,14 @@
+{
+  "challenge_module": "PalomarDHChallenge",
+  "solution_module": "PalomarDHSolution",
+  "definition_names": [],
+  "theorem_names": [
+    "PalomarDH.vizing_distanceHereditary",
+    "PalomarDH.IsDistanceHereditary.good"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

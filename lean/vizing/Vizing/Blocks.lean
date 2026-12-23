@@ -1,4 +1,8 @@
-import Vizing.Swap
+module
+
+public import Vizing.Swap
+
+@[expose] public section
 
 /-!
 # Layer 5a: Residual Packings, Open-Rectangle Bound (Eq. 11), Eq. (12), and Inverse Swaps (Eqs. 13–20)

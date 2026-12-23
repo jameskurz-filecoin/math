@@ -1,4 +1,8 @@
-import Vizing.Round9Mass
+module
+
+public import Vizing.Round9Mass
+
+@[expose] public section
 /-! The compact certificate needs the capped number of misses in every original block.
 The peeling construction clears a block as soon as it contains two misses. -/
 namespace Vizing.Round9

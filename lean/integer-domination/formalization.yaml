@@ -1,0 +1,220 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Integer Domination on Cartesian Products: the Brešar–Henning–Klavžar Inequality for k >= 3 and Bounds for k = 2"
+  description: >-
+    Five machine-checked Lean 4 theorems over Mathlib settling the 2006
+    Brešar–Henning–Klavžar integer-domination product question for every demand
+    k >= 3 with sharp constant 1, proving a sharp capacity-three hypergraph
+    transversal inequality, and establishing Lean-verified bounds at demand k = 2.
+    For all finite simple graphs G and H with classical domination numbers
+    gamma(G), gamma(H), Cartesian product G box H (Mathlib's SimpleGraph.boxProd),
+    and {k}-domination number gamma_k(G box H): (1) bhk_three proves
+    gamma(G) * gamma(H) <= gamma_k(G box H) 3; (2) bhk_k_ge_min proves
+    gamma(G) * gamma(H) <= gamma_k(G box H) k for every integer k >= 3;
+    (3) Rung.seven_mul_tau_le proves 7 * tau <= 2 * (|U| + nu_3) for every finite
+    indexed family of nonempty hyperedges covering U, sharp on K_3;
+    (4) two_universal proves 289 * gamma(G) * gamma(H) <= 384 * gamma_k(G box H) 2
+    (constant 289/384, approximately 0.7526); and (5) two_of_either_bound200 proves
+    exact gamma(G) * gamma(H) <= gamma_k(G box H) 2 whenever either factor has
+    capacity-60 packing ratio at most 1/5. All five theorems are proved end-to-end
+    in Lean 4 using only standard axioms [propext, Classical.choice, Quot.sound]
+    and no external hypotheses. (A separate written proof in the companion
+    manuscript establishes the stronger k = 2 constant 439/500 = 0.878 via exact
+    rational Python certificates and is outside this Lean formalization.)
+  authors:
+    - James Kurz
+  responsible_maintainers:
+    - James Kurz
+  license: MIT
+
+classification:
+  arxiv:
+    - math.CO
+  msc2020:
+    - 05C69
+    - 05C76
+    - 05C65
+
+sources:
+  - title: "Integer Domination on Cartesian Products: the Brešar–Henning–Klavžar Inequality for k >= 3 in Lean 4 and Bounds for k = 2"
+    authors:
+      - James Kurz
+    id: "10.5281/zenodo.25581436"
+    type: paper
+    location: "https://doi.org/10.5281/zenodo.25581436 (Concept DOI 10.5281/zenodo.25571314; Hexagon hexagon:2612.06760v1 at https://hexagonmath.org/2612.06760v1; manuscript pinned in repository at papers/02-integer-domination-bhk/paper.pdf)"
+    relationship: formalizes
+    author_endorsement: participated
+    note: >-
+      Preprint by James Kurz (ORCID 0009-0005-1784-7675), archived on Zenodo and
+      Hexagon. The Lean 4 formalization proves the k >= 3 BHK theorems, the sharp
+      7*tau <= 2*(|U| + nu_3) hypergraph inequality, and the k = 2 theorems
+      (289/384 universal bound and exact bound under packing ratio <= 1/5). The
+      manuscript's written 439/500 = 0.878 bound at k = 2 is verified separately
+      by exact rational Python scripts and is not included in the Lean theorems.
+  - title: "On integer domination in graphs and Vizing-like problems"
+    authors:
+      - Boštjan Brešar
+      - Michael A. Henning
+      - Sandi Klavžar
+    id: "Taiwanese J. Math. 10 (2006), no. 5, 1317–1328"
+    type: paper
+    relationship: background
+    note: "Poses the open question whether gamma_{k}(G box H) >= gamma(G) * gamma(H) holds for some k >= 2."
+  - title: "Some unsolved problems in graph theory"
+    authors:
+      - Vadim G. Vizing
+    id: "Uspekhi Mat. Nauk 23 (1968), no. 6, 117–134"
+    type: paper
+    relationship: background
+    note: "Original formulation of Vizing's conjecture for domination in Cartesian products (k = 1)."
+  - title: "Relationships between integer and fractional parameters of graphs"
+    authors:
+      - Gayla S. Domke
+      - Stephen T. Hedetniemi
+      - Renu C. Laskar
+      - Gerd Fricke
+    id: "Graph Theory, Combinatorics, and Applications, Vol. 1, Wiley, 1991, 371–387"
+    type: paper
+    relationship: background
+    note: "Introduces {k}-domination numbers gamma_{k}(G)."
+  - title: "An inequality related to Vizing's conjecture"
+    authors:
+      - W. Edwin Clark
+      - Stephen Suen
+    id: "Electron. J. Combin. 7 (2000), Note 4"
+    type: paper
+    relationship: background
+    note: "Classical 1/2 bound for Vizing's conjecture."
+  - title: "Integer domination of Cartesian product graphs"
+    authors:
+      - K. Choudhary
+      - S. Margulies
+      - I. V. Hicks
+    id: "10.1016/j.disc.2015.02.008"
+    type: paper
+    location: "Discrete Math. 338 (2015), no. 7, 1239–1242"
+    relationship: background
+    note: "Prior results on integer domination of Cartesian products."
+  - title: "On a Vizing-type integer domination conjecture"
+    authors:
+      - Elliot Krop
+      - Randy R. Davila
+    id: "10.20429/tag.2020.070104"
+    type: paper
+    location: "https://doi.org/10.20429/tag.2020.070104 (arXiv:1708.01656)"
+    relationship: background
+    note: "Studies the k = 2 integer-domination Vizing-type conjecture."
+  - title: "A sharp bound on the integrality gap in the 3-set cover problem"
+    authors:
+      - Eli Berger
+      - Ron Holzman
+    id: "arXiv:2606.16921"
+    type: paper
+    relationship: background
+    note: "Related work on the 3-set cover integrality gap; our Rung.seven_mul_tau_le gives a self-contained Lean 4 proof of the capacity-3 transversal inequality 7*tau <= 2*(|U| + nu_3)."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Complete end-to-end Lean 4 formalization of the five compared theorems over
+    Mathlib's SimpleGraph.boxProd with zero sorry and zero non-standard axioms.
+    The companion manuscript's stronger k = 2 bound 439/500 = 0.878 is proved
+    outside Lean using exact rational Python scripts and is intentionally excluded
+    from the Comparator target list.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  main_results:
+    - declaration: PalomarBHK.bhk_three
+      file: lean/integer-domination/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/integer-domination/comparator.json
+      literature_dependencies: []
+    - declaration: PalomarBHK.bhk_k_ge_min
+      file: lean/integer-domination/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/integer-domination/comparator.json
+      literature_dependencies: []
+    - declaration: PalomarBHK.Rung.seven_mul_tau_le
+      file: lean/integer-domination/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/integer-domination/comparator.json
+      literature_dependencies: []
+    - declaration: PalomarBHK.two_universal
+      file: lean/integer-domination/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/integer-domination/comparator.json
+      literature_dependencies: []
+    - declaration: PalomarBHK.two_of_either_bound200
+      file: lean/integer-domination/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/integer-domination/comparator.json
+      literature_dependencies: []
+
+alignment:
+  - informal_claim: "gamma_{3}(G box H) >= gamma(G) * gamma(H) for all finite simple graphs G, H"
+    declaration: PalomarBHK.bhk_three
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match over Mathlib SimpleGraph.boxProd; gamma_k caps vertex weights at k without changing the minimum."
+  - informal_claim: "gamma_{k}(G box H) >= gamma(G) * gamma(H) for all finite simple graphs G, H and k >= 3"
+    declaration: PalomarBHK.bhk_k_ge_min
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for all k >= 3."
+  - informal_claim: "7 * tau <= 2 * (|U| + nu_3) for all finite block systems covering U"
+    declaration: PalomarBHK.Rung.seven_mul_tau_le
+    module: PalomarChallenge
+    status: proved
+    note: "Stated for any finite indexed hyperedge family B : V' -> Finset E covering U."
+  - informal_claim: "289 * gamma(G) * gamma(H) <= 384 * gamma_{2}(G box H) for all finite simple graphs G, H"
+    declaration: PalomarBHK.two_universal
+    module: PalomarChallenge
+    status: proved
+    note: "Exact Lean-verified universal k = 2 bound (289/384 approx 0.7526)."
+  - informal_claim: "gamma_{2}(G box H) >= gamma(G) * gamma(H) when either factor has capacity-60 packing ratio <= 1/5"
+    declaration: PalomarBHK.two_of_either_bound200
+    module: PalomarChallenge
+    status: proved
+    note: "Hypothesis Bound G 200 \/ Bound H 200 expresses capacity-60 packing ratio <= 200/1000 = 1/5."
+  - informal_claim: "gamma_{2}(G box H) >= (439/500) * gamma(G) * gamma(H) for all finite simple graphs G, H"
+    declaration: ""
+    module: ""
+    status: not-formalized
+    note: "Proved in the companion manuscript with exact rational Python verifiers (papers/02-integer-domination-bhk/verify/); not part of the Lean formalization."
+
+automation:
+  methods:
+    - method: agent
+      models:
+        - Codex
+        - Claude Opus
+        - Grok
+        - Gemini
+      tool_setup: >-
+        Human-directed iterative proof discovery, Lean 4 formalization, refactoring,
+        and adversarial auditing orchestrated by James Kurz across multiple frontier
+        coding/reasoning agents (Codex, Claude Opus, Grok, Gemini) with local Lean 4
+        kernel verification and GitHub Actions CI.
+      notes: >-
+        James Kurz directed the research program, selected problem formulations and
+        verification boundaries, reviewed the definitions and main statements, and
+        takes full responsibility for the repository and companion manuscript.
+
+review:
+  status: self-assessed
+  notes: >-
+    Verified mechanically by the Lean 4 kernel (v4.37.0, zero sorry, standard axioms
+    only) and subjected to author-directed AI adversarial checks on definitions,
+    statement alignment, and scope boundaries. Not externally peer-reviewed.

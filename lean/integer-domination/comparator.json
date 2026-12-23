@@ -1,0 +1,17 @@
+{
+  "challenge_module": "PalomarChallenge",
+  "solution_module": "PalomarSolution",
+  "definition_names": [],
+  "theorem_names": [
+    "PalomarBHK.bhk_three",
+    "PalomarBHK.bhk_k_ge_min",
+    "PalomarBHK.Rung.seven_mul_tau_le",
+    "PalomarBHK.two_universal",
+    "PalomarBHK.two_of_either_bound200"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

@@ -1,4 +1,8 @@
-import Vizing.Blocks
+module
+
+public import Vizing.Blocks
+
+@[expose] public section
 
 /-!
 # Layer 5b: White Blocks, `T(h)` Bounds, Deterministic 2-Packing Thinning, and Small-Ratio Bound

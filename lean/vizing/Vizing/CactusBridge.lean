@@ -1,4 +1,8 @@
-import Vizing.CactusAndKneser3
+module
+
+public import Vizing.CactusAndKneser3
+
+@[expose] public section
 
 /-!
 # Cacti via maximal 2-connected induced subgraphs

@@ -1,6 +1,10 @@
-import Vizing.Round13
-import Vizing.Round11
-import Vizing.Residual
+module
+
+public import Vizing.Round13
+public import Vizing.Round11
+public import Vizing.Residual
+
+@[expose] public section
 
 /-! # Coupled reception on classes of factors
 

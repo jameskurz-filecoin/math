@@ -1,7 +1,11 @@
-import Mathlib.Data.List.GetD
-import Vizing.Round9Boundary
-import Vizing.Round9Facts
-import Vizing.RowIdentities
+module
+
+public import Mathlib.Data.List.GetD
+public import Vizing.Round9Boundary
+public import Vizing.Round9Facts
+public import Vizing.RowIdentities
+
+@[expose] public section
 
 /-! The strict 3503/5000 bound. The compact table is indexed from zero.
 The default entry on an out-of-range lookup is the first proved row. -/

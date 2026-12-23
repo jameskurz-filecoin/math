@@ -1,5 +1,9 @@
-import Vizing.Round11
-import Mathlib.Data.Finset.Sum
+module
+
+public import Vizing.Round11
+public import Mathlib.Data.Finset.Sum
+
+@[expose] public section
 
 /-!
 # Exact Vizing inequalities from incidence counts and disjoint pairs

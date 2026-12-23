@@ -1,4 +1,8 @@
-import Vizing.Round6Core
+module
+
+public import Vizing.Round6Core
+
+@[expose] public section
 namespace Vizing.Round9
 open Finset
 set_option maxHeartbeats 1600000

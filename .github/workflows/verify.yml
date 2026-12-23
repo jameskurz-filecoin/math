@@ -63,7 +63,7 @@ jobs:
           root = pathlib.Path(sys.argv[1])
           bad = []
           for p in sorted(root.rglob("*.lean")):
-              if ".lake" in p.parts:
+              if ".lake" in p.parts or p.name.endswith("Challenge.lean"):
                   continue
               s = p.read_text()
               s_nc = re.sub(r"/-.*?-/", "", s, flags=re.S)

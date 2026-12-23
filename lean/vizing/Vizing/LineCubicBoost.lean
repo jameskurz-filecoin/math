@@ -1,5 +1,9 @@
-import Vizing.CoupledClasses
-import Vizing.LineGraphs
+module
+
+public import Vizing.CoupledClasses
+public import Vizing.LineGraphs
+
+@[expose] public section
 
 /-! # A uniform constant above three quarters for claw-free factors
 

@@ -1,4 +1,8 @@
-import Vizing.MixedCover
+module
+
+public import Vizing.MixedCover
+
+@[expose] public section
 namespace Vizing.Round9
 open Finset
 set_option maxHeartbeats 1600000

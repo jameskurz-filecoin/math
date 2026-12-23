@@ -1,5 +1,9 @@
-import Vizing.Layers
-import Mathlib.Data.Real.Basic
+module
+
+public import Vizing.Layers
+public import Mathlib.Data.Real.Basic
+
+@[expose] public section
 
 /-!
 # Layer 3: Weighted Replacement Lemma & Generalized Smooth Potential `Φ_{J, j}`

@@ -1,6 +1,10 @@
-import Vizing.Upgrade
-import Vizing.Round10
-import Mathlib.Combinatorics.SimpleGraph.Prod
+module
+
+public import Vizing.Upgrade
+public import Vizing.Round10
+public import Mathlib.Combinatorics.SimpleGraph.Prod
+
+@[expose] public section
 
 /-!
 # Mathlib Bridge for Vizing's Conjecture

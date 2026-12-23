@@ -1,4 +1,8 @@
-import Vizing.Cover
+module
+
+public import Vizing.Cover
+
+@[expose] public section
 
 /-!
 # Layer 2: Cartesian product, block counts, multiplicity bound (4), and c ≥ 2/3

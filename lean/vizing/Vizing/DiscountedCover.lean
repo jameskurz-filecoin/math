@@ -1,5 +1,9 @@
-import Vizing.MixedCover
-import Vizing.ChargedSwap
+module
+
+public import Vizing.MixedCover
+public import Vizing.ChargedSwap
+
+@[expose] public section
 namespace Vizing.Round9
 open Finset
 set_option maxHeartbeats 1600000

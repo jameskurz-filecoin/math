@@ -1,5 +1,9 @@
-import Vizing.Round10
-import Vizing.MathlibBridge
+module
+
+public import Vizing.Round10
+public import Vizing.MathlibBridge
+
+@[expose] public section
 
 /-! A slope-four partial cover certificate for ordinary domination. -/
 namespace Vizing.Round11

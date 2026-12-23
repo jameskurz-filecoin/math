@@ -1,4 +1,6 @@
-import Vizing
+module
+
+public import Vizing
 #print Vizing.k_min
 #print Vizing.gamma
 #print Vizing.Demand

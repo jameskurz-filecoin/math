@@ -1,20 +1,22 @@
-import Vizing.Cover
-import Vizing.Layers
-import Vizing.Potential
-import Vizing.Main
-import Vizing.Upgrade
-import Vizing.Round10
-import Vizing.Round11
-import Vizing.NamedClasses
-import Vizing.BlockCertificates
-import Vizing.Round13
-import Vizing.CactusAndKneser3
-import Vizing.LineGraphs
-import Vizing.CactusBridge
-import Vizing.Treewidth2
-import Vizing.CoupledClasses
-import Vizing.LineCubicBoost
-import Vizing.DistanceHereditary
+module
+
+public import Vizing.Cover
+public import Vizing.Layers
+public import Vizing.Potential
+public import Vizing.Main
+public import Vizing.Upgrade
+public import Vizing.Round10
+public import Vizing.Round11
+public import Vizing.NamedClasses
+public import Vizing.BlockCertificates
+public import Vizing.Round13
+public import Vizing.CactusAndKneser3
+public import Vizing.LineGraphs
+public import Vizing.CactusBridge
+public import Vizing.Treewidth2
+public import Vizing.CoupledClasses
+public import Vizing.LineCubicBoost
+public import Vizing.DistanceHereditary
 
 #print axioms Vizing.vizing_seven_tenths
 #print axioms Vizing.vizing_seven_tenths_strict

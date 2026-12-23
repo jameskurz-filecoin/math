@@ -1,4 +1,8 @@
-import Vizing.Bernstein
+module
+
+public import Vizing.Bernstein
+
+@[expose] public section
 
 /-!
 # Exact Kernel-Checked Bernstein Certificate for `γ(G □ H) ≥ (7/10) γ(G) γ(H)`

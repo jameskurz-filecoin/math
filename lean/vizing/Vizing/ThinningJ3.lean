@@ -1,4 +1,8 @@
-import Vizing.MixedCover
+module
+
+public import Vizing.MixedCover
+
+@[expose] public section
 
 /-!
 # Round 6 `J₃` Thinning Bound (Eq. 16 of `codex_round6_070.md`)

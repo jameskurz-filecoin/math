@@ -1,4 +1,8 @@
-import Vizing.Potential
+module
+
+public import Vizing.Potential
+
+@[expose] public section
 
 /-!
 # Layer 3b: General Smooth Potential Theorem (Eq. 6)

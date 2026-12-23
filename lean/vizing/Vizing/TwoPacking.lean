@@ -1,4 +1,8 @@
-import Vizing.Cover
+module
+
+public import Vizing.Cover
+
+@[expose] public section
 
 /-!
 # Layer 4a: 2-Packings and the `3 * γ(U) ≤ |U| + ρ₂(U)` Theorem

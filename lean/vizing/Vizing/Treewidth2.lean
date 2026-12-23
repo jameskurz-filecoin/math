@@ -1,4 +1,8 @@
-import Vizing.CactusAndKneser3
+module
+
+public import Vizing.CactusAndKneser3
+
+@[expose] public section
 
 /-!
 # Two-terminal results for exact Vizing
@@ -265,7 +269,7 @@ private lemma noHit_sound {W : Type*} [DecidableEq W] {n : ℕ} {rows : List (Li
 
 namespace WidthTwoExample
 
-private def neighbors : List ℕ :=
+def neighbors : List ℕ :=
   [273,274,28,8204,8215,224,352,4256,4419,3584,5632,18944,21888,
    155672,96256,229376,114688,172032]
 
@@ -562,7 +566,7 @@ namespace Vizing.FairCert.FullExample
 
 open WidthTwoExample
 
-private def masks : List ℕ :=
+def masks : List ℕ :=
   [1025, 2050, 4100, 8200, 16400, 32800, 65600, 131200, 262400, 524800, 67111937, 67111938,
    134230020, 134230024, 536920080, 536920096, 68719673408, 68719673472, 137439740160,
    137439740416, 286261248, 287309824, 29360128, 8602517504, 8614051840, 234881024, 369101824,

@@ -1,4 +1,8 @@
-import Vizing.MathlibBridge
+module
+
+public import Vizing.MathlibBridge
+
+@[expose] public section
 
 /-!
 # Fair families and the block theorem

@@ -1,5 +1,9 @@
-import Mathlib.Analysis.Complex.Exponential
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Tactic
+
+@[expose] public section
 
 /-! The scalar inequality for a sampled cover at slope three. -/
 namespace Vizing.Round10

@@ -1,4 +1,8 @@
-import Vizing.Bernstein
+module
+
+public import Vizing.Bernstein
+
+@[expose] public section
 
 /-! Generated from notes/lean_upgrade_cert.json by scripts/gen_cert07006_lean.py. -/
 namespace Vizing.Round9

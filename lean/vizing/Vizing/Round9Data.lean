@@ -1,4 +1,8 @@
-import Vizing.Main
+module
+
+public import Vizing.Main
+
+@[expose] public section
 
 namespace Vizing
 open Finset

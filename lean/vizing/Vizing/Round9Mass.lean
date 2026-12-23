@@ -1,5 +1,9 @@
-import Vizing.Round9Data
-import Vizing.Round9Rows
+module
+
+public import Vizing.Round9Data
+public import Vizing.Round9Rows
+
+@[expose] public section
 
 namespace Vizing.VizingData
 open Vizing.Round9

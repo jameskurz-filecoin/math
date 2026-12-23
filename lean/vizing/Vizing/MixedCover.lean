@@ -1,4 +1,8 @@
-import Vizing.Round6Core
+module
+
+public import Vizing.Round6Core
+
+@[expose] public section
 
 /-!
 # Round 6 Mixed Weighted Cover & Ordinary White Cover (Eqs. 15, 21–28)

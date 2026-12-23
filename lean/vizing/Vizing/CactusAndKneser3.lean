@@ -1,7 +1,11 @@
-import Vizing.BlockCertificates
-import Vizing.NamedClasses
-import Mathlib.Combinatorics.SimpleGraph.CycleGraph
-import Mathlib.Combinatorics.Colex
+module
+
+public import Vizing.BlockCertificates
+public import Vizing.NamedClasses
+public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
+public import Mathlib.Combinatorics.Colex
+
+@[expose] public section
 
 /-!
 # Cactus graphs, triple subdivisions and Kneser graphs on triples
@@ -933,10 +937,10 @@ abbrev Table := List (ℕ × ℕ × ℕ)
 
 -- Each row stores the differences required before choosing it, the
 -- differences it creates, and the mask of triples it leaves uncovered.
-private def need (x : ℕ) := x ^^^ (x &&& (x >>> 1))
-private def diff (x : ℕ) := x ^^^ (x >>> 1)
+def need (x : ℕ) := x ^^^ (x &&& (x >>> 1))
+def diff (x : ℕ) := x ^^^ (x >>> 1)
 
-private def table (n : ℕ) (l : List ℕ) : Table :=
+def table (n : ℕ) (l : List ℕ) : Table :=
   l.map fun x => (need x, diff x, holes x (rows n))
 
 def scan (d h p : ℕ) (next : ℕ → ℕ → Table → Bool) : Table → Bool

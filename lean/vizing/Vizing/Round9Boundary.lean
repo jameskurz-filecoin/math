@@ -1,4 +1,8 @@
-import Vizing.Round9Cells
+module
+
+public import Vizing.Round9Cells
+
+@[expose] public section
 
 /-! Summation of the central cell inequality in the original units. -/
 namespace Vizing.VizingData

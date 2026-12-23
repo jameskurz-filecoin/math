@@ -1,4 +1,8 @@
-import Vizing.Round9Extraction
+module
+
+public import Vizing.Round9Extraction
+
+@[expose] public section
 
 /-! Central cells. A capped miss counts at most twice in an old block,
 and a surviving center leaves room for only one miss. -/

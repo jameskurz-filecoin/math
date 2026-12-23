@@ -1,0 +1,27 @@
+name: Palomar mechanical preflight
+
+on:
+  workflow_dispatch:
+
+jobs:
+  preflight-bhk:
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@da3848c7ad9afbcc0b500209447885d2578bd38a
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: da3848c7ad9afbcc0b500209447885d2578bd38a
+      request_id: preflightbhk
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: '{"project_path":"lean/integer-domination","comparator_config_path":"lean/integer-domination/comparator.json","authorization_relationship":"I am a responsible author or maintainer"}'
+
+  preflight-dh:
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@da3848c7ad9afbcc0b500209447885d2578bd38a
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: da3848c7ad9afbcc0b500209447885d2578bd38a
+      request_id: preflightdh1
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: '{"project_path":"lean/vizing","comparator_config_path":"lean/vizing/comparator_dh.json","authorization_relationship":"I am a responsible author or maintainer"}'

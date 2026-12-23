@@ -1,5 +1,9 @@
-import Vizing.Admissible
-import Vizing.Round10Price
+module
+
+public import Vizing.Admissible
+public import Vizing.Round10Price
+
+@[expose] public section
 
 /-! Sampling with discounted residual witnesses. The finite averaging proof is
 adapted from integer-domination-vizing/lean/Vizing/Rounding. -/

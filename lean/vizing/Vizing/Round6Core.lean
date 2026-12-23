@@ -1,4 +1,8 @@
-import Vizing.Inequalities
+module
+
+public import Vizing.Inequalities
+
+@[expose] public section
 
 /-!
 # Round 6 Core Inequalities (Eqs. 10, 12, 17, 18, 19)

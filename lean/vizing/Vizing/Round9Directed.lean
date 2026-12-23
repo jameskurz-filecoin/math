@@ -1,6 +1,10 @@
-import Vizing.Round9Mass
-import Vizing.DiscountedCover
-import Vizing.DiscountSavings
+module
+
+public import Vizing.Round9Mass
+public import Vizing.DiscountedCover
+public import Vizing.DiscountSavings
+
+@[expose] public section
 namespace Vizing
 open Vizing.Round9
 open Finset

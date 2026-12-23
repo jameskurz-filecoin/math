@@ -1,4 +1,8 @@
-import Vizing.CactusAndKneser3
+module
+
+public import Vizing.CactusAndKneser3
+
+@[expose] public section
 
 /-! Integral fair reception for distance-hereditary graphs, by a six-state
 induction on splits. The target set is arbitrary throughout. -/

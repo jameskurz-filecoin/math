@@ -1,4 +1,8 @@
-import Vizing.Residual
+module
+
+public import Vizing.Residual
+
+@[expose] public section
 
 /-!
 # Layer 4d: Packing Tangent Bound & Multiplicity Charge Inequalities (Section 4, Eqs. 14–18)
