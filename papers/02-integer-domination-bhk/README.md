@@ -2,7 +2,7 @@
 
 **Author:** James Kurz ([ORCID 0009-0005-1784-7675](https://orcid.org/0009-0005-1784-7675))  
 **Files:** [paper.pdf](paper.pdf) · [paper.tex](paper.tex) · [Lean 4 library](../../lean/integer-domination/) · [Exact verifiers](verify/)  
-**Zenodo DOI (v2):** [`10.5281/zenodo.25581436`](https://doi.org/10.5281/zenodo.25581436) (Concept DOI: [`10.5281/zenodo.25571314`](https://doi.org/10.5281/zenodo.25571314)) · **Hexagon:** [`hexagon:2612.06760v1`](https://hexagonmath.org/abs/2612.06760v1)
+**Zenodo DOI (v2):** [`10.5281/zenodo.25581436`](https://doi.org/10.5281/zenodo.25581436) (Concept DOI: [`10.5281/zenodo.25571314`](https://doi.org/10.5281/zenodo.25571314)) · **Hexagon:** [`hexagon:2612.06760v1`](https://hexagonmath.org/2612.06760v1)
 
 ## Plain-English Summary
 
