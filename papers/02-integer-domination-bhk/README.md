@@ -15,7 +15,7 @@ This paper settles the question for every **$k \ge 3$** (with sharp constant $1$
 | Result | Scope | Verification |
 | :--- | :--- | :--- |
 | $\gamma_{\{k\}}(G \square H) \ge \gamma(G)\gamma(H)$ for all $k \ge 3$ | All finite simple graphs $G, H$ | End-to-end Lean 4 (`Vizing.bhk_three`, `Vizing.bhk_k_ge_min`) |
-| $7\tau \le 2(\|U\| + \nu_3)$ (sharp on $K_3$) | All finite block systems covering $U$ | End-to-end Lean 4 (`Vizing.Rung.seven_mul_tau_le`) |
+| $7\tau \le 2(\lvert U\rvert + \nu_3)$ (sharp on $K_3$) | All finite block systems covering $U$ | End-to-end Lean 4 (`Vizing.Rung.seven_mul_tau_le`) |
 | $\gamma_{\{2\}}(G \square H) \ge \frac{289}{384}\gamma(G)\gamma(H)$ ($\approx 0.7526$) | All finite simple graphs $G, H$ | End-to-end Lean 4 (`Vizing.two_universal`) |
 | $\gamma_{\{2\}}(G \square H) \ge \gamma(G)\gamma(H)$ | Either factor has capacity-60 packing ratio $u \le \frac15$ | End-to-end Lean 4 (`Vizing.two_of_either_bound200`) |
 | $\gamma_{\{2\}}(G \square H) \ge \frac{439}{500}\gamma(G)\gamma(H) = 0.878$ | All finite simple graphs $G, H$ | Written proof + exact rational certificates (`verify/verify_round10.py`, `verify/verify_round11_bhk2.py`, `verify/verify_round12_bhk2.py`) |
