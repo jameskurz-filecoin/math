@@ -2,7 +2,7 @@
 
 **Author:** James Kurz ([ORCID 0009-0005-1784-7675](https://orcid.org/0009-0005-1784-7675))  
 **Files:** [paper.pdf](paper.pdf) · [paper.tex](paper.tex) · [Lean 4 proof](../../lean/vizing/Vizing/DistanceHereditary.lean) · [Verification scripts](verify/)  
-**Zenodo DOI:** [`10.5281/zenodo.25581302`](https://doi.org/10.5281/zenodo.25581302) (Concept DOI: [`10.5281/zenodo.25581301`](https://doi.org/10.5281/zenodo.25581301))
+**Zenodo DOI:** [`10.5281/zenodo.25581302`](https://doi.org/10.5281/zenodo.25581302) (Concept DOI: [`10.5281/zenodo.25581301`](https://doi.org/10.5281/zenodo.25581301)) · **Hexagon:** [`hexagon:2612.06756v1`](https://hexagonmath.org/abs/2612.06756v1)
 
 ## Plain-English Summary
 

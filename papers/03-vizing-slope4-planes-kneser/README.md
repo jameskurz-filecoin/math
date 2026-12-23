@@ -1,7 +1,8 @@
 # A Slope-Four Partial-Cover Invariant for Vizing's Conjecture
 
 **Author:** James Kurz ([ORCID 0009-0005-1784-7675](https://orcid.org/0009-0005-1784-7675))  
-**Files:** [paper.pdf](paper.pdf) · [paper.tex](paper.tex) · [Lean 4 library](../../lean/vizing/)
+**Files:** [paper.pdf](paper.pdf) · [paper.tex](paper.tex) · [Lean 4 library](../../lean/vizing/)  
+**Zenodo DOI:** [`10.5281/zenodo.25581510`](https://doi.org/10.5281/zenodo.25581510) (Concept DOI: [`10.5281/zenodo.25581509`](https://doi.org/10.5281/zenodo.25581509))
 
 ## Plain-English Summary
 

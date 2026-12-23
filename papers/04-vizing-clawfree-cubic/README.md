@@ -1,7 +1,8 @@
 # Claw-Free, Cubic, Cactus, and Coupled Fair-Reception Bounds for Vizing's Conjecture
 
 **Author:** James Kurz ([ORCID 0009-0005-1784-7675](https://orcid.org/0009-0005-1784-7675))  
-**Files:** [paper.pdf](paper.pdf) · [paper.tex](paper.tex) · [Lean 4 library](../../lean/vizing/) · [Verification scripts](verify/)
+**Files:** [paper.pdf](paper.pdf) · [paper.tex](paper.tex) · [Lean 4 library](../../lean/vizing/) · [Verification scripts](verify/)  
+**Zenodo DOI:** [`10.5281/zenodo.25581542`](https://doi.org/10.5281/zenodo.25581542) (Concept DOI: [`10.5281/zenodo.25581541`](https://doi.org/10.5281/zenodo.25581541))
 
 ## Plain-English Summary
 

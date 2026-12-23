@@ -14,6 +14,7 @@ papers:
     title: "Vizing's Conjecture for Distance-Hereditary Graphs"
     zenodo_concept_doi: 10.5281/zenodo.25581301
     zenodo_version_doi: 10.5281/zenodo.25581302
+    hexagon_id: "hexagon:2612.06756v1"
     lean_package: lean/vizing
     theorems:
       - name: Vizing.vizing_distanceHereditary
@@ -32,6 +33,7 @@ papers:
   - id: 02-integer-domination-bhk
     title: "Integer Domination on Cartesian Products: the Bresar-Henning-Klavzar Inequality for k >= 3 in Lean 4 and Bounds for k = 2"
     zenodo_concept_doi: 10.5281/zenodo.25571314
+    zenodo_version_doi: 10.5281/zenodo.25581436
     lean_package: lean/integer-domination
     theorems:
       - name: Vizing.bhk_three
@@ -76,6 +78,8 @@ papers:
 
   - id: 03-vizing-slope4-planes-kneser
     title: "A Slope-Four Partial-Cover Invariant for Vizing's Conjecture: Projective Planes, Affine Planes, Kneser Graphs KG(n,3), and Asymptotic Packing Bounds in Lean 4"
+    zenodo_concept_doi: 10.5281/zenodo.25581509
+    zenodo_version_doi: 10.5281/zenodo.25581510
     lean_package: lean/vizing
     theorems:
       - name: Vizing.vizing_four_bound
@@ -111,6 +115,8 @@ papers:
 
   - id: 04-vizing-clawfree-cubic
     title: "Claw-Free, Cubic, Cactus, and Coupled Fair-Reception Bounds for Vizing's Conjecture in Lean 4"
+    zenodo_concept_doi: 10.5281/zenodo.25581541
+    zenodo_version_doi: 10.5281/zenodo.25581542
     lean_package: lean/vizing
     theorems:
       - name: Vizing.Boost.vizing_clawFree_uniform
