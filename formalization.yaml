@@ -34,6 +34,7 @@ papers:
     title: "Integer Domination on Cartesian Products: the Bresar-Henning-Klavzar Inequality for k >= 3 in Lean 4 and Bounds for k = 2"
     zenodo_concept_doi: 10.5281/zenodo.25571314
     zenodo_version_doi: 10.5281/zenodo.25581436
+    hexagon_id: "hexagon:2612.06760v1"
     lean_package: lean/integer-domination
     theorems:
       - name: Vizing.bhk_three
