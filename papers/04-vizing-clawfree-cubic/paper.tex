@@ -1,0 +1,1443 @@
+% Single-file LaTeX source. Compiles with pdflatex (twice) or tectonic. No external figures, no BibTeX.
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage{upquote}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx,enumitem,microtype}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{patterns,arrows.meta}
+\usepackage{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{bookmark}
+\hypersetup{
+  pdftitle={Claw-Free, Cubic, Cactus, and Coupled Fair-Reception Bounds for Vizing's Conjecture in Lean 4},
+  pdfauthor={James Kurz},
+  pdfkeywords={Vizing's conjecture, domination number, Cartesian product, claw-free graphs, line graphs, cubic graphs, fair reception, treewidth, Lean 4}}
+\emergencystretch=2em
+\allowdisplaybreaks[1]
+\raggedbottom
+
+\newtheorem{main}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\newtheorem{problem}[lemma]{Problem}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+% Lean names: typewriter, with line breaks allowed at dots and underscores.
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+\newcommand{\bx}{\mathbin{\square}}
+\newcommand{\cl}[1]{N[#1]}
+\newcommand{\One}{\mathrm{One}}
+\newcommand{\pos}[1]{(#1)^{+}}
+\newcommand{\dd}{\mbox{-}}
+\newcommand{\ind}[1]{[\,#1\,]}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\definecolor{cLean}{HTML}{1F5FA8}
+\definecolor{cPy}{HTML}{B4530A}
+\definecolor{cNum}{HTML}{5B6470}
+
+\title[Claw-free, cubic and fair-reception classes for Vizing's conjecture]{Claw-Free, Cubic, Cactus, and Coupled Fair-Reception Bounds for Vizing's Conjecture in Lean~4}
+\author{James Kurz}
+\email{james.kurz@gmail.com}
+\thanks{Independent researcher. ORCID: \href{https://orcid.org/0009-0005-1784-7675}{0009-0005-1784-7675}. Lean~4 code and verification scripts: \url{https://github.com/jameskurz-filecoin/math}.}
+\date{December 23, 2026}
+\subjclass[2020]{05C69, 05C76, 05C75, 68V20}
+\keywords{Vizing's conjecture, domination number, Cartesian product of graphs, claw-free graphs, line graphs, cubic graphs, fair reception, treewidth, Lean~4}
+
+\begin{document}
+
+\begin{abstract}
+Vizing's conjecture states that $\gamma(G\bx H)\ge\gamma(G)\gamma(H)$ for all finite graphs. We study what can be proved when one factor $H$ is restricted and the other is arbitrary. For every claw-free $H$, and so for every line graph, we prove the constant $\frac34+\frac1{25000}$. The gain over the $\frac34$ of Bre\v{s}ar and Henning is very small, but it is uniform. For every cubic $H$ we prove $\frac{806}{1067}>0.755$, and Reed's bound $\gamma(H)\le\frac38|V(H)|$ raises this to $\frac{32}{39}>0.820$. We then study fair reception with overlapping weighted target sets. It gives the exact inequality for cacti, for generalized theta graphs, for graphs whose blocks have domination number at most two, for iterated triple subdivisions, and for several families of line graphs. It has limits: we exhibit a $38$-vertex graph of treewidth two on which no fair weighting reaches the domination number, and exact dual certificates show the same for some cubic graphs and line graphs. These are obstructions to a method. None is a counterexample to the conjecture. Finally we introduce \emph{coupled} fair reception, which charges each row of a dominating set for labels that must appear in adjacent rows. It gives the exact inequality for two graphs on which weighted fair reception falls short, the Franklin graph and the line graph of the M\"obius ladder on $12$ vertices. The inequalities and the treewidth-two obstruction are formalized in Lean~4 over Mathlib, with Reed's bound as an explicit hypothesis where it is used. The dual certificates for cubic graphs and line graphs are checked in exact arithmetic outside Lean.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and results}\label{sec:intro}
+
+All graphs are finite and simple. Write $\cl v$ for the closed neighborhood of $v$ and $\cl S=\bigcup_{v\in S}\cl v$. A set $S$ \emph{dominates} $X$ if $X\subseteq\cl S$, and $\gamma(G)$ is the least size of a set dominating $V(G)$. In the Cartesian product $G\bx H$ two pairs are adjacent if they agree in one coordinate and are adjacent in the other. Vizing's conjecture~\cite{Vizing1968} is the inequality
+\begin{equation}\label{eq:vizing}
+  \gamma(G\bx H)\ \ge\ \gamma(G)\,\gamma(H)\qquad\text{for all }G,H .
+\end{equation}
+See~\cite{BresarEtAl2012} for a survey. In this paper $G$ is always arbitrary and only $H$ is restricted. We say that $H$ \emph{satisfies Vizing's inequality} if \eqref{eq:vizing} holds for this $H$ and every $G$.
+
+\subsection*{Constants above three quarters}
+
+\begin{main}[Claw-free factors]\label{thm:claw}
+Let $H$ be a finite claw-free graph. Then for every finite graph $G$
+\[
+  18751\,\gamma(G)\gamma(H)\ \le\ 25000\,\gamma(G\bx H),
+  \qquad\text{that is,}\qquad
+  \gamma(G\bx H)\ \ge\ \Bigl(\frac34+\frac1{25000}\Bigr)\gamma(G)\gamma(H).
+\]
+In particular this holds when $H=L(F)$ is the line graph of any finite graph $F$.
+\end{main}
+
+The two Lean theorems are \lean{Vizing.Boost.vizing_clawFree_uniform} and \lean{Vizing.Boost.vizing_lineGraph_uniform}.
+
+Bre\v{s}ar and Henning~\cite{BresarHenning2020} proved the constant $\frac34$ for claw-free factors, after the $\frac23$ of Krop~\cite{Krop2017}; in the exact direction, Krop, Patel and Porta~\cite{KropPatelPorta2017} proved Vizing's inequality for claw-free, $P_6$-free graphs. The gain $\frac1{25000}$ is tiny, and we do not think it is close to the truth. It does not depend on $G$ or $H$, however, so $\frac34$ is not the best constant for this class. The same method gives more when $H$ has a large independent set. If $\alpha(H)=\kappa\gamma(H)$, then $1\le\kappa\le2$ and
+\begin{equation}\label{eq:kappa}
+  \gamma(G\bx H)\ \ge\ \kappa\Bigl(1-\frac\kappa4\Bigr)\gamma(G)\gamma(H),
+\end{equation}
+so $H$ satisfies Vizing's inequality when $\alpha(H)=2\gamma(H)$ (Proposition~\ref{prop:indep}).
+
+\begin{main}[Cubic factors]\label{thm:cubic}
+Let $G$ be a finite graph.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+  \item If $H$ is cubic, then $\gamma(G\bx H)\ge\frac{806}{1067}\gamma(G)\gamma(H)$, where $\frac{806}{1067}\approx0.7554$.
+  \item If $H$ has maximum degree at most three and $8\gamma(H)\le3|V(H)|$, then $\gamma(G\bx H)\ge\frac{32}{39}\gamma(G)\gamma(H)$, where $\frac{32}{39}\approx0.8205$.
+\end{enumerate}
+\end{main}
+
+Part (a) is \lean{Vizing.Coupled.vizing_cubic} and part (b) is \lean{Vizing.Coupled.vizing_subcubic_of_reed}.
+
+Reed~\cite{Reed1996} proved $\gamma(H)\le\frac38|V(H)|$ for all graphs of minimum degree at least three, so (b) applies to every cubic graph. Lean takes Reed's inequality as a hypothesis. Part (a) has no such hypothesis. It rests on the weaker bound $26\gamma(H)\le11|V(H)|$, for which we give a complete proof. Both parts come from one inequality for bounded degree (Proposition~\ref{prop:degree}). Combined with the bound $\gamma(H)\le\frac5{14}|V(H)|$ of Kostochka and Stocker~\cite{KostochkaStocker2009} for connected cubic graphs on more than eight vertices, it gives $\frac{182}{215}\approx0.8465$. That last step is not in Lean.
+
+Clark, Ismail and Suen~\cite{ClarkIsmailSuen2003} obtained the exact inequality when \emph{both} factors are cubic. In that case counting suffices: $\gamma(G\bx H)\ge\frac17|V(G)||V(H)|$, while Reed's bound gives $\gamma(G)\gamma(H)\le\frac9{64}|V(G)||V(H)|$, and $\frac9{64}<\frac17$. The survey~\cite[Question~7.3]{BresarEtAl2012} asks whether every cubic graph satisfies~\eqref{eq:vizing} against every partner $G$, which is the setting treated here.
+
+\subsection*{Weighted fair reception}
+
+A set $D\subseteq V(H)$ \emph{satisfies} $S\subseteq V(H)$ if $D\cap S\ne\varnothing$ or $S\subseteq\cl D$. A weighting $\mu\ge0$ of the nonempty subsets of $V(H)$ is \emph{fair} if $\mu\{S:D\text{ satisfies }S\}\le|D|$ for every $D\subseteq V(H)$. Let $\tau(H)$ be the largest total weight of a fair weighting. Then
+\begin{equation}\label{eq:tau}
+  \gamma(G\bx H)\ \ge\ \tau(H)\,\gamma(G)\quad\text{for all }G,\qquad\text{and}\qquad \tau(H)\le\gamma(H)
+\end{equation}
+(Section~\ref{sec:fair}). For disjoint sets of weight one this is the fair reception of Bre\v{s}ar and Rall~\cite{BresarRall2009}. Independently, Han~\cite{Han2026} formulated the linear-programming limit $\mathrm{FR}^*(H)$ for single-row fair arguments and proved a fractional Barcalkin--German theorem giving~\eqref{eq:vizing} for $L(K_{2m})$. If $\tau(H)=\gamma(H)$, then $H$ satisfies Vizing's inequality.
+
+\begin{main}\label{thm:fair}
+Each graph $H$ below has $\tau(H)=\gamma(H)$, and hence satisfies Vizing's inequality.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+  \item Cacti: graphs in which every maximal $2$-connected induced subgraph on at least three vertices is a cycle \textup{(\lean{vizing_of_isCactus})}. Here $H$ may be disconnected.
+  \item Generalized theta graphs: any number of internally disjoint paths of arbitrary lengths joining two vertices \textup{(\lean{vizing_parallelPaths})}.
+  \item Graphs all of whose blocks have domination number at most two \textup{(\lean{vizing_blocks})}.
+  \item Graphs obtained from a graph $K$ with $\tau(K)=\gamma(K)$ by repeatedly joining the ends of an edge by a new path of length four, where each time the edge may be kept or deleted \textup{(\lean{vizing_triple_subdivisions})}. This class has unbounded treewidth and contains nonplanar graphs.
+  \item Line graphs $L(F)$, where $F$ is \textup{(i)} a complete graph $K_n$ with $n\ge2$ \textup{(\lean{vizing_lineComplete})}, \textup{(ii)} complete multipartite \textup{(\lean{vizing_lineMultipartite})}, \textup{(iii)} of minimum degree greater than $2(\gamma(L(F))-1)$ \textup{(\lean{vizing_lineDense})}, or \textup{(iv)} bipartite with at least $\gamma(L(F))$ vertices of degree at least $\gamma(L(F))$ on one side \textup{(\lean{vizing_lineBipartite})}.
+\end{enumerate}
+All declarations are in the namespace \textup{\lean{Vizing.FairCert}}.
+\end{main}
+
+The declarations named here state Vizing's inequality. The equality $\tau(H)=\gamma(H)$ is established on the way, in \lean{CactusBlocks.good}, \lean{ParallelPaths.tight}, \lean{Assembled.good}, \lean{TripleBuilt.tight} and \lean{star_fair}. In (c), Lean works with graphs assembled by gluing at cut vertices, and the passage from blocks to such an assembly is not formalized (Section~\ref{sec:fair}).
+
+Two cases of item (e) are not claimed as new. Mika Han~\cite{Han2026} proved \eqref{eq:vizing} for $L(K_{2m})$ on November 26, 2026, via the linear-programming relaxation $\mathrm{FR}^*(H)$ and fractional clique partitions. The odd case $L(K_{2m+1})$ is additional to that result, and so are the graphs in (ii) to (iv) other than $L(K_{2m})$. For complete bipartite roots the inequality is much older. If $s\le t$, then $L(K_{s,t})$ has domination number $s$ and its vertices are covered by $s$ cliques, so it is decomposable in the sense of Barcalkin and German~\cite{BarcalkinGerman1979}.
+
+\subsection*{Where weighted fair reception stops}
+
+\begin{main}\label{thm:obs}
+There are graphs $H$ with $\tau(H)<\gamma(H)$ in each of the following classes.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+  \item Treewidth two. A graph on $38$ vertices has $\gamma=16$ and $\tau<16$. This is proved in Lean \textup{(\lean{FullExample.width}, \lean{FullExample.gamma_eq}, \lean{FullExample.gap})}.
+  \item Line graphs of cubic graphs, for bipartite and for non-bipartite roots, and cubic bipartite graphs. The values are in Table~\ref{tab:duals}. They are verified in exact integer arithmetic by Python programs and are \emph{not} part of the Lean development.
+\end{enumerate}
+\end{main}
+
+\noindent\textbf{These are not counterexamples to Vizing's conjecture.} They show that no fair weighting can prove \eqref{eq:vizing} for these graphs, and nothing more. For three of the graphs in~(b), Theorem~\ref{thm:coupled} below shows that Vizing's inequality does hold. For the graph in~(a) we do not know whether it holds. The declaration \lean{FullExample.width} checks an elimination order of width two. That such an order exists exactly when the treewidth is at most two is standard, and it is not formalized.
+
+\subsection*{Coupled fair reception}
+
+Fair reception prices each row of a dominating set of $G\bx H$ separately. A row that misses a label $h$, however, forces an adjacent row to contain $h$. Coupled reception uses this, and a \emph{transfer set} $K$ says which forced labels are paid for in advance (Section~\ref{sec:coupled}).
+
+\begin{main}\label{thm:coupled}
+Vizing's inequality holds for the following graphs $H$ and every $G$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+  \item The Franklin graph, where $\gamma=4$ and $\tau\le\frac{42}{11}$ \textup{(\lean{Vizing.Round13.vizing_franklin}, from \lean{Vizing.Round13.coupled})}.
+  \item $L(M_{12})$, the line graph of the M\"obius ladder on $12$ vertices, where $\gamma=5$ and $\tau=\frac{29}6$ \textup{(\lean{Vizing.Coupled.vizing_lineM12}, from \lean{Vizing.Coupled.cfair_bound})}.
+  \item $L(M_{18})$, where $\gamma=7$ and $\tau=\frac{2193}{319}$. Here the general criterion is proved in Lean, but the finite certificate for this graph is an integer check in Python only.
+\end{enumerate}
+\end{main}
+
+In our searches this method, with single labels as targets and transfer sets of at most two labels, never failed on a line graph: no failure in $23{,}507$ evaluations of an adversarial search, nor on any of the named snarks, ladders and prisms we tested. Those values are floating-point optima and prove nothing, but they suggest Problem~\ref{prob:line}. Figure~\ref{fig:map} summarizes Theorems~\ref{thm:fair}, \ref{thm:obs} and~\ref{thm:coupled}, and Table~\ref{tab:summary} lists how each statement is verified.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\footnotesize,x=1cm,y=1cm,
+  gbox/.style={draw=black!70,fill=white,rounded corners=1.5pt,minimum height=0.86cm,align=flush center,inner sep=2pt},
+  arr/.style={-{Stealth[length=2.2mm]},line width=1pt}]
+  % left panel
+  \fill[cLean!9] (0,0) rectangle (4.6,6.55);
+  \draw[cLean,line width=0.9pt] (0,0) rectangle (4.6,6.55);
+  \node[text width=4.2cm,align=flush center,font=\bfseries\footnotesize] at (2.3,6.05) {Weighted fair reception\\exact: $\tau(H)=\gamma(H)$};
+  \node[text width=4.15cm,align=flush left,anchor=north] at (2.3,5.45) {%
+    cacti\\[2.5pt]
+    generalized theta graphs\\[2.5pt]
+    all blocks with $\gamma\le2$\\[2.5pt]
+    iterated triple subdivisions\\[2.5pt]
+    $L(K_n)$\\[2.5pt]
+    $L(\text{complete multipartite})$\\[2.5pt]
+    $L(F)$, $F$ dense\\[2.5pt]
+    $L(F)$, $F$ bipartite with\\\ \ enough high-degree vertices};
+  \node[text=cLean] at (2.3,0.3) {all in Lean};
+  % wall
+  \fill[pattern=north east lines,pattern color=black!35] (5.35,0) rectangle (10.35,6.55);
+  \draw[black!75,line width=1.4pt] (5.35,0) -- (5.35,6.55) (10.35,0) -- (10.35,6.55);
+  \node[fill=white,inner sep=2pt,align=flush center,font=\bfseries\footnotesize] at (7.85,6.05) {Wall for weighted fairness\\$\tau(H)<\gamma(H)$};
+  \node[gbox,text width=4.35cm,draw=cLean,line width=0.8pt] (a) at (7.85,4.95) {$38$ vertices, treewidth $2$\\$\tau<16$};
+  \node[gbox,text width=4.35cm,draw=cPy,line width=0.8pt] (b) at (7.85,3.85) {$L(F_{12})$, cubic root\\$\tau\le1877/386<5$};
+  \node[gbox,text width=4.35cm,draw=cPy,line width=0.8pt] (c) at (7.85,2.75) {$L(M_{18})$, bipartite cubic root\\$\tau=2193/319<7$};
+  \node[gbox,text width=4.35cm,draw=cPy,line width=0.8pt] (d) at (7.85,1.65) {$L(M_{12})$\\$\tau=29/6<5$};
+  \node[gbox,text width=4.35cm,draw=cPy,line width=0.8pt] (e) at (7.85,0.55) {Franklin graph\\$\tau\le42/11<4$};
+  \draw[arr,black!60] (4.65,3.2) -- (5.3,3.2);
+  % right panel
+  \fill[black!4] (11.5,0) rectangle (15.9,6.55);
+  \draw[black!70,line width=0.9pt] (11.5,0) rectangle (15.9,6.55);
+  \node[text width=4.1cm,align=flush center,font=\bfseries\footnotesize] at (13.7,6.05) {Coupled reception\\with transfers};
+  \node[gbox,text width=3.7cm,draw=black!45,densely dotted,line width=0.8pt] (a2) at (13.7,4.95) {not tested};
+  \node[gbox,text width=3.7cm,draw=cNum,densely dotted,line width=0.8pt] (b2) at (13.7,3.85) {$5$, floating-point\\LP only};
+  \node[gbox,text width=3.7cm,draw=cPy,line width=0.8pt] (c2) at (13.7,2.75) {exact value $7$\\Python certificate};
+  \node[gbox,text width=3.7cm,draw=cLean,line width=0.8pt] (d2) at (13.7,1.65) {exact value $5$\\Lean};
+  \node[gbox,text width=3.7cm,draw=cLean,line width=0.8pt] (e2) at (13.7,0.55) {exact value $4$\\Lean};
+  \draw[arr,cNum,densely dotted] (b.east) -- (b2.west);
+  \draw[arr,cPy,dashed] (c.east) -- (c2.west);
+  \draw[arr,cLean] (d.east) -- (d2.west);
+  \draw[arr,cLean] (e.east) -- (e2.west);
+\end{tikzpicture}
+\caption{Left: classes on which a fair weighting attains the domination number. Middle: graphs on which none does. Right: what coupled reception gives on the same graphs. Blue frames are Lean theorems, orange frames are exact integer checks in Python, and dotted frames are not proved. $F_{12}$ is the cubic graph in~\eqref{eq:F12}. Nothing in the middle column contradicts Vizing's conjecture.}
+\label{fig:map}
+\end{figure}
+
+\begin{table}[ht]
+\centering\small
+\caption{Main statements and how each one is verified. ``Constant'' is the factor in front of $\gamma(G)\gamma(H)$, with $G$ arbitrary.}
+\label{tab:summary}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}Y l Y@{}}
+\toprule
+Factor $H$ & Constant & Verification\\
+\midrule
+claw-free, line graphs & $18751/25000=0.75004$ & Lean\\
+claw-free, $\alpha(H)=\kappa\gamma(H)$ & $\kappa(1-\kappa/4)$ & Lean\\
+cubic & $806/1067\approx0.7554$ & Lean\\
+cubic & $32/39\approx0.8205$ & Lean, Reed's bound as a hypothesis\\
+connected cubic, more than $8$ vertices & $182/215\approx0.8465$ & paper, using~\cite{KostochkaStocker2009}\\
+classes of Theorem~\ref{thm:fair} & $1$ & Lean, in (c) for assembled graphs\\
+Franklin graph, $L(M_{12})$ & $1$ & Lean\\
+$L(M_{18})$ & $1$ & Lean criterion, Python certificate\\
+\midrule
+$\tau<\gamma$, treewidth two & & Lean\\
+$\tau<\gamma$, line graphs and cubic graphs & & Python, exact integers\\
+outerplanar & $1$, conditional & Lean reduction to a finite table that we have not found\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Relation to earlier work}
+
+\emph{Universal constants.} Clark and Suen~\cite{ClarkSuen2000} proved \eqref{eq:vizing} with the factor $\frac12$. In 2026 the factor rose to $\frac{5+\sqrt{73}}{24}\approx0.5643$ (Steiner~\cite{Steiner2026}, June) and $\frac23$ (Aliabadi and Krop~\cite{AliabadiKrop2026}, July). Preprints of December 2026 report $\frac{73}{100}$ (Wu and Peng~\cite{WuPeng2026}) and $\frac{149}{200}=0.745$ (Yu~\cite{Yu2026}, December~16). All constants in Theorems~\ref{thm:claw} and~\ref{thm:cubic} are larger than $0.745$, but they hold only for the stated classes.
+
+\emph{Exact classes.} Barcalkin and German~\cite{BarcalkinGerman1979} settled decomposable graphs, Jacobson and Kinch~\cite{JacobsonKinch1986} trees, El-Zahar and Pareek~\cite{ElZaharPareek1991} cycles, Aharoni and Szab\'o~\cite{AharoniSzabo2009} chordal graphs, and Bre\v{s}ar and Rall~\cite{BresarRall2009} graphs with a fair reception of size $\gamma$. The case $\gamma(H)\le2$ also follows from~\cite{BarcalkinGerman1979}. Sun~\cite{Sun2004} settled $\gamma(H)=3$, and Bre\v{s}ar~\cite{Bresar2015} gave a new proof. So Theorems~\ref{thm:fair} and~\ref{thm:coupled} say something new only when $\gamma(H)\ge4$. Recent preprints include Han's work on $\mathrm{FR}^*(H)$ and $L(K_{2m})$~\cite{Han2026}, described above, and Doublet's result~\cite{FelixDou2026} settling all pairs with $\gamma(G)=\gamma(H)=4$.
+
+\emph{What we claim.} The fair weightings behind items (a), (b) and (c) of Theorem~\ref{thm:fair} consist of disjoint sets of weight one. For those graphs the last step is therefore the theorem of Bre\v{s}ar and Rall, and what we add is the construction of the families. We have not decided whether some of these graphs are already decomposable in the sense of Barcalkin and German. We have not found the results of this paper in the sources cited here, and our priority claims are limited to that. Of two companion papers, \cite{Kurz2026} treats a different invariant and different classes, and \cite{Kurz2026b} uses integral fair families as in Section~\ref{sec:fair} for distance-hereditary graphs.
+
+\subsection*{Organization}
+Section~\ref{sec:tools} collects the tools. Sections~\ref{sec:cubic} and~\ref{sec:claw} prove Theorems~\ref{thm:cubic} and~\ref{thm:claw}. Section~\ref{sec:fair} proves Theorem~\ref{thm:fair}, Section~\ref{sec:obs} proves Theorem~\ref{thm:obs}, and Section~\ref{sec:coupled} proves Theorem~\ref{thm:coupled}. Section~\ref{sec:lean} prints the formal statements with all hypotheses.
+
+\section{Rows, marks and two covers}\label{sec:tools}
+
+Throughout, $m=\gamma(G)$ and $n=\gamma(H)$. A \emph{packing} is a set of vertices with pairwise disjoint closed neighborhoods, and $\rho=\rho(G)$ is the largest size of a packing in $G$, so $\rho\le m$. Fix a minimum dominating set $D$ of $G\bx H$ and put $d=|D|$. From here on Lean names are given without the prefix \lean{Vizing}. We call vertices of $H$ \emph{labels} and elements of $D$ \emph{marks}. The \emph{row} of $g\in V(G)$ is $T_g=\{h:(g,h)\in D\}$, so $\sum_g|T_g|=d$. The only fact about $D$ that we use directly is this:
+\begin{equation}\label{eq:missed}
+  \text{if }h\notin\cl{T_g},\text{ then }h\in T_u\text{ for some neighbor }u\text{ of }g .
+\end{equation}
+
+\begin{lemma}[Two covers; \lean{Round13.half}]\label{lem:half}
+Let $C\subseteq A\subseteq V(G)$. Suppose that every vertex outside $A$ is in $\cl C$, and that every vertex of $A\setminus C$ has a neighbor in $A$. Then $2m\le|A|+|C|$.
+\end{lemma}
+\begin{proof}
+Let $K$ be a maximal independent subset of $A\setminus C$. Then $K\cup C$ dominates $G$. So does $A\setminus K$: it contains $C$, and a vertex of $K$ has a neighbor in $A$, which is not in $K$. Add the two sizes.
+\end{proof}
+
+For $F\subseteq V(G)$ let $\gamma_G(F)$ be the least number of vertices dominating $F$. Removing pairs with a common dominator from $F$ until a packing is left shows
+\begin{equation}\label{eq:pairs}
+  2\gamma_G(F)\le|F|+\rho(G).
+\end{equation}
+
+\begin{lemma}[\lean{Coupled.paired}]\label{lem:paired}
+For every $I\subseteq V(H)$,
+\[
+  2m|I|\ \le\ \sum_g\bigl(|\cl{T_g}\cap I|+|T_g\cap I|\bigr)+\rho|I| .
+\]
+\end{lemma}
+\begin{proof}
+Fix $s\in I$. Let $B$ be the set of rows containing $s$, and $F$ the set of rows that dominate $s$ without containing it. By \eqref{eq:missed} every other row has a neighbor in $B$. So $m\le|B|+\gamma_G(F)$, and \eqref{eq:pairs} gives $2m\le|B\cup F|+|B|+\rho$. Sum over $s\in I$.
+\end{proof}
+
+\begin{lemma}[Reservation; \lean{Coupled.reserved}]\label{lem:reserved}
+Let $I\subseteq V(H)$ and suppose $|\cl v\cap I|\le c$ for every $v\in V(H)$. Then
+\[
+  c\rho n+(m-\rho)|I|\ \le\ c\,d .
+\]
+\end{lemma}
+\begin{proof}
+Let $P$ be a packing of $G$ with $|P|=\rho$. For $p\in P$ and a label $h$ let $\beta_p(h)$ be the number of marks $(g,h)$ with $g\in\cl p$.
+
+\emph{Reserved marks.} Let $U_p=V(H)\setminus\cl{T_p}$ and let $L_p$ be a maximal independent subset of $U_p$. Then $T'_p=T_p\cup L_p$ dominates $H$. By \eqref{eq:missed}, $\beta_p(h)\ge1$ for $h\in T'_p$. Put $\beta'_p(h)=\beta_p(h)-\ind{h\in T'_p}\ge0$. For each $p$ this removes $|T'_p|\ge n$ marks.
+
+\emph{Claim.} If some $g\in\cl p$ is missed by the column $C_h=\{g':(g',h)\in D\}$, then $\beta_p(h)\le\sum_{h'\in\cl h}\beta'_p(h')$. This is clear if $h\notin T'_p$. If $h\in T_p$, then $p\in C_h$ dominates $\cl p$, which is excluded. So let $h\in L_p$. The pair $(g,h)$ is dominated by a mark $(g,h')$ with $h'$ adjacent to $h$. Now $h'\notin T_p$, since $h\in U_p$, and $h'\notin L_p$, since $L_p$ is independent. So $\beta'_p(h')\ge1$ makes up for the one mark removed at $h$.
+
+\emph{Projection.} Let $W=V(G)\setminus\cl P$, let $w(h)$ be the number of marks in $W\times\{h\}$, and let $b(h)=\sum_{p\in P}\beta'_p(h)+w(h)$. Then $\sum_hb(h)\le d-\rho n$. Fix $h$. The set $C_h$, together with those $p\in P$ for which $C_h$ misses a vertex of $\cl p$, and with the vertices of $W$ missed by $C_h$, dominates $G$. Each of the latter has a mark in its row at a neighbor of $h$. By the claim, each $p$ contributes at most $1+\sum_{h'\in\cl h}\beta'_p(h')$, whether or not $C_h$ misses a vertex of $\cl p$. Hence
+\[
+  m\ \le\ \rho+\sum_{h'\in\cl h}b(h').
+\]
+Sum over $h\in I$. Each $b(h')$ is counted at most $c$ times, so $(m-\rho)|I|\le c(d-\rho n)$.
+\end{proof}
+
+Lemma~\ref{lem:paired} gets weaker as $\rho$ grows, and Lemma~\ref{lem:reserved} gets stronger. The constants in Section~\ref{sec:cubic} and in \eqref{eq:kappa} come from eliminating $\rho$.
+
+\section{Bounded degree and cubic graphs}\label{sec:cubic}
+
+\begin{proposition}[\lean{Coupled.degree_bound}]\label{prop:degree}
+Let $H$ have maximum degree at most $r$, and let $|V(H)|=\theta\,\gamma(H)$ with $\gamma(H)>0$. Then $1\le\theta\le r+1$ and
+\[
+  \gamma(G\bx H)\ \ge\ \frac{\theta\,(2(r+1)-\theta)}{(r+1)(r+2)-\theta}\;\gamma(G)\gamma(H).
+\]
+\end{proposition}
+\begin{proof}
+Let $N=|V(H)|$. Take $I=V(H)$. A row $T$ satisfies $|\cl T|+|T|\le(r+2)|T|$, so Lemmas~\ref{lem:paired} and~\ref{lem:reserved} give
+\[
+  (r+2)\,d\ge N(2m-\rho),\qquad (r+1)\,d\ge(r+1)\rho n+(m-\rho)N .
+\]
+Since $H$ is dominated by $n$ vertices, $(r+1)n-N\ge0$. Multiply the first inequality by $(r+1)n-N$ and the second by $N$, and add. The terms in $\rho$ cancel, leaving
+$d\,\bigl((r+1)(r+2)n-N\bigr)\ge mN\bigl(2(r+1)n-N\bigr)$.
+\end{proof}
+
+For $r=3$ the constant is $\theta(8-\theta)/(20-\theta)$, which increases on $[1,4]$. Reed's bound gives $\theta\ge\frac83$ and the constant $\frac{32}{39}$, which is Theorem~\ref{thm:cubic}(b). The bound of Kostochka and Stocker gives $\theta\ge\frac{14}5$ and $\frac{182}{215}$. For part (a) we need a lower bound on $\theta$ that does not rely on the literature.
+
+\begin{proposition}[\lean{Coupled.cubic_dom}]\label{prop:cubicdom}
+Every cubic graph $H$ satisfies $26\,\gamma(H)\le11\,|V(H)|$.
+\end{proposition}
+\begin{proof}
+Let $N=|V(H)|$, let $P$ be a maximum packing of $H$, $p=|P|$, and $U=V(H)\setminus\cl P$. Then $|U|=N-4p$ and $n\le p+\gamma_H(U)$. By \eqref{eq:pairs} applied in $H$,
+\begin{equation}\label{eq:c1}
+  2n\le2p+|U|+p=N-p .
+\end{equation}
+
+Starting from $U$, delete the remaining vertices in a closed neighborhood as long as some closed neighborhood contains at least three of them. Let $T$ be what is left. Then $3\gamma_H(U)+|T|\le|U|+3\gamma_H(T)$, and $|\cl v\cap T|\le2$ for all $v$. Let $A$ be the set of isolated vertices of the induced graph $H[T]$. The graph $H[T\setminus A]$ has no isolated vertex, so at most half of its vertices suffice to dominate it. By \eqref{eq:pairs},
+\[
+  2\gamma_H(T)\le|T|+r,\qquad\text{where }r\le\min(p,|A|)
+\]
+is the largest size of a packing contained in $A$. Now count: $4|T|=\sum_v|\cl v\cap T|$. Vertices of $P$ contribute $0$, vertices of $A$ contribute $1$, and all others at most $2$. So $4|T|\le2N-2p-r$. Combining,
+\[
+  24n\le24p+8\bigl(|U|-|T|\bigr)+24\gamma_H(T)\le8N-8p+4|T|+12r\le10N-10p+11r\le10N+p .
+\]
+By \eqref{eq:c1}, $p\le N-2n$, and the result follows.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cubic}]
+Part (b) was derived above. For (a), Proposition~\ref{prop:cubicdom} gives $\theta\ge\frac{26}{11}$, and at this value $\theta(8-\theta)/(20-\theta)=\frac{806}{1067}$.
+\end{proof}
+
+\section{Claw-free graphs}\label{sec:claw}
+
+\subsection{Independent sets of labels}
+Let $H$ be claw-free and let $I$ be an independent set of labels. The \emph{load} of $v\in V(H)$ is $\operatorname{load}_I(v)=|\cl v\cap I|+\ind{v\in I}$. If $v\in I$, then $\cl v\cap I=\{v\}$. If $v\notin I$, then $v$ has at most two neighbors in $I$, since three would form a claw. So
+\begin{equation}\label{eq:load}
+  \operatorname{load}_I(v)\le2\qquad\text{for all }v .
+\end{equation}
+In particular $|I|\le2\gamma(H)$.
+
+\begin{proposition}[\lean{Coupled.claw_indep}, \lean{Coupled.claw_exact}]\label{prop:indep}
+Let $H$ be claw-free and let $I$ be independent with $a=|I|$. Then
+\[
+  4n\,\gamma(G\bx H)\ \ge\ m\,a\,(4n-a).
+\]
+This gives \eqref{eq:kappa}. If $a=2n$, then $H$ satisfies Vizing's inequality.
+\end{proposition}
+\begin{proof}
+By \eqref{eq:load} each mark costs at most $2$ in Lemma~\ref{lem:paired}, and Lemma~\ref{lem:reserved} applies with $c=2$. So
+\begin{equation}\label{eq:two}
+  2d\ge a(2m-\rho),\qquad 2d\ge2\rho n+(m-\rho)a .
+\end{equation}
+Multiply by $2n-a\ge0$ and by $a$ and add. A maximum independent set dominates $H$, so $\kappa\ge1$ in \eqref{eq:kappa}.
+\end{proof}
+
+At $\kappa=1$ this is the constant $\frac34$, and it is the only case in which \eqref{eq:two} gives no more. The two bounds then meet at $\rho=\frac m2$. To improve on $\frac34$ in this way we need an independent set for which \eqref{eq:load} is not tight. A first result in this direction is the strict inequality
+\[
+  4\,\gamma(G\bx H)>3\,\gamma(G)\gamma(H)\qquad\text{if }\gamma(G),\gamma(H)>0,
+\]
+formalized separately as \lean{Coupled.vizing_clawFree_strict}. Its proof rebuilds an independent set around one well-chosen row and saves one unit there. It is implied by Theorem~\ref{thm:claw}, whose proof saves on many rows at once. The rest of this section gives that proof.
+
+\subsection{Three bounds for one label}
+Let $t_v$ be the number of marks with label $v$, so $\sum_vt_v=d$, and put
+\[
+  \psi_s=t_s+\sum_{v\in\cl s}t_v=\sum_g\bigl(|\cl s\cap T_g|+\ind{s\in T_g}\bigr),\qquad q=2m-\rho,\qquad E=2d-qn .
+\]
+We say that $\One(g,u)$ holds if $u\notin T_g$, $\cl u\subseteq\cl{T_g}$ and $|\cl u\cap T_g|=1$. So row $g$ dominates $u$ exactly once, from outside, and no label missed by the row is adjacent to $u$. We call such a row \emph{unhelpful} for $u$. Let $o_u$ be the number of rows that are unhelpful for $u$.
+
+\begin{lemma}[\lean{Boost.psi_rho}, \lean{Boost.psi_ones}, \lean{Boost.psi_gamma}]\label{lem:psi}
+For every label $s$,
+\[
+  \psi_s\ge q,\qquad \psi_s\ge2m-o_s,\qquad \psi_s\ge m+t_s .
+\]
+\end{lemma}
+\begin{proof}
+Let $A$ be the set of rows that dominate $s$. The first bound is Lemma~\ref{lem:paired} for $I=\{s\}$. For the second, let $C$ be the set of rows $g$ with $s\in T_g$ or $\cl s\subseteq\cl{T_g}$. A row outside $A$ has a neighbor containing $s$, which is in $C$. A row in $A\setminus C$ misses some $y\in\cl s$, and a neighbor containing $y$ is in $A$. Lemma~\ref{lem:half} gives $2m\le|A|+|C|$. The contribution of row $g$ to $\psi_s$ is at least its contribution to $|A|+|C|$, except that it is one less when $\One(g,s)$ holds. The third bound holds because $A$ dominates $G$ by \eqref{eq:missed}, so $\sum_g|\cl s\cap T_g|\ge|A|\ge m$.
+\end{proof}
+
+\begin{lemma}[Budget; \lean{Boost.budget}]\label{lem:budget}
+Let $J$ be an independent dominating set of $H$, let $S\subseteq J$, and let $U$ be a set of labels with $\operatorname{load}_J\le1$ on $U$. Then
+\[
+  \sum_{s\in S}\psi_s+\sum_{v\in U}t_v\ \le\ E+q|S| .
+\]
+\end{lemma}
+\begin{proof}
+Double counting and \eqref{eq:load} give $\sum_{s\in J}\psi_s=\sum_vt_v\operatorname{load}_J(v)\le2d-\sum_{v\in U}t_v$. By Lemma~\ref{lem:psi}, the labels of $J\setminus S$ contribute at least $q(|J|-|S|)\ge q(n-|S|)$ to the left side.
+\end{proof}
+
+If $d$ is close to $\frac34mn$, then \eqref{eq:two} forces $\rho$ close to $\frac m2$ and $E$ close to $0$. By Lemma~\ref{lem:budget}, \emph{every} independent dominating set is then almost tight. We construct one that is not.
+
+\subsection{Absorbing many rows}
+We use claw-freeness in the following form (\lean{Boost.touch}). Let $I$ be independent and let $u\notin I$ have two neighbors $x,y\in I$. Then
+\begin{equation}\label{eq:touch}
+  \cl u\subseteq\cl x\cup\cl y .
+\end{equation}
+
+Fix a maximal independent set $I$ of $H$ and a number $\Lambda\ge0$. Let $O$ be the set of labels $u\notin I$ that have exactly two neighbors in $I$, both with $\psi\le\Lambda$. For a row $g$ put $R_g=\cl{T_g}\cap I$ and
+\[
+  \theta_g=\sum_{u\in O,\ \One(g,u)}t_u,\qquad
+  w_g=\bigl|\{v\in T_g\setminus I:|\cl v\cap I|\le1\}\bigr|+\sum_{x\in I}\pos{|\cl x\cap T_g|-1},
+\]
+where $\pos a=\max(a,0)$. We call $w_g$ the \emph{waste} of the row.
+
+\begin{lemma}[\lean{Boost.family}, using \lean{Boost.lost}]\label{lem:family}
+Let $F$ be a set of rows, let $k_x=|\{g\in F:x\in R_g\}|$ for $x\in I$, and let $\Sigma=\sum_{x\in I}\pos{k_x-1}$. Then
+\[
+  \sum_{g\in F}\theta_g\ \le\ E+2q\Bigl(\Sigma+\sum_{g\in F}w_g\Bigr)+2\Lambda\Sigma .
+\]
+\end{lemma}
+\begin{proof}
+Let $X=\bigcup_{g\in F}T_g$, let $L$ be a maximal independent subset of $X$, and extend $L$ to an independent dominating set $J$ of $H$.
+
+\emph{Step 1: few marks are lost.} We claim that $|X\setminus L|\le\Sigma+\sum_{g\in F}w_g$. Let $v\in X\setminus L$, and let $\ell\in L$ be a neighbor of $v$. If $v\notin I$ and $|\cl v\cap I|\le1$, then $v$ is counted in the first part of some $w_g$. Otherwise some $x\in I$ has $v,\ell\in\cl x$: take $x=v$ if $v\in I$, and use \eqref{eq:touch} if $v\notin I$. For $x\in I$ with $\cl x\cap L\ne\varnothing$ we have $k_x\ge1$, and
+\[
+  |\cl x\cap(X\setminus L)|\le\sum_{g\in F}|\cl x\cap T_g|-1=(k_x-1)+\sum_{g\in F}\pos{|\cl x\cap T_g|-1}.
+\]
+Summing over $x$ proves the claim.
+
+\emph{Step 2: three kinds of labels.} We have $\sum_{g\in F}\theta_g=\sum_{u\in O}t_uf_u$, where $f_u$ is the number of $g\in F$ with $\One(g,u)$. If $\One(g,u)$ holds, then $R_g$ contains both neighbors of $u$ in $I$, so $f_u\le k_x$ for both of them. Let $f_u>0$.
+
+(i) Some neighbor $x\in I$ of $u$ has $k_x\ge2$. These labels contribute at most $\sum_xk_x\sum_{v\in\cl x}t_v\le\sum_xk_x\Lambda\le2\Lambda\Sigma$, where $x$ runs over the labels in $I$ with $k_x\ge2$ and $\psi_x\le\Lambda$.
+
+(ii) Both neighbors have $k_x=1$. Then $f_u=1$. Let $g$ be the row with $\One(g,u)$ and let $\cl u\cap T_g=\{w\}$. By \eqref{eq:touch} no other row of $F$ has a mark in $\cl u$, so $\cl u\cap X=\{w\}$. Let $j\in J\cap\cl u$ with $j\ne w$. Then $j\notin X$. Since $\cl u\subseteq\cl{T_g}$, the label $j$ is adjacent to some $v\in T_g$. As $J$ is independent, $v\notin L$. So $j$ belongs to the set
+\[
+  B=\{j\in J:j\in\cl v\text{ for some }v\in X\setminus L\}.
+\]
+If there is such a $j$ for $u$, charge $t_u$ to it.
+
+(iii) Both neighbors have $k_x=1$ and $J\cap\cl u\subseteq\{w\}$. Then $u\notin J$, because $w\in T_g$ and $u\notin T_g$. Hence $\operatorname{load}_J(u)\le1$.
+
+The labels of kinds (ii) and (iii) contribute at most $\sum_{j\in B}\psi_j+\sum_{v\in U}t_v$, where $U$ is the set of labels of load at most one with respect to $J$. By Lemma~\ref{lem:budget} this is at most $E+q|B|$. By \eqref{eq:load}, $|B|\le2|X\setminus L|$, and Step~1 completes the proof.
+\end{proof}
+
+\begin{lemma}[\lean{Boost.select}, \lean{Boost.values}]\label{lem:values}
+For every $\lambda>0$, with $A=2q+2\Lambda$,
+\[
+  \sum_g\theta_g\ \le\ 2qE+2\lambda d+AE\Bigl(1+\frac q\lambda\Bigr).
+\]
+\end{lemma}
+\begin{proof}
+Among all sets $F$ of rows choose one that maximizes
+\[
+  \sum_{g\in F}\bigl(\theta_g-2qw_g-\lambda|R_g|\bigr)-A\,\Sigma(F),
+\]
+where $\Sigma(F)$ is the sum $\Sigma$ of Lemma~\ref{lem:family}. Let $Q=\bigcup_{g\in F}R_g$. The maximum is at least $0$, the value at $F=\varnothing$. With Lemma~\ref{lem:family} this gives $\lambda\sum_{g\in F}|R_g|\le E$, and so $\lambda|Q|\le E$.
+
+We claim that every row satisfies
+\[
+  \theta_g\le2qw_g+\lambda|R_g|+A|R_g\cap Q| .
+\]
+If $g\notin F$, adding $g$ to $F$ increases $\Sigma$ by $|R_g\cap Q|$, and the claim is the maximality of $F$. If $g\in F$, then $R_g\subseteq Q$. Every label counted in $\theta_g$ lies in $\cl x$ for some $x\in R_g$ with $\psi_x\le\Lambda$, so $\theta_g\le\Lambda|R_g|\le A|R_g\cap Q|$.
+
+Now sum over all rows. First, $\sum_g|R_g|\le\sum_{x\in I}\psi_x\le2d$ by \eqref{eq:load}. Next, $\sum_g|R_g\cap Q|\le\sum_{x\in Q}\psi_x\le E+q|Q|$ by Lemma~\ref{lem:budget}. Finally $\sum_gw_g\le E$: the proof of Lemma~\ref{lem:paired} gives $\psi_x\ge q+\sum_g\pos{|\cl x\cap T_g|-1}$ for $x\in I$, while $\sum_{x\in I}\psi_x$ plus the number of marks at labels $v\notin I$ with $|\cl v\cap I|\le1$ is at most $2d$, and $|I|\ge n$. Insert these three bounds and $|Q|\le E/\lambda$.
+\end{proof}
+
+The maximization in Lemma~\ref{lem:values} replaces a random choice of the set $F$ and keeps the argument finite.
+
+\begin{lemma}[\lean{Boost.two_mass}]\label{lem:mass}
+$\displaystyle mn\ \le\ d+\sum_{x\in I,\ \psi_x>\Lambda}\psi_x+\sum_{u\in O}t_u .$
+\end{lemma}
+\begin{proof}
+Every label is in $I$, or has at most one neighbor in $I$, or is a neighbor of some $x\in I$ with $\psi_x>\Lambda$, or is in $O$. Let $Z$ be the set of labels of the first two kinds. By \eqref{eq:load} and the third bound of Lemma~\ref{lem:psi},
+\[
+  2d\ \ge\ \sum_{x\in I}\psi_x+\sum_{v\in Z\setminus I}t_v\ \ge\ m|I|+\sum_{v\in Z}t_v\ \ge\ mn+\sum_{v\in Z}t_v .
+\]
+So $d=\sum_vt_v\le(2d-mn)+\sum_{\psi_x>\Lambda}\psi_x+\sum_{u\in O}t_u$.
+\end{proof}
+
+\begin{lemma}[\lean{Boost.matched}]\label{lem:matched}
+Let $\sigma\ge0$ and $O'=\{u\in O:o_u\le\sigma\}$. There is an integer $c\ge0$ with
+\[
+  (\rho-\sigma)\,c\le E\qquad\text{and}\qquad\sum_{u\in O'}t_u\le E+2qc .
+\]
+\end{lemma}
+\begin{proof}
+Let $M$ be a maximal subset of $O'$ such that the sets $\cl u\cap I$, $u\in M$, are pairwise disjoint, and let $c=|M|$. By \eqref{eq:touch}, $M$ is independent. Indeed, if $u,v\in M$ were adjacent, then $v\in\cl x$ for some $x\in\cl u\cap I$, and $x$ would lie in both sets. Extend $M$ to an independent dominating set $J$. By Lemma~\ref{lem:psi}, $\psi_u\ge2m-\sigma$ on $M$, so Lemma~\ref{lem:budget} with $S=M$ gives $(2m-\sigma)c\le E+qc$. This is the first claim. Let $Y=\bigcup_{u\in M}(\cl u\cap I)$, so $|Y|=2c$. By maximality every $u\in O'$ is adjacent to a label in $Y$, and Lemma~\ref{lem:budget} for $J=I$ and $S=Y$ gives $\sum_{u\in O'}t_u\le\sum_{x\in Y}\psi_x\le E+2qc$.
+\end{proof}
+
+\subsection{Conclusion}
+\begin{proof}[Proof of Theorem~\ref{thm:claw}]
+Suppose $25000\,d<18751\,mn$. Then $m,n>0$. Fix a maximal independent set $I$ of $H$. It has $|I|\ge n$, so the second bound in \eqref{eq:two} gives $(m+\rho)n\le2d$. Lemma~\ref{lem:budget} with $S=U=\varnothing$ gives $E\ge0$, that is, $qn\le2d$. Therefore
+\[
+  q\le1.50008\,m,\qquad \rho=2m-q\ge0.49992\,m,\qquad 0\le E\le4d-3mn\le0.00016\,mn .
+\]
+Put $\Lambda=1.58\,m$, $\lambda=\frac m{32}$ and $\sigma=0.46\,m$.
+
+\emph{Heavy labels.} Let $S=\{x\in I:\psi_x>\Lambda\}$ and $s=\sum_{x\in S}\psi_x$. Then $s\le E+q|S|\le E+\frac q\Lambda s$, so $s\le19.8\,E$.
+
+\emph{Labels with few unhelpful rows.} By Lemma~\ref{lem:matched}, $0.03992\,mc\le E$, so $\sum_{u\in O'}t_u\le77\,E$.
+
+\emph{Labels with many unhelpful rows.} Here $A=2q+2\Lambda\le6.161\,m$, and Lemma~\ref{lem:values} gives
+\[
+  \sum_{u\in O}t_uo_u=\sum_g\theta_g\ \le\ m\Bigl(305\,E+\frac d{16}\Bigr),
+  \qquad\text{so}\qquad
+  \sum_{u\in O\setminus O'}t_u\le\frac1{0.46}\Bigl(305\,E+\frac d{16}\Bigr).
+\]
+
+Insert the three estimates in Lemma~\ref{lem:mass}:
+\[
+  mn\ \le\ d+19.8\,E+77\,E+\frac1{0.46}\Bigl(305\,E+\frac d{16}\Bigr)\ <\ 0.974\,mn ,
+\]
+a contradiction. Line graphs are claw-free, since among three edges that meet a given edge two share one of its ends.
+\end{proof}
+
+\begin{remark}[How far this goes]\label{rem:far}
+Optimizing the three parameters in this chain does not even give $\frac34+\frac1{20000}$. The loss is in the crude charging of Lemma~\ref{lem:family}, not in the bounds of Lemma~\ref{lem:psi}. A linear program that uses only Lemma~\ref{lem:psi}, the row prices and Lemma~\ref{lem:reserved} returned values of at least $\frac56$ on all connected claw-free graphs with at most $16$ vertices that we reached by hill climbing. This is numerical evidence for a much larger constant, not a proof, and that search is not included in the repository.
+\end{remark}
+
+\section{Weighted fair reception}\label{sec:fair}
+
+\subsection{The certificate}
+Recall satisfaction and fairness from Section~\ref{sec:intro}. In Lean a weighting is a finite family $(S_i,w_i)$ with natural weights and a common denominator $k$, and overlaps and repetitions are allowed. The case $\tau(H)=\gamma(H)$ of the next statement is \lean{FairCert.vizing_of_fair}.
+
+\begin{proposition}[\lean{FairCert.fair_bound}, \lean{FairCert.fair_dual_bound}]\label{prop:cert}
+The statements in \eqref{eq:tau} hold. Also, if $y\ge0$ is a weighting of the subsets $D$ of $V(H)$ such that every nonempty $S\subseteq V(H)$ is satisfied by sets $D$ of total weight at least $1$, then $\tau(H)\le\sum_Dy_D|D|$.
+\end{proposition}
+\begin{proof}
+Let $\mu$ be fair. For $S\subseteq V(H)$ let $A_S$ be the set of rows $g$ such that $T_g$ satisfies $S$. It dominates $G$: if $g\notin A_S$, then some $h\in S$ is not in $\cl{T_g}$, and by \eqref{eq:missed} a neighbor $u$ of $g$ has $h\in T_u\cap S$. Hence
+\[
+  m\sum_S\mu(S)\le\sum_S\mu(S)|A_S|=\sum_g\mu\{S:T_g\text{ satisfies }S\}\le\sum_g|T_g|=d .
+\]
+A minimum dominating set satisfies every $S$, so $\tau(H)\le\gamma(H)$. The last claim is weak duality: $\sum_S\mu(S)\le\sum_{S,D}\mu(S)y_D\ind{D\text{ satisfies }S}\le\sum_Dy_D|D|$.
+\end{proof}
+
+\subsection{Hereditary families}
+For $X\subseteq V(H)$ let $\gamma_H(X)$ be the least number of vertices dominating $X$. An \emph{integral} fair family on $X$ is a set of nonempty subsets of $X$, each of weight one, that is fair. Its members are pairwise disjoint, since a vertex in two of them would be a single center satisfying both. We call $H$ \emph{good} if every $X\subseteq V(H)$ has an integral fair family with $\gamma_H(X)$ members. Taking $X=V(H)$, a good graph has $\tau(H)=\gamma(H)$.
+
+\begin{lemma}[\lean{FairCert.good_of_two}]\label{lem:two}
+If $\gamma(H)\le2$, then $H$ is good.
+\end{lemma}
+\begin{proof}
+Let $X\ne\varnothing$. If one vertex dominates $X$, take the family $\{X\}$. Otherwise let $K$ be a maximal clique in $X$ and take $\{K,X\setminus K\}$. Neither set is empty. We must show that no single vertex $v$ satisfies both. If $v\in K$, then $K\subseteq\cl v$, so satisfying $X\setminus K$ would mean $X\subseteq\cl v$. If $v\in X\setminus K$, then satisfying $K$ would mean $K\subseteq\cl v$, against maximality. If $v\notin X$, satisfying both would again mean $X\subseteq\cl v$.
+\end{proof}
+
+\begin{proposition}[\lean{FairCert.Good.glue}, \lean{FairCert.Good.disj}]\label{prop:glue}
+Disjoint unions of good graphs are good. If $H$ is the union of good induced subgraphs $H_A,H_B$ on vertex sets $A,B$ with $A\cap B=\{v\}$ and no edges between $A\setminus\{v\}$ and $B\setminus\{v\}$, then $H$ is good.
+\end{proposition}
+\begin{proof}
+The first claim is immediate. For the second let $X\subseteq V(H)$, and put $P=(X\cap A)\setminus\{v\}$, $Q=(X\cap B)\setminus\{v\}$, $P_0=P\setminus\cl v$ and $Q_0=Q\setminus\cl v$. Let $\alpha,\alpha_0$ be the domination numbers of $P,P_0$ in $H_A$, and $\beta,\beta_0$ those of $Q,Q_0$ in $H_B$. Since $v$ dominates the rest of $X$, we have $\gamma_H(X)\le\alpha_0+\beta_0+1$. A minimum set dominating $X$ satisfies every member of a fair family on $X$, so such a family has at most $\gamma_H(X)$ members, and it is enough to find one with at least that many.
+
+A set $S\subseteq P$ can only be satisfied through centers in $A$. A set $S\subseteq Q_0$ can only be satisfied through centers in $B\setminus\{v\}$. So the union of a fair family on $P$ and one on $Q_0$ is fair. If $\alpha>\alpha_0$, this gives a family of size $\alpha+\beta_0\ge\alpha_0+\beta_0+1$. The case $\beta>\beta_0$ is symmetric.
+
+Let $\alpha=\alpha_0$ and $\beta=\beta_0$. The union of families on $P_0$ and $Q_0$ has size $\alpha+\beta$. This suffices if $v\notin X$. It also suffices if $v\in X$ and $P\cup\{v\}$ has domination number $\alpha$ in $H_A$, or $Q\cup\{v\}$ has domination number $\beta$ in $H_B$. In the remaining case there are fair families $\mathcal F$ on $P\cup\{v\}$ and $\mathcal E$ on $Q\cup\{v\}$ of sizes $\alpha+1$ and $\beta+1$. Each has exactly one member containing $v$, say $S$ and $T$, since a fair family on $P$ has at most $\alpha$ members. Replace $S$ and $T$ by $S\cup T$. The new family has $\alpha+\beta+1$ members. To see that it is fair, let $D\subseteq V(H)$. If $v\in D$, then $D\cap A$ and $D\cap B$ have $|D|+1$ elements in total and satisfy both $S$ and $T$, which are now counted once. If $v\notin D$ and $D$ satisfies $S\cup T$, then $D\cap A$ satisfies $S$ or $D\cap B$ satisfies $T$. This is clear if $D$ meets $S\cup T$. Otherwise $v$ is dominated by some $u\in D$, and if $u\in A$, say, then $D\cap A$ dominates $S$. In all cases at most $|D|$ members are satisfied.
+\end{proof}
+
+This proves Theorem~\ref{thm:fair}(c). In Lean the hypothesis of \lean{vizing_blocks} is that $H$ is \lean{Assembled}: built from vertex sets dominated by two of their own vertices, using disjoint unions and gluing at a vertex as in Proposition~\ref{prop:glue}. A graph whose blocks have domination number at most two is assembled in this way along its block tree. That last remark is not formalized in this generality.
+
+\subsection{Cycles and cacti}
+\begin{lemma}[Triple subdivision; \lean{FairCert.Thread.project}]\label{lem:thread}
+Let $da$ be an edge of a graph $K$. Let $H$ be obtained from $K$ by adding a path $d\,e\,f\,g\,a$ with three new vertices, where $da$ is either kept or deleted. For $S\subseteq V(K)$ let $\widetilde S=S\cup\{g\}$ if $d\in S$, and $\widetilde S=S$ otherwise. For every $D\subseteq V(H)$ there is $D'\subseteq V(K)$ such that
+\[
+  |D'|+\ind{D\text{ satisfies }\{e,f\}}\le|D|,
+\]
+and $D'$ satisfies $S$ in $K$ whenever $D$ satisfies $\widetilde S$ in $H$.
+\end{lemma}
+\begin{proof}
+Let $D'=D\cap V(K)$, and add $d$ to it if $g\in D$ or $\{e,f\}\subseteq D$.
+
+\emph{Size.} If $D$ satisfies $\{e,f\}$, then $D$ contains $e$ or $f$, or both $d$ and $g$. So $D$ has a new vertex, which is enough if $D'=D\cap V(K)$. Suppose $d$ was added and $d\notin D$. If $\{e,f\}\subseteq D$, there are two new vertices. If $g\in D$ and $\{e,f\}$ is satisfied, then $e$ or $f$ is in $D$ as well. Otherwise the one new vertex $g$ pays for $d$.
+
+\emph{Satisfaction.} If $D$ meets $\widetilde S$, then $D'$ meets $S$, because $g\in D\cap\widetilde S$ implies $d\in S\cap D'$. Let $D$ dominate $\widetilde S$, and let $x\in S$. A center in $V(K)$ that dominates $x$ in $H$ does so in $K$. The new vertex $f$ dominates no vertex of $K$. If $x$ is dominated by $g$, then $x=a$, and $d\in D'$ dominates $a$ in $K$. If $x$ is dominated by $e$, then $x=d$, so $g\in\widetilde S$ is dominated by $g$, $f$ or $a$. In the first two cases $d\in D'$. In the last, $a\in D'$ dominates $d$ in $K$.
+\end{proof}
+
+\begin{proposition}[\lean{FairCert.Thread.tight}]\label{prop:thread}
+In the situation of Lemma~\ref{lem:thread}, if $\tau(K)=\gamma(K)$, then $\tau(H)=\gamma(H)=\gamma(K)+1$.
+\end{proposition}
+\begin{proof}
+Take an optimal fair weighting of $K$, replace each $S$ by $\widetilde S$, and give $\{e,f\}$ weight one. By Lemma~\ref{lem:thread} the result is fair, so $\tau(H)\ge\gamma(K)+1$. Conversely, let $D$ be a minimum dominating set of $K$. Add $g$ if $d\in D$, add $e$ if $d\notin D$ and $a\in D$, and add $f$ otherwise. The new set dominates $H$.
+\end{proof}
+
+This proves Theorem~\ref{thm:fair}(d). Subdividing every edge of $K_s$ in this way gives graphs with $\gamma=1+\binom s2$ that contain a subdivision of $K_s$. So the treewidth is unbounded, and the graphs are nonplanar for $s\ge5$.
+
+\begin{proposition}[\lean{FairCert.good_cycleGraph}]\label{prop:cycles}
+Every cycle is good.
+\end{proposition}
+\begin{proof}
+Let $X\subseteq V(C_\ell)$.
+
+\emph{$X$ independent.} The following works in any graph. Let $C$ be a minimum set dominating $X$, and assign to each $x\in X$ some $p(x)\in C$ dominating it. By minimality the fibers $S_c=p^{-1}(c)$ are nonempty. They form a fair family: given $D$, let $C_D$ be the set of $c$ such that $D$ satisfies $S_c$. Then $(C\setminus C_D)\cup(D\setminus X)\cup p(D\cap X)$ still dominates $X$. Indeed, let $c\in C_D$. If $D$ meets $S_c$, then $c\in p(D\cap X)$. Otherwise each $x\in S_c$ is dominated by a neighbor in $D$, which is not in $X$. By minimality $|C_D|\le|D|$.
+
+\emph{$X$ contains two adjacent vertices.} If $\ell\le5$, use Lemma~\ref{lem:two}. Let $\ell\ge6$. Choose consecutive vertices $d,e,f,g,a$ with $e,f\in X$. If $d\in X$ and $g\notin X$, reverse the direction. So we may assume that $d\in X$ implies $g\in X$. Then $C_\ell$ arises from the cycle $K$ of length $\ell-3$ by deleting $da$ and adding the path. By induction $X\cap V(K)$ has a fair family of the right size in $K$. Replace each $S$ by $\widetilde S\subseteq X$ and add $\{e,f\}$. Lemma~\ref{lem:thread} shows fairness, and the domination number of $X$ is at most one more than that of $X\cap V(K)$, as in Proposition~\ref{prop:thread}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fair}(a)]
+In Lean, \lean{IsCactus} is our definition, stated with Mathlib's notions only. Call $A\subseteq V(H)$ $2$-connected if $|A|\ge3$ and deleting any one vertex of $A$ leaves a graph induced on $A$ in which any two vertices are joined by a path. Then $H$ is a cactus if each maximal $2$-connected set induces a cycle. We show by induction on $|A|$ that every $A\subseteq V(H)$ is assembled from cycles and sets of at most two vertices. Let $|A|\ge3$. If $A$ is $2$-connected, it lies in a maximal $2$-connected set, which induces a cycle. No proper subset of a cycle is $2$-connected, so $A$ is that cycle. If $A$ is not $2$-connected, some deletion of a vertex $v$ leaves a disconnected graph, and $A$ splits into two smaller sets that share $v$ and have no other edges between them. Now apply Propositions~\ref{prop:cycles} and~\ref{prop:glue}, and Lemma~\ref{lem:two}.
+\end{proof}
+
+\subsection{Parallel paths}
+\begin{proof}[Proof of Theorem~\ref{thm:fair}(b)]
+Let $H$ consist of internally disjoint paths from $u$ to $v$. Lean encodes this by a numbering $r$ of the vertices such that each vertex other than $u,v$ has exactly two neighbors, one with a smaller and one with a larger number. We use induction on $|V(H)|$. If $\{u,v\}$ dominates $H$, use Lemma~\ref{lem:two}. Otherwise some $f$ is not dominated, so $f$ and its two neighbors $e,g$ are internal vertices of the same path. Let $d,e,f,g,a$ be consecutive on it. Remove $e,f,g$ and join $d$ to $a$. The numbering still has the required property, so the smaller graph $K$ has $\tau(K)=\gamma(K)$ by induction. If $da$ was already an edge of $H$, this is the case of a kept edge. Apply Proposition~\ref{prop:thread}.
+\end{proof}
+
+\subsection{Line graphs}
+Let $F$ be a graph with edge set $V(L(F))$. For a set $D$ of edges let $C(D)$ be the set of their ends. An edge is dominated by $D$ exactly when one of its ends is in $C(D)$. Let $\gamma'=\gamma(L(F))$, and for a vertex $x$ of $F$ let $S_x$ be the star of edges at $x$. If $D$ satisfies $S_x$ and $x\notin C(D)$, then all neighbors of $x$ are in $C(D)$.
+
+\begin{proposition}[\lean{FairCert.star_fair}, \lean{FairCert.vizing_lineStars}]\label{prop:stars}
+Let $A\subseteq V(F)$ and $b\ge1$ be such that each edge of $F$ has at most $b$ ends in $A$ and $b\gamma'\le|A|$. Suppose further that for each $x\in A$, at least $\gamma'$ edges are needed to cover all neighbors of $x$ by their ends without covering $x$. Then giving each star $S_x$, $x\in A$, the weight $\gamma'/|A|$ is a fair weighting of total $\gamma'$.
+\end{proposition}
+\begin{proof}
+If $|D|\ge\gamma'$ there is nothing to show. If $|D|<\gamma'$, then every satisfied $S_x$ has $x\in A\cap C(D)$, and there are at most $b|D|$ such $x$. Their weight is at most $b|D|\gamma'/|A|\le|D|$.
+\end{proof}
+
+A maximal matching dominates all edges, so $2\gamma'\le|V(F)|$ (\lean{twice_gamma_line_le}). With $A=V(F)$ and $b=2$ only the last hypothesis of Proposition~\ref{prop:stars} remains to be checked in the first two cases.
+
+\begin{proof}[Proof of Theorem~\ref{thm:fair}(e)]
+\emph{Dense roots.} An edge covers at most two neighbors of $x$, so $\deg(x)>2(\gamma'-1)$ suffices.
+
+\emph{Complete multipartite roots.} Let $D$ cover all neighbors of $x$. An edge with neither end in $C(D)$ would have both ends in the part of $x$, which is impossible. So $D$ dominates all edges, and $|D|\ge\gamma'$.
+
+\emph{Complete roots.} $K_n$ is complete multipartite. Here $\gamma'=\lfloor n/2\rfloor$, since at most one vertex of $K_n$ can be left uncovered (\lean{gamma_lineComplete}). The weight of each star is $\frac12$ for $n=2m$ and $\frac m{2m+1}$ for $n=2m+1$.
+
+\emph{Bipartite roots.} Let $A$ consist of at least $\gamma'$ vertices of degree at least $\gamma'$ on one side, and let $b=1$. An edge covers at most one neighbor of $x\in A$, since these all lie on the other side.
+\end{proof}
+
+Overlapping sets are needed here. The stars of $L(K_6)$ with weight $\frac12$ have total weight $3=\gamma(L(K_6))$, but an exhaustive computer search found no three disjoint sets that form an integral fair family. That search is not in Lean.
+
+\section{Obstructions to weighted fair reception}\label{sec:obs}
+
+\subsection{A target set in a graph of treewidth two}
+Let $\Gamma$ be the graph with vertex set $\{0,\dots,17\}$ formed by the ten paths
+\begin{equation}\label{eq:paths}
+\begin{gathered}
+  8\dd 0\dd 4,\quad 8\dd 1\dd 4,\quad 4\dd 13,\quad 4\dd 2\dd 3\dd 13,\\
+  8\dd 12,\quad 8\dd 6\dd 5\dd 7\dd 12,\quad 12\dd 14,\quad 12\dd 10\dd 9\dd 11\dd 14,\quad 14\dd 13,\quad 14\dd 16\dd 15\dd 17\dd 13 .
+\end{gathered}
+\end{equation}
+It is a series-parallel graph with terminals $8$ and $13$ and has $23$ edges. Let $X=V(\Gamma)\setminus\{6,7,9,16,17\}$.
+
+\begin{lemma}[\lean{WidthTwoExample.cost}, \lean{WidthTwoExample.dual}]\label{lem:gamma18}
+The graph $\Gamma$ has treewidth two. The least number of vertices dominating $X$ is $6$, but every fair weighting of subsets of $X$ has total at most $\frac{65}{11}<6$.
+\end{lemma}
+\begin{proof}
+Lean checks (\lean{WidthTwoExample.width}, \lean{WidthTwoExample.upper}) an elimination order in which each vertex has at most two later neighbors in a chordal completion, a dominating set $\{4,5,8,9,13,15\}$ of $X$, and a branching search showing that five vertices do not suffice. For the last claim consider the $17$ sets
+\[
+\begin{gathered}
+\{4,5,8,9,13\},\ \{2,5,8,14,15\},\ \{2,4,6,10,15\},\ \{4,8,9,13,15\},\ \{4,5,8,9,16\},\ \{3,5,8,9,16\},\\
+\{4,7,9,13,15\},\ \{2,5,8,12,17\},\ \{2,5,8,9,17\},\ \{2,4,6,14,17\},\ \{4,6,10,14,15\},\ \{4,6,10,11,17\},\\
+\{11\},\ \{14\},\ \{10\},\ \{3\},\ \{3\},
+\end{gathered}
+\]
+where $\{3\}$ is listed twice. Their sizes add to $65$. Every nonempty subset of $X$ is satisfied by at least $11$ of them. Summing the fairness inequalities gives $11\tau\le65$.
+\end{proof}
+
+So treewidth at most two does not imply that a graph is good. Adding vertices in the reverse elimination order must fail at some step, and \lean{WidthTwoExample.sharp_failure} records such a step, with both graphs of treewidth at most two. A smaller example shows how one new vertex of degree two can destroy goodness: \lean{DegreeTwo.counterexample} is a graph on $8$ vertices in which the graph on the first seven is good, but a target set of domination number $3$ has fair weight at most $\frac{20}7$. We make no claim about the treewidth of that graph. The whole vertex set of $\Gamma$ causes no difficulty. The six sets $\{7,8,11,12\}$, $\{0,4,13\}$, $\{1,2,3\}$, $\{5,6\}$, $\{9,10\}$, $\{15,16\}$ form an integral fair family, so $\Gamma$ satisfies Vizing's inequality (\lean{WidthTwoExample.vizing}).
+
+\subsection{A full graph of treewidth two}
+Let $\Gamma^*$ be obtained from $\Gamma$ as follows. For each of the five vertices $z\in\{6,7,9,16,17\}$ add two vertices $z',z''$ that form a triangle with $z$, and attach one new leaf to each of $z'$ and $z''$. We call the ten vertices $z',z''$ \emph{parents}. Then $\Gamma^*$ has $18+5\cdot4=38$ vertices and still has treewidth two.
+
+\begin{proposition}[\lean{FullExample.gamma_eq}, \lean{FullExample.gap}]\label{prop:full}
+$\gamma(\Gamma^*)=16$ and $\tau(\Gamma^*)<16$.
+\end{proposition}
+\begin{proof}
+The closed neighborhoods of the ten leaves are disjoint and dominate nothing in $X$, and the vertices of $X$ are dominated only from $V(\Gamma)$. By Lemma~\ref{lem:gamma18}, $\gamma(\Gamma^*)\ge10+6$. The ten parents dominate everything outside $X$, so $16$ vertices suffice.
+
+Suppose that $\mu$ is a fair weighting of total $16$. For each leaf $\ell$ Lean checks five sets of $15$ vertices, each of which dominates every vertex except $\ell$. The union of these five sets contains $X$ and all other leaves. Let $D$ be one of them. Every set $S$ is satisfied by $D$ or contains $\ell$. The sets of the first kind have weight at most $15$, by fairness at $D$. The sets containing $\ell$ have weight at most $1$, by fairness at $\{\ell\}$. As the total is $16$, both bounds are attained and no set of positive weight is of both kinds. So a set of positive weight containing $\ell$ is disjoint from all five sets $D$. It is therefore disjoint from $X$ and contains no other leaf. The ten leaves thus account for weight at least $10$ on sets disjoint from $X$.
+
+The parents satisfy every set disjoint from $X$, so by fairness this weight is exactly $10$. The other sets of positive weight have total $6$ and meet $X$. Replace each by its intersection with $X$. For $D_0\subseteq V(\Gamma)$, if $D_0$ satisfies $S\cap X$ in $\Gamma$, then $D_0$ together with the parents satisfies $S$ in $\Gamma^*$. Fairness of $\mu$ then gives weight at most $(10+|D_0|)-10=|D_0|$ for these sets. So we have a fair weighting on $X$ of total $6$, contrary to Lemma~\ref{lem:gamma18}.
+\end{proof}
+
+This is Theorem~\ref{thm:obs}(a). The Lean statement excludes every denominator: for all $k>0$ and all natural weights with denominator $k$, the total is less than $16k$. Since $\tau(\Gamma^*)$ is the value of a linear program with integer data, it is attained by rational weights, so this gives $\tau(\Gamma^*)<16$. We have not determined whether $\Gamma^*$ satisfies Vizing's inequality.
+
+\subsection{Line graphs and cubic graphs, outside Lean}
+The results of this subsection are finite computations in exact integer arithmetic, carried out in Python. Only the weak duality in Proposition~\ref{prop:cert} is formalized.
+
+Let $M_s$ be the M\"obius ladder on $\{0,\dots,s-1\}$, $s$ even, with edges $\{i,i+1\}$ and $\{i,i+\frac s2\}$ modulo $s$. It is bipartite when $\frac s2$ is odd. The Franklin graph has vertex set $\{0,\dots,11\}$, the edges $\{i,i+1\}$ modulo $12$, and an edge from each even $i$ to $i+5$. Let $F_{12}$ be the cubic graph with edges
+\begin{equation}\label{eq:F12}
+\begin{gathered}
+0\dd 2,\ 0\dd 6,\ 0\dd 9,\ 1\dd 6,\ 1\dd 8,\ 1\dd 11,\ 2\dd 5,\ 2\dd 8,\ 3\dd 5,\ 3\dd 7,\ 3\dd 8,\\
+4\dd 6,\ 4\dd 7,\ 4\dd 11,\ 5\dd 9,\ 7\dd 10,\ 9\dd 10,\ 10\dd 11 .
+\end{gathered}
+\end{equation}
+It is triangle-free, $3$-connected and nonplanar.
+
+\begin{table}[ht]
+\centering\small
+\caption{Exact bounds showing $\tau<\gamma$, checked in Python and not in Lean. For the first two rows an optimal fair weighting was verified as well, so the value of $\tau$ is exact. For the last two rows only the upper bound is certified.}
+\label{tab:duals}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}l l c l Y@{}}
+\toprule
+Graph & Root & $\gamma$ & $\tau$ & Dual certificate\\
+\midrule
+$L(M_{12})$ & cubic, not bipartite & $5$ & $=29/6\approx4.833$ & 60 sets, all $2^{18}$ targets checked\\
+$L(M_{18})$ & cubic, bipartite & $7$ & $=2193/319\approx6.875$ & 141 sets, all $2^{27}$ targets checked\\
+$L(F_{12})$ & cubic & $5$ & $\le1877/386\approx4.863$ & 59 sets, all $2^{18}-1$ nonempty targets checked\\
+Franklin & (cubic, bipartite itself) & $4$ & $\le42/11\approx3.818$ & 18 sets, all $2^{12}-1$ nonempty targets checked\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+For $L(M_{12})$ the dual certificate is short enough to print. Order the $18$ edges of $M_{12}$ lexicographically and encode a set of edges as a binary number whose lowest bit is the first edge. Distribute total weight $\frac16$, $\frac16$, $\frac26$, $\frac46$ uniformly over the orbits of
+\[
+  1,\qquad 67617,\qquad 3137,\qquad 66113
+\]
+under the dihedral group $i\mapsto\pm i+b$. These sets have $1,4,4,4$ elements, and the total size is $\frac{1+4(1+2+4)}6=\frac{29}6$. The other certificates are in the repository. Restricting to vertex stars gives even less for the ladders, namely $\frac{24}5$ and $\frac{27}4$. So no choice of targets, including targets suggested by matching theory, lets weighted fair reception prove \eqref{eq:vizing} for all line graphs, even with bipartite roots.
+
+\subsection{Outerplanar graphs: a conditional reduction}
+Proposition~\ref{prop:full} does not concern outerplanar graphs, because $\Gamma^*$ is not outerplanar. For that class we have a reduction, which is \emph{conditional}. A graph on $\{0,\dots,n-1\}$ is \emph{noncrossing} if it has no edges $ac$ and $bd$ with $a<b<c<d$. Outerplanar graphs are exactly the graphs with such an order~\cite{BernhartKainen1979}. This characterization is not formalized. We describe a piece of $H$ on an interval by a \emph{type}, a finite table that records domination costs for each state of the two ends, together with partial fair families that have at most three unfinished sets. The predicate \lean{Closed} on a finite list of types says that the list contains the types of an edge and a non-edge, that joining two types in the list, the left one from a marked part of the list, gives a type at least as good as one in the list, and that every type can be completed to a tight family.
+
+\begin{proposition}[\lean{OpenClass.Closed.vizing}]\label{prop:outer}
+If some finite list $\mathit{Cs}$ of types satisfies \textup{\lean{Closed}}, then every noncrossing graph satisfies Vizing's inequality.
+\end{proposition}
+
+We do \emph{not} have such a list. Searches of about an hour did not close, and the number of types was still growing when they stopped. For two explicit outerplanar graphs, found by computer, two unfinished sets do not suffice. Whether three do is open, and so is Vizing's inequality for outerplanar graphs. For treewidth two the corresponding plan cannot work in the form of tight fair families, by Proposition~\ref{prop:full}.
+
+\section{Coupled fair reception}\label{sec:coupled}
+
+\subsection{Targets with transfer sets}
+Let $S\subseteq V(H)$ be a \emph{target} and $K\subseteq V(H)$ a \emph{transfer set}. For a possible row $T\subseteq V(H)$ we say that
+\begin{itemize}[leftmargin=*]
+  \item $T$ is \emph{active} if $T\cap S\ne\varnothing$, or $S\subseteq\cl T$, or $T\cap K\ne\varnothing$;
+  \item $T$ \emph{pays twice} if $T\cap S\ne\varnothing$, or if $S\subseteq\cl T$ and no label $h\notin\cl T$ satisfies $h\in K$ or $S\subseteq\cl h$.
+\end{itemize}
+
+\begin{lemma}[\lean{Coupled.two_covers}]\label{lem:twocovers}
+For all $S$ and $K$, $2m$ is at most the number of active rows plus the number of rows that pay twice.
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:half}, where $A$ is the set of active rows and $C\subseteq A$ the set of rows that pay twice. If $T_g$ is not active, then it misses some $s\in S$, so by \eqref{eq:missed} a neighbor of $g$ meets $S$ and pays twice. Let $T_g$ be active without paying twice. If it misses some $s\in S$, a neighbor meets $S$ and is active. Otherwise it misses some $h$ with $h\in K$ or $S\subseteq\cl h$, and a neighbor containing $h$ is active.
+\end{proof}
+
+So a row that dominates $S$ without meeting it pays only once if one of its missed labels forces an active neighbor. The price is that rows meeting $K$ become active.
+
+\begin{proposition}[\lean{Coupled.cfair_bound}]\label{prop:cfair}
+Let $(S_i,K_i)$ be finitely many pairs with weights $w_i\ge0$, and let $k>0$. Suppose that for every $T\subseteq V(H)$
+\begin{equation}\label{eq:cfair}
+  \sum_iw_i\bigl(\ind{T\text{ is active for }(S_i,K_i)}+\ind{T\text{ pays twice for }(S_i,K_i)}\bigr)\ \le\ 2k|T| .
+\end{equation}
+Then $\gamma(G)\sum_iw_i\le k\,\gamma(G\bx H)$ for every $G$.
+\end{proposition}
+\begin{proof}
+Multiply Lemma~\ref{lem:twocovers} for $(S_i,K_i)$ by $w_i$, sum over $i$, and use \eqref{eq:cfair} for each row.
+\end{proof}
+
+With $K_i=\varnothing$ a row is active exactly when it satisfies $S_i$, and it pays twice only then. So every fair weighting satisfies \eqref{eq:cfair}, and the best constant obtained in this way is at least $\tau(H)$. Without transfers the gain can be zero: on $L(M_{12})$ the optimum with all $K_i=\varnothing$ is again $\frac{29}6$, by a dual certificate checked in Python.
+
+\subsection{Two M\"obius ladders}
+Table~\ref{tab:ladders} gives solutions of \eqref{eq:cfair} for $L(M_{12})$ and $L(M_{18})$. Each line stands for all distinct images under $i\mapsto\pm i+b$ modulo $s$. The totals are $40=8\cdot5$ and $126=18\cdot7$.
+
+\begin{table}[ht]
+\centering\small
+\caption{Coupled certificates. An edge $\{i,j\}$ of the root is written $i\dd j$. For sets $T$ with at least $\gamma$ elements \eqref{eq:cfair} is automatic, since the left side is at most $2\sum_iw_i=2k\gamma$.}
+\label{tab:ladders}
+\begin{tabular}{@{}l c l l c c l@{}}
+\toprule
+Root & $k$ & $S$ & $K$ & Weight & Images & Smaller sets to check\\
+\midrule
+$M_{12}$ & $8$ & $\{0\dd 1\}$ & $\varnothing$ & $1$ & $12$ & $4{,}047$ nonempty (Lean)\\
+ & & $\{0\dd 1\}$ & $\{4\dd 5,\ 8\dd 9\}$ & $2$ & $12$ & \\
+ & & $\{0\dd 6,\ 2\dd 8,\ 4\dd 10\}$ & $\varnothing$ & $2$ & $2$ & \\
+\addlinespace
+$M_{18}$ & $18$ & $\{0\dd 1\}$ & $\varnothing$ & $1$ & $18$ & $397{,}593$ nonempty (Python)\\
+ & & $\{0\dd 1\}$ & $\{4\dd 5,\ 14\dd 15\}$ & $4$ & $18$ & \\
+ & & $\{0\dd 9\}$ & $\{2\dd 11,\ 7\dd 16\}$ & $4$ & $9$ & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:coupled}\textup{(b)} and \textup{(c)}]
+By Proposition~\ref{prop:cfair} and Table~\ref{tab:ladders}, $8d\ge40m$ and $18d\ge126m$, that is, $d\ge5m$ and $d\ge7m$. Taking $G=K_1$ shows that the domination numbers are at least $5$ and $7$. Dominating sets of these sizes exist: $\{0\dd1,\ 1\dd2,\ 1\dd7,\ 4\dd5,\ 9\dd10\}$ for $L(M_{12})$, checked in Lean, and one of size $7$ for $L(M_{18})$, checked in Python. For $M_{12}$ Lean verifies \eqref{eq:cfair} in the kernel (\lean{Coupled.ladder_fair}). There $L(M_{12})$ is the graph on the $18$ listed edges of $M_{12}$, adjacent when they share an end. No isomorphism with Mathlib's \lean{lineGraph} is formalized.
+\end{proof}
+
+\subsection{The Franklin graph}
+For the Franklin graph we use a variant with one target for each label. For $T\subseteq V(H)$ let
+\[
+  J(T)=(\cl T\setminus T)\setminus\cl{V(H)\setminus\cl T},
+\]
+the labels that $T$ dominates from outside and that are not adjacent to any label missed by $T$. Fix a map $f:V(H)\to V(H)$. Let $A(T)=\cl T\cup f(T)$ if $|T|=1$, and $A(T)=\cl T$ otherwise. Put $a(T)=|A(T)|+|T|+|J(T)|$.
+
+\begin{proposition}[\lean{Round13.coupled}]\label{prop:coupled13}
+Let $k$ be a positive integer. Suppose that every $T\subseteq V(H)$ satisfies $a(T)\le k|T|$, or else $a(T)\le k|T|+1$ and there is a label $h\notin\cl T$ with
+\begin{equation}\label{eq:exc}
+  f(h)\in J(T)\qquad\text{and}\qquad V(H)\setminus\cl{J(T)}\subseteq\{h\}.
+\end{equation}
+Then $2\,\gamma(G)\,|V(H)|\le k\,\gamma(G\bx H)$ for every $G$.
+\end{proposition}
+\begin{proof}
+Write $A_g=A(T_g)$, and let $I_g$ be the set of labels in $\cl{T_g}\setminus T_g$ that lie in no $A_u$ with $u$ adjacent to $g$. A label missed by $T_g$ lies in some adjacent row $T_u$, and then $A_u$ contains its closed neighborhood. So $I_g\subseteq J(T_g)$. For a label $s$ apply Lemma~\ref{lem:half} to $A=\{g:s\in A_g\}$ and $C=\{g:s\in T_g\cup I_g\}$. A row outside $A$ misses $s$ and has a neighbor containing $s$. A row in $A\setminus C$ has a neighbor in $A$, by \eqref{eq:missed} or by the definition of $I_g$. Summing over $s$,
+\[
+  2m|V(H)|\le\sum_g\bigl(|A_g|+|T_g|+|I_g|\bigr).
+\]
+It remains to show that the summand is at most $k|T_g|$. This is clear if $a(T_g)\le k|T_g|$. In the other case let $u$ be a neighbor of $g$ with $h\in T_u$. If $T_u=\{h\}$, then $f(h)\in A_u\cap J(T_g)$. Otherwise $T_u$ contains some $i\ne h$, and by \eqref{eq:exc} $i$ is in $\cl{J(T_g)}$, so $A_u$ meets $J(T_g)$. In both cases $|I_g|\le|J(T_g)|-1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:coupled}\textup{(a)}]
+Let $k=6$, and let $f(i)=i+4$ for even $i$ and $f(i)=i-4$ for odd $i$, modulo $12$. If $|T|\ge4$, then $a(T)\le12+|T|+(12-|T|)=24\le6|T|$. Lean checks the remaining $299$ sets. Exactly $24$ of them need \eqref{eq:exc}. These are the sets of three vertices that miss exactly one vertex. For example $T=\{1,3,6\}$ misses only $9$, $J(T)=\{0,2,5,7,11\}$ and $f(9)=5$. So $24m\le6d$, that is, $d\ge4m$. Taking $G=K_1$ gives $\gamma\ge4$, and $\{0,2,5,9\}$ dominates, so $\gamma=4$.
+\end{proof}
+
+\subsection{Evidence and limits}\label{sec:evidence}
+We searched for graphs on which Proposition~\ref{prop:cfair} cannot reach $\gamma(H)$ when the targets are single labels and $|K_i|\le2$. All values in this subsection are floating-point linear programming optima, and instances may repeat up to isomorphism.
+
+\begin{itemize}[leftmargin=*]
+  \item \emph{Line graphs, adversarial search.} Hill climbing used $21{,}745$ evaluations on general roots with at most $17$ edges and $1{,}762$ on cubic roots with $10$ or $12$ vertices, $23{,}507$ in all. There was no failure. With $|K_i|\le1$ the same search finds ratios down to $\frac{20}{21}$, so transfer sets with two labels are needed.
+  \item \emph{Line graphs, random roots.} In $3{,}724$ line graphs of random graphs on $8$ to $12$ vertices and $1{,}427$ line graphs of cubic graphs there was no failure with transfers. Without transfers $527$ and $268$ of them fell short of $\gamma$.
+  \item \emph{Named roots.} No failure for the Petersen, Blanu\v{s}a, flower $J_5$, Heawood, Pappus, Frucht, M\"obius--Kantor, Desargues, dodecahedral, icosahedral, truncated tetrahedral and $GP(7,2)$, $GP(9,2)$ graphs, the ladders $M_{12},M_{14},\dots,M_{20},M_{24}$, prisms on $12$ to $20$ vertices, $Q_4$, the $4\times4$ grid, $K_{5,5}$, $C_{13}$, $C_{16}$ and the graph $F_{12}$ of \eqref{eq:F12}. The flower snark $J_7$ was too large for this method.
+  \item \emph{Other graphs.} The restricted family is not enough in general. It fell short on $14$ of $6{,}256$ random graphs with $10$ to $13$ vertices. For cubic graphs it reached $\gamma$ on all $2{,}082$ random instances with $10$ to $16$ vertices, but there is a cubic graph on $14$ vertices with $\gamma=5$ where it gives $4.98$, and allowing $|K_i|\le3$ does not help.
+\end{itemize}
+
+\section{Open problems}\label{sec:open}
+
+\begin{problem}\label{prob:line}
+Let $H$ be a line graph. Are there always weights satisfying \eqref{eq:cfair} with $\sum_iw_i=k\gamma(H)$, where the targets are single labels and $|K_i|\le2$? A positive answer would prove Vizing's inequality for all line graphs. We know of no counterexample, and we have no rule that produces the pairs $(S_i,K_i)$ from the root graph.
+\end{problem}
+
+\begin{problem}
+Find the best constant for claw-free graphs. Remark~\ref{rem:far} suggests that the bounds of Lemma~\ref{lem:psi} should give much more than $\frac34+\frac1{25000}$, perhaps $\frac56$.
+\end{problem}
+
+\begin{problem}
+Is there a finite list of types satisfying \lean{Closed}? By Proposition~\ref{prop:outer} this would settle outerplanar graphs.
+\end{problem}
+
+\begin{problem}
+Does the graph $\Gamma^*$ of Proposition~\ref{prop:full} satisfy Vizing's inequality? Does every graph of treewidth two?
+\end{problem}
+
+\section{Verification and formal statements}\label{sec:lean}
+
+The proofs are checked by Lean v4.37.0 with Mathlib v4.37.0 (commit \lean{b19a33db}). The results are stated for Mathlib's \lean{SimpleGraph.boxProd} and, for line graphs, \lean{SimpleGraph.lineGraph}. We print the output of \texttt{\#check} for the main theorems so that every hypothesis is visible. The text is Lean's output, including its instance arguments. We changed only the line breaks and replaced symbols by ASCII:
+\begin{center}\small
+\begin{tabular}{@{}ll@{\qquad}ll@{\qquad}ll@{}}
+$\forall,\exists$ & \texttt{forall}, \texttt{exists} & $\le,\ne$ & \texttt{<=}, \texttt{!=} & $\square$ & \texttt{boxProd}\\
+$\to,\leftrightarrow$ & \texttt{->}, \texttt{<->} & $\wedge,\vee,\neg$ & \texttt{/\char92}, \texttt{\char92/}, \texttt{not} & $\mathbb N,\ \sum$ & \texttt{Nat}, \texttt{sum}\\
+$\in,\notin,\subseteq$ & \texttt{in}, \texttt{notin}, \texttt{subset} & $\cup,\cap,\times$ & \texttt{union}, \texttt{inter}, \texttt{x} & $\uparrow\!A,\ \top$ & \texttt{coe A}, \texttt{Top}\\
+$\iota,\ \kappa$ & \texttt{iota}, \texttt{kappa} & $\simeq_g$ & \texttt{iso} & & \\
+\end{tabular}
+\end{center}
+
+\subsection{Definitions}
+These are the definitions that a reader has to trust, copied from the sources with \lean{DecidableRel} arguments and comments removed. The types \texttt{V} and \texttt{W} are finite with decidable equality. Not printed are the adjacency tables of the explicit graphs, the predicate \lean{Closed}, and \lean{Vizing.boxProd}, which is proved equal to Mathlib's product in \lean{boxProd_eq_mathlib}.
+
+\smallskip
+{\scriptsize
+\begin{verbatim}
+def closedNbhd (G : SimpleGraph V) (v : V) : Finset V :=
+  Finset.univ.filter (fun u => u = v \/ G.Adj v u)
+def closedNbhdSet (G : SimpleGraph V) (S : Finset V) : Finset V :=
+  S.biUnion (closedNbhd G)
+def Covers (G : SimpleGraph V) (S U : Finset V) : Prop :=
+  U subset closedNbhdSet G S
+def IsDomSet (G : SimpleGraph V) (S : Finset V) : Prop :=
+  Covers G S Finset.univ
+noncomputable def gammaSet (G : SimpleGraph V) (U : Finset V) : Nat :=
+  sInf {k : Nat | exists S : Finset V, Covers G S U /\ S.card = k}
+noncomputable def gamma (G : SimpleGraph V) : Nat :=
+  gammaSet G Finset.univ
+def IsIndep (H : SimpleGraph W) (I : Finset W) : Prop :=
+  forall u in I, forall v in I, not H.Adj u v
+def ClawFree (H : SimpleGraph W) : Prop :=
+  forall c x y z, H.Adj c x -> H.Adj c y -> H.Adj c z -> x != y -> x != z -> y != z ->
+    H.Adj x y \/ H.Adj x z \/ H.Adj y z
+\end{verbatim}
+}
+\smallskip
+
+\noindent The next group belongs to Sections~\ref{sec:fair} and~\ref{sec:obs}. The predicate \lean{IsCactus} is defined here, from Mathlib's \lean{Maximal}, \lean{induce}, \lean{Preconnected} and \lean{cycleGraph}.
+
+\smallskip
+{\scriptsize
+\begin{verbatim}
+def Sat (H : SimpleGraph W) (D S : Finset W) : Prop :=
+  (D inter S).Nonempty \/ S subset closedNbhdSet H D
+def Fair (H : SimpleGraph W) (k : Nat) (S : iota -> Finset W) (w : iota -> Nat) : Prop :=
+  forall D : Finset W, sum i, (if Sat H D (S i) then w i else 0) <= k * D.card
+def Cov (H : SimpleGraph W) (A : Finset W) (n : Nat) (X : Finset W) : Prop :=
+  exists D subset A, D.card <= n /\ X subset closedNbhdSet H D
+def FairIn (H : SimpleGraph W) (A X : Finset W) (F : Finset (Finset W)) :
+    Prop :=
+  (forall S in F, S.Nonempty /\ S subset X) /\ forall D subset A, (F.filter (Sat H D)).card <=
+      D.card
+def Good (H : SimpleGraph W) (A : Finset W) : Prop :=
+  forall X subset A, exists F, FairIn H A X F /\ Cov H A F.card X
+structure Cut (H : SimpleGraph W) (A B : Finset W) (v : W) : Prop where
+  memA : v in A
+  memB : v in B
+  inter : forall x in A, x in B -> x = v
+  sep : forall x in A, forall y in B, x != v -> y != v -> x notin closedNbhd H y
+inductive Assembled (H : SimpleGraph W) : Finset W -> Prop
+  | piece {A} : Cov H A 2 A -> Assembled H A
+  | disj {A B} : Assembled H A -> Assembled H B ->
+      (forall x in A, forall y in B, x notin closedNbhd H y) -> Assembled H (A union B)
+  | glue {A B v} : Assembled H A -> Assembled H B -> Cut H A B v -> Assembled H (A union B)
+def TwoConnectedOn (H : SimpleGraph W) (A : Finset W) : Prop :=
+  3 <= A.card /\ forall v in A, (H.induce (coe (A.erase v) : Set W)).Preconnected
+def IsCactus (H : SimpleGraph W) : Prop :=
+  forall B, Maximal (TwoConnectedOn H) B ->
+    exists n, 3 <= n /\ Nonempty (SimpleGraph.cycleGraph n iso H.induce (coe B : Set W))
+def ParallelPaths (H : SimpleGraph W) (B : Finset W) (u v : W) (r : W -> Nat) : Prop :=
+  u in B /\ v in B /\ forall x in B, x != u -> x != v ->
+    exists l in B, exists h in B, r l < r x /\ r x < r h /\
+      forall y in B, H.Adj x y <-> y = l \/ y = h
+structure Thread (K H : SimpleGraph W)
+    (A B : Finset W) (d e f g a : W) : Prop where
+  left : d in A
+  right : a in A
+  edge : K.Adj d a
+  extra : B = A union {e, f, g}
+  fresh : e notin A /\ f notin A /\ g notin A
+  distinct : e != f /\ e != g /\ f != g
+  old : forall x in A, forall y in A, K.Adj x y <-> H.Adj x y \/ x = d /\ y = a \/ x = a /\ y
+      = d
+  atE : forall x in B, H.Adj e x <-> x = d \/ x = f
+  atF : forall x in B, H.Adj f x <-> x = e \/ x = g
+  atG : forall x in B, H.Adj g x <-> x = f \/ x = a
+def Weighted {iota : Type*} [Fintype iota] (H : SimpleGraph W)
+    (A : Finset W) (k : Nat) (S : iota -> Finset W) (w : iota -> Nat) : Prop :=
+  (forall i, S i subset A) /\ forall D subset A, sum i, (if Sat H D (S i) then w i else 0) <=
+      k * D.card
+def Tight (H : SimpleGraph W) (A : Finset W) (n : Nat) : Prop :=
+  Cov H A n A /\ exists (iota : Type u) (_ : Fintype iota) (k : Nat) (S : iota -> Finset W)
+      (w : iota -> Nat),
+    0 < k /\ Weighted H A k S w /\ sum i, w i = k * n
+inductive TripleBuilt (n : Nat) : Nat -> (H : SimpleGraph W) -> Finset W -> Prop
+  | base {K : SimpleGraph W} {A} :
+      Tight K A n -> TripleBuilt n 0 K A
+  | step {K H : SimpleGraph W} {A B d e f g a r} :
+      TripleBuilt n r K A -> Thread K H A B d e f g a -> TripleBuilt n (r+1) H B
+def WidthTwoOrder {n : Nat} (H : SimpleGraph (Fin n)) (L : Fin n -> Finset (Fin n)) : Prop :=
+  (forall i, (L i).card <= 2) /\
+  (forall i j, i < j -> H.Adj i j -> j in L i) /\
+  (forall i, forall j in L i, i < j /\ forall k in L i, j < k -> k in L j)
+\end{verbatim}
+}
+\smallskip
+
+\noindent The last group belongs to Section~\ref{sec:coupled}. In \lean{active}, \lean{inner} and \lean{Check} the reader will recognize $A(T)$, $J(T)$ and the hypothesis of Proposition~\ref{prop:coupled13}.
+
+\smallskip
+{\scriptsize
+\begin{verbatim}
+def Act (H : SimpleGraph W) (S K T : Finset W) : Prop :=
+  (T inter S).Nonempty \/ S subset closedNbhdSet H T \/ (T inter K).Nonempty
+def Twice (H : SimpleGraph W) (S K T : Finset W) : Prop :=
+  (T inter S).Nonempty \/ (S subset closedNbhdSet H T /\
+    forall h in univ \ closedNbhdSet H T, h notin K /\ not S subset closedNbhd H h)
+def CFair (H : SimpleGraph W) (k : Nat) (S K : iota -> Finset W) (w : iota -> Nat) : Prop :=
+  forall T : Finset W, sum i, ((if Act H (S i) (K i) T then w i else 0) +
+    (if Twice H (S i) (K i) T then w i else 0)) <= 2 * k * T.card
+def active (H : SimpleGraph W) (f : W -> W) (T : Finset W) :=
+  if T.card = 1 then closedNbhdSet H T union T.image f else closedNbhdSet H T
+def inner (H : SimpleGraph W) (T : Finset W) :=
+  (closedNbhdSet H T \ T) \ closedNbhdSet H (univ \ closedNbhdSet H T)
+def Check (H : SimpleGraph W) (f : W -> W) (k : Nat) (T : Finset W) : Prop :=
+  let J := inner H T
+  let a := (active H f T).card + T.card + J.card
+  a <= k*T.card \/ (a <= k*T.card+1 /\ exists h in univ \ closedNbhdSet H T,
+    f h in J /\ univ \ closedNbhdSet H J subset {h})
+\end{verbatim}
+}
+\smallskip
+
+\subsection{Claw-free graphs and line graphs}
+The two uniform theorems assume only \lean{ClawFree}, or only finiteness for line graphs. The strict inequality also needs $\gamma(G),\gamma(H)>0$. The hypothesis $|I|\le2\gamma(H)$ of \lean{claw_indep} always holds, by \eqref{eq:load}.
+
+\smallskip
+{\scriptsize
+\begin{verbatim}
+@Vizing.Boost.vizing_clawFree_uniform :
+  forall {V : Type u_1} {W : Type u_2} [inst : Fintype V] [inst_1 : DecidableEq V]
+    [inst_2 : Fintype W] [inst_3 : DecidableEq W] (G : SimpleGraph V) (H : SimpleGraph W)
+    [inst_4 : DecidableRel G.Adj] [inst_5 : DecidableRel H.Adj]
+    [inst_6 : DecidableRel (G boxProd H).Adj],
+    Vizing.Coupled.ClawFree H ->
+    18751 * Vizing.gamma G * Vizing.gamma H <= 25000 * Vizing.gamma (G boxProd H)
+@Vizing.Boost.vizing_lineGraph_uniform :
+  forall {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V] {X : Type u_2}
+    [inst_2 : Fintype X] [inst_3 : DecidableEq X] (G : SimpleGraph V)
+    [inst_4 : DecidableRel G.Adj] (F : SimpleGraph X) [inst_5 : DecidableRel F.Adj]
+    [inst_6 : DecidableRel F.lineGraph.Adj]
+    [inst_7 : DecidableRel (G boxProd F.lineGraph).Adj],
+    18751 * Vizing.gamma G * Vizing.gamma F.lineGraph <=
+      25000 * Vizing.gamma (G boxProd F.lineGraph)
+@Vizing.Coupled.vizing_clawFree_strict :
+  forall {V : Type u_1} {W : Type u_2} [inst : Fintype V] [inst_1 : DecidableEq V]
+    [inst_2 : Fintype W] [inst_3 : DecidableEq W] (G : SimpleGraph V) (H : SimpleGraph W)
+    [inst_4 : DecidableRel G.Adj] [inst_5 : DecidableRel H.Adj]
+    [inst_6 : DecidableRel (G boxProd H).Adj],
+    Vizing.Coupled.ClawFree H ->
+    0 < Vizing.gamma G ->
+    0 < Vizing.gamma H ->
+    3 * Vizing.gamma G * Vizing.gamma H < 4 * Vizing.gamma (G boxProd H)
+@Vizing.Coupled.claw_indep :
+  forall {V : Type u_1} {W : Type u_2} [inst : Fintype V] [inst_1 : DecidableEq V]
+    [inst_2 : Fintype W] [inst_3 : DecidableEq W] (G : SimpleGraph V) (H : SimpleGraph W)
+    [inst_4 : DecidableRel G.Adj] [inst_5 : DecidableRel H.Adj]
+    [inst_6 : DecidableRel (G boxProd H).Adj],
+    Vizing.Coupled.ClawFree H ->
+    forall {I : Finset W},
+    Vizing.IsIndep H I ->
+    I.card <= 2 * Vizing.gamma H ->
+    Vizing.gamma G * I.card * (4 * Vizing.gamma H) <=
+      4 * Vizing.gamma H * Vizing.gamma (G boxProd H) + Vizing.gamma G * I.card * I.card
+@Vizing.Coupled.claw_exact :
+  forall {V : Type u_1} {W : Type u_2} [inst : Fintype V] [inst_1 : DecidableEq V]
+    [inst_2 : Fintype W] [inst_3 : DecidableEq W] (G : SimpleGraph V) (H : SimpleGraph W)
+    [inst_4 : DecidableRel G.Adj] [inst_5 : DecidableRel H.Adj]
+    [inst_6 : DecidableRel (G boxProd H).Adj],
+    Vizing.Coupled.ClawFree H ->
+    forall {I : Finset W},
+    Vizing.IsIndep H I ->
+    2 * Vizing.gamma H <= I.card ->
+    Vizing.gamma G * Vizing.gamma H <= Vizing.gamma (G boxProd H)
+\end{verbatim}
+}
+\smallskip
+
+\subsection{Cubic graphs}
+Reed's bound is the hypothesis \texttt{8 * Vizing.gamma H <= 3 * Fintype.card W} of \lean{vizing_subcubic_of_reed}. The theorem \lean{vizing_cubic} has no such hypothesis. In \lean{cubic_dom} the graph is cubic because every closed neighborhood has four elements.
+
+\smallskip
+{\scriptsize
+\begin{verbatim}
+@Vizing.Coupled.cubic_dom :
+  forall {W : Type u_1} [inst : Fintype W] [inst_1 : DecidableEq W] (H : SimpleGraph W)
+    [inst_2 : DecidableRel H.Adj],
+    (forall (v : W), (Vizing.closedNbhd H v).card = 4) ->
+    26 * Vizing.gamma H <= 11 * Fintype.card W
+@Vizing.Coupled.vizing_cubic :
+  forall {V : Type u_1} {W : Type u_2} [inst : Fintype V] [inst_1 : DecidableEq V]
+    [inst_2 : Fintype W] [inst_3 : DecidableEq W] (G : SimpleGraph V) (H : SimpleGraph W)
+    [inst_4 : DecidableRel G.Adj] [inst_5 : DecidableRel H.Adj]
+    [inst_6 : DecidableRel (G boxProd H).Adj],
+    H.IsRegularOfDegree 3 ->
+    806 * Vizing.gamma G * Vizing.gamma H <= 1067 * Vizing.gamma (G boxProd H)
+@Vizing.Coupled.vizing_subcubic_of_reed :
+  forall {V : Type u_1} {W : Type u_2} [inst : Fintype V] [inst_1 : DecidableEq V]
+    [inst_2 : Fintype W] [inst_3 : DecidableEq W] (G : SimpleGraph V) (H : SimpleGraph W)
+    [inst_4 : DecidableRel G.Adj] [inst_5 : DecidableRel H.Adj]
+    [inst_6 : DecidableRel (G boxProd H).Adj],
+    (forall (v : W), H.degree v <= 3) ->
+    8 * Vizing.gamma H <= 3 * Fintype.card W ->
+    32 * Vizing.gamma G * Vizing.gamma H <= 39 * Vizing.gamma (G boxProd H)
+@Vizing.Coupled.degree_bound :
+  forall {V : Type u_1} {W : Type u_2} [inst : Fintype V] [inst_1 : DecidableEq V]
+    [inst_2 : Fintype W] [inst_3 : DecidableEq W] (G : SimpleGraph V) (H : SimpleGraph W)
+    [inst_4 : DecidableRel G.Adj] [inst_5 : DecidableRel H.Adj]
+    [inst_6 : DecidableRel (G boxProd H).Adj] {r : Nat},
+    (forall (v : W), (Vizing.closedNbhd H v).card <= r + 1) ->
+    Vizing.gamma G * Fintype.card W * (2 * (r + 1) * Vizing.gamma H) + Fintype.card W *
+      Vizing.gamma (G boxProd H) <=
+      (r + 1) * (r + 2) * Vizing.gamma H * Vizing.gamma (G boxProd H) + Vizing.gamma G *
+      Fintype.card W * Fintype.card W
+\end{verbatim}
+}
+\smallskip
+
+\subsection{Weighted fair reception}
+In \lean{vizing_lineComplete} the symbol \texttt{Top} is the complete graph on \texttt{Fin n}. Lean's printer omits its type. The subtraction in \lean{vizing_lineDense} is truncated at $0$, which matters only if $F$ has no edges.
+
+\smallskip
+{\scriptsize
+\begin{verbatim}
+@Vizing.FairCert.vizing_of_fair :
+  forall {V : Type u_1} {W : Type u_2} {iota : Type u_3} [inst : Fintype V]
+    [inst_1 : DecidableEq V] [inst_2 : Fintype W] [inst_3 : DecidableEq W]
+    [inst_4 : Fintype iota] (G : SimpleGraph V) (H : SimpleGraph W)
+    [inst_5 : DecidableRel G.Adj] [inst_6 : DecidableRel H.Adj]
+    [inst_7 : DecidableRel (G boxProd H).Adj] {k : Nat},
+    0 < k ->
+    forall {S : iota -> Finset W} {w : iota -> Nat},
+    Vizing.FairCert.Fair H k S w ->
+    k * Vizing.gamma H <= sum i, w i ->
+    Vizing.gamma G * Vizing.gamma H <= Vizing.gamma (G boxProd H)
+@Vizing.FairCert.vizing_blocks :
+  forall {V : Type u_1} {W : Type u_2} [inst : Fintype V] [inst_1 : DecidableEq V]
+    [inst_2 : Fintype W] [inst_3 : DecidableEq W] (G : SimpleGraph V) (H : SimpleGraph W)
+    [inst_4 : DecidableRel G.Adj] [inst_5 : DecidableRel H.Adj]
+    [inst_6 : DecidableRel (G boxProd H).Adj],
+    Vizing.FairCert.Assembled H Finset.univ ->
+    Vizing.gamma G * Vizing.gamma H <= Vizing.gamma (G boxProd H)
+@Vizing.FairCert.vizing_of_isCactus :
+  forall {V : Type u_1} {W : Type u_2} [inst : Fintype V] [inst_1 : DecidableEq V]
+    [inst_2 : DecidableEq W] {H : SimpleGraph W} [inst_3 : Fintype W]
+    [inst_4 : DecidableRel H.Adj] (G : SimpleGraph V) [inst_5 : DecidableRel G.Adj]
+    [inst_6 : DecidableRel (G boxProd H).Adj],
+    Vizing.FairCert.IsCactus H ->
+    Vizing.gamma G * Vizing.gamma H <= Vizing.gamma (G boxProd H)
+@Vizing.FairCert.vizing_parallelPaths :
+  forall {V : Type u_1} {W : Type u_2} [inst : Fintype V] [inst_1 : DecidableEq V]
+    [inst_2 : Fintype W] [inst_3 : DecidableEq W] {H : SimpleGraph W}
+    [inst_4 : DecidableRel H.Adj] {u v : W} {r : W -> Nat} (G : SimpleGraph V)
+    [inst_5 : DecidableRel G.Adj] [inst_6 : DecidableRel (G boxProd H).Adj],
+    Vizing.FairCert.ParallelPaths H Finset.univ u v r ->
+    Vizing.gamma G * Vizing.gamma H <= Vizing.gamma (G boxProd H)
+@Vizing.FairCert.vizing_triple_subdivisions :
+  forall {V : Type u_2} {W : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V]
+    [inst_2 : Fintype W] [inst_3 : DecidableEq W] {n r : Nat} (G : SimpleGraph V)
+    (H : SimpleGraph W) [inst_4 : DecidableRel G.Adj] [inst_5 : DecidableRel H.Adj]
+    [inst_6 : DecidableRel (G boxProd H).Adj],
+    Vizing.FairCert.TripleBuilt n r H Finset.univ ->
+    Vizing.gamma G * Vizing.gamma H <= Vizing.gamma (G boxProd H)
+@Vizing.FairCert.vizing_lineComplete :
+  forall {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V] (G : SimpleGraph V)
+    [inst_2 : DecidableRel G.Adj] {n : Nat},
+    2 <= n ->
+    forall [inst_3 : DecidableRel Top.lineGraph.Adj]
+      [inst_4 : DecidableRel (G boxProd Top.lineGraph).Adj],
+    Vizing.gamma G * Vizing.gamma Top.lineGraph <= Vizing.gamma (G boxProd Top.lineGraph)
+@Vizing.FairCert.vizing_lineMultipartite :
+  forall {V : Type u_1} {X : Type u_2} [inst : Fintype V] [inst_1 : DecidableEq V]
+    [inst_2 : Fintype X] [inst_3 : DecidableEq X] (G : SimpleGraph V)
+    [inst_4 : DecidableRel G.Adj] {F : SimpleGraph X} [inst_5 : DecidableRel F.Adj]
+    [inst_6 : DecidableRel F.lineGraph.Adj]
+    [inst_7 : DecidableRel (G boxProd F.lineGraph).Adj],
+    F.IsCompleteMultipartite ->
+    Vizing.gamma G * Vizing.gamma F.lineGraph <= Vizing.gamma (G boxProd F.lineGraph)
+@Vizing.FairCert.vizing_lineDense :
+  forall {V : Type u_1} {X : Type u_2} [inst : Fintype V] [inst_1 : DecidableEq V]
+    [inst_2 : Fintype X] [inst_3 : DecidableEq X] (G : SimpleGraph V)
+    [inst_4 : DecidableRel G.Adj] {F : SimpleGraph X} [inst_5 : DecidableRel F.Adj]
+    [inst_6 : DecidableRel F.lineGraph.Adj]
+    [inst_7 : DecidableRel (G boxProd F.lineGraph).Adj],
+    (forall (x : X), 2 * (Vizing.gamma F.lineGraph - 1) < F.degree x) ->
+    Vizing.gamma G * Vizing.gamma F.lineGraph <= Vizing.gamma (G boxProd F.lineGraph)
+@Vizing.FairCert.vizing_lineBipartite :
+  forall {V : Type u_1} {X : Type u_2} [inst : Fintype V] [inst_1 : DecidableEq V]
+    [inst_2 : Fintype X] [inst_3 : DecidableEq X] (G : SimpleGraph V)
+    [inst_4 : DecidableRel G.Adj] {F : SimpleGraph X} [inst_5 : DecidableRel F.Adj]
+    [inst_6 : DecidableRel F.lineGraph.Adj]
+    [inst_7 : DecidableRel (G boxProd F.lineGraph).Adj] {s t : Set X},
+    F.IsBipartiteWith s t ->
+    forall (A : Finset X),
+    coe A subset s ->
+    Vizing.gamma F.lineGraph <= A.card ->
+    (forall x in A, Vizing.gamma F.lineGraph <= F.degree x) ->
+    Vizing.gamma G * Vizing.gamma F.lineGraph <= Vizing.gamma (G boxProd F.lineGraph)
+\end{verbatim}
+}
+\smallskip
+
+\subsection{Obstructions and the outerplanar reduction}
+The last statement is conditional on \lean{Closed}. No list satisfying it is known to us.
+
+\smallskip
+{\scriptsize
+\begin{verbatim}
+@Vizing.FairCert.fair_dual_bound :
+  forall {X : Type u_1} [inst : Fintype X] [inst_1 : DecidableEq X] {iota : Type u_2}
+    {kappa : Type u_3} [inst_2 : Fintype iota] [inst_3 : Fintype kappa] {H : SimpleGraph X}
+    [inst_4 : DecidableRel H.Adj] {k l : Nat} {S : iota -> Finset X} {w : iota -> Nat},
+    Vizing.FairCert.Fair H k S w ->
+    forall (D : kappa -> Finset X) (y : kappa -> Nat),
+    (forall (T : Finset X), l <= sum j, if Vizing.FairCert.Sat H (D j) T then y j else 0) ->
+    l * sum i, w i <= k * sum j, y j * (D j).card
+Vizing.FairCert.FullExample.width :
+    Vizing.FairCert.WidthTwoOrder Vizing.FairCert.FullExample.H
+      Vizing.FairCert.FullExample.bags
+Vizing.FairCert.FullExample.gamma_eq :
+    Vizing.gamma Vizing.FairCert.FullExample.H = 16
+@Vizing.FairCert.FullExample.gap :
+  forall {iota : Type u_1} [inst : Fintype iota] {S : iota -> Finset (Fin 38)}
+    {w : iota -> Nat} {k : Nat},
+    0 < k ->
+    Vizing.FairCert.Fair Vizing.FairCert.FullExample.H k S w ->
+    sum i, w i < k * Vizing.gamma Vizing.FairCert.FullExample.H
+@Vizing.FairCert.WidthTwoExample.cost :
+  forall {n : Nat},
+    Vizing.FairCert.Cov Vizing.FairCert.WidthTwoExample.graph Finset.univ n
+      Vizing.FairCert.WidthTwoExample.target ->
+    6 <= n
+@Vizing.FairCert.WidthTwoExample.dual :
+  forall {iota : Type u_1} [inst : Fintype iota] {S : iota -> Finset (Fin 18)}
+    {w : iota -> Nat} {k : Nat},
+    (forall (i : iota), S i subset Vizing.FairCert.WidthTwoExample.target) ->
+    Vizing.FairCert.Fair Vizing.FairCert.WidthTwoExample.graph k S w ->
+    11 * sum i, w i <= k * 65
+Vizing.FairCert.DegreeTwo.counterexample :
+    Vizing.FairCert.Good Vizing.FairCert.DegreeTwo.graph Vizing.FairCert.DegreeTwo.base /\ 7
+      notin Vizing.FairCert.DegreeTwo.base /\ (forall (i : Fin 8),
+      Vizing.FairCert.DegreeTwo.graph.Adj 7 i <-> i = 0 \/ i = 1) /\ Vizing.FairCert.Cov
+      Vizing.FairCert.DegreeTwo.graph (insert 7 Vizing.FairCert.DegreeTwo.base) 3
+      Vizing.FairCert.DegreeTwo.target /\ not Vizing.FairCert.Good
+      Vizing.FairCert.DegreeTwo.graph (insert 7 Vizing.FairCert.DegreeTwo.base)
+@Vizing.OpenClass.Closed.vizing :
+  forall {n : Nat} {H : SimpleGraph (Fin n)} [inst : DecidableRel H.Adj]
+    {Cs : List Vizing.OpenClass.Cls},
+    Vizing.OpenClass.Closed Cs ->
+    Vizing.OpenClass.Noncrossing H ->
+    forall {V : Type u_1} [inst_1 : Fintype V] [inst_2 : DecidableEq V] (G : SimpleGraph V)
+      [inst_3 : DecidableRel G.Adj] [inst_4 : DecidableRel (G boxProd H).Adj],
+    Vizing.gamma G * Vizing.gamma H <= Vizing.gamma (G boxProd H)
+\end{verbatim}
+}
+\smallskip
+
+\subsection{Coupled reception}
+The first statement bounds the size of an arbitrary dominating set $D$ of the product.
+
+\smallskip
+{\scriptsize
+\begin{verbatim}
+@Vizing.Round13.coupled :
+  forall {V : Type u_1} {W : Type u_2} [inst : Fintype V] [inst_1 : DecidableEq V]
+    [inst_2 : Fintype W] [inst_3 : DecidableEq W] {G : SimpleGraph V} {H : SimpleGraph W}
+    [inst_4 : DecidableRel G.Adj] [inst_5 : DecidableRel H.Adj] {D : Finset (V x W)},
+    Vizing.IsDomSet (Vizing.boxProd G H) D ->
+    forall (f : W -> W) (k : Nat),
+    (forall (T : Finset W), Vizing.Round13.Check H f k T) ->
+    2 * Vizing.gamma G * Fintype.card W <= k * D.card
+@Vizing.Round13.vizing_franklin :
+  forall {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V] (G : SimpleGraph V)
+    [inst_2 : DecidableRel G.Adj]
+    [inst_3 : DecidableRel (G boxProd Vizing.Round13.franklin).Adj],
+    Vizing.gamma G * Vizing.gamma Vizing.Round13.franklin <=
+      Vizing.gamma (G boxProd Vizing.Round13.franklin)
+@Vizing.Coupled.cfair_bound :
+  forall {V : Type u_1} {W : Type u_2} [inst : Fintype V] [inst_1 : DecidableEq V]
+    [inst_2 : Fintype W] [inst_3 : DecidableEq W] {iota : Type u_3} [inst_4 : Fintype iota]
+    (G : SimpleGraph V) (H : SimpleGraph W) [inst_5 : DecidableRel G.Adj]
+    [inst_6 : DecidableRel H.Adj] [inst_7 : DecidableRel (G boxProd H).Adj] {k : Nat}
+    {S K : iota -> Finset W} {w : iota -> Nat},
+    Vizing.Coupled.CFair H k S K w ->
+    Vizing.gamma G * sum i, w i <= k * Vizing.gamma (G boxProd H)
+@Vizing.Coupled.vizing_lineM12 :
+  forall {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V] (G : SimpleGraph V)
+    [inst_2 : DecidableRel G.Adj]
+    [inst_3 : DecidableRel (G boxProd Vizing.Coupled.lineM12).Adj],
+    Vizing.gamma G * Vizing.gamma Vizing.Coupled.lineM12 <=
+      Vizing.gamma (G boxProd Vizing.Coupled.lineM12)
+\end{verbatim}
+}
+\smallskip
+
+\subsection{Axioms}
+For each of the declarations above except the last one under ``Obstructions'', \texttt{\#print axioms} was run in a file that imports the umbrella module \lean{Vizing.lean}. The output is as follows.
+
+\smallskip
+{\scriptsize
+\begin{verbatim}
+'Vizing.Boost.vizing_clawFree_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.Boost.vizing_lineGraph_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.Coupled.vizing_clawFree_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.Coupled.claw_indep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.Coupled.claw_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.Coupled.cubic_dom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.Coupled.vizing_cubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.Coupled.vizing_subcubic_of_reed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.Coupled.degree_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.FairCert.vizing_of_fair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.FairCert.fair_dual_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.FairCert.vizing_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.FairCert.vizing_of_isCactus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.FairCert.vizing_parallelPaths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.FairCert.vizing_triple_subdivisions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.FairCert.vizing_lineComplete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.FairCert.vizing_lineMultipartite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.FairCert.vizing_lineDense' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.FairCert.vizing_lineBipartite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.FairCert.FullExample.width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.FairCert.FullExample.gamma_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.FairCert.FullExample.gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.FairCert.WidthTwoExample.cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.FairCert.WidthTwoExample.dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.FairCert.DegreeTwo.counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.Round13.coupled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.Round13.vizing_franklin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.Coupled.cfair_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.Coupled.vizing_lineM12' depends on axioms: [propext, Classical.choice, Quot.sound]
+\end{verbatim}
+}
+\smallskip
+
+\noindent These are the three standard axioms of Lean's classical logic. The module \lean{OpenClass.lean} is not imported by the umbrella file. Checked separately, \lean{Vizing.OpenClass.Closed.vizing} reports the same three axioms. The sources use neither \lean{sorry} nor \lean{native_decide} and declare no axioms. Finite checks are evaluated by the kernel, through \texttt{decide} or \texttt{decide +kernel}.
+
+\subsection{Reproduction}
+From the root of the repository:
+
+\smallskip
+{\footnotesize
+\begin{verbatim}
+(cd lean && lake build Vizing && lake env lean Vizing.lean)
+(cd lean && lake env lean Vizing/OpenClass.lean)
+python3 scripts/codex_round15_linegraphs.py             # L(M_12), L(M_18): exact tau
+python3 scripts/opus_round12_clawfree_tw2.py            # L(F_12) and gluing examples
+python3 scripts/opus_round11_vizing_classes.py          # Franklin graph, 42/11
+python3 scripts/opus_round13_coupled_classes.py certs   # both ladder certificates
+python3 scripts/opus_round14_line_claw_cubic.py const   # constants in Theorem 1
+python3 scripts/codex_round16_tw2.py                    # graphs on 8, 18 and 38 vertices
+\end{verbatim}
+}
+\smallskip
+
+\noindent The lemmas of Section~\ref{sec:claw} were also tested on random products in exact arithmetic, with $362{,}244$ dominating sets in $145{,}571$ labeled products and no violation. The Lean proofs depend on none of these programs. Table~\ref{tab:modules} lists the modules.
+
+\begin{table}[ht]
+\centering\small
+\caption{Lean modules. All names are in the namespace \texttt{Vizing}.}
+\label{tab:modules}
+\begin{tabularx}{\textwidth}{@{}l Y@{}}
+\toprule
+Module & Content\\
+\midrule
+\lean{Round13.lean} & Lemma~\ref{lem:half}, Proposition~\ref{prop:coupled13}, Franklin graph\\
+\lean{CoupledClasses.lean} & Lemmas~\ref{lem:paired}, \ref{lem:reserved}, Theorem~\ref{thm:cubic}, Proposition~\ref{prop:indep}, Proposition~\ref{prop:cfair}, $L(M_{12})$\\
+\lean{LineCubicBoost.lean} & Theorem~\ref{thm:claw} and Lemmas~\ref{lem:psi} to~\ref{lem:matched}\\
+\lean{BlockCertificates.lean} & Proposition~\ref{prop:cert}, Lemma~\ref{lem:two}, Proposition~\ref{prop:glue}, Theorem~\ref{thm:fair}(c)\\
+\lean{CactusAndKneser3.lean} & Lemma~\ref{lem:thread}, Propositions~\ref{prop:thread} and~\ref{prop:cycles}, Theorem~\ref{thm:fair}(d)\\
+\lean{CactusBridge.lean} & \lean{IsCactus} and Theorem~\ref{thm:fair}(a)\\
+\lean{LineGraphs.lean} & weak duality, Proposition~\ref{prop:stars}, Theorem~\ref{thm:fair}(e)\\
+\lean{Treewidth2.lean} & Theorem~\ref{thm:fair}(b), Lemma~\ref{lem:gamma18}, Proposition~\ref{prop:full}\\
+\lean{OpenClass.lean} & Proposition~\ref{prop:outer}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section*{Use of AI systems}
+
+This project made extensive use of AI systems, under the direction of the author. Large language models, identified in the project notes as Codex, Claude Opus and Grok, were used to search for proofs and certificates, to write the Lean code and the verification scripts, to test and criticize intermediate claims, and to draft and edit this manuscript. The author is responsible for its content.
+
+The parts of the paper deserve different levels of trust. For the Lean theorems, correctness rests on the Lean kernel, the three standard axioms, and the match between the printed definitions and the text. The entries of Table~\ref{tab:duals} and the certificate for $L(M_{18})$ rest on short programs in exact integer arithmetic. The numbers in Section~\ref{sec:evidence} and Remark~\ref{rem:far} are floating-point evidence only. The paper has not been refereed.
+
+\begin{thebibliography}{99}
+
+\bibitem{AharoniSzabo2009}
+R.~Aharoni and T.~Szab\'o,
+\emph{Vizing's conjecture for chordal graphs},
+Discrete Math. \textbf{309} (2009), 1766--1768.
+
+\bibitem{AliabadiKrop2026}
+M.~Aliabadi and E.~Krop,
+\emph{A $2/3$ bound for Vizing's conjecture},
+preprint, arXiv:2607.01109 (July 2026).
+
+\bibitem{BarcalkinGerman1979}
+A.~M.~Barcalkin and L.~F.~German,
+\emph{The external stability number of the Cartesian product of graphs},
+Bul. Akad. \v{S}tiince RSS Moldoven. (1979), no.~1, 5--8 (in Russian).
+
+\bibitem{BernhartKainen1979}
+F.~Bernhart and P.~C.~Kainen,
+\emph{The book thickness of a graph},
+J. Combin. Theory Ser. B \textbf{27} (1979), 320--331.
+
+\bibitem{Bresar2015}
+B.~Bre\v{s}ar,
+\emph{Vizing's conjecture for graphs with domination number~$3$ -- a new proof},
+Electron. J. Combin. \textbf{22} (2015), no.~3, Paper~3.38.
+
+\bibitem{BresarEtAl2012}
+B.~Bre\v{s}ar, P.~Dorbec, W.~Goddard, B.~L.~Hartnell, M.~A.~Henning, S.~Klav\v{z}ar and D.~F.~Rall,
+\emph{Vizing's conjecture: a survey and recent results},
+J. Graph Theory \textbf{69} (2012), 46--76.
+
+\bibitem{BresarHenning2020}
+B.~Bre\v{s}ar and M.~A.~Henning,
+\emph{A $3/4$-approximation of Vizing's conjecture for claw-free graphs},
+Discrete Appl. Math. \textbf{284} (2020), 416--422.
+
+\bibitem{BresarRall2009}
+B.~Bre\v{s}ar and D.~F.~Rall,
+\emph{Fair reception and Vizing's conjecture},
+J. Graph Theory \textbf{61} (2009), 45--54.
+
+\bibitem{ClarkIsmailSuen2003}
+W.~E.~Clark, M.~E.~H.~Ismail and S.~Suen,
+\emph{Application of upper and lower bounds for the domination number to Vizing's conjecture},
+Ars Combin. \textbf{69} (2003), 97--108.
+
+\bibitem{ClarkSuen2000}
+W.~E.~Clark and S.~Suen,
+\emph{An inequality related to Vizing's conjecture},
+Electron. J. Combin. \textbf{7} (2000), Note~4.
+
+\bibitem{ElZaharPareek1991}
+M.~El-Zahar and C.~M.~Pareek,
+\emph{Domination number of products of graphs},
+Ars Combin. \textbf{31} (1991), 223--227.
+
+\bibitem{FelixDou2026}
+F.~Doublet (FelixDou),
+\emph{Vizing's domination conjecture when both domination numbers are four},
+preprint, aiXiv:2612.06628 (December 2026).
+
+\bibitem{Han2026}
+M.~Han,
+\emph{Three results on Vizing's conjecture: certificates for domination number four, fractional clique partitions, and a packing bound},
+preprint, Zenodo, \href{https://doi.org/10.5281/zenodo.24539624}{doi:10.5281/zenodo.24539624} (November 26, 2026).
+
+\bibitem{JacobsonKinch1986}
+M.~S.~Jacobson and L.~F.~Kinch,
+\emph{On the domination of the products of graphs II: trees},
+J. Graph Theory \textbf{10} (1986), 97--106.
+
+\bibitem{KostochkaStocker2009}
+A.~V.~Kostochka and C.~Stocker,
+\emph{A new bound on the domination number of connected cubic graphs},
+Sib. Elektron. Mat. Izv. \textbf{6} (2009), 465--504.
+
+\bibitem{Krop2017}
+E.~Krop,
+\emph{Vizing's conjecture: a two-thirds bound for claw-free graphs},
+Discrete Appl. Math. \textbf{230} (2017), 162--165.
+
+\bibitem{KropPatelPorta2017}
+E.~Krop, P.~Patel and G.~Porta,
+\emph{Vizing-type bounds for graphs with induced subgraph restrictions},
+preprint, arXiv:1705.04954 (2017).
+
+\bibitem{Kurz2026}
+J.~Kurz,
+\emph{A slope-four partial-cover invariant for Vizing's conjecture: projective planes, affine planes, Kneser graphs $\mathrm{KG}(n,3)$, and asymptotic packing bounds in Lean~4},
+preprint (December 2026).
+
+\bibitem{Kurz2026b}
+J.~Kurz,
+\emph{Vizing's conjecture for distance-hereditary graphs},
+preprint (December 2026).
+
+\bibitem{Reed1996}
+B.~Reed,
+\emph{Paths, stars and the number three},
+Combin. Probab. Comput. \textbf{5} (1996), 277--295.
+
+\bibitem{Steiner2026}
+R.~Steiner,
+\emph{A constant-factor step towards Vizing's conjecture},
+preprint, arXiv:2606.14414 (June 2026).
+
+\bibitem{Sun2004}
+L.~Sun,
+\emph{A result on Vizing's conjecture},
+Discrete Math. \textbf{275} (2004), 363--366.
+
+\bibitem{Vizing1968}
+V.~G.~Vizing,
+\emph{Some unsolved problems in graph theory},
+Uspekhi Mat. Nauk \textbf{23} (1968), no.~6, 117--134 (in Russian).
+
+\bibitem{WuPeng2026}
+P.~Wu and Q.~Peng,
+\emph{A seventy-three hundredths domination bound for Cartesian products of graphs},
+preprint, Zenodo, \href{https://doi.org/10.5281/zenodo.25285945}{doi:10.5281/zenodo.25285945} (December 2026).
+
+\bibitem{Yu2026}
+K.~Yu,
+\emph{A strict $149/200$ bound for domination in Cartesian products of graphs},
+preprint (December 16, 2026), Zenodo, \href{https://doi.org/10.5281/zenodo.25296489}{doi:10.5281/zenodo.25296489}.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,156 @@
+# Machine-readable catalog of manuscripts, Lean 4 formalizations, and explicit hypotheses.
+schema_version: 1
+author: James Kurz
+orcid: 0009-0005-1784-7675
+lean_toolchain: leanprover/lean4:v4.37.0
+mathlib_commit: b19a33db
+required_axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+
+papers:
+  - id: 01-vizing-distance-hereditary
+    title: "Vizing's Conjecture for Distance-Hereditary Graphs"
+    zenodo_concept_doi: 10.5281/zenodo.25581301
+    zenodo_version_doi: 10.5281/zenodo.25581302
+    lean_package: lean/vizing
+    theorems:
+      - name: Vizing.vizing_distanceHereditary
+        file: lean/vizing/Vizing/DistanceHereditary.lean
+        statement: "gamma G * gamma H <= gamma (G.boxProd H) for every finite G and every distance-hereditary H"
+        explicit_hypotheses:
+          - "Vizing.IsDistanceHereditary H (Bandelt-Mulder 1986 constructive pendant/true-twin/false-twin characterization)"
+        scope: end_to_end_lean4
+      - name: Vizing.IsDistanceHereditary.good
+        file: lean/vizing/Vizing/DistanceHereditary.lean
+        statement: "Every target subset X of a distance-hereditary graph admits an optimal disjoint integral fair reception"
+        explicit_hypotheses:
+          - "Vizing.IsDistanceHereditary H"
+        scope: end_to_end_lean4
+
+  - id: 02-integer-domination-bhk
+    title: "Integer Domination on Cartesian Products: the Bresar-Henning-Klavzar Inequality for k >= 3 in Lean 4 and Bounds for k = 2"
+    zenodo_concept_doi: 10.5281/zenodo.25571314
+    lean_package: lean/integer-domination
+    theorems:
+      - name: Vizing.bhk_three
+        file: lean/integer-domination/Vizing/Main.lean
+        statement: "gamma G * gamma H <= gamma_k (G.boxProd H) 3 for all finite simple graphs G, H"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: Vizing.bhk_k_ge_min
+        file: lean/integer-domination/Vizing/Main.lean
+        statement: "gamma G * gamma H <= gamma_k (G.boxProd H) k for all finite simple graphs G, H and all k >= 3"
+        explicit_hypotheses:
+          - "3 <= k"
+        scope: end_to_end_lean4
+      - name: Vizing.Rung.seven_mul_tau_le
+        file: lean/integer-domination/Vizing/Rung.lean
+        statement: "7 * tau <= 2 * (|U| + nu_3) for all finite block systems covering U"
+        explicit_hypotheses:
+          - "Every element of U lies in at least one block"
+        scope: end_to_end_lean4
+      - name: Vizing.two_universal
+        file: lean/integer-domination/Vizing/TwoUniversal.lean
+        statement: "289 * gamma G * gamma H <= 384 * gamma_k (G.boxProd H) 2 for all finite simple graphs G, H"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: Vizing.two_of_either_bound200
+        file: lean/integer-domination/Vizing/TwoReceive.lean
+        statement: "gamma G * gamma H <= gamma_k (G.boxProd H) 2 whenever either factor has capacity-60 packing ratio <= 1/5"
+        explicit_hypotheses:
+          - "Vizing.Bound G 200 \\/ Vizing.Bound H 200"
+        scope: end_to_end_lean4
+      - name: Vizing.TwoCovers.criterion
+        file: lean/integer-domination/Vizing/TwoCovers.lean
+        statement: "Coupled neighbor-row reception exactness criterion at demand k = 2"
+        explicit_hypotheses:
+          - "Row-price test on H"
+        scope: end_to_end_lean4
+      - name: Universal k = 2 bound 439/500 (0.878)
+        file: papers/02-integer-domination-bhk/verify/verify_round12_bhk2.py
+        statement: "500 * gamma_{2}(G box H) >= 439 * gamma G * gamma H"
+        explicit_hypotheses: []
+        scope: written_proof_and_exact_rational_certificate
+
+  - id: 03-vizing-slope4-planes-kneser
+    title: "A Slope-Four Partial-Cover Invariant for Vizing's Conjecture: Projective Planes, Affine Planes, Kneser Graphs KG(n,3), and Asymptotic Packing Bounds in Lean 4"
+    lean_package: lean/vizing
+    theorems:
+      - name: Vizing.vizing_four_bound
+        file: lean/vizing/Vizing/Round11.lean
+        statement: "gamma G * b <= 4 * gamma (G.boxProd H) whenever b <= b_4(H)"
+        explicit_hypotheses:
+          - "FourBound H b"
+        scope: end_to_end_lean4
+      - name: Vizing.vizing_cap60
+        file: lean/vizing/Vizing/Round11.lean
+        statement: "(12000 - 11*r) * gamma G * gamma H <= 12000 * gamma (G.boxProd H) for capacity-60 ratio r/1000"
+        explicit_hypotheses:
+          - "Bound G r \\/ Bound H r"
+        scope: end_to_end_lean4
+      - name: Vizing.vizing_projectivePlane
+        file: lean/vizing/Vizing/NamedClasses.lean
+        statement: "Exact Vizing for the incidence graph of every finite projective plane of order q >= 3"
+        explicit_hypotheses:
+          - "ProjectivePlane P L q, 3 <= q"
+        scope: end_to_end_lean4
+      - name: Vizing.vizing_affinePlane
+        file: lean/vizing/Vizing/NamedClasses.lean
+        statement: "Exact Vizing for the incidence graph of every finite affine plane of order q >= 3"
+        explicit_hypotheses:
+          - "AffinePlane P L q, 3 <= q"
+        scope: end_to_end_lean4
+      - name: Vizing.vizing_kneser3
+        file: lean/vizing/Vizing/CactusAndKneser3.lean
+        statement: "Exact Vizing for every Kneser graph KG(n, 3) with n >= 7"
+        explicit_hypotheses:
+          - "7 <= n"
+        scope: end_to_end_lean4
+
+  - id: 04-vizing-clawfree-cubic
+    title: "Claw-Free, Cubic, Cactus, and Coupled Fair-Reception Bounds for Vizing's Conjecture in Lean 4"
+    lean_package: lean/vizing
+    theorems:
+      - name: Vizing.Boost.vizing_clawFree_uniform
+        file: lean/vizing/Vizing/LineCubicBoost.lean
+        statement: "18751 * gamma G * gamma H <= 25000 * gamma (G.boxProd H) for every finite G and every claw-free H"
+        explicit_hypotheses:
+          - "Vizing.Coupled.ClawFree H"
+        scope: end_to_end_lean4
+      - name: Vizing.Boost.vizing_lineGraph_uniform
+        file: lean/vizing/Vizing/LineCubicBoost.lean
+        statement: "18751 * gamma G * gamma F.lineGraph <= 25000 * gamma (G.boxProd F.lineGraph) for all finite G, F"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: Vizing.Coupled.vizing_cubic
+        file: lean/vizing/Vizing/CoupledClasses.lean
+        statement: "806 * gamma G * gamma H <= 1067 * gamma (G.boxProd H) for every cubic H"
+        explicit_hypotheses:
+          - "H.IsRegularOfDegree 3"
+        scope: end_to_end_lean4
+      - name: Vizing.Coupled.vizing_subcubic_of_reed
+        file: lean/vizing/Vizing/CoupledClasses.lean
+        statement: "32 * gamma G * gamma H <= 39 * gamma (G.boxProd H) for subcubic H satisfying Reed's 3/8 domination bound"
+        explicit_hypotheses:
+          - "forall v, H.degree v <= 3"
+          - "8 * gamma H <= 3 * Fintype.card W"
+        scope: end_to_end_lean4
+      - name: Vizing.FairCert.vizing_of_isCactus
+        file: lean/vizing/Vizing/CactusBridge.lean
+        statement: "Exact Vizing for every finite cactus graph (every maximal 2-connected induced subgraph is a cycle)"
+        explicit_hypotheses:
+          - "Vizing.FairCert.IsCactus H"
+        scope: end_to_end_lean4
+      - name: Vizing.FairCert.vizing_parallelPaths
+        file: lean/vizing/Vizing/Treewidth2.lean
+        statement: "Exact Vizing for every generalized theta / parallel-path graph"
+        explicit_hypotheses:
+          - "ParallelPaths H univ u v r"
+        scope: end_to_end_lean4
+      - name: Vizing.FairCert.FullExample.gap
+        file: lean/vizing/Vizing/Treewidth2.lean
+        statement: "Explicit 38-vertex treewidth-2 graph with gamma = 16 admits no weighted fair certificate of value 16"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4

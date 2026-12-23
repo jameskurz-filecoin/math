@@ -1,0 +1,830 @@
+% Single-file pdfLaTeX source. Compile twice with pdflatex. No external figures, no BibTeX.
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx,enumitem,microtype}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{patterns}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{bookmark}
+\hypersetup{
+  pdftitle={Integer Domination on Cartesian Products: the Bresar-Henning-Klavzar Inequality for k >= 3 in Lean 4 and Bounds for k = 2},
+  pdfauthor={James Kurz},
+  pdfkeywords={integer domination, Cartesian product, Vizing's conjecture, Lean 4}}
+\emergencystretch=2em
+\allowdisplaybreaks[1]
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{problem}[theorem]{Problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\gk}[1]{\gamma_{\{#1\}}}
+\newcommand{\cp}{\mathbin{\square}\nobreak}
+\newcommand{\lean}[1]{\nolinkurl{#1}}
+\newcommand{\HF}{\mathcal H(F)}
+\newcommand{\bp}{\operatorname{bp}}
+\newcommand{\tri}{\operatorname{tri}}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\avg}[1]{\left\langle #1\right\rangle}
+\newcommand{\pbb}{\overline{pb}}
+\newcommand{\pwb}{\overline{pw}}
+\newcommand{\bwb}{\overline{bw}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\title[Integer domination on Cartesian products]{Integer Domination on Cartesian Products:\\
+the Bre\v{s}ar--Henning--Klav\v{z}ar Inequality for $k\ge 3$ in Lean~4\\
+and Bounds for $k=2$}
+\author{James Kurz}
+\email{james.kurz@gmail.com}
+\thanks{Independent researcher. ORCID: \href{https://orcid.org/0009-0005-1784-7675}{0009-0005-1784-7675}. Lean~4 code and verification scripts: \url{https://github.com/jameskurz-filecoin/math}.}
+\thanks{Version 2, replacing version~1 (\href{https://doi.org/10.5281/zenodo.25571315}{doi:10.5281/zenodo.25571315}). The DOI for all versions is \href{https://doi.org/10.5281/zenodo.25571314}{10.5281/zenodo.25571314}.}
+\date{December 23, 2026}
+\subjclass[2020]{05C69, 05C65, 05C76, 68V20}
+\keywords{Integer domination, Cartesian product of graphs, Vizing's conjecture, hypergraph transversal, packing, Lean~4 formal verification}
+
+\begin{document}
+
+\begin{abstract}
+Let $\gk{k}(G)$ be the minimum weight of a function $V(G)\to\{0,\dots,k\}$ whose sum over every closed neighborhood is at least $k$. Bre\v{s}ar, Henning, and Klav\v{z}ar (2006) asked whether some $k$ satisfies $\gk{k}(G\cp H)\ge\gamma(G)\gamma(H)$ for all graphs $G$ and $H$. We prove that every $k\ge3$ does, with sharp constant one, and prove the sharp hypergraph inequality $7\tau\le 2(|E|+\nu_3)$ between transversal number, edge count, and capacity-three packing number. Both theorems are formalized end to end in Lean~4 over Mathlib.
+
+The case $k=2$ remains open. In Lean~4, we prove the unconditional bound $\gk{2}(G\cp H)\ge\frac{289}{384}\gamma(G)\gamma(H)$ ($\approx 0.7526$), the exact inequality whenever either factor has normalized capacity-$60$ packing ratio at most $\frac15$, and a coupled neighbor-row reception criterion. Outside Lean, with a self-contained written proof and exact rational certificates, we prove $\gk{2}(G\cp H)\ge\frac{439}{500}\gamma(G)\gamma(H)$ ($0.878$) for all finite graphs. Finally, we prove a sharp covering theorem on projective spaces, bound the limits of one-factor covering information, and construct capped product families whose two- and three-coloring defects approach full weight.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and results}
+
+All graphs are finite and simple. Write $N[v]$ for the closed and $N(v)$ for the open neighborhood of $v$, and $N[C]=\bigcup_{v\in C}N[v]$. For $k\ge1$, a \emph{$\{k\}$-dominating function} on $G$ is a map $f:V(G)\to\{0,1,\dots,k\}$ with $\sum_{u\in N[v]}f(u)\ge k$ for every $v$. Its minimum total weight is the \emph{$\{k\}$-domination number} $\gk{k}(G)$ \cite{Domke1991}, and $\gk{1}(G)=\gamma(G)$ is the domination number.
+
+Vizing's conjecture \cite{Vizing1968} states that $\gamma(G\cp H)\ge\gamma(G)\gamma(H)$ for the Cartesian product. Bre\v{s}ar, Henning, and Klav\v{z}ar \cite{BHK2006} studied $\gk{k}$ on products and asked whether there is \emph{any} $k$ for which
+\begin{equation}\label{eq:bhk}
+ \gk{k}(G\cp H)\ \ge\ \gamma(G)\,\gamma(H)\qquad\text{for all }G,H .
+\end{equation}
+Since $\gk{k}(G\cp H)$ does not decrease with $k$, a proof at one value of $k$ settles all larger values. Choudhary, Margulies, and Hicks \cite{CMH2015} proved $\gk{k}(G)\gk{k}(H)\le 2k\,\gk{k}(G\cp H)$. Krop and Davila \cite{KropDavila2020} proved \eqref{eq:bhk} for $k\ge2$ when one factor is claw-free, and noted that the general question was open even for $k=1000$.
+
+For $k=1$ the universal constant has moved from $\frac12$ (Clark and Suen \cite{ClarkSuen2000}) to $\frac{5+\sqrt{73}}{24}$ (Steiner \cite{Steiner2026}) and $\frac23$ (Aliabadi and Krop \cite{AliabadiKrop2026}). Preprints of December 2026 report $\frac{1401}{2000}$ and $\frac{73}{100}$ (Wu and Peng \cite{WuPeng2026a,WuPeng2026b}) and $\frac{149}{200}$ (Yu \cite{Yu2026}). The support of a $\{k\}$-dominating function dominates, so each of these constants also holds in \eqref{eq:bhk} for every $k$. The bounds below are larger.
+
+\subsection*{Results formalized in Lean 4}
+
+\begin{theorem}[\lean{Vizing.bhk_three}, \lean{Vizing.bhk_k_ge_min}]\label{thm:k3}
+For all finite simple graphs $G,H$, including empty graphs, and every integer $k\ge3$,
+\[
+ \gk{k}(G\cp H)\ \ge\ \gamma(G)\gamma(H).
+\]
+\end{theorem}
+
+The constant one cannot be improved for any fixed $k$. For even $s\ge2k$ let $G_s$ be a clique on $s$ points together with one new vertex for each $\frac s2$-subset, adjacent to its members. Then $\gamma(G_s)=\frac s2+1$, and any $\frac s2+k$ clique points form a $\{k\}$-dominating set, so $\gk{k}(G_s\cp K_1)/\gamma(G_s)\to1$. This remark is elementary and is not part of the Lean development.
+
+The second theorem concerns covers and packings in hypergraphs. Let $U$ be a finite set covered by blocks $B_v$, $v\in V$. For a hypergraph, $U$ is its edge set, $B_v$ is the set of edges containing the vertex $v$, and a cover by blocks is a transversal. Let $\tau$ be the least number of blocks covering $U$, and let $\nu_s$ be the largest total of a nonnegative integer weight on $U$ whose sum on every block is at most $s$. The bounds $2\tau\le|U|+\nu_1$ and $3\tau\le|U|+\nu_2$ are sharp. The natural continuation $(s+1)\tau\le|U|+\nu_s$ fails for every $s\ge3$. At $s=3$ the triangle, with three elements and all three pairs as blocks, has $|U|=3$, $\tau=2$, $\nu_3=4$, and $8>7$.
+
+\begin{theorem}[\lean{Vizing.Rung.seven_mul_tau_le}]\label{thm:rung}
+For every finite set $U$ covered by blocks,
+\[
+ 7\,\tau\ \le\ 2\bigl(|U|+\nu_3\bigr),
+\]
+with equality on the triangle.
+\end{theorem}
+
+For $k=2$ we need normalized packings. For a set $U$ of vertices of $G$, the \emph{targets}, let $\gamma(U)=\gamma_G(U)$ be the least number of vertices of $G$ whose closed neighborhoods cover $U$. Let $\rho_s(U)$ be the largest total of an integer weight $w\ge0$ on $U$ with $w(N[v])\le s$ for all $v\in V(G)$. Let $\tau^*(U)$ be the largest total of a real weight $w\ge0$ on $U$ with $w(N[v])\le1$ for all $v$, which by duality is the least total of a fractional cover of $U$. We write $\rho_s(G)$ for $\rho_s(V(G))$, and for nonempty $G$ put
+\[
+ u_G=\frac{\rho_{60}(G)}{60\,\gamma(G)}\in(0,1].
+\]
+Let $f_G=\tau^*(V(G))/\gamma(G)$, so $\rho_1(G)/\gamma(G)\le u_G\le f_G$. Empty graphs satisfy every bound below trivially.
+
+\begin{theorem}[\lean{Vizing.two_universal}]\label{thm:twouniv}
+For all finite simple graphs $G,H$,
+\[
+ \gk{2}(G\cp H)\ \ge\ \frac{289}{384}\,\gamma(G)\gamma(H)\ \approx\ 0.7526\,\gamma(G)\gamma(H).
+\]
+\end{theorem}
+
+\begin{theorem}[\lean{Vizing.two_of_either_bound200}]\label{thm:onefactor}
+If $u_G\le\frac15$ or $u_H\le\frac15$, then $\gk{2}(G\cp H)\ge\gamma(G)\gamma(H)$.
+\end{theorem}
+
+The hypothesis of Theorem~\ref{thm:onefactor} is on one factor only, and the other factor is arbitrary. In integers it reads $1000\,\rho_{60}(H)\le 60\cdot 200\,\gamma(H)$, i.e.\ $u_H\le \frac15$. Earlier stages of the same development had thresholds $0.07$, $0.175$, and $0.190$ in place of $\frac15$. The Lean library also formalizes a coupled neighbor-row reception inequality and exactness criterion at demand two (\lean{Vizing.TwoCovers.coupled}, \lean{Vizing.TwoCovers.criterion}), and Section~\ref{sec:reductions} gives further Lean theorems that reduce $k=2$ to statements about a hypergraph of singles.
+
+\subsection*{Results with written proofs and exact certificates}
+The next theorem is \emph{not} formalized in Lean.
+
+\begin{theorem}\label{thm:878}
+For all finite simple graphs $G,H$,
+\[
+ \gk{2}(G\cp H)\ \ge\ \frac{439}{500}\,\gamma(G)\gamma(H)=0.878\,\gamma(G)\gamma(H).
+\]
+\end{theorem}
+
+Version~1 of this paper had $0.817$. Intermediate steps gave $0.86132$ and $\frac78$. The complete self-contained argument for $0.878$ is in Appendix~\ref{app:878}; an accompanying correlated-block refinement to $0.879$ (verified across $1{,}790$ exact rational regions) is documented in the repository note \lean{codex_round13_bhk2.md} and \lean{verify_round13_bhk2.py}. Theorem~\ref{thm:slope} is a conditional bound with a full written proof. Theorem~\ref{thm:902} is a second conditional bound, for which we give an outline here and refer to an accompanying note for the derivation.
+
+\begin{theorem}\label{thm:qary}
+Let $q\ge2$ be an integer and let $U$ be a set of target vertices in a graph. If $\tau^*(U)<\frac q{q-1}$ then
+\[
+ |U|\ \ge\ \frac{q^{\gamma(U)}-1}{q-1}.
+\]
+For every prime power $q$ and every value of $\gamma(U)\geq 1$ this is attained by the points of $PG(\gamma(U)-1,q)$ with hyperplane complements as neighborhoods.
+\end{theorem}
+
+Table~\ref{tab:summary} and Figure~\ref{fig:frontier} summarize the status of each statement. For $k\ge3$ the inequality \eqref{eq:bhk} is settled. For $k=2$ it is open, and we know of no counterexample.
+
+\begin{table}[ht]
+\centering\small
+\caption{Main results and how each one is verified.}
+\label{tab:summary}
+\begin{tabularx}{\textwidth}{@{}l l Y l@{}}
+\toprule
+Statement & Value & Scope & Verification\\
+\midrule
+\eqref{eq:bhk}, $k\ge3$ & $1$ (sharp) & all $G,H$ & Lean 4, end to end\\
+$7\tau\le2(|U|+\nu_3)$ & sharp & all finite block systems & Lean 4, end to end\\
+\eqref{eq:bhk}, $k=2$ universal & $\frac{289}{384}\approx 0.753$ & all $G,H$ & Lean 4, end to end\\
+\eqref{eq:bhk}, $k=2$ one-factor & $1$ & $u_G\le\frac15$ or $u_H\le\frac15$ & Lean 4, end to end\\
+Coupled reception, $k=2$ & $1$ & row-price criterion & Lean 4, end to end\\
+Two-color defect bound & & every $\{2\}$-dominating function & Lean 4, end to end\\
+$q$-color and free-set bounds & & every $\{2\}$-dominating function & Lean 4, end to end\\
+Criteria for constant $1$, $k=2$ & $1$ & given a free set or $3$-coloring & Lean 4, with the $k=1$ bound\\
+ & & & \ \ $0.7006$ as a hypothesis\\
+\midrule
+Universal bound, $k=2$ & $0.878$ ($0.879$) & all $G,H$ & written proof, certificates\\
+Partial covers, $k=2$ & slope $\frac{13}5$ & all $G,H$ & written proof, certificate\\
+Fractional window, $k=2$ & $0.902$ & $f_G,f_H\le0.369$ & outline here, proof in notes,\\
+ & & & \ \ certificates\\
+$q$-ary covering bound & sharp & $\tau^*(U)<\frac q{q-1}$ & written proof\\
+Obstruction families & & Section~\ref{sec:obstructions} & written proof, one small\\
+ & & & \ \ finite computation\\
+Small-graph census & min.\ $\frac74$ & $4{,}095$ pairs & exact solver\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+% left panel
+\begin{scope}[scale=5.4]
+  \fill[black!6] (0,0) rectangle (1,1);
+  \fill[blue!30] (0,0) rectangle (0.20,1);
+  \fill[blue!30] (0.20,0) rectangle (1,0.20);
+  \fill[teal!30] plot[domain=0.5:1,samples=40] (\x,{0.5/\x}) -- (1,1) -- cycle;
+  \draw[teal!60!black,thick] plot[domain=0.5:1,samples=40] (\x,{0.5/\x});
+  \draw[blue!60!black,thick] (0.20,1) -- (0.20,0.20) -- (1,0.20);
+  \draw[orange!70!black,densely dashed] (0,0.369) -- (0.369,0.369) -- (0.369,0);
+  \draw (0,0) rectangle (1,1);
+  \foreach \t/\l in {0/0,0.20/.200,0.369/.369,0.5/.5,1/1}{
+    \draw (\t,0) -- (\t,-0.018) node[below]{$\l$};
+    \draw (0,\t) -- (-0.018,\t) node[left]{$\l$};}
+  \node at (0.5,-0.15) {packing ratio of $G$};
+  \node[rotate=90] at (-0.23,0.5) {packing ratio of $H$};
+  \node at (0.10,0.68) {$1$};
+  \node at (0.62,0.10) {$1$ (Lean 4)};
+  \node[text=orange!60!black] at (0.285,0.285) {$.902$};
+  \node[align=center] at (0.85,0.86) {$1$\\(written)};
+  \node at (0.50,0.62) {$.878$};
+  \node[font=\bfseries\footnotesize] at (0.5,1.07) {$k=2$};
+\end{scope}
+% right panel
+\begin{scope}[shift={(7.6,0.55)}]
+  \def\w{6.0}
+  \node[font=\bfseries\footnotesize] at (3.0,5.23) {universal constant in \eqref{eq:bhk}};
+  \foreach \y/\lab in {3.6/{$k\ge3$},2.1/{$k=2$},0.6/{$k=1$}} \node[left] at (-0.05,\y) {\lab};
+  \fill[blue!30] (0,3.3) rectangle (\w,3.9);
+  \draw[blue!60!black,thick] (0,3.3) rectangle (\w,3.9);
+  \node at (3.0,3.6) {$1$, sharp (Lean 4)};
+  \fill[black!6] (0,1.8) rectangle (0.878*\w,2.4);
+  \fill[blue!22] (0,1.8) rectangle (0.7526*\w,2.4);
+  \draw[blue!60!black,thick] (0,1.8) rectangle (0.7526*\w,2.4);
+  \draw[black!70,thick] (0,1.8) rectangle (0.878*\w,2.4);
+  \draw[pattern=north east lines,pattern color=black!45,draw=black!45] (0.878*\w,1.8) rectangle (\w,2.4);
+  \node at (2.25,2.1) {$.753$ (Lean) $\to$ $.878$};
+  \fill[black!3] (0,0.3) rectangle (0.745*\w,0.9);
+  \draw[black!50] (0,0.3) rectangle (0.745*\w,0.9);
+  \draw[pattern=north east lines,pattern color=black!45,draw=black!45] (0.745*\w,0.3) rectangle (\w,0.9);
+  \node at (2.2,0.6) {$.745$ reported in \cite{Yu2026}};
+  \draw (0,0) -- (\w,0);
+  \foreach \t/\l in {0/0,0.5/.5,1/1} \draw (\t*\w,0) -- (\t*\w,-0.1) node[below]{$\l$};
+  \node[text=black!65] at (3.0,-0.75) {hatched: open};
+\end{scope}
+\end{tikzpicture}
+\caption{Left: constants proved at $k=2$. The strips along the axes (Theorem~\ref{thm:onefactor}, Lean~4) and the upper corner (Proposition~\ref{prop:corner}, written proof) are in terms of the capacity-60 ratios $(u_G,u_H)$. The dashed square marks the hypothesis of Theorem~\ref{thm:902}, which is on the larger fractional ratios $(f_G,f_H)$. The bound $.878$ holds everywhere (written proof with certificates). Right: universal constants by demand (at $k=2$, shaded blue shows Theorem~\ref{thm:twouniv} in Lean~4, $.753$).}
+\label{fig:frontier}
+\end{figure}
+
+\begin{proposition}\label{prop:corner}
+For all $G,H$ we have $\gk{2}(G\cp H)\ge2\,u_Gu_H\,\gamma(G)\gamma(H)$. In particular the constant is one when $u_Gu_H\ge\frac12$.
+\end{proposition}
+\begin{proof}
+Let $\alpha,\beta$ be optimal capacity-60 packings divided by $60$, and let $F$ be a $\{2\}$-dominating function. Multiply the demand at $(i,h)$ by $\alpha_i\beta_h$ and sum. An entry $F(i,j)$ is counted with coefficient $\alpha_i\,\beta(N[j])+\alpha(N(i))\,\beta_j\le\alpha(N[i])\le1$. The demands add to $2\sum\alpha\sum\beta$.
+\end{proof}
+
+\subsection*{Changes from version 1}
+The results for $k\ge3$ and Theorem~\ref{thm:rung} are unchanged. All material on $k=2$ is new except the conditional Lean bound $0.84$ for $u_G,u_H\le0.38$ (\lean{Vizing.two_of_bound380}), which Theorem~\ref{thm:878} now exceeds. The written proof of Theorem~\ref{thm:rung} in version~1 stated the auxiliary inequality \eqref{eq:rungstrong} for all block systems. It holds for blocks of size at most three, which is what the Lean proof uses, and Section~\ref{sec:rung} is worded accordingly. One Lean lemma (\lean{TightThree.smEnd}) was assigned to the wrong region in version~1, and Table~\ref{tab:lean} is correct. The reference \cite{CMH2015} has been corrected.
+
+\section{The proof for \texorpdfstring{$k\ge3$}{k at least 3}}\label{sec:k3}
+
+We outline the proof of Theorem~\ref{thm:k3}. The complete argument is the Lean development, and module names are given for orientation. By monotonicity it suffices to treat $k=3$.
+
+\subsection{Extremal rectangles}
+For target sets $X\subseteq V(G)$ and $Y\subseteq V(H)$ let $m=\gamma_G(X)$ and $n=\gamma_H(Y)$ be their cover numbers, with arbitrary vertices allowed as centers. A nonnegative integer matrix $F$ is feasible on $X\times Y$ if
+\[
+ F(i,N[h])+F(N(i),h)\ge3\qquad(i\in X,\ h\in Y),
+\]
+where set arguments denote sums. If \eqref{eq:bhk} fails at $k=3$, choose graph targets and a feasible $F$ with maximum deficit $mn-\sum F>0$ (\lean{RectDelete}). There are three consequences.
+\begin{enumerate}[leftmargin=*,label=(\arabic*)]
+\item \emph{Caps.} Zeroing a row $i$ and replacing $X$ by $X\setminus N[i]$ lowers $m$ by at most one. Hence every row has mass at most $n$ and every column mass at most $m$.
+\item \emph{Packing curve.} Let $x,y$ be the capacity-60 packing ratios of the targets $X$ and $Y$. Deleting the level sets of optimal packings and comparing with the demands weighted by the same packings gives
+\begin{equation}\label{eq:curve}
+ 4xy\le x+y .
+\end{equation}
+\item \emph{Residual product} (\lean{RectResidual}). Let $A$ and $S$ be sets of at most $m$ and $n$ centers, and let $q,q'$ be the total support sizes, divided by $mn$, of the rows of $X\setminus N[A]$ and the columns of $Y\setminus N[S]$. Then
+\begin{equation}\label{eq:residual}
+ \Bigl(1-\frac{|A|}m\Bigr)\Bigl(1-\frac{|S|}n\Bigr)\le q+q' .
+\end{equation}
+\end{enumerate}
+A contradiction follows from two partial covers, one in each factor, that are cheap enough. If $|A|/m+bq<C$ and $|S|/n+eq'<D$ with $C,D\le1$, $b(1-D)\ge1$ and $e(1-C)\ge1$, then the left side of \eqref{eq:residual} exceeds $(1-C+bq)(1-D+eq')\ge q+q'$.
+
+\subsection{Row profits}
+Normalize row masses by $n$. For a row $i$ let $t_i$ be its mass and let $p_i$ be the largest value of $\frac1{2n}\sum_hw_hF(i,h)$ over capacity-two packings $w$ on $Y$. Put $B_i=\sum_{j\in N(i)}t_j$ and $Q_i=\sum_{j\in N(i)}p_j$. Suppose every set of $an$ columns misses at least $(A-ja)n$ targets. Comparing the three nested supports $\{F>0\}$, $\{F>\lfloor w/2\rfloor\}$, $\{F>w\}$ gives, for each target row (\lean{NestedLayer}, \lean{RectLayer}),
+\begin{equation}\label{eq:nested}
+ B_i\ge3(A-jt_i)+2jp_i,\qquad 7B_i+2Q_i\ge27(1-t_i)+18p_i .
+\end{equation}
+Centers are then sampled independently, omitting row $i$ with probability $e^{-r_i}$ where $r_i=Lt_i+(R-L)p_i$, and missed targets are corrected. Dependence on $p_i$ is what separates this scheme from one-parameter sampling, for which an exact certificate rules out constant one at $x=y=\frac12$.
+
+\subsection{Grouped corrections}
+Two further tools handle unequal ratios.
+\begin{enumerate}[leftmargin=*,label=(\arabic*)]
+\item \emph{Grouping} (\lean{Grouped}, \lean{GroupCover}, \lean{TrimGroups}). When $d$ expensive targets share a center, one center pays for all of them, at expected cost at most $1-\prod(1-w_i)$ where the $w_i$ bound the individual miss probabilities. The expensive targets left after greedy grouping are sparse, with at most $d-1$ in any closed neighborhood, so their sampling rates can be lowered. We use $d=2$ in one factor and $d=10$ in the other.
+\item \emph{Profit threshold} (\lean{ProfitThreshold}). Every neighbor $j$ of a target row $i$ satisfies $t_j-p_j\le B_i-Q_i$. This limits which rows are affected when rates are lowered.
+\end{enumerate}
+
+\subsection{Three regions}
+Orient the rectangle so that $x\ge y$. By \eqref{eq:curve}, $y\le\frac12$, and if $x>0.51$ then $y\le x/(4x-1)$. The module \lean{Main} combines three cases.
+\begin{itemize}[leftmargin=*]
+\item If $y\le0.381$, a one-sided cover with trimmed supports gives a contradiction for every $x$ (\lean{TightThree.smEnd}, \lean{TightThree.notSmall}).
+\item If $0.381<y\le x\le0.51$, two rounds of sampling with rates depending on $(t_i,p_i)$ suffice (\lean{parallelSquare}).
+\item If $x>0.51$ and $0.381<y\le x/(4x-1)$, three passes in alternating factors with pair groups and groups of ten suffice on each of finitely many bands (\lean{sliverBands}).
+\end{itemize}
+The last two declarations supply the numerical parameters and price inequalities. The lemmas \lean{TightThree.noParallelPass} and \lean{TightThree.noThreePass} turn them into contradictions, and \lean{three_of_prices} assembles the theorem.
+Each region reduces to inequalities between exponentials of affine functions on explicit intervals and polygons. Lean checks these in its kernel, using for $a\ge0$ and $0\le c\le1$
+\[
+ e^{-a}\le\Bigl(1+\tfrac a{256}+\tfrac12\bigl(\tfrac a{256}\bigr)^2\Bigr)^{-256},\qquad
+ e^{-c}\ge\frac1{2.7182818286}\Bigl(1+\tfrac{1-c}{256}+\tfrac12\bigl(\tfrac{1-c}{256}\bigr)^2\Bigr)^{256}.
+\]
+No external solver is called.
+
+\section{The sharp capacity-three inequality}\label{sec:rung}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rung}]
+We induct on $m=|U|$, passing to subsets of $U$ with the same blocks. If some block meets $U$ in at least four elements, delete them, apply induction, add that block to the cover, and extend the weight by zero. The right side of the claim grows by at least $8$ and the left by at most $7$. So assume every block meets $U$ in at most three elements.
+
+Join two elements of $U$ when they lie in a common block. Let $\nu$ be the matching number of this graph and $p=m-\nu$, the least number of parts in a partition of $U$ into singletons and joined pairs. Then $p\ge\tau$. For blocks of size at most three we prove
+\begin{equation}\label{eq:rungstrong}
+ 2(m+\nu_3)\ \ge\ 5p+2\tau ,
+\end{equation}
+which implies the theorem. We again use induction on $m$, and $m=0$ is trivial.
+
+\emph{Reductions.} If the graph is disconnected, all quantities add over components. If some $x\in U$ lies in every maximum matching, delete it. Then $m$ and $\nu$ drop by one and $p$ is unchanged. Restoring $x$ with weight zero raises the left side of \eqref{eq:rungstrong} by at least $2$ and the right side by at most $2$.
+
+\emph{At most one exposed element.} Now the graph is connected and each element is exposed by some maximum matching. We claim that no maximum matching exposes two elements. Suppose one exposes $x$ and $y$. Let $S$ be the set of $b\ne x$ that some maximum matching exposes together with $x$, so $y\in S$ and $x\notin S$. By connectivity there is an edge $ab$ with $b\in S$ and $a\notin S$. If $a=x$, a matching exposing $x$ and $b$ could be enlarged. Otherwise take a maximum matching $M$ exposing $x$ and $b$. It covers $a$, since it could be enlarged by $ab$ if not. Take a maximum matching $M'$ exposing $a$, and switch $M$ along the alternating path from $a$ in $M\cup M'$. The result is a maximum matching that exposes $a$ and covers exactly one element $c$ that $M$ exposed. If $c\ne b$, it exposes both $a$ and $b$, and $ab$ enlarges it. If $c=b$, it exposes $a$ and $x$, so $a\in S$. Both are impossible.
+
+\emph{Remaining cases.} Hence $m$ is odd and $p=\frac{m+1}2$. Weight one everywhere is feasible, so $\nu_3\ge m$. Since $\tau\le p$, \eqref{eq:rungstrong} follows when $4m\ge7p$, that is, when $m\ge7$. For $m=1$ use weight $3$, and $8\ge7$. For $m=3$ or $5$, an element in no block of size three can be given weight $2$, which yields $\nu_3\ge m+1$ and suffices. If $m=3$ and the three elements form a block, then $p=2$, $\tau=1$, and $12\ge12$. If $m=5$ and every element lies in a block of size three, then $p=3$. When $\tau\le2$, weight one gives $20\ge19$. When $\tau=3$, take a block of size three with complement $\{x,y\}$. No block contains both $x$ and $y$. A block of size three through $x$ omits $y$, so its complement is $\{y,z\}$ for some $z$, and again no block contains both. A block of size three through $y$ omits $x$ and $z$, so its complement is $\{x,z\}$, and no block contains both. Weight $3$ on each of $x,y,z$ is therefore feasible, and $28\ge21$.
+\end{proof}
+
+With $B_v=N[v]$ this gives $7\gamma_G(U)\le2(|U|+\rho_3(U))$ for target sets $U$ in a graph.
+
+\section{Demand two in Lean 4}\label{sec:lean2}
+
+\subsection{One small packing ratio and an unconditional Lean bound}
+We first outline the weighted-packing method at $0.190$ (\lean{TwoWeighted}, \lean{TwoWeightedPrice}), then explain the two extensions proved in Lean: reaching $\frac15$ in Theorem~\ref{thm:onefactor} (\lean{TwoReceive}) and removing the packing assumption for Theorem~\ref{thm:twouniv} (\lean{TwoUniversal}). Let $m=\gamma(G)$, $n=\gamma(H)$, $u_H\le0.190$, and let $F$ be $\{2\}$-dominating on $G\cp H$. For a row $i$ write $t_in$ for its mass, $a_in$ for the size of its support, and $M_in$ for the number of columns that the support misses.
+
+\emph{Miss bounds.} Combining peeling of groups with a common center and the capacity-two inequality $3\gamma(U)\le|U|+\rho_2(U)$ gives several lines $M_i\ge A-ja_i$. The steepest one used at $0.190$ is $M_i\ge14.17-61a_i$.
+
+\emph{A weighted packing.} Call a row heavy if $a_i\ge0.35$. A step function $h$ with values between $0.59$ and $0.68$ assigns each heavy row a charge. Choose a packing $P$ of heavy rows maximizing $\sum_{i\in P}(1-h(a_i))$. Then every set $D$ of heavy rows satisfies
+\[
+ \gamma_G(D)\le\sum_{i\in D}h(a_i)+\sum_{i\in P}(1-h(a_i)).
+\]
+To see this, remove pairs of $D$ with a common center, each of which pays at least one. What is left is a packing, and its uncovered charge is at most the fee of $P$ by maximality. This is \lean{WeightedTwo.weightedPacking}.
+
+\emph{Trimming and sampling.} For vertical use only, delete one unit at each occupied position of the rows in $P$. Let $r_i=t_i-[i\in P]\,a_i$ and $y_i=\sum_{j\in N[i]}r_j$. A missed column needs two vertical units and loses at most one, and a row of $P$ has no neighbor in $P$. Hence $y_i\ge r_i+(1+[i\in P])M_i$. Select rows independently, omitting $i$ with probability $e^{-0.927r_i}$. Pay for missed heavy rows by the weighted packing. For missed light rows, project their supports along a minimum cover and restore coverage column by column. With $A=14.17$, $L=0.927$, $p(a)=61a$ for light rows and $p(a)=Ah(a)$ for heavy rows, this gives
+\[
+ Am\le\sum_i\Bigl[A(1-e^{-Lr_i})+r_ie^{-Lr_i}+p(a_i)e^{-Ly_i}+A[i\in P](1-h(a_i))\Bigr].
+\]
+Lean verifies that each summand is at most $At_i$, using rational tangent and chord bounds on finitely many intervals. Summation gives $mn\le\sum F$.
+
+\emph{Reaching $\frac15$ (\lean{TwoReceive}).} To widen the threshold from $0.190$ to $\frac15$, \lean{ReceiveTwo} derives deeper peeling lines from $u_H\le\frac15$ (including $100\,M_i\ge 671n-1100|C_i|$, $854n-1600|C_i|$, and $1185n-3100|C_i|$ in \lean{deep11}, \lean{deep16}, and \lean{deep31}), pairs them with a finer heavy-row fee schedule in \lean{TwoReceivePrice}, and checks the same rowwise inequality in Lean. Exchanging the factors covers $u_G\le\frac15$.
+
+\emph{Unconditional Lean bound $\frac{289}{384}$ (\lean{TwoUniversal}).} Let $P\subseteq V(G)$ and $Q\subseteq V(H)$ be maximum $2$-packings. By symmetry, assume $|Q|\gamma(G)\le|P|\gamma(H)$, and put $J=2\gamma(H)-|Q|$. Removing common-center pairs yields $2|C|+|\mathrm{misses}(C)|\ge J$ for every $C\subseteq V(H)$ (\lean{pairFloor}), so every row $i$ of normalized mass $t_i=F(i,\cdot)/J$ satisfies $y_i\ge\max(t_i,2-3t_i)$, where $y_i=\sum_{j\in N[i]}t_j$. Sampling rows outside $P$ at rate $L=0.45$ and applying the elementary inequality $1+(t-1)e^{-0.45t}+\mathrm{charge}(t)e^{-0.45y}\le2.56t$ (\lean{localPrice}, where $\mathrm{charge}(t)=2t$ for $3t\le1$ and $\max(0,1-t)$ otherwise) bounds the non-packing contribution, while the disjoint neighborhoods of $P$ contribute $2.56\gamma(H)-0.34|Q|$ per vertex of $P$. Combining both bounds with $|Q|\gamma(G)\le|P|\gamma(H)$ gives $2.56|F|\ge(\gamma(G)-|P|)J+|P|(2.56\gamma(H)-0.34|Q|)$, and minimizing the resulting quadratic in $|P|/\gamma(G)$ yields $289\,\gamma(G)\gamma(H)\le384\,|F|$.\qed
+
+\subsection{Reductions to a hypergraph of singles}\label{sec:reductions}
+Let $\Gamma$ be a graph and $F:V(\Gamma)\to\{0,1,2\}$ a $\{2\}$-dominating function. Let $D=F^{-1}(2)$ and $S=F^{-1}(1)$, and write $|F|=|S|+2|D|$. The \emph{witness hypergraph} $\HF$ has vertex set $S$ and an edge $N[x]\cap S$ for each $x\notin N[D]$. Every edge has at least two elements. Let $\bp(\HF)$ and $\tri(\HF)$ be the least number of vertices whose removal, together with all edges containing them, leaves a hypergraph with a 2-coloring, respectively 3-coloring, without monochromatic edges. A set $I\subseteq S$ is \emph{free} if it contains no edge.
+
+\begin{theorem}[two-color defect, \lean{Vizing.two_of_witnessDefect}]\label{thm:defect}
+$|F|\ge2\gamma(\Gamma)-\bp(\HF)$. More generally, let $F$ have demand two on a target set $X$, and use only the edges $N[x]\cap S$ with $x\in X\setminus N[D]$. Then $2\gamma_\Gamma(X)\le|F|+\bp$.
+\end{theorem}
+\begin{proof}
+Remove $P$ and color $S\setminus P$ with classes $R_1,R_2$. Both $D\cup P\cup R_1$ and $D\cup P\cup R_2$ cover $X$, and their sizes add to $|F|+|P|$.
+\end{proof}
+
+\begin{theorem}[\lean{Vizing.ThreeColor.colour_bound}, \lean{free_bound}, \lean{free_exact}]\label{thm:color}
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+\item If $q\ge2$ and $S\setminus P$ is $q$-colored so that no edge disjoint from $P$ is monochromatic, then
+\[
+ q\,\gamma(\Gamma)+(q-2)|D|\ \le\ (q-1)|F|+|P| .
+\]
+\item If $I$ is free, then $\gamma(\Gamma)+|I|+|D|\le|F|$.
+\item If $T$ dominates $\Gamma$ and $D\subseteq T\subseteq S\cup D$, then $S\setminus T$ is free and $|T|+|S\setminus T|+|D|=|F|$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i) If $S_j$ is the $j$th color class, then $D\cup P\cup(S\setminus S_j)$ dominates for each $j$. Add the $q$ sizes. (ii) The set $D\cup(S\setminus I)$ dominates. (iii) If the edge $N[x]\cap S$ were contained in $S\setminus T$, then $T$ would not meet $N[x]$, since $x\notin N[D]$ and $T\subseteq S\cup D$. The count is immediate.
+\end{proof}
+
+By (iii) and the construction in the proof of (ii), the largest free set satisfies
+\[
+ \max_I|I|+|D|=|F|-\min\{|T|:T\text{ dominates},\ D\subseteq T\subseteq S\cup D\}.
+\]
+So free sets measure how far the support is from a minimum dominating set. A known constant at $k=1$ then turns into a criterion at $k=2$.
+
+\begin{theorem}[\lean{two_of_free_7006}, \lean{two_of_three_colours_7006}]\label{thm:7006}
+Let $\Gamma=G\cp H$ and $\pi=\gamma(G)\gamma(H)$, and \emph{assume} $\gamma(G\cp H)\ge0.7006\,\pi$. If $\HF$ has a free set $I$ with $|I|+|D|\ge0.2994\,\pi$, or if $\tri(\HF)\le0.1018\,\pi+|D|$, then $|F|\ge\pi$.
+\end{theorem}
+
+The assumption on $\gamma(G\cp H)$ is an explicit hypothesis of the Lean statement. It is proved for all graphs, as \lean{Vizing.vizing_07006_mathlib}, in a sibling Lean repository of the author that is not imported here. The module \lean{ThreeColorTwo} contains fourteen audited theorems. They include a localization of maximal free sets, the bounds for cliques of two-element edges used in Section~\ref{sec:obstructions}, and the formal reduction \lean{bhk_two_of_dichotomy}. Under the same hypothesis, that reduction derives \eqref{eq:bhk} at $k=2$ for the pair $(G,H)$ if every such $F$ either has weight at least $\pi$ or has a free set as above. This does not make the problem easier by itself. By (ii), if $|F|<\pi$ then $|I|+|D|<0.2994\,\pi$ for every free $I$, so ruling out that situation is equivalent to the original claim.
+
+\section{Demand two: written results}\label{sec:written}
+
+\subsection{An exchange lemma}
+The next lemma is used for Theorems~\ref{thm:slope} and~\ref{thm:878}. Fix $F$ with demand two on $G\cp H$ and a scale $\nu>0$, and measure all column counts in units of $\nu$. Let $J\ge 0$ and $p>0$ be such that
+\begin{equation}\label{eq:missline}
+ |V(H)\setminus N[C]|\ \ge\ (J-pa)\,\nu\qquad\text{whenever }|C|\le a\nu .
+\end{equation}
+
+\begin{lemma}\label{lem:exchange}
+Let $R\subseteq V(G)$ and $X=V(G)\setminus N[R]$. For $i\in X$ let $A_i\subseteq V(H)$ be a set of at most $a_i\nu$ columns. Let $F^-\le F$ be a random nonnegative integer matrix such that, whenever $i\in X$ and $h\notin N[A_i]$, some $j\in N(i)$ has $F^-(j,h)\ge1$. Let $H_i\nu$ be the expected mass of row $i$ of $F^-$, and suppose that the expected mass of row $i\in X$ of $F^-$ on $A_i$ is at least $s_i\nu$. If $0\le\eta_i\le1$ and $\eta_i(J-pa_i)\le(1-\eta_i)s_i$ for $i\in X$, then
+\begin{equation}\label{eq:exchange}
+ J\bigl(\gamma(G)-|R|\bigr)\ \le\ \sum_{i\notin R}H_i+\sum_{i\in X}(pa_i-\eta_iH_i).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Give a center $i\in X$ the price $c_i=1-\eta_i$ and every other center the price $1$. Let $T$ be a cheapest set of centers covering $X$. Assign each $i\in X$ to a member of $T$ adjacent or equal to it, and assign members of $T\cap X$ to themselves. For $t\in T$ let $C_t$ be the union of the sets $A_i$ over the $i$ assigned to $t$.
+
+Fix $F^-$ and a column $h$. Let $T_h=\{t\in T:h\notin N[C_t]\}$ and $W_h=\{j\notin R:F^-(j,h)\ge1\}$. Every $i$ assigned to a member of $T_h$ has a neighbor $j$ with $F^-(j,h)\ge1$, and $j\notin R$ because $i\notin N[R]$. So $(T\setminus T_h)\cup W_h$ covers $X$, and minimality gives $c(T_h)\le c(W_h\setminus(T\setminus T_h))$. If $j\in T\cap X$ and $h\in A_j$, then $h\in C_j$, so $j\in T\setminus T_h$ and $j$ need not be paid. Sum over $h$, take expectations, and divide by $\nu$. The right side is at most
+\[
+ \sum_{i\notin R}H_i-\sum_{i\in X}\eta_iH_i-\sum_{i\in T\cap X}(1-\eta_i)s_i .
+\]
+By \eqref{eq:missline} the left side is at least $\sum_{t\in T}c_t(J-p\sum a_i)$, the inner sum running over $i$ assigned to $t$. This is at least
+\[
+ J|T|-p\sum_{i\in X}a_i-\sum_{i\in T\cap X}\eta_i(J-pa_i).
+\]
+Combine the two bounds, use the condition on $\eta_i$, and note that $|T|\ge\gamma(G)-|R|$.
+\end{proof}
+
+\subsection{Partial covers}
+For a graph $H$ put
+\[
+ b(H)=\min_{C\subseteq V(H)}\bigl(13\,|C|+5\,|V(H)\setminus N[C]|\bigr)\le13\,\gamma(H).
+\]
+
+\begin{theorem}\label{thm:slope}
+For all $G,H$, $\ 13\,\gk{2}(G\cp H)\ge\gamma(G)\,b(H)$. Hence \eqref{eq:bhk} holds at $k=2$ if every set $C$ of fewer than $\gamma(H)$ vertices of $H$ leaves at least $\frac{13}5(\gamma(H)-|C|)$ vertices undominated.
+\end{theorem}
+\begin{proof}
+Let $\nu=b(H)/13$ and $p=J=\frac{13}5$. By definition of $b(H)$, \eqref{eq:missline} holds. Let $A_i$ be the support of row $i$, let $F^-=F$, and let $t_i\nu$ be the mass of row $i$. Take $a_i=H_i=s_i=t_i$ and
+\[
+ \eta_i=\frac{t_i}{p-(p-1)t_i}\ \text{ if }t_i<1,\qquad\eta_i=1\ \text{ if }t_i\ge1 .
+\]
+The hypotheses of Lemma~\ref{lem:exchange} hold. Select each row independently, omitting it with probability $e^{-Lt_i}$ with $L=0.545$. The probability that $i\notin N[R]$ is $e^{-Ly_i}$ where $y_i=\sum_{j\in N[i]}t_j$. Each missed column needs two units from neighboring rows, so $y_i\ge t_i+2p\pos{1-t_i}$. Taking expectations in \eqref{eq:exchange}, it suffices to show that for every row
+\begin{equation}\label{eq:slopeprice}
+ p+(t-p)e^{-Lt}+t(p-\eta)e^{-Ly}\ \le\ pt .
+\end{equation}
+For $t\ge1$, $y\ge t$ bounds the left side by $p+p(t-1)e^{-Lt}\le pt$. For $t<1$ put $u=p-(p-1)t$ and use the Taylor polynomials
+\[
+ P=\sum_{j=0}^7\frac{(2pL(1-t))^j}{j!},\qquad Q=\sum_{j=0}^5\frac{(-Lt)^j}{j!},
+\]
+so that $Pe^{-Ly}\le e^{-Lt}$ and $Q\le e^{-Lt}$. The quantity $(p-t)uP-t(pu-t)$ is nonnegative because $P\ge1$ and its value at $P=1$ is $p^2(1-t)^2$. Therefore \eqref{eq:slopeprice} follows from
+\[
+ \bigl((p-t)uP-t(pu-t)\bigr)Q-p(1-t)uP\ \ge\ 0\qquad(0\le t\le1),
+\]
+a polynomial inequality with rational coefficients. It is certified by exact conversion to nonnegative Bernstein coefficients (\lean{verify_round12_bhk2.py}).
+\end{proof}
+
+For example, fix $d\ge3$ and let $H$ be the intersection graph of the three-element subsets of a set of $3d+2$ points. A dominating set may leave at most two points unused, so $\gamma(H)=d$, and $d-j$ vertices leave at least $\binom{3j+2}3\ge\frac{13}5j$ undominated. Thus \eqref{eq:bhk} holds at $k=2$ for this $H$ and every $G$. This $H$ contains a claw, so it is not covered by \cite{KropDavila2020}. Adding twice $2\gamma(U)\le|U|+\rho_1(U)$ to three times $3\gamma(U)\le|U|+\rho_2(U)$ also gives $b(H)\ge13\gamma(H)-2\rho_1(H)-3\rho_2(H)$. The theorem therefore yields the constant $1-\frac1{13}\bigl(2\rho_1(H)+3\rho_2(H)\bigr)/\gamma(H)$ from one factor.
+
+\subsection{A window for fractional ratios}
+\begin{theorem}\label{thm:902}
+If $f_G,f_H\le0.369$, then $\gk{2}(G\cp H)\ge0.902\,\gamma(G)\gamma(H)$.
+\end{theorem}
+\begin{proof}[Outline]
+The first ingredient is a new line for covering by blocks,
+\[
+ 4\gamma(U)\le|U|+\tfrac{18}5\tau^*(U),
+\]
+proved by a matching decomposition of the graph that joins targets with a common center. Peeling groups of five, six and seven then gives lines $j\gamma(U)\le|U|+b_j\tau^*(U)$ with $(b_5,b_6,b_7)=(\frac{11}2,\frac{38}5,\frac{148}{15})$. These bound the open mass of a row from below in terms of its mass and its capacity-one and capacity-two profits. Rows are sampled at a rate linear in these three quantities. A first pass in one factor produces a feedback inequality for the other, and a second pass in each factor contradicts the analogue of \eqref{eq:residual}. Two scalar price inequalities are certified exactly on $35$ and $189$ triangles. The full derivation is in Sections~2 and~6 of the accompanying note \lean{codex_round11_bhk2.md}, with the certificates in \lean{verify_round11_bhk2.py}.
+\end{proof}
+
+\section{An exact covering theorem and its limits}\label{sec:covering}
+
+\begin{proof}[Proof of Theorem~\ref{thm:qary}]
+Write $g=\gamma(U)$ and induct on $g$, proving the bound for all $U$ with $\gamma(U)\ge g$ and $\tau^*(U)<\frac q{q-1}$. The case $g=1$ is clear. Let $g\ge2$, and let $x$ be an optimal fractional cover, of total $\tau^*=\tau^*(U)$. If $\tau^*=1$, every center in the support of $x$ covers all of $U$, contrary to $g\ge2$, so $\tau^*>1$. For each center $c$, the set $U\setminus N[c]$ has cover number at least $g-1$ and fractional cover number at most $\tau^*$. By induction it has at least $M=\frac{q^{g-1}-1}{q-1}$ elements. Averaging over $x$,
+\[
+ \tau^*M\le\sum_cx_c\,|U\setminus N[c]|=\tau^*|U|-\sum_{u\in U}x(N[u])\le(\tau^*-1)|U| .
+\]
+Since $\tau^*<\frac q{q-1}$ we have $\frac{\tau^*}{\tau^*-1}>q$. Hence $|U|>qM$, and $|U|\ge qM+1=\frac{q^g-1}{q-1}$.
+
+For sharpness take the points of $PG(g-1,q)$ as independent targets, and one center for each hyperplane, adjacent to the points outside it. Any $g-1$ hyperplanes have a common point and $g$ independent ones do not, so the cover number is $g$. Replacing a target used as a center by an adjacent center does not hurt. Every center covers $q^{g-1}$ points and every point lies in $q^{g-1}$ of these neighborhoods, so uniform weights give $\tau^*=\frac{q^g-1}{(q-1)q^{g-1}}<\frac q{q-1}$.
+\end{proof}
+
+This is the recursion of Sch\"onheim for covering designs, applied to arbitrary weighted centers. At $q=2$ the extremal system has targets $\mathbb F_2^g\setminus\{0\}$ and centers $\{x:x\cdot y=1\}$ for $y\ne0$.
+
+\subsection{A ceiling for one-factor covering information}
+Sampling proofs use the opposite factor through lower bounds on the number of missed targets, which is controlled by
+\[
+ \Psi(f)=\inf\Bigl\{\frac{|U|}{\gamma(U)}:\ \tau^*(U)\le f\,\gamma(U)\Bigr\}.
+\]
+The $\mathbb F_2^g$ systems have $\bigl(\tau^*/\gamma,|U|/\gamma\bigr)=\bigl(\frac{2^g-1}{g\,2^{g-1}},\frac{2^g-1}g\bigr)$. Disjoint unions realize mixtures of these points.
+
+\begin{proposition}\label{prop:psi}
+$\frac{37}{16}\le\Psi(\frac12)\le\frac{37}{11}$.
+\end{proposition}
+\begin{proof}
+For the upper bound take one copy of the $\mathbb F_2^3$ system and two of $\mathbb F_2^4$. Then $\gamma=3+2\cdot4=11$, $|U|=7+2\cdot15=37$ and $\tau^*=\frac74+2\cdot\frac{15}8=\frac{11}2$. For the lower bound we use the theorem of Berger and Holzman \cite{BergerHolzman2026} that $\gamma\le\frac32\tau^*$ when every center covers at most three targets. Peel centers covering four or more remaining targets. The remainder $U'$ satisfies $\gamma(U')\le\min\{\frac13(|U'|+2\tau^*),\frac32\tau^*\}$, which gives $4\gamma\le|U|+\frac72\tau^*$. Peel in the same way at five, and use $|U'|\le4\tau^*$ on the remainder, to get $5\gamma\le|U|+\frac{43}8\tau^*$. At $\tau^*\le\frac12\gamma$ this is $|U|\ge\frac{37}{16}\gamma$.
+\end{proof}
+
+Without \cite{BergerHolzman2026}, the line in the outline of Theorem~\ref{thm:902} gives $\Psi(\frac12)\ge\frac94$. Other mixtures of the $\mathbb F_2^g$ systems give $\Psi(0.45)\le\frac{561}{130}<4.316$ and $\Psi(0.4)\le\frac{757}{130}<5.824$. Every proof that enters the opposite factor only through a lower bound for $\Psi$ is limited by these values, however good the lower bound becomes. Inserting them in the sampling scheme we used for $k=2$ gives, in a floating-point diagnostic and not a certificate, only about $0.87$ at packing ratios $(\frac12,\frac12)$ and $0.79$ at $(\frac23,\frac25)$. For this reason the proof of Theorem~\ref{thm:878} does not go through $\Psi$.
+
+\section{Obstructions at demand two}\label{sec:obstructions}
+
+Theorems~\ref{thm:defect} and~\ref{thm:color} would settle $k=2$ if the defects $\bp(\HF)$ or $\tri(\HF)$ were always a small enough fraction of $|F|$. The caps of Section~\ref{sec:k3} are the natural structural restriction to impose. We say $F$ on $G\cp H$ is \emph{capped} if every row has mass at most $\gamma(H)$ and every column has mass at most $\gamma(G)$. The caps do not suffice, even for minimum functions.
+
+Let $D(s,r)$ be a clique on $[s]$ together with one vertex for each $r$-subset of $[s]$, adjacent to its members. A vertex outside the clique can be replaced by a neighbor in it, so $\gamma(D(s,r))=s-r+1$. In both constructions $s=3q$ and $r=2q+2$. For a $q$-set $A\subseteq[3q]$ and $u,v\in A$, the set $([3q]\setminus A)\cup\{u,v\}$ has $2q+2$ elements and meets $A$ exactly in $u,v$, while every $(2q+2)$-set meets $A$ at least twice. If row $g$ of a product has singles on $A$ and the columns outside the clique are empty, then every pair of singles in that row is an edge of $\HF$. Such a clique of pairs needs $q-2$ removals for a 2-coloring and $q-3$ for a 3-coloring, and it meets every free set at most once.
+
+\begin{theorem}[two-color defect]\label{thm:bp}
+There are products $G\cp H_q$, $q\ge8$, with capped $\{2\}$-dominating functions $F_q$ of \emph{minimum} weight such that $|F_q|=6q+30$ and $\bp(\mathcal H(F_q))=6q-6$. In particular $\bp(\mathcal H(F_q))/|F_q|\to1$.
+\end{theorem}
+\begin{proof}
+Let $G=K$ be the complete tripartite graph with parts $\{0,1\},\{2,3\},\{4,5\}$, in which each closed neighborhood omits one vertex, and let $H_q=D(3q,2q+2)\sqcup3K$. Then $\gamma(G)=2$ and $\gamma(H_q)=(q-1)+6=q+5$.
+
+\emph{Design part.} Split $[3q]$ into three $q$-sets, one for each part of $K$, and put singles in row $g$ on the $q$-set of its part. Row masses are $q$ and column masses at most $2$. The defect is $6(q-2)$, since each row needs $q-2$ removals and then the two remaining singles of each row receive different colors.
+
+\emph{Minimality of the design part.} We show that every $\{2\}$-dominating function on $K\cp D(3q,2q+2)$ has weight at least $6q$. Let $q-\delta$ be the least mass of a row on clique columns. If $\delta\le0$ we are done. Otherwise the clique columns carry at least $6(q-\delta)$, and it suffices to find $6\delta$ subsets of which the lightest row sees at most one unit, since each such subset forces a unit in its own column. Suppose first that the $q-\delta$ units are on distinct points. For $\delta=1$ there are at least $q-1\ge6$ subsets seen exactly once. For $\delta=2$ there are at least $(q-2)(2q+2)\ge12$. For $\delta=3$, at least $2q+3\ge18$ subsets are not seen at all. For $\delta\ge4$ at least $\binom{2q+4}2\ge6q$ are not seen. If the units are not on distinct points, the support is smaller. For $\delta\ge3$ the count of unseen subsets only grows. For $\delta=2$, or for $\delta=1$ and support at most $q-3$, at least $2q+3\ge12$ subsets are unseen. For $\delta=1$ and support $q-2$ there are $q-3$ singles and one double, and at least $(q-3)(2q+2)$ subsets see exactly one unit.
+
+\emph{Padding.} On $K\cp K$ put singles in rows $0,\dots,5$, respectively, at the column sets
+\[ \{0\},\ \{3,5\},\ \{1,4\},\ \{1,2\},\ \{3,5\},\ \{0\}. \] This function has weight $10=\gk{2}(K\cp K)$ and defect $2$. Both values are finite computations, done by exact integer programming and by enumeration. Use one copy on each $K$ component of $H_q$, with rows shifted cyclically by $0,2,4$. Then every row receives $5$ units in total and every column at most $2$.
+
+Weights and defects add over components of $H_q$. The totals are $6q+30$ and $6(q-2)+6$, each row has mass $q+5$, and each column has mass at most $2$.
+\end{proof}
+
+\begin{theorem}[three-color defect and free sets]\label{thm:tri}
+There are products $G\cp H_q$, $q\ge4$, with capped $\{2\}$-dominating functions $F_q$ having no doubles such that, as $q\to\infty$,
+\[
+ \frac{\tri(\mathcal H(F_q))}{|F_q|}\to1,\qquad\frac{\max\{|I|:I\text{ free}\}}{|F_q|}\to0 .
+\]
+\end{theorem}
+\begin{proof}
+Let $G=K_3\cp K_3$ and $H_q=D(3q,2q+2)\sqcup(K_3\cp K_3)$. Then $\gamma(G)=3$ and $\gamma(H_q)=(q-1)+3=q+2$. On the design part split $[3q]$ into three $q$-sets, assign each to three of the nine rows, and put singles there. The product of $G$ with the second component is the Hamming graph $H(4,3)$. Put singles on two disjoint cosets of the perfect ternary tetracode, which has nine words and covering radius one. Every vertex then sees exactly one word of each coset. Each row and each column of $H(4,3)$ contains one word of each coset. So rows of $F_q$ have mass $q+2$, columns have mass at most $3$, and $|F_q|=9(q+2)$.
+
+Each row carries a clique of pairs on $q$ singles, so $\tri\ge9(q-3)$. A free set has at most one element in each of these nine cliques. On the Hamming part the edges form a regular bipartite graph between the two cosets, so a free set has at most $9$ elements there. In total $|I|\le18$.
+\end{proof}
+
+Neither family threatens \eqref{eq:bhk}, since $|F_q|=3\gamma(G)\gamma(H_q)$ in both. In Theorem~\ref{thm:tri} we do not claim that $F_q$ has minimum weight. What the families show is that an argument through these defects has to use the assumption $|F|<\gamma(G)\gamma(H)$ itself, and not only its consequences for row and column masses.
+
+\subsection{Small graphs}
+We computed $\gk{2}(G\cp H)$ exactly for all $4{,}095$ unordered pairs of connected graphs on four to six vertices with $\gamma\ge2$. There are $90$ such graphs, and the solver reported optimality in every case. The smallest ratio $\gk{2}(G\cp H)/(\gamma(G)\gamma(H))$ is $\frac74$, attained only by $C_4\cp C_4$, where $\gk{2}=7$. The next value is $2$. Every weight-seven function on $C_4\cp C_4$ has two-color defect exactly $3$. On the other hand, if $G$ is edgeless and $r\ge2$ then $\gk{2}(G\cp D(s,r))/(\gamma(G)\gamma(D(s,r)))=\frac{s-r+2}{s-r+1}$, so the constant one is also sharp at $k=2$. All examples near one that we know have $u_G=1$ or $u_H=1$.
+
+\subsection{What remains}
+\begin{problem}
+Prove \eqref{eq:bhk} for $k=2$, or find a counterexample.
+\end{problem}
+We record where the present methods stop.
+\begin{enumerate}[leftmargin=*,label=(\arabic*)]
+\item \emph{The cell inequalities of Appendix~\ref{app:878}.} At $\rho_1(G)/\gamma(G)=\rho_1(H)/\gamma(H)=0.35$ there is an assignment of cell masses with total $0.88$ that satisfies every aggregated inequality used in the proof. We do not claim that a graph realizes it. So these inequalities alone cannot give a constant above $0.88$. More information about individual rows is needed.
+\item \emph{One-factor covering bounds.} These are limited by Proposition~\ref{prop:psi}.
+\item \emph{Color defects.} Any bound on $\bp$ or $\tri$ has to exclude the families above by using $|F|<\gamma(G)\gamma(H)$. Given the $k=1$ constant $0.7006$, the remaining case is exactly that every free set satisfies $|I|+|D|<0.2994\,\gamma(G)\gamma(H)$.
+\end{enumerate}
+
+\section{Verification}\label{sec:verification}
+
+\subsection{Lean}
+The library uses Lean~4.37.0 and Mathlib~v4.37.0 (commit \lean{b19a33db}). It states all product theorems for Mathlib's \lean{SimpleGraph.boxProd}, over arbitrary finite vertex types. The definitions a reader has to check are short: \lean{Vizing.gamma} (minimum size of a dominating set), \lean{Vizing.gamma_k} (minimum weight of a function bounded by $k$ with demand $k$), and \lean{Vizing.Bound} (the inequality $1000\sum w\le60\,r\,\gamma$ for every capacity-60 packing $w$).
+
+For this version we rebuilt the library, and the build completed with $6{,}915$ jobs. The $90$ modules contain no \lean{sorry}, \lean{admit}, \lean{native_decide} or added \lean{axiom}. The file \lean{Audit.lean} prints the axioms of $70$ declarations, five of them from \lean{ThreeColorTwo}; the other nine theorems of \lean{ThreeColorTwo} were checked separately. All $79$ reports list exactly \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. Table~\ref{tab:lean} maps the statements of this paper to declarations.
+
+\begin{table}[ht]
+\centering\small
+\caption{Statements and Lean declarations. Names are in the namespace \texttt{Vizing}, and those in the last block are in \texttt{Vizing.ThreeColor}. Every declaration listed depends on exactly the axioms \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}.}
+\label{tab:lean}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.29\textwidth} Y >{\raggedright\arraybackslash}p{0.17\textwidth}@{}}
+\toprule
+Statement & Declaration & Module\\
+\midrule
+Theorem~\ref{thm:k3}, $k=3$ & \lean{bhk_three} & \lean{Main}\\
+Theorem~\ref{thm:k3}, all $k\ge3$ & \lean{bhk_k_ge_min} (\lean{k_min} $=3$) & \lean{Main}\\
+Row caps, curve \eqref{eq:curve} & \lean{TightThree.rowCap}, \lean{TightThree.curve} & \lean{RectDelete}\\
+Residual contradiction from \eqref{eq:residual} & \lean{RectThree.impossible} & \lean{RectResidual}\\
+Row profits \eqref{eq:nested} & \lean{nestedLayer}, \lean{nestedOpenProfit} & \lean{NestedLayer}\\
+Region $y\le0.381$ & \lean{TightThree.smEnd}, \lean{TightThree.notSmall} & \lean{SoloCover}, \lean{SoloSmall}\\
+Region $0.381<y\le x\le0.51$ & \lean{parallelSquare}, \lean{TightThree.noParallelPass} & \lean{PriceBands}, \lean{TargetPlans}\\
+Region $x>0.51$, $y>0.381$ & \lean{sliverBands}, \lean{TightThree.noThreePass} & \lean{PriceBands}, \lean{TargetPlans}\\
+Assembly of the three regions & \lean{three_of_prices} & \lean{TargetPlans}\\
+Theorem~\ref{thm:rung} & \lean{Rung.seven_mul_tau_le} & \lean{Rung}\\
+\midrule
+Theorem~\ref{thm:twouniv} ($289/384$ universal) & \lean{two_universal} & \lean{TwoUniversal}\\
+Theorem~\ref{thm:onefactor} ($u\le 0.200$) & \lean{two_of_either_bound200}, \lean{two_of_bound200} & \lean{TwoReceive}\\
+Coupled reception at $k=2$ & \lean{TwoCovers.coupled}, \lean{TwoCovers.criterion} & \lean{TwoCovers}\\
+Earlier thresholds $0.190$, $0.175$, $0.07$ & \lean{two_of_either_bound190}, \lean{...175}, \lean{...70} & \lean{TwoWeighted}, \lean{TwoWide}, \lean{TwoSmall}\\
+$0.84$ if $u_G,u_H\le0.38$ & \lean{two_of_bound380} & \lean{LowerDemand}\\
+Theorem~\ref{thm:defect} & \lean{two_of_witnessDefect} & \lean{TwoWitness}\\
+\midrule
+Theorem~\ref{thm:color} & \lean{colour_bound}, \lean{free_bound}, \lean{free_exact} & \lean{ThreeColorTwo}\\
+Theorem~\ref{thm:7006} (hypothesis $0.7006$) & \lean{two_of_free_7006}, \lean{two_of_three_colours_7006} & \lean{ThreeColorTwo}\\
+Consequences for a counterexample & \lean{counterexample_7006}, \lean{surplus_of_vizing}, \lean{bhk_two_of_dichotomy} & \lean{ThreeColorTwo}\\
+Free sets and cliques of pairs & \lean{packing_free}, \lean{maximal_local}, \lean{clique_free}, \lean{clique_colour} & \lean{ThreeColorTwo}\\
+General coefficients & \lean{two_of_free}, \lean{two_of_three_colours} & \lean{ThreeColorTwo}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The verbatim Lean~4 type signatures (\texttt{\#check @...}, written in ASCII for \texttt{forall}, \texttt{<=}, \texttt{boxProd}, \texttt{\textbackslash/}, \texttt{->}) and \texttt{\#print axioms} output for the main declarations are as follows, making every hypothesis explicit.
+{\scriptsize
+\begin{verbatim}
+@Vizing.bhk_three : forall {V : Type u_1} {W : Type u_2} [Fintype V] [DecidableEq V]
+  [Fintype W] [DecidableEq W] (G : SimpleGraph V) (H : SimpleGraph W)
+  [DecidableRel G.Adj] [DecidableRel H.Adj] [DecidableRel (G.boxProd H).Adj],
+  Vizing.gamma G * Vizing.gamma H <= Vizing.gamma_k (G.boxProd H) 3
+
+@Vizing.two_universal : forall {V : Type u_1} {W : Type u_2} [Fintype V] [DecidableEq V]
+  [Fintype W] [DecidableEq W] (G : SimpleGraph V) (H : SimpleGraph W)
+  [DecidableRel G.Adj] [DecidableRel H.Adj] [DecidableRel (G.boxProd H).Adj],
+  289 * Vizing.gamma G * Vizing.gamma H <= 384 * Vizing.gamma_k (G.boxProd H) 2
+
+@Vizing.two_of_either_bound200 : forall {V : Type u_1} {W : Type u_2} [Fintype V]
+  [DecidableEq V] [Fintype W] [DecidableEq W] (G : SimpleGraph V) (H : SimpleGraph W)
+  [DecidableRel G.Adj] [DecidableRel H.Adj] [DecidableRel (G.boxProd H).Adj],
+  Vizing.Bound G 200 \/ Vizing.Bound H 200 ->
+    Vizing.gamma G * Vizing.gamma H <= Vizing.gamma_k (G.boxProd H) 2
+
+'Vizing.bhk_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.bhk_k_ge_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.Rung.seven_mul_tau_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.two_universal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.two_of_bound200' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.two_of_either_bound200' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.TwoCovers.coupled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.TwoCovers.criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.two_of_witnessDefect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.ThreeColor.colour_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.ThreeColor.free_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.ThreeColor.free_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.ThreeColor.two_of_free_7006' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.ThreeColor.two_of_three_colours_7006' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.ThreeColor.bhk_two_of_dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+\end{verbatim}
+}
+
+\subsection{Exact certificates}
+The following results are \emph{outside} Lean: Theorems~\ref{thm:878}, \ref{thm:qary}, \ref{thm:slope}, \ref{thm:902}, \ref{thm:bp} and~\ref{thm:tri}, Propositions~\ref{prop:corner} and~\ref{prop:psi}, and the census. The polynomial inequalities behind Theorems~\ref{thm:878}, \ref{thm:slope} and~\ref{thm:902} are checked in rational arithmetic by \lean{verify_round10.py}, \lean{verify_round11_bhk2.py} and \lean{verify_round12_bhk2.py}, apart from the one endpoint case described after \eqref{eq:old}. The third script reruns the price certificates of the first two. Acceptance uses no floating point. The scripts also test the combinatorial steps on several thousand explicit products and found no violation. Such tests do not replace the proof. A reader who wants to check Theorem~\ref{thm:878} has to read Appendix~\ref{app:878} and trust or rerun the certificate code.
+
+\subsection{Reproduction}
+The Lean~4 library and exact rational certificate scripts are available publicly at \url{https://github.com/jameskurz-filecoin/math} (folder \lean{papers/02-integer-domination-bhk/} and Lean package \lean{lean/integer-domination/}). From the root of that repository:
+{\footnotesize
+\begin{verbatim}
+(cd lean/integer-domination && lake build && lake env lean Audit.lean)
+python3 papers/02-integer-domination-bhk/verify/verify_round10.py
+python3 papers/02-integer-domination-bhk/verify/verify_round11_bhk2.py
+python3 papers/02-integer-domination-bhk/verify/verify_round12_bhk2.py
+\end{verbatim}
+}
+
+\subsection{Use of AI systems}
+This project made extensive use of AI systems, under the direction of the author. Large language models, identified in the project notes as Codex, Claude Opus and Grok, were used to search for proofs and certificates, to write the Lean code and the verification scripts, to test and criticize intermediate claims, and to draft and edit this manuscript. The author is responsible for its content.
+
+The different parts of the paper therefore deserve different levels of trust. For the Lean theorems, correctness rests on the Lean kernel, the three standard axioms above, and the match between the short formal definitions and the text. The proofs outside Lean have been checked by the author's scripts and by AI-assisted review, but not by independent human referees. In preparing this version, that review found and corrected errors in earlier drafts, including the wording of \eqref{eq:rungstrong} in version~1. Independent checking of Theorem~\ref{thm:878} in particular would be welcome.
+
+\appendix
+\section{Proof of Theorem~\ref{thm:878}}\label{app:878}
+
+\subsection{Setup}
+Let $m=\gamma(G)$, $n=\gamma(H)$, both positive, and let $F:V(G)\times V(H)\to\{0,1,2\}$ satisfy
+\[
+ F(i,N[h])+F(N(i),h)\ge2\qquad\text{for all }(i,h).
+\]
+Put $c=\sum F/(mn)$. Vertices of $G$ index rows and those of $H$ index columns. Let $P_G,P_H$ be maximum packings (sets with disjoint closed neighborhoods), $|P_G|=xm$ and $|P_H|=yn$. In each factor let $B=N[P]\setminus P$ and let $W$ be the remaining \emph{white} vertices. A pair of letters denotes the mass of a cell divided by $mn$, with rows first. For example, $wb$ is the mass on $W_G\times B_H$. A bar averages with the transposed cell, so $\bwb=\frac12(bw+wb)$, and a prime exchanges the two factors. Let
+\[
+ U=x+y-xy,\qquad J=2-y,\qquad q=y/J .
+\]
+For any target set $\Omega$ in a graph, removing pairs with a common center until a packing remains gives $2\gamma(\Omega)\le|\Omega|+\rho_1(\Omega)$. If $\Omega$ is the set of vertices of $H$ missed by a set $C$, then $\gamma(\Omega)\ge n-|C|$. Hence
+\begin{equation}\label{eq:pair}
+ |V(H)\setminus N[C]|\ \ge\ Jn-2|C| ,\qquad |V(H)\setminus N[C]|\ \ge\ n-|C| .
+\end{equation}
+
+For $h\in P_H$ let $C_h$ be the support of column $h$, $D_h=W_G\setminus N[C_h]$, $I_h$ the number of $i\in P_G$ with $N[i]\not\subseteq N[C_h]$, and $V_h=F(W_G,N(h))$. Put
+\[
+ e_h=|C_h|+I_h+\tfrac12V_h-m,\qquad A_h=F(W_G,h)-|W_G\cap C_h| .
+\]
+The set $C_h$, one center for each block counted by $I_h$, and a cover of $D_h$ together dominate $G$. Each $i\in D_h$ has no unit in column $h$ at $N[i]$, so it needs two units in $F(i,N(h))$. Therefore
+\begin{equation}\label{eq:eh}
+ \tfrac12V_h\ \ge\ |D_h|\ \ge\ \gamma(D_h)\ \ge\ \tfrac12V_h-e_h ,
+\end{equation}
+and $e_h\ge0$. Let $E$ and $A$ be the sums of $e_h$ and $A_h$ over $P_H$, divided by $mn$.
+
+\subsection{Three counts}
+\begin{lemma}\label{lem:counts}
+Let $\delta=c-\frac12(bb+bw+wb)-ww-U$. Then
+\begin{gather}
+ E+E'+A+A'\ \le\ \delta,\label{eq:c1}\\
+ 3\,pp+4\,\pbb+4\,\pwb+bb+\bwb\ \ge\ 2(x+y)-3xy,\label{eq:c2}\\
+ bw+wb+2ww\ \ge\ 1-U .\label{eq:c3}
+\end{gather}
+\end{lemma}
+\begin{proof}
+\eqref{eq:c1}. Let $i\in P_G$, $h\in P_H$ and $k=F(N(i),N(h))$. We claim that the indicators of $N[i]\not\subseteq N[C_h]$ and of $N[h]\not\subseteq N[C'_i]$ add to at most $1-[F(i,h)>0]+\frac k2$, where $C'_i$ is the support of row $i$. If $F(i,h)>0$, both vanish. If $F(i,h)=0$ and $k\ge2$, the right side is at least two. If $F(i,h)=0$ and $k<2$, a vertex $i'\in N(i)$ is not missed by $C_h$, since $(i',h)$ would need two units in $\{i'\}\times N(h)$. So only $i$ itself can be missed by $C_h$, and only $h$ by $C'_i$. Both cannot happen, because $(i,h)$ has positive demand. Summing over pairs, the two block counts contribute at most $xy-\sigma_{pp}+\frac12bb$, where $\sigma_{pp}$ is the support size of $F$ on $P_G\times P_H$ divided by $mn$. Hence
+\[
+ E+E'\le(\text{support of the packed rows and columns})/(mn)+xy+\tfrac12(bb+bw+wb)-x-y .
+\]
+Adding $A+A'$ replaces the support on $W_G\times P_H$ and $P_G\times W_H$ by mass, and the total mass on packed rows and columns is $c-bb-bw-wb-ww$.
+
+\eqref{eq:c2}. Count pairs of a packed row and a column missed by its support, and the same with the factors exchanged. By \eqref{eq:pair} the two numbers add, after division by $mn$, to at least $(2-y)x+(2-x)y-2(\text{support of packed rows})-2(\text{support of packed columns})$. Write $\sigma=pp-\sigma_{pp}\ge0$. The two supports add to at most $2pp-2\sigma+2\pbb+2\pwb$. For an upper bound, central pairs $(i,h)$ contribute at most $xy-\sigma_{pp}$ in total, as above. A column $h'\in N(h)$, $h\in P_H$, missed by row $i$ needs two units in $N(i)\times\{h'\}$, so such pairs contribute at most $\frac12bb$ in each direction. White columns contribute at most $\frac12bw$ and white rows at most $\frac12wb$. Rearranging gives \eqref{eq:c2} with an additional $-3\sigma$ on the left, which we drop.
+
+\eqref{eq:c3}. Partition $W_G$ among the centers of a minimum cover $T$ of $W_G$. Since $P_G\cup T$ dominates $G$, $|T|\ge(1-x)m$. For $t\in T$ let $C_t$ be the union of the row supports of its part outside $P_H$. The set $P_H\cup C_t$ together with the white columns missed by $C_t$ dominates $H$, so at least $(1-y)n-|C_t|$ white columns are missed. Fix a white column $h$. It has no neighbor in $P_H$, so a white row whose part misses $h$ has no horizontal unit at $h$ and has a vertical one outside $P_G$. Replacing all centers whose part misses $h$ by the support of column $h$ outside $P_G$ keeps $W_G$ covered. By minimality their number is at most that support. Sum over $t$ and $h$ to get $(1-x)(1-y)\le(wb+ww)+(bw+ww)$.
+\end{proof}
+
+By \eqref{eq:eh} all terms on the left of \eqref{eq:c1} are nonnegative, so $\delta\ge0$. With \eqref{eq:c3} this gives
+\begin{equation}\label{eq:res}
+ c\ \ge\ U+\tfrac12(1-U)=1-\tfrac12(1-x)(1-y).
+\end{equation}
+
+\subsection{Marked units}
+For $h\in P_H$ let $Z_h$ be a maximum packing contained in $D_h$. By the pair inequality and \eqref{eq:eh}, $|Z_h|\ge2\gamma(D_h)-|D_h|\ge\frac12V_h-2e_h$. In each row of $Z_h$ designate two units in the columns $N(h)$, using a double if there is one. \emph{Mark} each designated position once. Marks lie in $W_G\times B_H$. A column of $B_H$ has a unique neighbor $h$ in $P_H$, its \emph{parent}, so the marked rows in this column form a packing. No marked row of parent $h$ is adjacent or equal to a row in $C_h$.
+
+For a white row define the following, all divided by $n$. Let $t$ be its mass and $K$ the number of occupied columns of $P_H$. Subtract one unit at each of those, let $D$ be the size of the remaining support, and let $d=t-K-D$, the number of doubles outside $P_H$. Let $\beta$ be the number of marks. Let $\theta$ be the number of support positions in white columns, and $\kappa=D-\beta-\theta$ the number of unmarked positions of the remaining support in $B_H\cup P_H$. Write $\avg{\cdot}$ for the sum over white rows divided by $m$. Then
+\begin{equation}\label{eq:avg}
+ \avg K=wp-A,\quad\avg{D+d}=wb+ww+A,\quad\avg\kappa\le4E+A,\quad\avg{\beta+d}\ge wb-4E .
+\end{equation}
+The first two are immediate. The designated units number $2\sum_h|Z_h|\ge\sum_h(V_h-4e_h)$, and each is a marked position or the second unit of a marked double. This gives the last relation. It also shows that at most $4Emn$ units in $W_G\times B_H$ remain unmarked, and doubles in $P_H$ contribute $A$ to $\avg\kappa$.
+
+\emph{First deletion.} For vertical use, delete one unit at every marked position. Let a white row $i$ use as its projection $A_i$ the $Dn$ columns of its remaining support, and let $h'\notin N[A_i]$. All horizontal units of $i$ at $h'$ are single units in $P_H$, so there is at most one. If there is one, in column $h\in P_H$, then $i\in C_h$. Any marks in column $h'$ have parent $h$ and are not adjacent to $i$, so the vertical unit that $i$ needs survives. If there is none, two vertical units were needed and at most one was deleted. In both cases a vertical unit survives.
+
+\emph{Second deletion.} If $h'\in W_H$ is not in $N[A_i]$, there is no horizontal unit at $h'$ and there are no marks in column $h'$. Two vertical units are available and only one is needed. Choose $h\in P_H$ uniformly at random and delete one unit at every occupied position of the rows of $Z_h$ in white columns. Since $Z_h$ is a packing, each white row loses at most one vertical unit per column. A row with $\beta n$ marks belongs to at least $\frac12\beta n$ of the sets $Z_h$, so it is chosen with probability at least $\beta/(2y)$. Put
+\[
+ z=D/J,\qquad b=\beta/D,\qquad k=K/J
+\]
+(with $b=0$ if $D=0$). We use the second deletion only for $q\le0.325$ and rows with $z\le\frac12$. Then $\beta/(2y)=zb/(2q)\ge\frac32zb$, and by independent thinning we delete with probability exactly $\rho=\frac32zb$. In all other cases put $\rho=0$.
+
+\subsection{Sampling}
+Let $R$ consist of $P_G$ and a random set of other rows. Rows are omitted independently of each other and of the deletions, row $i$ with probability $e^{-L(t_i-K_i)/J}$. For rows in $B_G$ let $K_i$ be the \emph{mass} in $P_H$ divided by $n$. A white row $i$ satisfies $i\notin N[R]$ with probability $e^{-LY_i}$, where $Y_i=\sum_{j\in N[i]}(t_j-K_j)/J$. We claim
+\begin{equation}\label{eq:Y}
+ Y\ \ge\ \max\{\,z,\ 2-2q-3z+zb-k,\ 1-q-z+zb\,\}.
+\end{equation}
+The first bound is the row's own rate. For the others, a column missed by the original support needs two vertical units, and a column missed only by $A_i$ needs one. The two supports have sizes at most $(D+K)n$ and $Dn$. Units outside $P_H$ are counted in the rates, so we discard missed columns in $P_H$. There are at most $(2y-K-\beta)n$ of these with multiplicity. Indeed the $Kn$ occupied packed columns are not missed by the original support. The parents of marks, at least $\frac12\beta n$ in number, are adjacent to positions of $A_i$, so neither support misses them, and they are disjoint from the occupied packed columns. Now apply the two bounds in \eqref{eq:pair} to both supports, add $D$, and divide by $J$, using $2/J=1+q$.
+
+Add to $R$ every uncovered white row with $z>\frac12$. For the other uncovered rows apply Lemma~\ref{lem:exchange} with $\nu=n$, $p=2$, $a_i=D$, $H_i=t-\beta-\rho\theta$ and $s_i=D(1-b')$, where $b'=b+\rho\theta/D$, and
+\[
+ \eta=\frac{z(1-b')}{1-z(1+b')}
+\]
+($\eta=0$ if the denominator is zero). For $z\le\frac12$ we have $0\le\eta\le1$, and the condition of the lemma holds. On $B_G$ use $H_i=t_i$. Taking expectations, $Jm(1-x)$ is at most the sum over $i\notin P_G$ of the following costs. A row of $B_G$ costs at most
+\[
+ J(1-e^{-L(t-K)/J})+te^{-L(t-K)/J}\le K+(1+L)(t-K).
+\]
+A white row costs at most
+\begin{equation}\label{eq:cost}
+ J\bigl(1-e^{-L(t-K)/J}\bigr)+H_ie^{-L(t-K)/J}+\Lambda e^{-LY},
+ \qquad\Lambda=\begin{cases}\pos{2D-\eta H_i},&z\le\frac12,\\ \pos{J-H_i},&z>\frac12.\end{cases}
+\end{equation}
+
+\subsection{Row prices}
+\begin{lemma}\label{lem:price}
+For each row $(L,r,w;C)$ of Table~\ref{tab:prices}, with $C(q)$ interpolated linearly between the knots, the cost \eqref{eq:cost} is at most
+\begin{equation}\label{eq:price}
+ K+C(q)D-r\beta+w\kappa+(1+L)d .
+\end{equation}
+For the rows of Table~\ref{tab:prices}(b), and those of (a) with $w=0$, the second deletion is not used.
+\end{lemma}
+
+\begin{table}[ht]
+\centering\small
+\caption{Exact price data. All decimals are rational numbers. ``Leaves'' is the number of polynomial boxes in the certificate.}
+\label{tab:prices}
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}lll*{8}{l}r@{}}
+\multicolumn{12}{@{}l}{(a) Values $C(q)$ at the knots, for $q\le0.325$}\\
+\toprule
+$L$&$r$&$w$&$0$&$.05$&$.1$&$.15$&$.2$&$.225$&$.25$&$.325$&Leaves\\
+\midrule
+.5&.46&0&2.251&2.295&2.342&2.392&2.444&2.471&2.499&2.588&59\\
+.41&.595&0&2.3042&2.3444&2.3867&2.4309&2.4781&2.5023&2.5268&2.6026&610\\
+.425&.59&0&2.2951&2.3349&2.378&2.4231&2.4717&2.4966&2.5219&2.6001&735\\
+.4&.62&.055&2.3234&2.3619&2.4013&2.4415&2.4827&2.5054&2.5294&2.6044&2745\\
+.375&.64&.08&2.3568&2.3912&2.4266&2.4627&2.4997&2.5185&2.5402&2.6118&3822\\
+.35&.66&.13&2.3907&2.4209&2.4519&2.4835&2.5157&2.5321&2.5528&2.6207&4422\\
+.3&.69&.14&2.4505&2.4764&2.503&2.53&2.5575&2.5714&2.5855&2.6446&5163\\
+.25&.72&.14&2.5128&2.5349&2.5573&2.58&2.6031&2.6148&2.6266&2.6789&6663\\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{@{}ll*{6}{l}r@{}}
+\multicolumn{9}{@{}l}{(b) Values $C(q)$ at the knots, for $q\le0.5$, with $w=0$}\\
+\toprule
+$L$&$r$&$0$&$.1$&$.2$&$.3$&$.4$&$.5$&Leaves\\
+\midrule
+.40&.595&2.3200&2.3948&2.4838&2.5808&2.6863&2.8009&61\\
+.35&.617&2.3535&2.4295&2.5114&2.5996&2.6945&2.7964&91\\
+.30&.640&2.4031&2.4728&2.5470&2.6260&2.7101&2.7995&77\\
+.25&.670&2.4653&2.5278&2.5936&2.6629&2.7359&2.8127&63\\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{@{}l*{7}{l}@{}}
+\multicolumn{8}{@{}l}{(c) Constant prices, for all $q$}\\
+\toprule
+$L$&.45&.35&.30&.275&.25&.225&.20\\
+$r$&.388&.453&.489&.513&.539&.567&.599\\
+$C$&2.2782&2.3517&2.4013&2.4305&2.4634&2.5006&2.541\\
+$g$&.8282&1.0017&1.1013&1.1555&1.2134&1.2756&1.341\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+Removing $d$ from the first two terms of \eqref{eq:cost} saves at most $(1+L)d$, and $\Lambda e^{-LY}$ can only grow. So take $d=0$. If $D=0$ the cost is $K$. Otherwise subtract $K$ and divide by $D$.
+
+\emph{Case $z\le\frac12$.} Put $a=1-q-2z$, $Y_0=z+zb+a+\pos a$, $S=(1-e^{-Lz})/z$ and $e'=\eta/z$. The first two terms become $S+(1-b')e^{-Lz}-kS$, and the multiplier of $e^{-LY}$ is $\pos{2-\eta(1-b')-ke'}$. If the multiplier vanishes, the bound follows from $S+1\le L+1\le C-r$. Otherwise, by \eqref{eq:Y}, $Y$ is smaller than $Y_0$ by at most $k_0=\min(k,\pos a)$, which raises the exponential by at most $Lk_0e^{-LY}$. Since $S\ge Le^{-Lz}\ge Le^{-LY}$, the net effect of all terms in $k$ is at most
+\[
+ (2Lk_0-kL-ke')e^{-LY}\le\pos a\pos{L-e'} .
+\]
+Let $d_0=1-z(1+b)$. From $b'\le b+\rho(1-b)$ we get $e'\ge(1-b)(1-\rho)/d_0$.
+
+It remains to bound the terms without $k$ at $Y_0$. If $Y_0<z$, replace $Y_0$ by $z$ until the end of this paragraph, as \eqref{eq:Y} permits. As a function of the deleted fraction $v\in[b,b']$ they are $S$ plus
+\[
+ (1-v)e^{-Lz}+\Bigl(2-\frac{z(1-v)^2}{1-z(1+v)}\Bigr)e^{-LY_0}.
+\]
+With $\eta(v)=z(1-v)/(1-z(1+v))$, which is nonincreasing, the derivative is $-e^{-Lz}+(2\eta(v)-\eta(v)^2)e^{-LY_0}\le-(1-\eta(v))^2e^{-Lz}$. Since $1-\eta(b)=(1-2z)/d_0$ and $e^{-Lz}\ge1-Lz$, moving from $b$ to $b'$ saves at least $\rho\frac\theta D(1-2z)^2(1-Lz)/d_0^2$. Together with the allowance $w\kappa/D$ and $\theta+\kappa=D(1-b)$, we may subtract $(1-b)\min\{w,\ \rho(1-2z)^2(1-Lz)/d_0^2\}$. Thus \eqref{eq:price} follows from
+\begin{multline}\label{eq:scalar}
+ S+(1-b)e^{-Lz}+\Bigl(2-\frac{z(1-b)^2}{d_0}\Bigr)e^{-LY_0}
+ +\pos a\,\pos{L-\frac{(1-b)(1-\rho)}{d_0}}\\
+ -(1-b)\min\Bigl\{w,\ \frac{\rho(1-2z)^2(1-Lz)}{d_0^2}\Bigr\}\ \le\ C(q)-rb
+\end{multline}
+for $0<z\le\frac12$, $0\le b\le1$, with limits at $z=\frac12,b=1$.
+
+\emph{Case $z>\frac12$.} The terms in $k$ are nonpositive and are dropped. With the last bound in \eqref{eq:Y} the cost is at most
+\[
+ S+(1-b)e^{-Lz}+\pos{\tfrac1z-1+b}e^{-L(1-q-z+zb)} .
+\]
+The first two terms decrease in $z$. Where the third is positive, its derivative has the sign of $-1+Lz(1-b)(1-z(1-b))<0$. At $z=\frac12$ the expression equals the left side of \eqref{eq:scalar}.
+
+\emph{Certificate.} For fixed $z,b$ the difference of the two sides of \eqref{eq:scalar} is convex in $q$ between consecutive knots on each side of $q=1-2z$. So it suffices to check the knots and the moving boundary $z=\frac12(1-q)$. Replace $e^{-s}$ and $(1-e^{-s})/s$ by the upper Taylor sums of degree eight, $\sum_{j\le8}(-s)^j/(j+i)!$ with $i=0,1$, valid for $s\ge0$. Clear the denominators $d_0,d_0^2$ and check each branch of the positive parts and the minimum. This leaves polynomial inequalities in two variables on the unit square. The verifier proves them by exact conversion to the Bernstein basis with rational bisection until all coefficients are nonnegative.
+\end{proof}
+
+A simpler price is also used. Take $\rho=0$ and sample every row outside $P_G$ at the full rate $Lt_i/J$. For a white row put $z=t/J$, $\varpi=(t-D)/t$, $b=\beta/t$, $a=\min(z,\frac12)$, and use $\eta=\frac{a(1-\varpi-b)}{1-a(1-\varpi+b)}$ in Lemma~\ref{lem:exchange} for all uncovered rows, with $\eta=0$ if the denominator is zero. As before, $Y\ge\max\{z,\ 2-3z+2z\varpi,\ 1-z+z\varpi+\frac12zb\}$, where the last bound uses $\beta\le2y$. For the rows of Table~\ref{tab:prices}(c), the cost of a white row is at most $Ct-g(t-D)-r\beta$. This is the inequality
+\begin{equation}\label{eq:old}
+ \frac{1-e^{-Lz}}z+(1-b)e^{-Lz}+\bigl(2(1-\varpi)-\eta(1-b)\bigr)e^{-LY}\le C-g\varpi-rb,
+\end{equation}
+for $\varpi,b\ge0$ and $\varpi+b\le1$. A row of $B_G$ costs at most $(1+L)t$.
+
+For $z\le\frac12$, \eqref{eq:old} is certified by \lean{verify_round10.py} as before, each box using one of the last two bounds on $Y$. For $z\ge\frac12$, $\eta$ no longer depends on $z$. Let $z_*=1/(2-\varpi-\frac b2)$, where $z=1-z+z\varpi+\frac12zb$. On $[\frac12,z_*]$ use the third bound on $Y$. Then the left side of \eqref{eq:old} is convex in $z$, since $\frac{1-e^{-Lz}}z=\int_0^Le^{-sz}\,ds$ and the other terms are nonnegative multiples of exponentials of affine functions. So it suffices to check $z=\frac12$ and $z=z_*$. For $z\ge z_*$ use $Y\ge z$, and every term decreases. The script certifies the case $z=z_*$. At $z=\frac12$ the third bound on $Y$ must be used alone. Put $b=(1-\varpi)\xi$ with $\varpi,\xi\in[0,1]$, multiply by $1+\varpi-b$, and insert the same Taylor sums. For each of the seven columns the resulting polynomial in $(\varpi,\xi)$ has nonnegative Bernstein coefficients on the unit square without subdivision. We checked this in exact arithmetic, separately from the script.
+
+\subsection{Aggregation}
+Let $C_y=C(y/(2-y))$, and similarly $C_x$. Sum \eqref{eq:price} over white rows, use \eqref{eq:avg} and $C_y\ge1+L+r$, and add the costs of $B_G$. This gives
+\begin{equation}\label{eq:dir}
+\begin{split}
+ (2-y)(1-x)\ \le\ {}&bp+wp+(1+L)(bb+bw)+C_y(wb+ww)-r\,wb\\
+ &+(C_y-1+w)A+4(r+w)E .
+\end{split}
+\end{equation}
+Here $w$ alone is the entry of the table, while $wp,wb,ww$ are cells. Average with the transposed inequality, using the same $(L,r,w)$. Let $C_{\min},C_{\max}$ be the smaller and larger of $C_x,C_y$, and $\bar C$ their mean. The error terms are at most $M\delta$ with $M=\max\{2(r+w),\frac12(C_{\max}-1+w)\}$, by \eqref{eq:c1}. Replace $M$ by any $u\ge M$ and add $v\ge0$ times \eqref{eq:c2}. The coefficients of $pp,\pbb,\pwb,bb,\bwb,ww$ on the right are then at most
+\[
+ 3v+u,\quad1+4v+2u,\quad1+4v+2u,\quad1+L+v+\tfrac u2,\quad1+L+C_{\max}-r+v+u,\quad\bar C .
+\]
+If these are at most $\bar C\cdot(1,2,2,1,2,1)$, then, since $c=pp+2\pbb+2\pwb+bb+2\bwb+ww$,
+\begin{equation}\label{eq:final}
+ \bar C\,c\ \ge\ 2+\bigl(u+2v-\tfrac32\bigr)(x+y)+(1-3v-u)\,xy .
+\end{equation}
+For the prices \eqref{eq:old} the same computation with $v=\frac12(1+L)-r$ and $u=C-1-L+r-v$ gives \eqref{eq:final} with $\bar C=C$. In this case the coefficients are at most $3v+u$, $1+L+4v+2u$, $C-g+4v+2u$, $1+L+v+\frac u2$, $1+L+C-r+v+u$, $C$. For all seven columns these are at most $C\cdot(1,2,2,1,2,1)$, and $r\le g\le4r$, $v\ge0$ and $u\ge2r$ hold, so that the error terms are at most $2r\delta\le u\delta$.
+
+\emph{Covering the square.} It remains to show that for every $(x,y)\in[0,1]^2$ either \eqref{eq:res} or \eqref{eq:final}, for some row of Table~\ref{tab:prices} and admissible $u,v$, gives $c\ge0.878$. By symmetry we may assume $x\le y$. The verifier bisects the square. On a subsquare it evaluates the nondecreasing functions $C$ at the upper ends, chooses $u,v$ by an explicit formula, checks the coefficient conditions, and tests \eqref{eq:final} at the four corners. This suffices because both sides are bilinear in $(x,y)$ for fixed prices. Table~\ref{tab:prices}(a) applies when $\max(x,y)\le\frac{26}{53}$, equivalent to $q\le0.325$, and (b) when $\max(x,y)\le\frac23$. The process ends with $916$ subsquares. Of these, $769$ use (a), $79$ use (b), $52$ use (c), and $16$ use \eqref{eq:res}. All arithmetic is rational. This completes the proof of Theorem~\ref{thm:878}.\qed
+
+\begin{thebibliography}{99}
+\bibitem{AliabadiKrop2026} M.~Aliabadi and E.~Krop, \emph{A $2/3$ bound for Vizing's conjecture}, preprint, arXiv:2607.01109 (2026).
+\bibitem{BergerHolzman2026} E.~Berger and R.~Holzman, \emph{A sharp bound on the integrality gap in the $3$-set cover problem}, preprint, arXiv:2606.16921 (2026).
+\bibitem{BHK2006} B.~Bre\v{s}ar, M.~A.~Henning, and S.~Klav\v{z}ar, \emph{On integer domination in graphs and Vizing-like problems}, Taiwanese J.\ Math.\ \textbf{10} (2006), no.~5, 1317--1328.
+\bibitem{CMH2015} K.~Choudhary, S.~Margulies, and I.~V.~Hicks, \emph{Integer domination of Cartesian product graphs}, Discrete Math.\ \textbf{338} (2015), no.~7, 1239--1242.
+\bibitem{ClarkSuen2000} W.~E.~Clark and S.~Suen, \emph{An inequality related to Vizing's conjecture}, Electron.\ J.\ Combin.\ \textbf{7} (2000), Note~4.
+\bibitem{Domke1991} G.~S.~Domke, S.~T.~Hedetniemi, R.~C.~Laskar, and G.~Fricke, \emph{Relationships between integer and fractional parameters of graphs}, in: Graph Theory, Combinatorics, and Applications, Vol.~1, Wiley, 1991, 371--387.
+\bibitem{KropDavila2020} E.~Krop and R.~R.~Davila, \emph{On a Vizing-type integer domination conjecture}, Theory Appl.\ Graphs \textbf{7} (2020), no.~1, Art.~4, doi:\href{https://doi.org/10.20429/tag.2020.070104}{10.20429/tag.2020.070104}, arXiv:1708.01656.
+\bibitem{Steiner2026} R.~Steiner, \emph{A constant-factor step towards Vizing's conjecture}, preprint, arXiv:2606.14414 (2026).
+\bibitem{Vizing1968} V.~G.~Vizing, \emph{Some unsolved problems in graph theory}, Uspekhi Mat.\ Nauk \textbf{23} (1968), no.~6, 117--134.
+\bibitem{WuPeng2026a} P.~Wu and Q.~Peng, \emph{A domination bound above $7/10$ for Cartesian products of graphs}, preprint, Zenodo, December 2026, doi:\href{https://doi.org/10.5281/zenodo.25073823}{10.5281/zenodo.25073823}.
+\bibitem{WuPeng2026b} P.~Wu and Q.~Peng, \emph{A seventy-three hundredths domination bound for Cartesian products of graphs}, preprint, Zenodo, December 2026, doi:\href{https://doi.org/10.5281/zenodo.25285945}{10.5281/zenodo.25285945}.
+\bibitem{Yu2026} K.~Yu, \emph{A strict $149/200$ bound for domination in Cartesian products of graphs}, preprint, Zenodo, December 2026, doi:\href{https://doi.org/10.5281/zenodo.25296489}{10.5281/zenodo.25296489}.
+\end{thebibliography}
+
+\end{document}

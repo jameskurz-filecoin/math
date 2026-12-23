@@ -1,0 +1,13 @@
+name = "vizing"
+version = "0.1.0"
+defaultTargets = ["Vizing"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.37.0"
+
+[[lean_lib]]
+name = "Vizing"
+# This library uses legacy Lean files with module-based Mathlib imports.
+allowNonModules = true

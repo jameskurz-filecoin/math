@@ -1,0 +1,691 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx,enumitem,microtype}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!55!black,urlcolor=blue!55!black]{hyperref}
+\hypersetup{
+  pdftitle={A Slope-Four Partial-Cover Invariant for Vizing's Conjecture},
+  pdfauthor={James Kurz},
+  pdfkeywords={Vizing's conjecture, domination number, Cartesian product, projective planes, Kneser graphs, Lean 4}}
+\emergencystretch=2em
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Lean names: typewriter, with line breaks allowed at dots and underscores.
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+\newcommand{\bx}{\mathbin{\square}}
+\newcommand{\KG}{\mathrm{KG}}
+\newcommand{\Lev}{\mathcal{L}}
+\newcommand{\miss}{u}
+\newcommand{\cl}[1]{N[#1]}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+
+\definecolor{cOurs}{HTML}{1F5FA8}
+\definecolor{cSteiner}{HTML}{B4530A}
+\definecolor{cBresar}{HTML}{5B6470}
+
+\title[A Slope-Four Partial-Cover Invariant for Vizing's Conjecture]{A Slope-Four Partial-Cover Invariant for Vizing's Conjecture: Projective Planes, Affine Planes, Kneser Graphs $\KG(n,3)$, and Asymptotic Packing Bounds in Lean~4}
+\author{James Kurz}
+\email{james.kurz@gmail.com}
+\thanks{Independent researcher. ORCID: \href{https://orcid.org/0009-0005-1784-7675}{0009-0005-1784-7675}. Lean~4 code: \url{https://github.com/jameskurz-filecoin/math}.}
+\date{December 23, 2026}
+\subjclass[2020]{05C69, 05C76, 05B25, 68V20}
+\keywords{Vizing's conjecture, domination number, Cartesian product of graphs, finite projective planes, Kneser graphs, packing functions, Lean~4}
+
+\begin{document}
+
+\begin{abstract}
+For a finite simple graph $H$ let
+$b_4(H)=\min_{C\subseteq V(H)}\bigl(4|C|+|V(H)\setminus N[C]|\bigr)$, the cost of a partial dominating set when each center costs four and each undominated vertex costs one. We prove that
+\[
+  4\,\gamma(G\bx H)\;\ge\;\gamma(G)\,b_4(H)
+\]
+for all finite simple graphs $G$ and $H$. Consequently Vizing's inequality $\gamma(G\bx H)\ge\gamma(G)\gamma(H)$ holds for every $G$ as soon as $b_4(H)=4\gamma(H)$. We verify this condition for the incidence graphs of all finite projective planes and all finite affine planes of order $q\ge3$, with no coordinatization assumed, and for the Kneser graphs $\KG(n,3)$ with $n\ge7$. The same invariant gives a bound from one packing ratio: if the capacity-$60$ packing number of one factor is at most $60f$ times its domination number, then $\gamma(G\bx H)\ge(1-\tfrac{11}{12}f)\,\gamma(G)\gamma(H)$, which tends to the conjectured constant as $f\to0$. The proof of the main inequality is elementary. It combines a discounted exchange argument, independent sampling with exponential rates, and one polynomial identity of degree nine. These results are formalized in Lean~4 against Mathlib's \lean{SimpleGraph.boxProd}, the last one for ratios $f$ that are multiples of $1/1000$. We also give paper proofs, not formalized, for Moore graphs of diameter two and degree at least four, for $\KG(n,k)$ with $k\ge3$ and $n\ge k(k+1)$, and for a family of intersection graphs with unbounded domination number and vanishing fractional packing ratio.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+All graphs are finite and simple. For a graph $G$ and $S\subseteq V(G)$, write $\cl{S}$ for the closed neighborhood of $S$. The domination number $\gamma(G)$ is the least $|S|$ with $\cl{S}=V(G)$. In the Cartesian product $G\bx H$, two pairs are adjacent when they agree in one coordinate and are adjacent in the other. Vizing's conjecture~\cite{Vizing1968} states that
+\begin{equation}\label{eq:vizing}
+  \gamma(G\bx H)\ge\gamma(G)\gamma(H)\qquad\text{for all }G,H.
+\end{equation}
+The survey~\cite{BresarEtAl2012} describes the literature up to 2012. This paper studies one numerical invariant of a single factor, shows that it controls $\gamma(G\bx H)$ for every partner $G$, and computes it for several families.
+
+\begin{definition}\label{def:b4}
+For $C\subseteq V(H)$ let $\miss_H(C)=|V(H)\setminus \cl{C}|$ be the number of vertices missed by $C$, and let
+\[
+  b_4(H)=\min_{C\subseteq V(H)}\bigl(4|C|+\miss_H(C)\bigr).
+\]
+\end{definition}
+
+Taking $C$ to be a minimum dominating set gives $b_4(H)\le4\gamma(H)$, and $C=\varnothing$ gives $b_4(H)\le|V(H)|$.
+
+\begin{theorem}[Main inequality; \lean{Vizing.vizing_four_bound}]\label{thm:main}
+For all finite simple graphs $G$ and $H$,
+\[
+  4\,\gamma(G\bx H)\ge\gamma(G)\,b_4(H).
+\]
+\end{theorem}
+
+\begin{theorem}[Exact criterion; \lean{Vizing.vizing_four_exact}]\label{thm:exact}
+Suppose that
+\begin{equation}\label{eq:crit}
+  \miss_H(C)\ge4\bigl(\gamma(H)-|C|\bigr)\qquad\text{for every }C\subseteq V(H).
+\end{equation}
+Then $\gamma(G\bx H)\ge\gamma(G)\gamma(H)$ for every finite simple graph $G$.
+\end{theorem}
+
+Condition~\eqref{eq:crit} says exactly that $b_4(H)=4\gamma(H)$, so Theorem~\ref{thm:exact} is immediate from Theorem~\ref{thm:main}. Nothing is assumed about $G$. The quantifier runs over all center sets $C$, including those that do not extend to a minimum dominating set.
+
+\begin{theorem}[Named families]\label{thm:families}
+Each graph $H$ below satisfies $b_4(H)=4\gamma(H)$. Hence $\gamma(G\bx H)\ge\gamma(G)\gamma(H)$ for every finite simple graph $G$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+  \item The incidence graph of any projective plane of order $q\ge3$. Here $\gamma(H)=2q$ and $b_4(H)=8q$.
+  \item The incidence graph of any affine plane of order $q\ge3$. Here $\gamma(H)=2q-1$ and $b_4(H)=8q-4$.
+  \item The Kneser graph $\KG(n,3)$ for any $n\ge7$. Here $\gamma(H)$ is $7$ for $7\le n\le9$, then $6$ for $n=10$, $5$ for $n=11$, and $4$ for $n\ge12$.
+\end{enumerate}
+\end{theorem}
+
+The planes in (a) and (b) are given by the incidence and counting axioms listed in Section~\ref{sec:planes}, without coordinates, so non-Desarguesian planes are included.
+
+For an integer $s\ge1$ let $\rho_s(H)$ be the maximum of $\sum_v w(v)$ over functions $w:V(H)\to\mathbb{Z}_{\ge0}$ with $\sum_{u\in\cl{v}}w(u)\le s$ for every $v$. Thus $\rho_1$ is the usual $2$-packing number, and $\rho_s(H)\le s\,\gamma(H)$ because the closed neighborhoods of a minimum dominating set cover $V(H)$.
+
+\begin{theorem}[One packing ratio; \lean{Vizing.vizing_cap60}]\label{thm:cap60}
+Let $f\ge0$ and suppose that $\rho_{60}(H)\le60f\,\gamma(H)$. Then for every finite simple graph $G$,
+\[
+  \gamma(G\bx H)\ge\Bigl(1-\frac{11}{12}f\Bigr)\gamma(G)\gamma(H).
+\]
+\end{theorem}
+
+By symmetry of the product, the hypothesis in Theorems~\ref{thm:exact} and~\ref{thm:cap60} may be placed on either factor, and the Lean statements are written that way. The Lean form of Theorem~\ref{thm:cap60} is restricted to $f=r/1000$ with $r$ a nonnegative integer. The proof in Section~\ref{sec:cap} is for all real $f\ge0$. At $f=0.07$ the constant is $1123/1200=0.93583\ldots$.
+
+\subsection{Relation to earlier work}\label{sec:prior}
+
+\emph{Classes for which~\eqref{eq:vizing} is known.} Barcalkin and German~\cite{BarcalkinGerman1979} proved~\eqref{eq:vizing} when one factor is a spanning subgraph, with the same domination number, of a graph whose vertex set partitions into that many cliques. Bre\v{s}ar and Rall~\cite{BresarRall2009} extended this with fair reception. Aharoni and Szab\'o~\cite{AharoniSzabo2009} settled chordal graphs. Sun~\cite{Sun2004} proved~\eqref{eq:vizing} when one factor has domination number three, and Bre\v{s}ar~\cite{Bresar2015} gave a new proof. Domination number at most two is covered by~\cite{BarcalkinGerman1979}.
+
+The graphs in Theorem~\ref{thm:families} all have $\gamma(H)\ge4$, outside the range of~\cite{Sun2004,Bresar2015}. Some individual members of these families do lie in the Barcalkin--German class~\cite{BarcalkinGerman1979}: explicit spanning-subgraph partitions exist, for example, for the incidence graph of the affine plane of order $q=3$ and for $\KG(12,3)$. We have not determined which larger orders or parameters belong to the Barcalkin--German or fair-reception classes. What Theorem~\ref{thm:families} provides is a single uniform, coordinate-free, machine-checked proof via $b_4(H)=4\gamma(H)$ covering all finite projective planes ($q\ge3$), all finite affine planes ($q\ge3$), and all $\KG(n,3)$ ($n\ge7$) at once. The domination numbers themselves are not claimed as new. Dominating sets of incidence graphs of projective planes are studied in~\cite{HegerNagy2017}, and domination numbers of Kneser graphs in~\cite{IvancoZelinka1993,OstergardEtAl2015}.
+
+\begin{remark}[The graphs $\KG(n,2)$ are not new]\label{rem:kg2}
+The library also contains \lean{Vizing.vizing_kneser2}, which proves~\eqref{eq:vizing} when one factor is $\KG(n,2)$ with $n\ge6$. Here $b_4=12$ and $\gamma=3$, so the inequality was already covered by Sun~\cite{Sun2004} and Bre\v{s}ar~\cite{Bresar2015}. We include it only as an illustration.
+\end{remark}
+
+\emph{Bounds with a constant factor.} Clark and Suen~\cite{ClarkSuen2000} proved $\gamma(G\bx H)\ge\frac12\gamma(G)\gamma(H)$. In 2026 Steiner~\cite{Steiner2026} gave the first larger universal constant, $(5+\sqrt{73})/24\approx0.5643$, and Aliabadi and Krop~\cite{AliabadiKrop2026} reached $\frac23$. Preprints of December 2026 by Wu and Peng~\cite{WuPeng2026} and by Yu~\cite{Yu2026} report the constants $73/100$ and $149/200=0.745$. We do not improve the universal constant.
+
+\emph{Bounds from one packing ratio.} Two earlier results bound $\gamma(G\bx H)$ using a packing number of one factor and nothing about the other:
+\begin{align}
+  \gamma(G\bx H)&\ge\frac{2\gamma(H)-\rho_1(H)}{3}\,\gamma(G)
+     &&\text{(Bre\v{s}ar~\cite{Bresar2017})},\label{eq:bresar}\\
+  \gamma(G\bx H)&\ge\frac{3\gamma(H)-\rho_2(H)}{4}\,\gamma(G)
+     &&\text{(Steiner~\cite{Steiner2026})}.\label{eq:steiner}
+\end{align}
+However small the packing number, these cannot give constants above $\frac23$ and $\frac34$. To our knowledge Theorem~\ref{thm:cap60} is the first bound of this type whose constant tends to $1$. Its proof uses Steiner's inequality $3\gamma_H(T)\le|T|+\rho_2(H)$ \cite[Lemma~2.3]{Steiner2026}, restated as Lemma~\ref{lem:steiner}.
+
+To compare the three on one axis, put $f=\rho_{60}(H)/(60\gamma(H))$. Multiplying an optimal packing by $60$ or by $30$ gives $\rho_1(H)\le f\gamma(H)$ and $\rho_2(H)\le2f\gamma(H)$, so \eqref{eq:bresar} and \eqref{eq:steiner} guarantee at least $\frac23-\frac f3$ and $\frac34-\frac f2$. Figure~\ref{fig:compare} shows the result. The bound of Theorem~\ref{thm:cap60} exceeds $0.745$ exactly when $f<153/550\approx0.278$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=18cm,y=9.5cm,font=\small]
+  % axes
+  \foreach \yy in {0.4,0.5,0.6,0.7,0.8,0.9,1.0}
+    \draw[black!12] (0,\yy) -- (0.6,\yy);
+  \draw[black!60] (0,0.4) -- (0.6,0.4);
+  \draw[black!60] (0,0.4) -- (0,1.0);
+  \foreach \xx in {0,0.1,0.2,0.3,0.4,0.5,0.6}
+    \draw[black!60] (\xx,0.4) -- ++(0,-0.012) node[below,black] {$\xx$};
+  \foreach \yy/\lab in {0.4/0.4,0.5/0.5,0.6/0.6,0.7/0.7,0.8/0.8,0.9/0.9,1.0/1}
+    \node[left] at (0,\yy) {$\lab$};
+  \node[below] at (0.3,0.335) {packing ratio $f=\rho_{60}(H)/(60\,\gamma(H))$ of one factor};
+  \node[rotate=90] at (-0.055,0.7) {guaranteed constant};
+  % universal bound
+  \draw[black!55,densely dotted,thick] (0,0.745) -- (0.6,0.745);
+  \node[above left,black!70,font=\footnotesize] at (0.6,0.745) {universal bound $0.745$~\cite{Yu2026}};
+  % one-factor bounds
+  \draw[cBresar,thick,dash pattern=on 2pt off 2pt] (0,0.66667) -- (0.6,0.46667);
+  \draw[cSteiner,thick,dash pattern=on 7pt off 3pt] (0,0.75) -- (0.6,0.45);
+  \draw[cOurs,very thick] (0,1) -- (0.6,0.45);
+  % marked point
+  \fill[cOurs] (0.07,0.935833) circle[radius=2pt];
+  \node[right,cOurs] at (0.078,0.945) {$f=0.07$: $\;1123/1200\approx0.936$};
+  % labels
+  \node[right,cOurs] at (0.205,0.83) {Theorem~\ref{thm:cap60}: $\;1-\frac{11}{12}f$};
+  \draw[cSteiner,thick,dash pattern=on 7pt off 3pt] (0.03,0.52) -- (0.085,0.52);
+  \node[right,cSteiner] at (0.09,0.52) {Steiner: $\;\frac34-\frac f2$};
+  \draw[cBresar,thick,dash pattern=on 2pt off 2pt] (0.03,0.455) -- (0.085,0.455);
+  \node[right,cBresar] at (0.09,0.455) {Bre\v{s}ar: $\;\frac23-\frac f3$};
+\end{tikzpicture}
+\caption{Lower bounds for $\gamma(G\bx H)/(\gamma(G)\gamma(H))$ from one packing ratio of one factor, with $G$ arbitrary. The lines for~\cite{Bresar2017} and~\cite{Steiner2026} are what those theorems guarantee when only $f$ is known. They can be stronger when $\rho_1(H)$ or $\rho_2(H)$ is known separately.}
+\label{fig:compare}
+\end{figure}
+
+\subsection{What is formalized}
+Theorems~\ref{thm:main}, \ref{thm:exact} and~\ref{thm:families} are proved in Lean~4, including the domination numbers in Theorem~\ref{thm:families}. So is Theorem~\ref{thm:cap60} for $f\in\frac1{1000}\mathbb{Z}_{\ge0}$. The results of Section~\ref{sec:paper} have paper proofs only, and so do the remarks, except where they cite a Lean name. Section~\ref{sec:lean} gives the correspondence and the axiom reports.
+
+\section{Proof of the main inequality}\label{sec:main}
+
+The proof has three steps. Lemma~\ref{lem:exchange} compares a cheapest cover of the part of $G$ left undominated by a set $R$ with the covers obtained by replacing some of its members column by column. This follows the replacement idea of Clark and Suen~\cite{ClarkSuen2000}, with two changes: the unused part of $H$ is measured by $b_4(H)$, and centers in rows that already contain many points of the dominating set get a discount. We then choose $R$ at random, omitting a row with probability exponentially small in the number of points it contains. What remains is an inequality in two real variables, Lemma~\ref{lem:price}, applied to each row separately.
+
+Fix $G$ and $H$ and write $m=\gamma(G)$ and $b=b_4(H)$. If $b=0$ or $V(G)=\varnothing$ there is nothing to prove, so let $b>0$. Let $D$ be a minimum dominating set of $G\bx H$. For $g\in V(G)$ put
+\[
+  D_g=\{h:(g,h)\in D\},\qquad a_g=|D_g|,\qquad t_g=\frac{4a_g}{b},\qquad y_g=\sum_{i\in\cl{g}}t_i .
+\]
+Then $\sum_g a_g=|D|$. By definition of $b$, every $C\subseteq V(H)$ satisfies
+\begin{equation}\label{eq:adm}
+  \miss_H(C)\ge b-4|C|.
+\end{equation}
+
+\begin{lemma}\label{lem:witness}
+For every $g\in V(G)$ we have $y_g\ge\max(t_g,\,4-3t_g)$.
+\end{lemma}
+\begin{proof}
+The bound $y_g\ge t_g$ is clear. If $h\notin\cl{D_g}$, then $(g,h)$ is dominated by some $(g',h)\in D$ with $g'$ adjacent to $g$. Different $h$ give different points of $D$. By~\eqref{eq:adm},
+\[
+  \sum_{i\in\cl{g}}a_i\ge a_g+\miss_H(D_g)\ge a_g+b-4a_g=b-3a_g .
+\]
+Multiply by $4/b$.
+\end{proof}
+
+Define the discount
+\[
+  d(t)=\begin{cases}\dfrac{t}{4-3t}&0\le t<1,\\[1ex]1&t\ge1,\end{cases}
+  \qquad\text{so that }0\le d(t)\le1\text{ and }d(t)(4-3t)\le t .
+\]
+Write $d_g=d(t_g)$. Multiplying the last inequality by $b/4$ gives
+\begin{equation}\label{eq:disc}
+  d_g(b-4a_g)-a_g\le-d_g a_g .
+\end{equation}
+
+\begin{lemma}[Discounted exchange]\label{lem:exchange}
+Let $R\subseteq V(G)$ and $U=V(G)\setminus\cl{R}$. Then
+\[
+  b\,(m-|R|)\le\sum_{g\notin R}a_g+\sum_{g\in U}(4-d_g)\,a_g .
+\]
+\end{lemma}
+\begin{proof}
+Give $g\in U$ the price $p(g)=1-d_g$ and every other vertex the price $p(g)=1$. All prices are nonnegative. Among the sets $M\subseteq V(G)$ with $U\subseteq\cl{M}$ choose one of least total price. Since $R\cup M$ dominates $G$, we have $|M|\ge m-|R|$. Choose $\varphi:U\to M$ with $u\in\cl{\varphi(u)}$ for all $u$ and $\varphi(u)=u$ for $u\in M\cap U$. For $k\in M$ put $C_k=\bigcup_{\varphi(u)=k}D_u$. Then $\sum_{k\in M}|C_k|\le\sum_{g\in U}a_g$, and $D_k\subseteq C_k$ for $k\in M\cap U$.
+
+\emph{Exchange in one column.} Fix $h\in V(H)$ and let
+\[
+  M_h=\{k\in M:h\notin\cl{C_k}\},\qquad
+  Q_h=\{g:(g,h)\in D,\ g\notin R,\ g\notin M\cap U\}.
+\]
+We claim that $(M\setminus M_h)\cup Q_h$ still covers $U$. Let $u\in U$ and $k=\varphi(u)$. If $k\notin M_h$, then $k$ covers $u$. Suppose $k\in M_h$. Then $h\notin\cl{D_u}$, so $(u,h)$ is dominated by some $(g',h)\in D$ with $g'$ adjacent to $u$. Since $u\notin\cl{R}$, we have $g'\notin R$. If $g'\in M\cap U$, then $h\in D_{g'}\subseteq C_{g'}$, so $g'\notin M_h$ and $g'$ was kept. Otherwise $g'\in Q_h$. In both cases $u$ is covered, which proves the claim. As $M$ has least price,
+\[
+  \sum_{k\in M_h}p(k)\le\sum_{g\in Q_h}p(g).
+\]
+
+\emph{Sum over columns.} Summing over $h\in V(H)$ gives
+\begin{equation}\label{eq:sumcol}
+  \sum_{k\in M}p(k)\,\miss_H(C_k)\le\sum_{g\notin R}a_g-\sum_{g\in M\cap U}a_g-\sum_{g\in U\setminus M}d_g a_g .
+\end{equation}
+By~\eqref{eq:adm}, and then by $D_k\subseteq C_k$ for $k\in M\cap U$, the left side is at least
+\[
+  \sum_{k\in M}p(k)\bigl(b-4|C_k|\bigr)
+  \ge b\,|M|-4\sum_{g\in U}a_g-\sum_{k\in M\cap U}d_k(b-4a_k).
+\]
+Insert this in~\eqref{eq:sumcol}, use $|M|\ge m-|R|$, and apply~\eqref{eq:disc} to each $k\in M\cap U$. The result is
+\[
+  b(m-|R|)\le\sum_{g\notin R}a_g+4\sum_{g\in U}a_g-\sum_{g\in U\setminus M}d_ga_g-\sum_{g\in M\cap U}d_ga_g ,
+\]
+which is the assertion.
+\end{proof}
+
+\begin{lemma}[Pointwise price]\label{lem:price}
+If $t\ge0$ and $y\ge\max(t,4-3t)$, then
+\[
+  F(t,y):=4+(t-4)e^{-2t/3}+t\,(4-d(t))\,e^{-2y/3}\le4t .
+\]
+\end{lemma}
+\begin{proof}
+Suppose first that $t\ge1$. Then $d(t)=1$ and $e^{-2y/3}\le e^{-2t/3}$, so $F(t,y)\le4+4(t-1)e^{-2t/3}\le4t$.
+
+Now let $0\le t<1$. Put $u=4-3t\ge1$ and $E=e^{-2t/3}$, and let
+\[
+  P=\sum_{i=0}^{4}\frac{v^i}{i!}\ \text{ with }v=\tfrac83(1-t),\qquad
+  Q=\sum_{i=0}^{3}\frac{(-1)^i}{i!}\Bigl(\frac{2t}{3}\Bigr)^{i}.
+\]
+Since $\frac23u=\frac23t+v$ and $e^v\ge P$, we have $e^{-2y/3}\le e^{-2u/3}\le E/P$. Also $Q\le E$, because the exponential series alternates with decreasing terms on $[0,1]$. Using $d(t)=t/u$,
+\[
+  F(t,y)\le4-\frac{K}{uP}\,E,\qquad K=(4-t)uP-t(4u-t).
+\]
+As $P\ge1$, we get $K\ge(4-t)u-t(4u-t)=16(1-t)^2\ge0$. So it suffices to show $KQ\ge4uP(1-t)$. This follows from the polynomial identity
+\begin{equation}\label{eq:poly}
+  KQ-4uP(1-t)=t(1-t)\sum_{j=0}^{7}c_j\,t^{j}(1-t)^{7-j},
+\end{equation}
+of degree nine in $t$, whose coefficients are all positive:
+\[
+\renewcommand{\arraystretch}{1.25}
+\begin{array}{c|cccccccc}
+ j&0&1&2&3&4&5&6&7\\ \hline
+ c_j&\frac{476}{729}&\frac{125092}{2187}&\frac{3548356}{19683}&\frac{4591588}{19683}&\frac{338972}{2187}&\frac{116780}{2187}&\frac{1868}{243}&\frac{4}{81}
+\end{array}
+\]
+The identity is checked by expansion. In Lean it is closed by the tactic \lean{ring}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Choose $R\subseteq V(G)$ at random, omitting each $g$ independently with probability $e^{-2t_g/3}$. A vertex $g$ lies in $U=V(G)\setminus\cl{R}$ exactly when all of $\cl{g}$ is omitted, so $\PP(g\in U)=e^{-2y_g/3}$. Take expectations in Lemma~\ref{lem:exchange}, moving $b|R|$ to the right:
+\[
+  bm\le\sum_{g}\Bigl(b\,(1-e^{-2t_g/3})+a_g\,e^{-2t_g/3}+(4-d_g)\,a_g\,e^{-2y_g/3}\Bigr).
+\]
+Multiply by $4/b$ and use $4a_g/b=t_g$. The right side becomes $\sum_gF(t_g,y_g)$, and Lemmas~\ref{lem:witness} and~\ref{lem:price} give
+\[
+  4m\le\sum_gF(t_g,y_g)\le4\sum_gt_g=\frac{16\,|D|}{b}.
+\]
+Therefore $4|D|\ge bm$.
+\end{proof}
+
+\begin{remark}[Why the slope is four]\label{rem:slope}
+For real $A\ge1$ let $b_A(H)=\min_C(A|C|+\miss_H(C))$. A smaller slope would be stronger, since $b_A(H)/A$ is nonincreasing in $A$. For $A>1$ the argument above can be run with $A$ in place of $4$, with discount $t/(A-(A-1)t)$ on $[0,1)$ and omission probabilities $e^{-\lambda t}$. It then needs, for $t<1$ and with $y=A-(A-1)t$,
+\[
+  A+(t-A)e^{-\lambda t}+t\Bigl(A-\frac{t}{y}\Bigr)e^{-\lambda y}\le At .
+\]
+Both sides agree at $t=0$ and at $t=1$. Comparing first-order terms there gives two necessary conditions:
+\begin{equation}\label{eq:slope}
+  A\bigl(1-\lambda-e^{-\lambda A}\bigr)\ge1\quad(t\to0),\qquad\qquad
+  A\ge1+\frac{e^{\lambda}}{\lambda}\quad(t\to1).
+\end{equation}
+Since $e^{\lambda}/\lambda\ge e$ for all $\lambda>0$, the second condition forces $A\ge1+e>3.71$. Thus $4$ is the least integer slope that this family of rates can reach. The two conditions meet at $\lambda\approx0.6725$ and $A\approx3.9132$. For $A=3.9135$ and $\lambda=0.6725$ the inequality holds numerically at $t=i/20000$ for every $0<i<20000$. This suggests that the meeting point is the true threshold for the family, but we have not proved it.
+
+The threshold is a limit of the method. We have $b_1(H)=\gamma(H)$, since adding the missed vertices to $C$ gives a dominating set. So for $A=1$ the inequality $A\,\gamma(G\bx H)\ge\gamma(G)\,b_A(H)$ is Vizing's conjecture, and Vizing's conjecture implies it for every $A\ge1$.
+\end{remark}
+
+\section{A bound from one packing ratio}\label{sec:cap}
+
+For $T\subseteq V(H)$ let $\gamma_H(T)$ be the least number of vertices of $H$ whose closed neighborhoods cover $T$.
+
+\begin{lemma}[Steiner {\cite[Lemma~2.3]{Steiner2026}}]\label{lem:steiner}
+For every $T\subseteq V(H)$ we have $3\gamma_H(T)\le|T|+\rho_2(H)$.
+\end{lemma}
+
+The proof in~\cite{Steiner2026} is a matching argument based on K\"onig's theorem. The Lean library contains a formal proof of a slightly sharper form, with $\rho_2$ restricted to packings supported on $T$ (\lean{Vizing.three_mul_gammaSet_le}).
+
+\begin{proof}[Proof of Theorem~\ref{thm:cap60}]
+Write $n=\gamma(H)$. Let $C\subseteq V(H)$ be arbitrary and $U=V(H)\setminus\cl{C}$.
+
+\emph{Peeling.} Start from $U$. While some vertex $v$ has at least four remaining targets in $\cl{v}$, delete those targets. Let $T$ be what is left after $p$ steps. Then $|U|-|T|\ge4p$ and $\gamma_H(U)\le p+\gamma_H(T)$, so
+\begin{equation}\label{eq:peel}
+  4\gamma_H(U)+|T|\le|U|+4\gamma_H(T),
+\end{equation}
+and $|\cl{v}\cap T|\le3$ for every $v$.
+
+\emph{Two packings.} Weight $20$ on each vertex of $T$ is a capacity-$60$ packing, and so is $30$ times an optimal capacity-$2$ packing. The hypothesis gives
+\[
+  20|T|\le60fn,\qquad30\,\rho_2(H)\le60fn,
+  \qquad\text{that is,}\qquad|T|\le3fn,\quad\rho_2(H)\le2fn .
+\]
+
+\emph{Combination.} Multiply~\eqref{eq:peel} by $3$ and use Lemma~\ref{lem:steiner} in the form $12\gamma_H(T)\le4|T|+4\rho_2(H)$:
+\[
+  12\gamma_H(U)\le3|U|+|T|+4\rho_2(H)\le3|U|+11fn .
+\]
+Since $n\le|C|+\gamma_H(U)$, this yields $12n\le3\bigl(4|C|+|U|\bigr)+11fn$. Minimizing over $C$ gives
+\[
+  b_4(H)\ge\Bigl(4-\frac{11}{3}f\Bigr)\gamma(H),
+\]
+and Theorem~\ref{thm:main} completes the proof.
+\end{proof}
+
+\begin{remark}[Form of the Lean statement]
+Lean avoids real numbers here. The hypothesis is $1000\sum_vw(v)\le60\,r\,\gamma(H)$ for every capacity-$60$ function $w$, where $r$ is a natural number, and the conclusion is $(12000-11r)\,\gamma(G)\gamma(H)\le12000\,\gamma(G\bx H)$. This is Theorem~\ref{thm:cap60} with $f=r/1000$. For a real ratio $f$ one can apply it with $r=\lceil1000f\rceil$, which lowers the constant by less than $11/12000$. The subtraction is truncated at zero, which only affects ratios for which the bound is trivial.
+\end{remark}
+
+\begin{remark}[No fixed positive cap gives the exact criterion]
+For $s\ge2$ take a clique $K$ on $2s$ vertices and, for each $s$-subset $S$ of $K$, one further vertex joined exactly to $S$. This split graph has $\gamma=s+1$. Replacing a center outside $K$ by a neighbor in $K$ never reduces coverage, and hitting every $s$-subset of $K$ takes $s+1$ vertices. Summing a capacity-$60$ packing over the closed neighborhoods of $K$ counts each vertex at least $s$ times, so $\rho_{60}\le120$ and $f\le2/(s+1)$. Yet $s$ vertices of $K$ miss only one vertex, so $b_4\le4s+1<4\gamma$. Small packing ratios therefore push the constant toward $1$ without forcing $b_4=4\gamma$. These graphs are chordal, so~\eqref{eq:vizing} holds for them by~\cite{AharoniSzabo2009}.
+\end{remark}
+
+\section{Incidence graphs of projective and affine planes}\label{sec:planes}
+
+A projective plane of order $q$ has $q^2+q+1$ points and as many lines, with $q+1$ points on each line and $q+1$ lines through each point. Two distinct points lie on exactly one common line, and two distinct lines meet in exactly one point. An affine plane of order $q$ has $q^2$ points and $q^2+q$ lines, with $q$ points on each line and $q+1$ lines through each point. Two distinct points lie on exactly one common line. If $x$ is a point off a line $\ell$, then exactly one line through $x$ is disjoint from $\ell$. The Lean structures \lean{ProjectivePlane} and \lean{AffinePlane} consist of exactly these axioms. The \emph{incidence graph} (Levi graph) $\Lev$ is the bipartite graph on points and lines whose edges are the incident pairs.
+
+\begin{theorem}[\lean{Vizing.vizing_projectivePlane}, \lean{Vizing.vizing_affinePlane}]\label{thm:planes}
+Let $\Lev$ be the incidence graph of a plane of order $q\ge3$. In the projective case $\gamma(\Lev)=2q$ and $b_4(\Lev)=8q$. In the affine case $\gamma(\Lev)=2q-1$ and $b_4(\Lev)=8q-4$. In both cases~\eqref{eq:vizing} holds for $H=\Lev$ and every $G$.
+\end{theorem}
+\begin{proof}
+Let $\delta=2q$ and $e=2$ in the projective case, and $\delta=2q-1$ and $e=1$ in the affine case. In both cases
+\[
+  |V(\Lev)|=(q+1)\delta+e .
+\]
+
+\emph{Lower bound.} Let $C$ consist of a set $A$ of points and a set $B$ of lines. The lines through the points of $A$ number at most $q|A|+1$: the first point contributes $q+1$, and each later one shares a line with an earlier one, so it contributes at most $q$ new lines. Dually, in the projective case the points on the lines of $B$ number at most $q|B|+1$. In the affine case they number at most $q|B|$. Counting $C$ itself,
+\[
+  |\cl{C}|\le|C|+q|A|+q|B|+e=(q+1)|C|+e .
+\]
+Hence $\miss_\Lev(C)\ge(q+1)(\delta-|C|)$. If $|C|<\delta$, this is at least $4(\delta-|C|)$ because $q\ge3$. If $|C|\ge\delta$, then $\miss_\Lev(C)\ge4(\delta-|C|)$ is trivial. So $4|C|+\miss_\Lev(C)\ge4\delta$ for every $C$, that is, $b_4(\Lev)\ge4\delta$. Applied to a minimum dominating set, this gives $\gamma(\Lev)\ge\delta$.
+
+\emph{Upper bound, projective case.} Take a point $p$ on a line $\ell$. Let $C$ consist of the $q$ points of $\ell$ other than $p$ and the $q$ lines through $p$ other than $\ell$. A point $x$ off $\ell$ lies on the line $xp\ne\ell$, which is in $C$. The point $p$ is on every chosen line. A line not through $p$ meets $\ell$ in a point other than $p$, and $\ell$ contains every chosen point. So $C$ dominates and $|C|=2q$.
+
+\emph{Upper bound, affine case.} Take the $q$ points of a line $\ell$ and all lines disjoint from $\ell$. By the parallel axiom these lines partition the $q^2-q$ points off $\ell$, so there are $q-1$ of them. Every point is on $\ell$ or on one of these lines, and every other line meets $\ell$. So $C$ dominates and $|C|=2q-1$.
+
+Finally $b_4(\Lev)\le4\gamma(\Lev)=4\delta$, and Theorem~\ref{thm:exact} applies.
+\end{proof}
+
+The count yields slope $q+1$, more than is needed when $q>3$. For the Fano plane ($q=2$) condition~\eqref{eq:crit} fails: there are $14$ vertices and $\gamma=4$, so $C=\varnothing$ already gives $b_4\le14<16$.
+
+\section{Kneser graphs on triples}\label{sec:kneser}
+
+The Kneser graph $\KG(n,k)$ has the $k$-subsets of an $n$-set as vertices, with disjoint sets adjacent. A vertex is missed by a set $C$ of centers exactly when it is not a center and meets every center.
+
+\begin{theorem}[\lean{Vizing.vizing_kneser3}, \lean{Vizing.gamma_kneser3Graph}]\label{thm:kneser3}
+For every $n\ge7$ the graph $H=\KG(n,3)$ satisfies $b_4(H)=4\gamma(H)$, with $\gamma(H)$ as in Table~\ref{tab:kneser}. Hence~\eqref{eq:vizing} holds for this $H$ and every $G$.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{The graphs $\KG(n,3)$. The third column lists the minimum number of missed vertices over all center sets of size $0,1,\dots,\gamma-1$, from an exhaustive search. The Lean proof checks only the inequality needed for~\eqref{eq:crit}.}
+\label{tab:kneser}
+\begin{tabular}{@{}cclc@{}}
+\toprule
+$n$ & $\gamma$ & minimum number missed, by number of centers & $b_4$\\
+\midrule
+$7$  & $7$ & $35,\ 30,\ 25,\ 20,\ 15,\ 10,\ 5$ & $28$\\
+$8$  & $7$ & $56,\ 45,\ 35,\ 26,\ 18,\ 11,\ 5$ & $28$\\
+$9$  & $7$ & $84,\ 63,\ 45,\ 27,\ 18,\ 9,\ 4$ & $28$\\
+$10$ & $6$ & $120,\ 84,\ 54,\ 27,\ 15,\ 6$ & $24$\\
+$11$ & $5$ & $165,\ 108,\ 63,\ 27,\ 9$ & $20$\\
+$12$ & $4$ & $220,\ 135,\ 72,\ 27$ & $16$\\
+$\ge13$ & $4$ & at least the values for $n=12$ & $16$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+\emph{Upper bounds on $\gamma$.} A set $C$ of triples dominates if every triple that meets all members of $C$ belongs to $C$. The following sets have this property, on the ground set $\{0,\dots,n-1\}$.
+\begin{itemize}[leftmargin=*]
+  \item $7\le n\le9$: the seven lines of the Fano plane on $\{0,\dots,6\}$. A set meeting every line contains a line.
+  \item $n=10$: $\{0,1,2\}$, $\{3,4,5\}$ and the four triples in $\{6,7,8,9\}$. Hitting the last four takes two points, so hitting all six takes four.
+  \item $n=11$: $\{0,1,2\}$, $\{3,4,5\}$, $\{6,7,8\}$, $\{6,9,10\}$, $\{7,9,10\}$. No point lies in all of the last three, so hitting all five takes four points.
+  \item $n\ge12$: four disjoint triples.
+\end{itemize}
+
+\emph{Lower bounds.} It remains to prove $\miss(C)\ge4(\gamma-|C|)$ for $|C|<\gamma$, with $\gamma$ the tabulated value. As in Section~\ref{sec:planes}, this also gives the lower bound on the domination number. For $n\ge12$ this is the case $k=3$ of Proposition~\ref{prop:kneserk} below, with a short proof by hand. Lean takes another route. Three centers involve at most nine points, so they lie in a $12$-subset of the ground set, and every triple in that subset missed there is also missed in $\KG(n,3)$. This reduces $n\ge12$ to $n=12$.
+
+For $7\le n\le12$ the inequality is a finite statement, which Lean checks by a search whose correctness is proved in the library (\lean{TripleSearch.sound}). Triples are encoded as binary rows and visited in decreasing order. Among all relabelings of a hypothetical counterexample one takes a set of rows that is greatest in colexicographic order. This restricts how a new row may separate ground points not yet distinguished, and it cuts the search to a size that the kernel evaluates directly with \texttt{decide +kernel}. No compiled code is trusted. An independent Python program that enumerates center sets up to relabeling produced the values in Table~\ref{tab:kneser}.
+\end{proof}
+
+\section{Further families, proved on paper}\label{sec:paper}
+
+The results of this section are not formalized.
+
+\subsection{Kneser graphs \texorpdfstring{$\KG(n,k)$}{KG(n,k)} with large ground set}
+
+\begin{proposition}\label{prop:kneserk}
+Let $k\ge3$ and $n\ge k(k+1)$. Then $H=\KG(n,k)$ has $\gamma(H)=k+1$ and $b_4(H)=4(k+1)$. Hence~\eqref{eq:vizing} holds for this $H$ and every $G$.
+\end{proposition}
+\begin{proof}
+There are $k+1$ disjoint $k$-sets, and no $k$-set meets them all, so $\gamma(H)\le k+1$. Let $|C|=c\le k$. We show $\miss(C)\ge4(k+1-c)$. The case $c=0$ is clear.
+
+\emph{Case 1: some set $X$ with $1\le|X|\le k-1$ meets every center.} This always holds when $c\le k-1$. Every $k$-set containing $X$ meets all centers, so
+\[
+  \miss(C)\ge\binom{n-|X|}{k-|X|}-c\ge(n-k+1)-c\ge k^2+1-c .
+\]
+This is at least $4(k+1-c)$ whenever $k^2-4k-3+3c\ge0$. That holds for $k\ge5$, for $k=4$ with $c\ge1$, and for $k=3$ with $c\ge2$. For $k=3$ and $c=1$ take $|X|=1$, which gives $\miss(C)\ge\binom{11}{2}-1=54\ge12$.
+
+\emph{Case 2: $c=k$ and no such $X$ exists.} Then the centers are pairwise disjoint. Otherwise a point common to two of them, together with one point from each of the others, would be such an $X$. Choosing one point from each center gives $k^k\ge4$ different $k$-sets that meet all centers. None is a center, since a center is disjoint from the other centers.
+
+So $b_4(H)\ge4(k+1)$, which also gives $\gamma(H)\ge k+1$. The reverse inequality for $b_4$ is $b_4(H)\le4\gamma(H)$.
+\end{proof}
+
+\subsection{Moore graphs and the Hoffman--Singleton graph}
+
+\begin{proposition}\label{prop:moore}
+Let $H$ be a $k$-regular graph with $k\ge4$, diameter two, girth five and $k^2+1$ vertices. Then $\gamma(H)=k$ and $b_4(H)=4k$. In particular the Hoffman--Singleton graph, with $50$ vertices and $k=7$, has $\gamma=7$ and $b_4=28$, and~\eqref{eq:vizing} holds for it and every $G$.
+\end{proposition}
+\begin{proof}
+The $k$ neighbors of any vertex dominate $H$, because the diameter is two. So $\gamma(H)\le k$.
+
+Let $1\le c=|C|\le k$, and for $x\in V(H)$ let $\mu_x=|\cl{x}\cap C|\le c$. Two distinct vertices have exactly two common members of their closed neighborhoods if they are adjacent, and exactly one otherwise. Hence $\sum_x\binom{\mu_x}{2}\ge\binom c2$. Since $\binom{\mu}{2}\le\frac c2(\mu-1)$ for $1\le\mu\le c$,
+\[
+  \sum_{x\in\cl{C}}(\mu_x-1)\ge\frac2c\binom c2=c-1 .
+\]
+The left side equals $(k+1)c-|\cl{C}|$. Therefore
+\[
+  \miss(C)\ge k^2+1-(k+1)c+(c-1)=k(k-c)\ge4(k-c).
+\]
+For $C=\varnothing$ we have $\miss(C)=k^2+1>4k$. So $b_4(H)\ge4k$, and the remaining claims follow as before.
+\end{proof}
+
+By the Hoffman--Singleton theorem the only degrees $k\ge4$ that can occur are $7$ and $57$, and existence for $57$ is open.
+
+\subsection{Unbounded domination number with vanishing packing ratio}
+
+\begin{proposition}\label{prop:intersection}
+For integers $s\ge3$ and $k\ge4$ let $H_{s,k}$ be the graph whose vertices are the $s$-subsets of a set of size $sk+s-1$, with two distinct sets adjacent when they intersect. Then $\gamma(H_{s,k})=k$ and $b_4(H_{s,k})=4k$, so~\eqref{eq:vizing} holds for $H=H_{s,k}$ and every $G$. The maximum weight of a fractional packing of $H_{k,k}$ is less than $2.6$ for every $k$, so its ratio to $\gamma$ tends to $0$ as $k\to\infty$.
+\end{proposition}
+\begin{proof}
+The closed neighborhood of a vertex consists of the $s$-sets that meet it. So $C$ dominates exactly when fewer than $s$ ground elements lie outside $\bigcup C$, that is, when $|\bigcup C|\ge sk$. This needs $k$ sets, and $k$ disjoint sets suffice.
+
+Let $|C|=k-j$ with $1\le j\le k$. At least $sj+s-1$ elements lie outside $\bigcup C$. Among them choose $j$ disjoint groups of size $s$ and a reserve of $s-1$ further elements. The $s$-subsets of one group together with the reserve number $\binom{2s-1}{s}\ge10$. Each contains an element of its group, so different groups give different sets. Hence $\miss(C)\ge10j\ge4j$, which is~\eqref{eq:crit}.
+
+Now let $w\ge0$ satisfy $\sum_{u\in\cl{v}}w(u)\le1$ for all $v$. The graph is regular, and a closed neighborhood contains the fraction $1-\beta$ of all vertices, where $\beta=\binom{sk-1}{s}\big/\binom{sk+s-1}{s}$. Summing the constraints over all $v$ gives $\sum_vw(v)\le1/(1-\beta)$. For $s=k$,
+\[
+  \beta\le\Bigl(1-\frac{s}{s^2+s-1}\Bigr)^{s}\le e^{-s^2/(s^2+s-1)}\le e^{-1/2},
+\]
+and $1/(1-e^{-1/2})<2.6$.
+\end{proof}
+
+In particular the capacity-$60$ ratio $f$ of $H_{k,k}$ tends to $0$, so the hypothesis of Theorem~\ref{thm:cap60} is met with arbitrarily small $f$ by graphs of arbitrarily large domination number.
+
+\section{Lean~4 formalization}\label{sec:lean}
+
+The proofs are checked by Lean v4.37.0 with Mathlib v4.37.0 (commit \lean{b19a33db}). The library defines \lean{Vizing.gamma} as the minimum size of a dominating set and states the results for Mathlib's \lean{SimpleGraph.boxProd}. The definitions that enter the statements are short. We print them with type-class arguments and \texttt{noncomputable} markers omitted and symbols transcribed to ASCII.
+{\small
+\begin{verbatim}
+def closedNbhd (G : SimpleGraph V) (v : V) : Finset V :=
+  univ.filter (fun u => u = v \/ G.Adj v u)
+def closedNbhdSet (G : SimpleGraph V) (S : Finset V) : Finset V :=
+  S.biUnion (closedNbhd G)
+def Covers (G : SimpleGraph V) (S U : Finset V) : Prop :=
+  U <= closedNbhdSet G S                               -- subset
+def gammaSet (G : SimpleGraph V) (U : Finset V) : Nat :=
+  sInf {k | exists S : Finset V, Covers G S U /\ S.card = k}
+def gamma (G : SimpleGraph V) : Nat := gammaSet G univ
+
+def FourBound (H : SimpleGraph W) (b : Nat) : Prop :=
+  forall C : Finset W, b <= 4 * C.card + (univ \ closedNbhdSet H C).card
+def Cap (G : SimpleGraph V) (w : V -> Nat) :=
+  forall v, sum u in closedNbhd G v, w u <= 60
+def Bound (G : SimpleGraph V) (r : Nat) :=
+  forall w, Cap G w -> 1000 * (sum v, w v) <= 60 * r * gamma G
+\end{verbatim}
+}
+\noindent The last three are in the namespace \lean{Vizing.Round11}, the others in \lean{Vizing}. Thus \texttt{FourBound H b} says that $b\le b_4(H)$. In the same transcription, the main statements are as follows.
+{\small
+\begin{verbatim}
+theorem vizing_four_bound (G : SimpleGraph V) (H : SimpleGraph W)
+    (h : FourBound H b) :
+    gamma G * b <= 4 * gamma (SimpleGraph.boxProd G H)
+
+theorem vizing_four_exact (G : SimpleGraph V) (H : SimpleGraph W)
+    (h : FourBound G (4 * gamma G) \/ FourBound H (4 * gamma H)) :
+    gamma G * gamma H <= gamma (SimpleGraph.boxProd G H)
+
+theorem vizing_cap60 (G : SimpleGraph V) (H : SimpleGraph W)
+    (h : Bound G r \/ Bound H r) :
+    (12000 - 11*r) * gamma G * gamma H <=
+      12000 * gamma (SimpleGraph.boxProd G H)
+
+theorem vizing_projectivePlane (G : SimpleGraph V)
+    (pi : ProjectivePlane P L q) (hq : 3 <= q) :
+    gamma G * gamma pi.leviGraph <=
+      gamma (SimpleGraph.boxProd G pi.leviGraph)
+
+theorem vizing_kneser3 (G : SimpleGraph V) (hn : 7 <= n) :
+    gamma G * gamma (kneser3Graph n) <=
+      gamma (SimpleGraph.boxProd G (kneser3Graph n))
+\end{verbatim}
+}
+\noindent The statement \lean{vizing_affinePlane} has the same form as \lean{vizing_projectivePlane}. Table~\ref{tab:lean} lists the correspondence.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Results and their Lean declarations. All names are relative to the namespace \texttt{Vizing}. Theorem~\ref{thm:cap60} is formalized for $f=r/1000$.}
+\label{tab:lean}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.9cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.0cm}@{}}
+\toprule
+Result & Declaration & Module\\
+\midrule
+Lemma~\ref{lem:exchange}, rearranged & \lean{general_potential_ineq} (with $j=4$) & \lean{PotentialTheorem.lean}\\
+Lemma~\ref{lem:price} & \lean{Round11.price} & \lean{Round11.lean}\\
+Sampling step & \lean{Round10.average} & \lean{Round10.lean}\\
+Theorem~\ref{thm:main} & \lean{vizing_four_bound} & \lean{Round11.lean}\\
+Theorem~\ref{thm:exact} & \lean{vizing_four_exact} & \lean{Round11.lean}\\
+Lemma~\ref{lem:steiner} & \lean{three_mul_gammaSet_le} & \lean{TwoPacking.lean}\\
+Theorem~\ref{thm:cap60} & \lean{vizing_cap60} & \lean{Round11.lean}\\
+\addlinespace
+Projective planes: $b_4\ge8q$ & \lean{ProjectivePlane.fourBound} & \lean{NamedClasses.lean}\\
+\quad $\gamma=2q$ & \lean{ProjectivePlane.gamma_leviGraph} & \\
+\quad inequality~\eqref{eq:vizing} & \lean{vizing_projectivePlane} & \\
+Affine planes: $b_4\ge8q-4$ & \lean{AffinePlane.fourBound} & \lean{NamedClasses.lean}\\
+\quad $\gamma=2q-1$ & \lean{AffinePlane.gamma_leviGraph} & \\
+\quad inequality~\eqref{eq:vizing} & \lean{vizing_affinePlane} & \\
+$\KG(n,2)$, $n\ge6$ (Remark~\ref{rem:kg2}) & \lean{vizing_kneser2} & \lean{NamedClasses.lean}\\
+\addlinespace
+$\KG(n,3)$, $n\ge7$: $b_4\ge4\gamma$ & \lean{kneser3_fourBound} & \lean{CactusAndKneser3.lean}\\
+\quad value of $\gamma$ & \lean{gamma_kneser3Graph} & \\
+\quad inequality~\eqref{eq:vizing} & \lean{vizing_kneser3} & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Axioms}
+The build of the modules in Table~\ref{tab:lean} and their dependencies completes without errors (6,814 jobs). For the main theorems \texttt{\#print axioms} reports the following.\nopagebreak
+
+{\footnotesize\interlinepenalty=10000
+\begin{verbatim}
+'Vizing.vizing_four_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.vizing_four_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.vizing_cap60' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.vizing_projectivePlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.vizing_affinePlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.vizing_kneser2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vizing.vizing_kneser3' depends on axioms: [propext, Classical.choice, Quot.sound]
+\end{verbatim}
+}
+\noindent These are the three standard axioms of Lean's classical logic. The other declarations in Table~\ref{tab:lean} report the same list. The sources use neither \lean{sorry} nor \lean{native_decide} and declare no axioms. The verification was run on two independent machines.
+
+\subsection*{Reproduction}
+From the directory \lean{lean/} of the source archive:
+\begin{verbatim}
+lake build Vizing.NamedClasses Vizing.CactusAndKneser3
+lake env lean Vizing/Round11.lean
+lake env lean Vizing/CactusAndKneser3.lean
+\end{verbatim}
+The last two commands print axiom reports. The reports for the plane theorems are printed by \texttt{lake env lean Vizing.lean} after \texttt{lake build Vizing}. The script \lean{scripts/codex_round12.py} recomputes Table~\ref{tab:kneser} and checks the affine construction for $q\in\{3,5,7,11\}$. The Lean proofs do not depend on it.
+
+To check the statements without reading the proofs, one needs the definitions printed above and those of \lean{ProjectivePlane}, \lean{AffinePlane}, \lean{leviGraph} and \lean{kneser3Graph}, which transcribe the descriptions in Sections~\ref{sec:planes} and~\ref{sec:kneser}.
+
+\section{Questions}
+
+\begin{enumerate}[leftmargin=*]
+  \item For which $A$ with $1<A<4$ can one prove $A\,\gamma(G\bx H)\ge\gamma(G)\,b_A(H)$ for all $G$ and $H$? By Remark~\ref{rem:slope} Vizing's conjecture implies all of these inequalities, and exponential rates of the form used here stop near $3.913$. A smaller slope would enlarge the class of graphs settled by the criterion.
+  \item For which $n$ and $k$ is $b_4(\KG(n,k))=4\gamma(\KG(n,k))$? Proposition~\ref{prop:kneserk} covers $n\ge k(k+1)$, and Theorem~\ref{thm:kneser3} covers $k=3$ from $n=7$ on. The Petersen graph $\KG(5,2)$ has $\gamma=3$ and $b_4=10$, so some lower bound on $n$ is needed.
+  \item Beyond the affine plane of order $3$ and $\KG(12,3)$, which incidence graphs of Section~\ref{sec:planes} and which Kneser graphs $\KG(n,3)$ belong to the Barcalkin--German class?
+\end{enumerate}
+
+\section*{Disclosure of AI assistance}
+
+This work was produced with substantial help from AI systems, under the direction of the author. Large language models (OpenAI Codex, Anthropic Claude and xAI Grok) were used to search for proofs, to write and debug the Lean code and the Python scripts, to check arguments, and to draft this manuscript. The author directed the work and takes responsibility for the content.
+
+Correctness of the formalized theorems rests on the Lean kernel and on the definitions listed in Section~\ref{sec:lean}, not on any AI system. The results of Section~\ref{sec:paper}, Remark~\ref{rem:slope} and the other unformalized remarks have paper proofs only, with numerical support where stated. The paper has not yet been peer reviewed.
+
+\begin{thebibliography}{99}
+
+\bibitem{AharoniSzabo2009}
+R.~Aharoni and T.~Szab\'o,
+\href{https://doi.org/10.1016/j.disc.2008.02.025}{\emph{Vizing's conjecture for chordal graphs}},
+Discrete Math. \textbf{309} (2009), no.~6, 1766--1768.
+
+\bibitem{AliabadiKrop2026}
+M.~Aliabadi and E.~Krop,
+\href{https://arxiv.org/abs/2607.01109}{\emph{A $2/3$ bound for Vizing's conjecture}},
+preprint, arXiv:2607.01109 (2026).
+
+\bibitem{BarcalkinGerman1979}
+A.~M.~Barcalkin and L.~F.~German,
+\emph{The external stability number of the Cartesian product of graphs},
+Bul. Akad. \v{S}tiince RSS Moldoven. (1979), no.~1, 5--8 (in Russian).
+
+\bibitem{Bresar2015}
+B.~Bre\v{s}ar,
+\href{https://doi.org/10.37236/5182}{\emph{Vizing's conjecture for graphs with domination number~$3$ -- a new proof}},
+Electron. J. Combin. \textbf{22} (2015), no.~3, Paper~3.38.
+
+\bibitem{Bresar2017}
+B.~Bre\v{s}ar,
+\href{https://doi.org/10.1016/j.disc.2017.05.007}{\emph{Improving the Clark--Suen bound on the domination number of the Cartesian product of graphs}},
+Discrete Math. \textbf{340} (2017), no.~10, 2398--2401.
+
+\bibitem{BresarEtAl2012}
+B.~Bre\v{s}ar, P.~Dorbec, W.~Goddard, B.~L.~Hartnell, M.~A.~Henning, S.~Klav\v{z}ar and D.~F.~Rall,
+\href{https://doi.org/10.1002/jgt.20565}{\emph{Vizing's conjecture: a survey and recent results}},
+J. Graph Theory \textbf{69} (2012), no.~1, 46--76.
+
+\bibitem{BresarRall2009}
+B.~Bre\v{s}ar and D.~F.~Rall,
+\href{https://doi.org/10.1002/jgt.20366}{\emph{Fair reception and Vizing's conjecture}},
+J. Graph Theory \textbf{61} (2009), no.~1, 45--54.
+
+\bibitem{ClarkSuen2000}
+W.~E.~Clark and S.~Suen,
+\href{https://doi.org/10.37236/1542}{\emph{An inequality related to Vizing's conjecture}},
+Electron. J. Combin. \textbf{7} (2000), Note~4.
+
+\bibitem{HegerNagy2017}
+T.~H\'eger and Z.~L.~Nagy,
+\href{https://doi.org/10.1002/jcd.21527}{\emph{Dominating sets in projective planes}},
+J. Combin. Des. \textbf{25} (2017), no.~7, 293--309.
+
+\bibitem{IvancoZelinka1993}
+J.~Ivan\v{c}o and B.~Zelinka,
+\href{https://doi.org/10.21136/MB.1993.126050}{\emph{Domination in Kneser graphs}},
+Math. Bohem. \textbf{118} (1993), no.~2, 147--152.
+
+\bibitem{OstergardEtAl2015}
+P.~R.~J.~\"Osterg\aa rd, Z.~Shao and X.~Xu,
+\href{https://doi.org/10.26493/1855-3974.491.b02}{\emph{Bounds on the domination number of Kneser graphs}},
+Ars Math. Contemp. \textbf{9} (2015), no.~2, 187--195.
+
+\bibitem{Steiner2026}
+R.~Steiner,
+\href{https://arxiv.org/abs/2606.14414}{\emph{A constant-factor step towards Vizing's conjecture}},
+preprint, arXiv:2606.14414 (2026).
+
+\bibitem{Sun2004}
+L.~Sun,
+\href{https://doi.org/10.1016/j.disc.2003.09.003}{\emph{A result on Vizing's conjecture}},
+Discrete Math. \textbf{275} (2004), no.~1--3, 363--366.
+
+\bibitem{Vizing1968}
+V.~G.~Vizing,
+\emph{Some unsolved problems in graph theory},
+Uspekhi Mat. Nauk \textbf{23} (1968), no.~6, 117--134 (in Russian).
+
+\bibitem{WuPeng2026}
+P.~Wu and Q.~Peng,
+\href{https://doi.org/10.5281/zenodo.25285945}{\emph{A seventy-three hundredths domination bound for Cartesian products of graphs}},
+preprint, Zenodo, record 25285945 (December 2026).
+
+\bibitem{Yu2026}
+K.~Yu,
+\href{https://doi.org/10.5281/zenodo.25296489}{\emph{A strict $149/200$ bound for domination in Cartesian products of graphs}},
+preprint, Zenodo, record 25296489 (December 2026).
+
+\end{thebibliography}
+
+\end{document}

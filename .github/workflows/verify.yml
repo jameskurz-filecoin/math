@@ -1,0 +1,91 @@
+name: Lean 4 Verification Suite
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify-lean:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: integer-domination
+            dir: lean/integer-domination
+            build_cmd: lake build
+            audit_cmd: lake env lean Audit.lean
+            required_decls: >-
+              Vizing.bhk_k_ge_min
+              Vizing.bhk_three
+              Vizing.Rung.seven_mul_tau_le
+              Vizing.two_universal
+              Vizing.two_of_either_bound200
+              Vizing.TwoCovers.coupled
+              Vizing.TwoCovers.criterion
+              Vizing.two_of_witnessDefect
+          - name: vizing
+            dir: lean/vizing
+            build_cmd: lake build Vizing Vizing.MathlibBridge
+            audit_cmd: lake env lean Vizing.lean
+            required_decls: >-
+              Vizing.vizing_distanceHereditary
+              Vizing.IsDistanceHereditary.good
+              Vizing.Boost.vizing_clawFree_uniform
+              Vizing.Boost.vizing_lineGraph_uniform
+              Vizing.Coupled.vizing_cubic
+              Vizing.Coupled.vizing_subcubic_of_reed
+              Vizing.Coupled.cfair_bound
+              Vizing.Coupled.vizing_lineM12
+              Vizing.vizing_four_bound
+              Vizing.vizing_four_exact
+              Vizing.vizing_cap60
+              Vizing.vizing_projectivePlane
+              Vizing.vizing_affinePlane
+              Vizing.vizing_kneser3
+              Vizing.FairCert.vizing_of_isCactus
+              Vizing.FairCert.vizing_parallelPaths
+              Vizing.FairCert.vizing_blocks
+              Vizing.FairCert.vizing_triple_subdivisions
+              Vizing.FairCert.FullExample.gap
+              Vizing.Round13.vizing_franklin
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Source hygiene check (zero sorry/admit/axiom/native_decide in code)
+        run: |
+          python3 - "${{ matrix.dir }}" <<'PY'
+          import pathlib, re, sys
+          root = pathlib.Path(sys.argv[1])
+          bad = []
+          for p in sorted(root.rglob("*.lean")):
+              if ".lake" in p.parts:
+                  continue
+              s = p.read_text()
+              s_nc = re.sub(r"/-.*?-/", "", s, flags=re.S)
+              for lineno, line in enumerate(s_nc.splitlines(), 1):
+                  code = line.split("--", 1)[0]
+                  if re.search(r"\b(sorry|admit|axiom|native_decide|sorryAx|ofReduceBool)\b", code):
+                      bad.append(f"{p}:{lineno}: {code.strip()}")
+          if bad:
+              print("Forbidden token in Lean code:\n" + "\n".join(bad), file=sys.stderr)
+              sys.exit(1)
+          print(f"Hygiene passed for {root}: 0 forbidden tokens.")
+          PY
+      - name: Fetch Mathlib cache & build Lean 4 (${{ matrix.name }})
+        working-directory: ${{ matrix.dir }}
+        run: |
+          lake exe cache get || true
+          ${{ matrix.build_cmd }}
+      - name: Audit standard axioms (${{ matrix.name }})
+        working-directory: ${{ matrix.dir }}
+        run: |
+          REPORT="$(${{ matrix.audit_cmd }})"
+          printf '%s\n' "$REPORT"
+          for decl in ${{ matrix.required_decls }}; do
+            grep -Fxq "'${decl}' depends on axioms: [propext, Classical.choice, Quot.sound]" <<< "$REPORT"
+          done
