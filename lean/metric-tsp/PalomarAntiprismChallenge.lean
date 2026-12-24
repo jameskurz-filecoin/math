@@ -66,22 +66,31 @@ def antiprismAdj (k : ℕ) : StripVertex k → StripVertex k → Prop
 instance (k : ℕ) : DecidableRel (antiprismAdj k) := fun u v => by
   cases u <;> cases v <;> unfold antiprismAdj <;> infer_instance
 
+theorem antiprismAdj_symm (k : ℕ) : Std.Symm (antiprismAdj k) := ⟨fun u v h => by
+  cases u <;> cases v <;> simp only [antiprismAdj] at h ⊢ <;> omega⟩
+
+theorem antiprismAdj_loopless (k : ℕ) (hk : 3 ≤ k) : Std.Irrefl (antiprismAdj k) := ⟨fun u h => by
+  cases u <;> simp only [antiprismAdj] at h <;> omega⟩
+
 def antiprismStrip (k : ℕ) (hk : 3 ≤ k) : SimpleGraph (StripVertex k) where
   Adj := antiprismAdj k
-  symm := ⟨fun u v h => by
-    cases u <;> cases v <;> simp only [antiprismAdj] at h ⊢ <;> omega⟩
-  loopless := ⟨fun u h => by
-    cases u <;> simp only [antiprismAdj] at h <;> omega⟩
+  symm := antiprismAdj_symm k
+  loopless := antiprismAdj_loopless k hk
 
 instance (k : ℕ) (hk : 3 ≤ k) : DecidableRel (antiprismStrip k hk).Adj :=
   inferInstanceAs (DecidableRel (antiprismAdj k))
 
+theorem strip_lt_top0 {k : ℕ} (hk : 3 ≤ k) : 0 < k - 1 := by omega
+theorem strip_lt_top1 {k : ℕ} (hk : 3 ≤ k) : k - 2 < k - 1 := by omega
+theorem strip_lt_bot1 {k : ℕ} (hk : 3 ≤ k) : k - 1 < k := by omega
+theorem strip_lt_bot0 {k : ℕ} (hk : 3 ≤ k) : 0 < k := by omega
+
 def stripPortVertex (k : ℕ) (hk : 3 ≤ k) (p : Fin 4) : StripVertex k :=
   match p.val with
-  | 0 => topV 0 (by omega)
-  | 1 => topV (k - 2) (by omega)
-  | 2 => botV (k - 1) (by omega)
-  | _ => botV 0 (by omega)
+  | 0 => topV 0 (strip_lt_top0 hk)
+  | 1 => topV (k - 2) (strip_lt_top1 hk)
+  | 2 => botV (k - 1) (strip_lt_bot1 hk)
+  | _ => botV 0 (strip_lt_bot0 hk)
 
 def stripPortDeg (k : ℕ) (hk : 3 ≤ k) (s : BoundaryState) (v : StripVertex k) : ℕ :=
   (if portActive s 0 ∧ v = stripPortVertex k hk 0 then 1 else 0) +
@@ -217,8 +226,10 @@ def outcomeChildState {k : ℕ} (i : Fin k) : ChainOutcome k → UniformState
     else if p = i.succ then .Eq2
     else .RJ
 
+theorem outcomeInteriorMono_lt {k : ℕ} (j : Fin (k - 1)) : j.val + 1 < k + 1 := by omega
+
 def outcomeInteriorMono {k : ℕ} (j : Fin (k - 1)) (r : Bool) : ChainOutcome k → Bool
-  | .RD y => decide (y ⟨j.val + 1, by omega⟩ = r)
+  | .RD y => decide (y ⟨j.val + 1, outcomeInteriorMono_lt j⟩ = r)
   | .RR p => decide (p.val = j.val + 1)
 
 def outcomeMass {k : ℕ} (Ω : List (ℚ × ChainOutcome k)) (pred : ChainOutcome k → Bool) : ℚ :=

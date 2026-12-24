@@ -242,10 +242,14 @@ def pairs : Fin 26 → Fin 13 × Fin 13 :=
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 4000000 in
+theorem graph_loopless :
+    ∀ e : E, (e.1, (pairs e.2).1) ≠ (if e.2.val < 24 then e.1 else e.1 + 1, (pairs e.2).2) := by
+  decide +kernel
+
 def graph : Graph V E where
   a e := (e.1, (pairs e.2).1)
   b e := (if e.2.val < 24 then e.1 else e.1 + 1, (pairs e.2).2)
-  loopless := by decide +kernel
+  loopless := graph_loopless
 
 def seg (i : Fin 3) : Fin 6 → Finset E :=
   ![{(i,24),(i+2,24)}, {(i,0),(i,1)}, {(i,10),(i,11)},
