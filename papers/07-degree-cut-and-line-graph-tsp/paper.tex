@@ -1,0 +1,592 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx,enumitem,microtype}
+\emergencystretch=2em
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!55!black,urlcolor=blue!55!black]{hyperref}
+\def\UrlBreaks{\do\/\do-\do\_\do.}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title[Half-Integral Metric TSP: Degree-Cut, Line Graphs, and Modular Gluing]{Half-Integral Metric TSP on Degree-Cut Graphs and Line Graphs: Formalized Integrality Gaps, Universal $7/6$ Bounds for $3$-Connected Line Graphs, and Modular $4/3$ Gluing}
+\author{James Kurz}
+\email{james.kurz@gmail.com}
+\thanks{Independent researcher, ORCID: \href{https://orcid.org/0009-0005-1784-7675}{0009-0005-1784-7675}. Public code, Lean~4 formalization, and deterministic verifiers: \url{https://github.com/jameskurz-filecoin/math} (\nolinkurl{papers/07-degree-cut-and-line-graph-tsp/}, \nolinkurl{lean/metric-tsp/}).}
+\date{December 24, 2026}
+\subjclass[2020]{90C27, 05C45, 05C76, 68W25, 68V20}
+\keywords{Metric TSP, Held--Karp relaxation, half-integral subtour elimination, degree-cut graphs, cubic line graphs, $3$-connected line graphs, Graphic TSP, $2$-ECSS, $3$-color root certificates, Lean~4 verification}
+
+\begin{document}
+
+\begin{abstract}
+We establish new worst-case integrality-gap upper bounds, sharp connectivity phase transitions, universal Graphic TSP and simple $2$-ECSS bounds on line graphs, and modular $4/3$ gluing theorems for half-integral points of the Held--Karp (Subtour Elimination) LP relaxation of Metric TSP. All weighted bounds hold for \emph{every} nonnegative metric edge cost $c \ge 0$ without $O(1/n)$ error terms, and the core graph-theoretic theorems are formalized in Lean~4.37.0 across $23$ audited modules ($932$ public declarations, zero \texttt{sorry}, zero \texttt{native\_decide}, standard axioms only):
+\begin{enumerate}[leftmargin=*,label=(\arabic*)]
+  \item \textbf{Degree-cut half-integral TSP ($\frac{187}{128}$):} Every $4$-regular graph on $n \ge 5$ vertices with no proper nontrivial $4$-cut has integrality gap at most $\frac{187}{128} = 1.4609375$ for all $n \ge 5$ and all $c \ge 0$ (\texttt{TSP.Graph.degreeCut187}), improving the peer-reviewed Klein--Taziki (APPROX~2025) bound of $1.4671$ (even $n$) and $1.4671 + O(1/n)$ (odd $n$) with a full graph-level Lean~4 proof.
+  \item \textbf{Weighted cubic line graphs ($\frac{7}{6}$ and $\frac{17}{15}$) vs.\ sharp bridgeless limit ($\frac{4}{3}$):} For every simple $3$-edge-connected cubic graph $H$ (planar or non-planar, without the Four Color Theorem), the line graph $L(H)$ satisfies $\mathrm{Gap}(L(H), \frac{1}{2}\mathbf{1}) \le \frac{7}{6}$ (\texttt{TSP.Graph.Cubic.sevenSixths}), tightening to $\frac{17}{15}$ whenever $H$ is cyclically $5$-edge-connected (\texttt{seventeenFifteenths}). Dropping $3$-edge-connectivity to bridgelessness raises the exact worst-case supremum all the way to $\frac{4}{3}$, already attained in the limit by simple planar bridgeless cubic diamond chains $B_k$, with an explicit $39$-city positive metric achieving $\mathrm{OPT}/\mathrm{LP} = \frac{391}{327} > \frac{7}{6}$ (\texttt{TSP.Theta.Diamonds.metricPrices}).
+  \item \textbf{Universal $\frac{7}{6}$ Graphic TSP and simple $2$-ECSS on all $3$-connected line graphs:} Extending Theorem~(2) beyond cubic graphs via core reduction and fake-cycle cubic expansion, we prove that \emph{every} finite simple graph $G$ ($|E(G)| \ge 4$, arbitrary vertex degrees, planar or non-planar) whose line graph $L(G)$ is $3$-vertex-connected---including every $4$-connected line graph in Thomassen's 1986 conjecture---admits a Graphic TSP tour of length at most $\frac{7}{6}|V(L(G))|$ (and cost at most $\frac{7}{6}\sum_v p(v)$ for every vertex-potential weighting $p \ge 0$) as well as a simple spanning $2$-edge-connected subgraph ($2$-ECSS) of size at most $\frac{7}{6}|V(L(G))|$, improving the $\frac{4}{3}$ claw-free bound of M\"omke and Svensson. By contrast, over $2$-connected line graphs the Graphic TSP supremum is exactly $\frac{4}{3}$, while every bridgeless simple cubic graph $B$ of girth $g$ satisfies the zero-doubling law $|E(J)| \le (1 + \frac{2}{3g})|V(L(B))| - 1$ ($\frac{11}{9}$ for $g \ge 3$).
+  \item \textbf{Modular $4/3$ gluing, Universal Cubic Root Certificates (Theorem~C), Meredith $\frac{6}{5}$, and Triangle-Square Routing (Theorem~W):} Via Split-Edmonds (\texttt{TSP.Graph.Split}), we prove deterministic Hamilton lifting (\texttt{PortLift.lift}), exact structured $\mathrm{CPC}(2/5)$ and $\mathrm{Gap} \le \frac{6}{5}$ for the $70$-vertex non-Hamiltonian Meredith graph, unit-edge digon lifting (\texttt{TSP.UnitLift}), and $3$-color exact-thirds $4$-cut substitution (\texttt{Thirds.Patch.lift}) preserving $\mathrm{CPC}(1/3)$ to arbitrary depth. Theorem~C (\texttt{TSP.Graph.Cubic.allPairings}) shows that every simple $3$-edge-connected cubic line graph $L(H)$---including all snarks of unbounded oddness---admits a rooted $3$-color certificate at every root and all three pairings. Theorem~W extends rooted exact-thirds routing to compatible triangle-and-square decompositions, yielding an infinite family with arbitrarily many squares certified at every root and every pairing.
+\end{enumerate}
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Prior Art}\label{sec:intro}
+
+The Held--Karp (Subtour Elimination) linear program for Metric TSP minimizes $\sum_{e \in E} c_e x_e$ over $x \ge 0$ subject to $x(\delta(v)) = 2$ for every vertex $v \in V$ and $x(\delta(S)) \ge 2$ for every proper nonempty subset $S \subsetneq V$. The longstanding $\frac{4}{3}$ conjecture asserts that for every nonnegative metric edge cost $c$ and feasible $x$, there exists a spanning connected Eulerian multigraph (hence, by metric shortcutting, a Hamiltonian tour) of cost at most $\frac{4}{3}c(x)$. Schalekamp, Williamson, and van Zuylen~\cite{SWvZ2014} conjectured that the worst-case integrality gap is attained on \emph{half-integral} points $x \in \{0,\frac{1}{2},1\}^E$. Replacing each unit edge $x_e = 1$ by two parallel half-edges represents any half-integral subtour point as $x \equiv \frac{1}{2}$ on a $4$-regular $4$-edge-connected multigraph $G = (V, E)$.
+
+This paper develops four closely linked fronts on half-integral Metric TSP and line-graph routing: degree-cut graphs (Section~\ref{sec:degreecut}), weighted cubic line graphs and the connectivity-$3$ phase transition (Section~\ref{sec:cubic}), universal $\frac{7}{6}$ Graphic TSP and simple $2$-ECSS on arbitrary-degree $3$-connected line graphs (Section~\ref{sec:linegraphs}), and modular $4$-edge-cut gluing together with universal rooted $3$-color certificates (Section~\ref{sec:gluing}). Structured planar medial supports and general half-integral tight-cut hierarchies are treated in separate companion manuscripts.
+
+\subsection{Related Work and Priority Context}
+On general half-integral Metric TSP, Karlin, Klein, and Oveis Gharan~\cite{KKO2020} first broke the $\frac{3}{2}$ barrier with $1.49993$; Gupta, Lee, Li, Mucha, Newman, and Sarkar~\cite{GLLMNS2024} improved this to $1.49842$, and Klein and Taziki~\cite{KT2025} reached $1.49776$. On the fundamental \emph{degree-cut} (essentially $6$-edge-connected) subclass, Haddadan and Newman~\cite{HN2023} achieved $1.476$ ($3/2 - 1/42$) for even $n$, and Klein and Taziki~\cite[Theorem~1.2]{KT2025} established the current peer-reviewed record of $1.4671$ for even $n$ and $1.4671 + O(1/n)$ for odd $n$. On cycle-cut half-integral supports, Jin, Klein, and Williamson~\cite{JKW2025} proved a $\frac{4}{3}$ bound; Boyd and Carr~\cite{BC2011} proved $\frac{4}{3}$ on disjoint triangle-point supports; and Cook, Hougardy, and Petrich~\cite{CHP2026} verified the $\frac{4}{3}$ conjecture exhaustively up to $n=16$ general and $n=18$ half-integral vertices.
+
+For unweighted Graphic TSP, M\"omke and Svensson~\cite{MS2016} proved a $1.461$ bound for general graphs and $\frac{4}{3}$ for subcubic graphs and $2$-connected claw-free graphs (including all $2$-connected line graphs); Boyd, Sitters, van der Ster, and Stougie~\cite{BSSS2014} independently proved $\frac{4}{3}$ on cubic and subcubic graphs, later refined on $3$-connected cubic graphs by Correa, Larr\'e, and Soto~\cite{CLS2015} and to $\frac{9}{7}$ by Dvo\v{r}\'ak, Kr\'al', and Mohar~\cite{DKM2017}. On line-graph Hamiltonicity, Thomassen~\cite{Thomassen1986} conjectured in 1986 that every $4$-connected line graph is Hamiltonian; this is known for $7$-connected line graphs (Zhan~\cite{Zhan1991}) and $5$-connected line graphs of minimum degree at least $6$ (Kaiser and Vr\'ana~\cite{KV2012}), while the $4$-connected case remains open and $3$-connected line graphs can be non-Hamiltonian.
+
+Concurrent unrefereed preprints by Wu and Peng~\cite{WuPengTSP1,WuPengTSP2} (December~11, 2026, without machine formalization) independently prove $\frac{143}{96}$ for general half-integral TSP, $\frac{5841}{4000} = 1.46025$ for essentially $6$-edge-connected supports (even $n$, with $\frac{5841}{4000} - \frac{8569}{12000n}$ for odd $n$), $\frac{7}{6}$ on claw-free essentially $6$-edge-connected supports and cubic line graphs, and $\frac{4}{3}$ for certain mixed cut hierarchies. Relative to both peer-reviewed literature and~\cite{WuPengTSP1,WuPengTSP2}, the contributions uniquely established here are:
+\begin{itemize}[leftmargin=*]
+  \item our complete graph-level Lean~4.37.0 formalization of $\frac{187}{128}$ degree-cut TSP for all $n \ge 5$, $\frac{7}{6}$ and $\frac{17}{15}$ cubic line-graph bounds, the $39$-city $\frac{391}{327}$ positive metric, Split-Edmonds, modular gluing, Theorem~C, and unit-edge lifting;
+  \item the all-cost $\frac{17}{15}$ bound on cyclically $5$-edge-connected cubic line graphs (Theorem~\ref{thm:cubic}(ii));
+  \item the universal $\frac{7}{6}$ Graphic TSP, vertex-potential TSP, and simple $2$-ECSS theorem for \emph{all} $3$-connected line graphs $L(G)$ of arbitrary degrees (Theorem~\ref{thm:3connLG}), the sharp $\kappa = 2 \to 3$ Graphic TSP jump (Theorem~\ref{thm:kappa2}), and the bridgeless cubic girth law (Theorem~\ref{thm:girth});
+  \item Universal Cubic Root Certificates (Theorem~\ref{thm:C}), Compatible Triangle-and-Square Routing (Theorem~\ref{thm:W}), exact structured $\mathrm{CPC}(2/5)$ ($\frac{6}{5}$) on the Meredith graph (Theorem~\ref{thm:gluing}), unit-edge lifting (Proposition~\ref{prop:unitlift}), and our exhaustive $8{,}484{,}000$-block degree-cut census through $n = 16$.
+\end{itemize}
+
+\subsection{Notation and Connected Parity-Cut Laws}
+Throughout, a graph $G = (V, E)$ is a finite loopless multigraph unless called \emph{simple}. For $S \subseteq V$, $\delta_G(S)$ denotes the cut of edges with one endpoint in $S$ and one in $V \setminus S$; $S$ is \emph{proper} if $\emptyset \neq S \subsetneq V$. A \emph{tour multiset} (connected spanning Eulerian multigraph) is an integer vector $H : E \to \mathbb{N}$ such that $H(\delta(S))$ is positive and even for every proper $S \subsetneq V$.
+
+\begin{definition}[$\mathrm{CPC}(\beta)$]\label{def:cpc}
+A $4$-regular $4$-edge-connected multigraph $G = (V, E)$ satisfies \emph{connected parity-cut} $\mathrm{CPC}(\beta)$ if there is a probability distribution over connected spanning simple even subgraphs $J \subseteq E$ (i.e., $H = \mathbf{1}_J$ is a tour multiset with $H_e \in \{0,1\}$) such that $\Pr[e \notin J] \ge \beta$ for every $e \in E$.
+\end{definition}
+
+If $G$ satisfies $\mathrm{CPC}(\beta)$, then for every nonnegative edge cost $c : E \to \mathbb{R}_{\ge 0}$,
+\[
+  \mathbb{E}[c(J)] = \sum_{e \in E} c_e \Pr[e \in J] \le (1-\beta)\sum_{e \in E} c_e = 2(1-\beta)\,c\!\left(\tfrac{1}{2}\mathbf{1}\right),
+\]
+so some connected spanning simple even subgraph $J$ has cost at most $2(1-\beta)\,c(\frac{1}{2}\mathbf{1})$. When $c$ is a metric, Eulerian traversal and shortcutting produce a Hamiltonian cycle of cost at most $2(1-\beta)\,c(\frac{1}{2}\mathbf{1})$.
+
+\section{Degree-Cut Half-Integral TSP: \texorpdfstring{$\mathrm{Gap} \le 187/128$}{Gap <= 187/128}}\label{sec:degreecut}
+
+A $4$-regular $4$-edge-connected graph $G = (V, E)$ on $n \ge 5$ vertices is \emph{degree-cut} if $|\delta_G(S)| \ge 6$ whenever $2 \le |S| \le n - 2$. Note that $n \ge 5$ and $|\delta_G(\{u,v\})| \ge 6$ imply that $G$ is simple.
+
+\begin{theorem}[Degree-Cut Half-Integral Bound; \texttt{TSP.Graph.degreeCut187}]\label{thm:degreecut}
+Let $G = (V, E)$ be a degree-cut $4$-regular graph on $n \ge 5$ vertices. For every nonnegative cost function $c : E \to \mathbb{R}_{\ge 0}$, there exists a connected spanning Eulerian multigraph $H$ of cost
+\[
+  c(H) \le \frac{187}{128}\,c\!\left(\tfrac{1}{2}\mathbf{1}\right) = 1.4609375\,c\!\left(\tfrac{1}{2}\mathbf{1}\right),
+\]
+with no $O(1/n)$ error term for odd $n$. In particular, for every metric $c$, $\mathrm{Gap}(G, \frac{1}{2}\mathbf{1}) \le \frac{187}{128}$.
+\end{theorem}
+
+\subsection{Forced Maximum Matching Plus Conditional Max-Entropy Tree}
+Set $m = \lfloor n/2 \rfloor$, $r = n - 2m \in \{0, 1\}$, and $p = \frac{m}{2n} \le \frac{1}{4}$. Consider the uniform fractional matching $z_e = p$ for all $e \in E$. Each vertex has $z(\delta(v)) = 4p = 1 - \frac{r}{n} \le 1$. For every proper odd subset $S \subsetneq V$, $4$-edge-connectivity gives $|\delta(S)| \ge 4$, so
+\[
+  |E(S)| = \frac{4|S| - |\delta(S)|}{2} \le 2|S| - 2, \qquad z(E(S)) = p|E(S)| \le \frac{2|S|-2}{4} = \frac{|S|-1}{2}.
+\]
+For $|S| = n$ (when $n$ is odd), $z(E) = 2np = m = \frac{n-1}{2}$. By Edmonds' matching polytope theorem~\cite{Edmonds1965}, $z$ is a convex combination of matchings; because $\sum_e z_e = m$ and every matching of $G$ has size at most $m$, every matching $M$ in the support has exact size $|M| = m$ (leaving $r \in \{0,1\}$ unmatched vertices) and satisfies $\Pr[e \in M] = p$ (\texttt{TSP.Graph.PolytopeFacts.matching}).
+
+Conditioned on a fixed $m$-matching $M$, contract each edge of $M$ to form the multigraph $G/M$ on $n - m$ vertices and $2n - m$ edges, and assign uniform weight
+\begin{equation}\label{eq:rates}
+  s \;=\; \frac{n - m - 1}{2n - m} \;=\; \frac{n + r - 2}{3n + r} \;=\; \frac{1}{3} - d,
+  \qquad d \;=\; \frac{2(3 - r)}{3(3n + r)} \;\le\; \frac{2}{3n},
+\end{equation}
+to every residual edge $e \in E \setminus M$ (and weight $1$ to each $e \in M$). Set $d' := 1 - 3s = 3d = \frac{2(3-r)}{3n+r} \le \frac{2}{n}$ (\texttt{TSP.Rates.deficit}). For every nonempty subset $U \subseteq V(G/M)$ lifting to a union $S \subseteq V$ of $k_1$ matched pairs and $k_0 \le r$ unmatched vertices ($|U| = k_1 + k_0$, $|S| = 2k_1 + k_0$):
+\begin{itemize}[leftmargin=*]
+  \item If $|U| = 1$, $U$ spans no residual edges.
+  \item If $|U| = n - m$, $|E(G/M)| \cdot s = (2n - m)s = n - m - 1 = |U| - 1$.
+  \item If $2 \le |U| \le n - m - 1$, then either $|S| = n - 1$ (which occurs only when $r = 1$, $k_1 = m$, and $k_0 = 0$, leaving $|U| = m$ and $|E_{G/M}(U)| = (2n - m) - 4 = 3m - 2$, so $s|E_{G/M}(U)| = \frac{m(3m-2)}{3m+2} \le m - 1 = |U| - 1$ for $m \ge 2$, i.e., $n \ge 5$), or $2 \le |S| \le n - 2$. In the latter case, $k_1 \ge 1$ (since $k_0 \le r \le 1$ and $|U| \ge 2$) and degree-cut connectivity gives $|\delta(S)| \ge 6$, so $|E_{G/M}(U)| = |E(S)| - k_1 = 2|S| - \frac{|\delta(S)|}{2} - k_1 \le 3k_1 + 2k_0 - 3$. Since $0 \le s \le \frac{1}{3}$, we obtain $(|U| - 1) - s|E_{G/M}(U)| \ge (1 - 3s)(k_1 - 1) + (1 - 2s)k_0 \ge 0$ in all cases (\texttt{TSP.Graph.tree\_feasible}).
+\end{itemize}
+Thus $s\mathbf{1}_{E\setminus M}$ lies in the spanning tree polytope of $G/M$~\cite{Edmonds1970}. By the maximum-entropy / transfer-current spanning tree theorem (Burton--Pemantle~\cite{BP1993} and Asadpour et al.~\cite{AGMGS2017}; packaged in \texttt{PolytopeFacts.tree}), there exists a spanning tree distribution $T_M$ on $G/M$ with uniform marginals $\Pr[e \in T_M \mid M] = s$ whose joint edge indicators on any subset of $E \setminus M$ are determinantal with positive semidefinite transfer-current kernel $K$. Setting $T = M \cup T_M$ gives a spanning tree of $G$ with unconditional edge marginal
+\begin{equation}\label{eq:treemarg}
+  \Pr[e \in T] \;=\; s + (1 - s)p \;=\; \frac{n - 1}{2n} \;=\; \frac{1}{2} - \frac{1}{2n}
+\end{equation}
+for every $e \in E$ (\texttt{TSP.Rates.treeMarginal}).
+
+\subsection{Exact \texorpdfstring{$6 \times 6$}{6x6} Spectral Determinant Bound}
+Fix $M$ and a forced edge $e = uv \in M$. Let $A = \delta_G(u) \setminus \{e\}$ and $B = \delta_G(v) \setminus \{e\}$ be the two disjoint $3$-edge outside stars at $u$ and $v$ in $G/M$, and let $K \in \mathbb{R}^{6 \times 6}$ be the transfer-current kernel of $T_M$ restricted to $A \cup B$. Then $K \succeq 0$, every diagonal entry equals $s = (1 - d')/3$ (so $\mathrm{tr}(K_A) = \mathrm{tr}(K_B) = 1 - d'$), and $\det(I - K) = \Pr[(A \cup B) \cap T_M = \emptyset \mid M] = 0$ because $A \cup B = \delta_G(\{u,v\})$ is a nonempty proper cut of $G/M$ (since $n \ge 5$).
+
+Set $N = I - 2K$ and write $\phi_D = \det(N_D)$ for $D \subseteq A \cup B$. By the determinantal parity generating function $\mathbb{E}[(-1)^{|D \cap T_M|} \mid M] = \det(I - 2K_D) = \phi_D$, and noting that $e \in M \subseteq T$ already contributes $1$ to the $T$-degrees of both $u$ and $v$, vertex $u$ has even degree in $T$ if and only if $|A \cap T_M|$ is odd. Hence the conditional probability that \emph{both} $u$ and $v$ have even degree in $T$ is
+\begin{equation}\label{eq:pee}
+  P_{\mathrm{EE}}(e \mid M) \;=\; \frac{1}{4}\bigl(1 - \phi_A - \phi_B + \phi_{A\cup B}\bigr).
+\end{equation}
+
+\begin{lemma}[$6 \times 6$ Spectral Determinant Bound; \texttt{TSP.determinantBound}]\label{lem:detbound}
+Let $K \in \mathbb{R}^{6 \times 6}$ be symmetric positive semidefinite with $\det(I - K) = 0$ and $\mathrm{tr}(K_A) = \mathrm{tr}(K_B) = 1 - d'$ for some $d' \ge 0$. Then
+\[
+  \phi_A + \phi_B - \phi_{A\cup B} \;\le\; \frac{1}{16} + 4d',
+\]
+and consequently $P_{\mathrm{EE}}(e \mid M) \ge \frac{15}{64} - d'$ (\texttt{TSP.Graph.parity\_strong}).
+\end{lemma}
+
+\begin{proof}[Proof outline]
+The complete proof is formalized across \texttt{TSP/Coordinates.lean}, \texttt{Parity.lean}, \texttt{Spectral.lean}, and \texttt{Corner.lean}. Since $\det(I - K) = 0$ and $K \succeq 0$, there exists a unit eigenvector $q \in \mathbb{R}^6$ with $Kq = q$, and the residual $R = K - qq^{\mathsf{T}}$ is positive semidefinite with $Rq = 0$ and $\mathrm{tr}(R) = 2(1 - d') - 1 = 1 - 2d' \le 1$. Write $q = (q_A, q_B) \in \mathbb{R}^3 \times \mathbb{R}^3$. Apply block-orthogonal Householder reflections $U, V \in O(3)$ aligning $q_A$ and $q_B$ onto coordinate~$0$ of each $3$-block, followed by $2 \times 2$ orthogonal diagonalizations of the trailing $2 \times 2$ subblocks of $K_A$ and $K_B$; this preserves $\phi_A, \phi_B, \phi_{A\cup B}$ and traces, makes $q$ vanish on the four trailing coordinates, and zeros $(K_A)_{12}$ and $(K_B)_{12}$. Denote the transformed leading diagonals by $L := (K_A)_{00}$ and $\ell := (K_B)_{00}$, and the trailing diagonals by $a_1, a_2$ (on $A$, summing to $1 - d' - L$) and $b_1, b_2$ (on $B$, summing to $1 - d' - \ell$). Since $K = R + qq^{\mathsf{T}}$ with $R \succeq 0$ and $\|q\|^2 = 1$, we have $L + \ell = 1 + R_{A0,A0} + R_{B0,B0} \ge 1$, while $a_1, a_2, b_1, b_2 \ge 0$ give $L + d' = 1 - a_1 - a_2 \le 1$ and $\ell + d' = 1 - b_1 - b_2 \le 1$.
+
+Set $u := \max\{0,\,(1-2a_1)(1-2a_2)\}$ and $v := \max\{0,\,(1-2b_1)(1-2b_2)\}$. For block $A$, if $a_1, a_2 \le \frac{1}{2}$ then expanding $\det(I_3 - 2K_A)$ and dropping the two nonpositive terms $-4(K_A)_{01}^2(1-2a_2) - 4(K_A)_{02}^2(1-2a_1)$ yields $\phi_A \le (1-2L)u$; if $a_1 > \frac{1}{2}$ or $a_2 > \frac{1}{2}$, then $L < \frac{1}{2}$ (so $1 - 2L > 0$) and $\mathrm{tr}(K_A) \le 1$ allows at most one eigenvalue of $K_A$ to exceed $\frac{1}{2}$, forcing $\phi_A \le 0 \le (1-2L)u$. By AM--GM, $u \le (1 - a_1 - a_2)^2 = (L + d')^2$, and symmetrically $\phi_B \le (1 - 2\ell)v$ with $v \le (\ell + d')^2$. For the joint term, $I_6 - 2K = (I_6 - 2R)(I_6 - 2qq^{\mathsf{T}})$ gives $-\phi_{A\cup B} = \det(I_6 - 2R)$. Because $R \succeq 0$ and $\mathrm{tr}(R) \le 1$, either $\det(I_6 - 2R) \le 0 \le uv$ or $I_6 - 2R \succeq 0$; in the latter case, Hadamard's inequality yields $\det(I_6 - 2R) \le \prod_{j=1}^6 (1 - 2R_{jj})$, and dropping the two leading factors $1 - 2R_{A0,A0}, 1 - 2R_{B0,B0} \in [0, 1]$ (while $R_{Ai,Ai} = a_i$ and $R_{Bi,Bi} = b_i$ on the trailing coordinates where $q = 0$) gives $-\phi_{A\cup B} \le (1-2a_1)(1-2a_2)(1-2b_1)(1-2b_2) \le uv$.
+
+Setting $x = L + d' \in [0, 1]$ and $y = \ell + d' \in [0, 1]$ (so $x + y \ge 1$), the bilinear function $F(u,v) = (1-2x)u + (1-2y)v + uv$ on $[0, x^2] \times [0, y^2]$ attains its maximum at a corner:
+\begin{itemize}[leftmargin=*]
+  \item At $(0,0)$, $F = 0$.
+  \item At $(x^2, 0)$ (and symmetrically $(0, y^2)$), $(1-2x)x^2 = \frac{1}{27} - (2x + \frac{1}{3})(x - \frac{1}{3})^2 \le \frac{1}{27} < \frac{1}{16}$.
+  \item At $(x^2, y^2)$, letting $z = x + y \in [1, 2]$, $(1-2x)x^2 + (1-2y)y^2 = -\frac{1}{2}(z-1)z^2 - \frac{1}{2}(3z-1)(x-y)^2 \le -\frac{1}{2}(z-1)z^2$ and $x^2 y^2 \le \frac{1}{16}z^4$, so $F(x^2, y^2) \le \frac{1}{16} - \frac{1}{16}(z-1)(-z^3 + 7z^2 - z - 1) \le \frac{1}{16}$ (as $-z^3 + 7z^2 - z - 1 = (2-z)z^2 + 5z^2 - z - 1 > 0$ on $[1,2]$).
+\end{itemize}
+Shifting back from $(x, y)$ to $(L, \ell)$ adds $2d'(u + v) \le 4d'$ since $u \le x^2 \le 1$ and $v \le y^2 \le 1$ (\texttt{TSP.bilinearBound}), giving $\phi_A + \phi_B - \phi_{A\cup B} \le \frac{1}{16} + 4d'$. Substituting into~\eqref{eq:pee} yields $P_{\mathrm{EE}}(e \mid M) \ge \frac{15}{64} - d'$.
+\end{proof}
+
+\subsection{\texorpdfstring{$O(T)$}{O(T)}-Join Repair and Exact \texorpdfstring{$O(1/n)$}{O(1/n)} Cancellation}
+For any matching $M$ and vertex $v \in V$, let $\mathrm{miss}_M(v) := 1 - \deg_M(v) \in \{0, 1\}$. Given $M$ and a spanning tree $T = M \cup T_M$, define the fractional repair vector $y(M, T) \in \mathbb{R}_{\ge 0}^E$ (\texttt{TSP.Graph.repair}) by
+\begin{equation}\label{eq:repair}
+  y_e(M, T) \;:=\; \frac{1}{6} \;+\; \frac{1}{3}\bigl(1 - \mathbf{1}_{\mathrm{EE}}(e)\bigr)\mathbf{1}_{e \in M} \;+\; \frac{1}{12}\bigl(\mathrm{miss}_M(u) + \mathrm{miss}_M(v)\bigr) \qquad (e = uv),
+\end{equation}
+where $\mathbf{1}_{\mathrm{EE}}(e) = 1$ if both endpoints $u, v$ have even degree in $T$, and $0$ otherwise.
+
+\begin{lemma}[$O(T)$-Join Feasibility; \texttt{TSP.Graph.feasible}]\label{lem:feasible}
+For every $m$-matching $M$ and spanning tree $T$ of a degree-cut $4$-regular graph $G$, $y(M, T)$ lies in the dominant of the $O(T)$-join polytope.
+\end{lemma}
+
+\begin{proof}
+Clearly $y_e(M, T) \ge \frac{1}{6} > 0$ for all $e \in E$. Let $S \subsetneq V$ be a nonempty $T$-odd cut (i.e., $|\delta_G(S) \cap T|$ is odd). If $2 \le |S| \le n - 2$, degree-cut connectivity gives $|\delta_G(S)| \ge 6$, so $y(\delta_G(S)) \ge 6 \cdot \frac{1}{6} = 1$. If $S = \{v\}$ or $S = V \setminus \{v\}$, then $v$ has odd degree in $T$, so $\mathbf{1}_{\mathrm{EE}}(e) = 0$ for every $e \in \delta_G(v)$. Using $\deg_G(v) = 4$ and $\mathrm{miss}_M(u) \ge 0$ for neighbors $u$ of $v$,
+\[
+  \sum_{e \in \delta_G(v)} y_e(M, T) \;\ge\; 4 \cdot \frac{1}{6} \;+\; \frac{1}{3}\deg_M(v) \;+\; 4 \cdot \frac{1}{12}\mathrm{miss}_M(v)
+  \;=\; \frac{2}{3} + \frac{1}{3}\bigl(\deg_M(v) + 1 - \deg_M(v)\bigr) \;=\; 1. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:degreecut}]
+By Lemma~\ref{lem:feasible} and Edmonds--Johnson's $O$-join theorem~\cite{EJ1973} (packaged in \texttt{PolytopeFacts.join}), for each realized pair $(M, T)$ there exists an $O(T)$-join $J$ of cost $c(J) \le c(y(M, T))$, making $H = \mathbf{1}_T + J$ a connected spanning Eulerian multigraph of cost at most $c(\mathbf{1}_T + y(M, T))$. Averaging over $T_M$ conditioned on $M$ via Lemma~\ref{lem:detbound} (even the weaker bound $P_{\mathrm{EE}}(e \mid M) \ge \frac{15}{64} - 2d'$ used in \texttt{TSP.Graph.parity} and \texttt{TSP.Rates.ledger} suffices), and then averaging over $M$ using~\eqref{eq:treemarg} and $\mathbb{E}[\mathrm{miss}_M(v)] = 1 - 4p = \frac{r}{n} \le \frac{1}{n}$, we obtain for every edge $e = uv \in E$:
+\begin{align*}
+  \mathbb{E}\bigl[\mathbf{1}_{e \in T} + y_e(M, T)\bigr]
+  &\le \left(\frac{1}{2} - \frac{1}{2n}\right) + \frac{1}{6} + \frac{1}{3}\left(\frac{49}{64} + 2d'\right)p + \frac{1}{12}\left(\frac{r}{n} + \frac{r}{n}\right) \\
+  &\le \left(\frac{2}{3} + \frac{49}{192}\cdot\frac{1}{4}\right) + \left(-\frac{1}{2n} + \frac{2}{3}\cdot\frac{2}{n}\cdot\frac{1}{4} + \frac{1}{6n}\right) \\
+  &= \frac{187}{256} + 0 \;=\; \frac{187}{256}.
+\end{align*}
+Notice that the negative $-\frac{1}{2n}$ term from the exact spanning-tree marginal $\frac{n-1}{2n}$ completely absorbs both the residual deficit term $\frac{2}{3}d'p \le \frac{1}{3n}$ and the odd-$n$ unmatched-vertex penalty $\frac{r}{6n} \le \frac{1}{6n}$ for every $n \ge 5$. By linearity of expectation, there exists $(M, T)$ with $c(\mathbf{1}_T + y(M,T)) \le \frac{187}{256}c(\mathbf{1}) = \frac{187}{128}c(\frac{1}{2}\mathbf{1})$.
+\end{proof}
+
+\section{Weighted Cubic Line Graphs: Sharp Phase Transition at Connectivity \texorpdfstring{$3$}{3}}\label{sec:cubic}
+
+For any cubic graph $H = (V, E)$, its line graph $L(H)$ is $4$-regular with vertex set $E$; each vertex $v \in V(H)$ corresponds to a triangle $T_v$ on the three edges $\delta_H(v)$. Whenever $H$ is bridgeless, $L(H)$ is $4$-edge-connected, so $x \equiv \frac{1}{2}$ is feasible for the Held--Karp LP on $L(H)$.
+
+\begin{theorem}[$3$-Edge-Connected Cubic Line Graphs; \texttt{TSP.Graph.Cubic}]\label{thm:cubic}
+Let $H$ be a simple $3$-edge-connected cubic graph (planar or non-planar). Then:
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item $L(H)$ satisfies $\mathrm{CPC}(5/12)$, hence $\mathrm{Gap}(L(H), \frac{1}{2}\mathbf{1}) \le \frac{7}{6}$ for every metric cost $c \ge 0$ (\texttt{sevenSixths}).
+  \item If $H$ is cyclically $5$-edge-connected, $L(H)$ satisfies $\mathrm{CPC}(13/30)$, hence $\mathrm{Gap}(L(H), \frac{1}{2}\mathbf{1}) \le \frac{17}{15}$ for every metric cost $c \ge 0$ (\texttt{seventeenFifteenths}).
+\end{enumerate}
+Neither bound uses planarity or the Four Color Theorem.
+\end{theorem}
+
+\begin{proof}
+Since $H$ is cubic and $3$-edge-connected, every odd subset $U \subsetneq V(H)$ satisfies $2|E(U)| = 3|U| - |\delta_H(U)| \le 3(|U| - 1)$, so $\frac{1}{3}\mathbf{1}$ lies in the perfect matching polytope of $H$~\cite{Edmonds1965}. Sample a perfect matching $M$ with $\Pr[e \in M] = \frac{1}{3}$. Because every $3$-cut $\delta_H(U)$ meets every perfect matching in an odd number of edges (at least $1$) and has expected intersection $3 \cdot \frac{1}{3} = 1$, every $3$-cut meets $M$ in \emph{exactly one} edge almost surely (\texttt{TSP.Graph.Cubic.matchingLaw}).
+
+Conditioned on such a matching $M$, contract each cycle of the $2$-factor $Q = E(H) \setminus M$ to form a multigraph $H/Q$ with edge set $M$. Every proper nonempty cut of $H/Q$ lifts to a cut $\delta_H(U) \subseteq M$; since it cannot be a $3$-cut (which would contain only one edge of $M$), it has size at least $4$ (\texttt{fourCut}). When $H$ is cyclically $5$-edge-connected, both $U$ and $U^c$ are unions of cycles of $Q$, so each contains a cycle and $|\delta_H(U)| \ge 5$ (\texttt{fiveCut}).
+
+For any partition $\mathcal{P}$ of $V(H/Q)$ into $p \ge 2$ nonempty parts, summing the cut bound over parts yields
+\[
+  \sum_{S \in \mathcal{P}} (1 - \phi)|\delta_{H/Q}(S)| \;\ge\; (1 - \phi) \cdot k \cdot p \;\ge\; 2(p - 1)
+\]
+for $(k, \phi) = (4, \frac{1}{2})$ and $(k, \phi) = (5, \frac{3}{5})$. By the Tutte--Nash-Williams / Edmonds spanning-tree-dominance theorem~\cite{Tutte1961,NashWilliams1961,Edmonds1970} (\texttt{Cographic}), there is a distribution over subsets $\Phi \subseteq M$ with $\Pr[e \in \Phi \mid M] = \phi$ such that $(H/Q) - \Phi$ remains connected.
+
+Independently orient each $e \in \Phi$ to a uniformly random endpoint $\sigma(e) \in e$. Form a simple subgraph $J \subseteq E(L(H))$ by examining each triangle $T_v$ ($v \in V(H)$) with matching edge $m \in M$ and cycle edges $c_1, c_2 \in Q$:
+\begin{itemize}[leftmargin=*]
+  \item If $m \in \Phi$ and $\sigma(m) = v$, include the single line edge $(c_1, c_2)$ in $J$.
+  \item Otherwise, include the two line edges $(m, c_1)$ and $(m, c_2)$ in $J$.
+\end{itemize}
+Then every $c \in Q$ has $\deg_J(c) = 2$, every $m \in M \setminus \Phi$ has $\deg_J(m) = 4$, and every $m \in \Phi$ has $\deg_J(m) = 2$. At every vertex $v$ of a $Q$-cycle, $c_1$ and $c_2$ are connected in $J$ either directly or through $m$; since $M \setminus \Phi$ connects all cycles of $Q$ and every $m \in \Phi$ attaches at its non-$\sigma(m)$ endpoint, $J$ is spanning, connected, simple, and even (\texttt{TSP.Graph.Cubic.tour}). For any fixed line edge $(a, b)$ of triangle $T_v$ with opposite edge $e_{\mathrm{opp}}$:
+\begin{itemize}[leftmargin=*]
+  \item With probability $\frac{1}{3}$, $e_{\mathrm{opp}} \in M$; then $(a,b)$ is omitted unless $e_{\mathrm{opp}} \in \Phi$ and $\sigma(e_{\mathrm{opp}}) = v$, so it is omitted with conditional probability $1 - \frac{\phi}{2}$.
+  \item With probability $\frac{2}{3}$, $e_{\mathrm{opp}} \notin M$ (so one of $a, b$ is in $M$); then $(a, b)$ is omitted precisely when that matching edge lies in $\Phi$ and chooses $v$, which has conditional probability $\frac{\phi}{2}$.
+\end{itemize}
+Hence every line edge is omitted with exact probability
+\[
+  \Pr[(a, b) \notin J] \;=\; \frac{1}{3}\left(1 - \frac{\phi}{2}\right) + \frac{2}{3}\cdot\frac{\phi}{2} \;=\; \frac{1}{3} + \frac{\phi}{6},
+\]
+yielding $\mathrm{CPC}(5/12)$ ($\mathrm{Gap} \le \frac{7}{6}$) at $\phi = \frac{1}{2}$ and $\mathrm{CPC}(13/30)$ ($\mathrm{Gap} \le \frac{17}{15}$) at $\phi = \frac{3}{5}$.
+\end{proof}
+
+One might hope to relax $3$-edge-connectivity in Theorem~\ref{thm:cubic} to $2$-edge-connectivity (bridgelessness). Our next theorem shows that this fails sharply: for weighted metrics on bridgeless cubic line graphs, the exact worst-case supremum jumps all the way to $\frac{4}{3}$, even for simple planar cubic graphs.
+
+\begin{theorem}[Sharp Bridgeless Cubic Limit $\frac{4}{3}$; \texttt{TSP.Theta}]\label{thm:bridgeless}
+Over all metrics whose optimal Held--Karp solution is $\frac{1}{2}\mathbf{1}$ on the line graph $L(B)$ of a simple connected bridgeless cubic graph $B$, the supremum of $\mathrm{OPT}/\mathrm{LP}$ is \emph{exactly} $\frac{4}{3}$, already attained in the limit by simple planar bridgeless cubic graphs. In particular, an explicit $39$-city positive metric achieves
+\[
+  \frac{\mathrm{OPT}}{\mathrm{LP}} \;=\; \frac{391}{327} \;\approx\; 1.19572 \;>\; \frac{7}{6}
+\]
+(\texttt{TSP.Theta.Diamonds.metricPrices}).
+\end{theorem}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.88, every node/.style={circle,draw,fill=white,inner sep=1.6pt,font=\scriptsize}]
+  \node[fill=blue!15] (L) at (0,0) {};
+  \node[fill=blue!15] (R) at (8.4,0) {};
+  \node[draw=none,fill=none,left=2pt of L] {Left hub};
+  \node[draw=none,fill=none,right=2pt of R] {Right hub};
+  \foreach \y in {1.15, 0, -1.15} {
+    \node (d1l) at (1.5,\y) {};
+    \node (d1t) at (2.3,\y+0.34) {};
+    \node (d1b) at (2.3,\y-0.34) {};
+    \node (d1r) at (3.1,\y) {};
+    \node (d2l) at (5.3,\y) {};
+    \node (d2t) at (6.1,\y+0.34) {};
+    \node (d2b) at (6.1,\y-0.34) {};
+    \node (d2r) at (6.9,\y) {};
+    \draw[thick,blue!70!black] (L) -- (d1l) (d1r) -- (d2l) (d2r) -- (R);
+    \draw (d1l) -- (d1t) -- (d1r) -- (d1b) -- (d1l) (d1t) -- (d1b);
+    \draw (d2l) -- (d2t) -- (d2r) -- (d2b) -- (d2l) (d2t) -- (d2b);
+  }
+\end{tikzpicture}
+\caption{The $26$-vertex simple planar bridgeless cubic base $B_2$ (two hubs joined by three arms of $k=2$ diamonds; connector edges highlighted). Its $39$-vertex line graph $L(B_2)$ yields $\mathrm{OPT}/\mathrm{LP} = 391/327 > 7/6$, and $L(B_k) \to 4/3$ as $k \to \infty$.}
+\label{fig:bk}
+\end{figure}
+
+\begin{proof}
+\emph{Upper bound.} For any connected bridgeless cubic graph $B$, $\frac{1}{3}\mathbf{1}$ lies in the perfect matching polytope of $B$~\cite{Edmonds1965}. Sample a perfect matching $M$ with $\Pr[e \in M] = \frac{1}{3}$, and at each vertex $v$ omit the single line edge opposite its matched edge $m \in M$. Every cycle of $B - M$ stays connected through its incident matching edges, and every matching edge connects its two incident $Q$-cycles, yielding a connected spanning simple even subgraph omitting every line edge with probability $\frac{1}{3}$. Thus $L(B)$ satisfies $\mathrm{CPC}(1/3)$ and $\mathrm{Gap} \le \frac{4}{3}$ (also a special case of Corollary~T1 in Section~\ref{sec:gluing}).
+
+\emph{Lower bound.} For any integer $k \ge 1$, construct $B_k$ from two cubic hubs joined by three internally disjoint arms, each a chain of $k$ diamonds ($K_4 - e$) linked by $k + 1$ connector edges (Figure~\ref{fig:bk}). Then $B_k$ is simple, planar, cubic, and bridgeless with $12k + 2$ vertices and $N = 18k + 3$ edges, and $L(B_k)$ is $4$-edge-connected. Define line-vertex potentials $p_x = 1$ if $x$ is a connector edge and $p_x = 0$ if $x$ is internal to a diamond, and edge weights $w_{xy} = p_x + p_y$ on $L(B_k)$ (so hub-triangle edges have weight $2$, diamond-connector links have weight $1$, and internal diamond links have weight $0$). Setting $L := 2(k+1)$, the half-integral point costs $c_w(\frac{1}{2}\mathbf{1}) = 2\sum_x p_x = 6(k+1) = 3L$.
+
+Partition each arm $i \in \{1,2,3\}$ into $L - 1$ alternating nonempty vertex groups (singleton connectors and $5$-vertex diamond interiors), bounded by $L$ two-edge interfaces $I_{i,0}, \dots, I_{i,L-1}$ where $I_{i,0}$ and $I_{i,L-1}$ are the two hub-triangle edges incident to the left and right connectors of arm $i$. Every edge $e$ of $L(B_k)$ appears in these $3L$ lists exactly $w_e$ times. Let $H$ be any connected spanning Eulerian multiset on $L(B_k)$ and $x_{i,j} = H(I_{i,j})$. For any $j \neq h$, the union of the groups strictly between interfaces $j$ and $h$ is a proper nonempty cut whose boundary is $I_{i,j} \sqcup I_{i,h}$; thus $x_{i,j} + x_{i,h}$ is positive and even. Hence within each arm all $x_{i,j}$ share a common parity and at most one vanishes, so an odd arm has $\sum_j x_{i,j} \ge L$ and an even arm has $\sum_j x_{i,j} \ge 2(L - 1)$. Moreover, $\sum_{i=1}^3 x_{i,0}$ equals twice the total multiplicity on the left hub triangle and is therefore even, forcing at least one arm to be even. Hence
+\[
+  w(H) \;=\; \sum_{i=1}^3 \sum_{j=0}^{L-1} x_{i,j} \;\ge\; 2L + 2(L - 1) \;=\; 4L - 2
+\]
+(\texttt{TSP.Theta.Chains.lower}). Equality is attained by traversing two odd arms once across each diamond ($a,b,m,c,d$ in a diamond with left edges $a,b$, right edges $c,d$, central edge $m$), traversing the even arm twice between consecutive connectors (along $a,m,c$ and $b,d$) while omitting its left hub-triangle incidence, joining the two odd connectors at the left hub, and joining each odd connector to the even connector at the right hub.
+
+\emph{Metric completion and singleton dual.} Let $d_w$ be the shortest-path pseudometric induced by $w$ on $V(L(B_k))$, and for any scale $s > 0$ define a strict positive metric on the complete graph $K_N$ by
+\[
+  d(x, y) \;:=\; s\,d_w(x, y) + 1 \qquad (x \neq y), \qquad d(x, x) := 0.
+\]
+Any path in $L(B_k)$ between distinct vertices $x$ and $y$ has $w$-length at least $p_x + p_y$, with equality on every edge of $L(B_k)$. Setting singleton dual variables $y_v := s p_v + \frac{1}{2}$ for all $v \in V(L(B_k))$ (and zero on all subtour cuts of size $\ge 2$) satisfies $y_x + y_y = s(p_x + p_y) + 1 \le s\,d_w(x,y) + 1 = d(x,y)$ for all $x \neq y$, with equality on every edge of $L(B_k)$. Hence $\frac{1}{2}\mathbf{1}_{E(L(B_k))}$ is an optimal Held--Karp LP solution on $(K_N, d)$ with exact value
+\[
+  \mathrm{LP}(d) \;=\; 2\sum_{v} y_v \;=\; 2s\sum_v p_v + N \;=\; 3sL + N.
+\]
+Conversely, expanding any Hamiltonian cycle of $K_N$ along shortest $w$-paths in $L(B_k)$ produces a connected spanning Eulerian multiset of $w$-cost at least $4L - 2$, while the additive $+1$ term contributes $N$; shortcutting the attaining Eulerian multiset above matches this bound, giving
+\[
+  \mathrm{OPT}(d) \;=\; s(4L - 2) + N, \qquad \frac{\mathrm{OPT}(d)}{\mathrm{LP}(d)} \;=\; \frac{s(4L - 2) + N}{3sL + N}.
+\]
+At $k = 2$ ($N = 39$, $L = 6$) and $s = 16$, this yields $\frac{391}{327} > \frac{7}{6}$ (\texttt{TSP.Theta.Diamonds.metricPrices}), and setting $s = k \to \infty$ gives $\frac{\mathrm{OPT}(d)}{\mathrm{LP}(d)} \to \frac{4}{3}$.
+\end{proof}
+
+\section{Universal \texorpdfstring{$7/6$}{7/6} Graphic TSP and Simple \texorpdfstring{$2$}{2}-ECSS on All \texorpdfstring{$3$}{3}-Connected Line Graphs}\label{sec:linegraphs}
+
+Theorem~\ref{thm:cubic}(i) requires the root graph $H$ to be cubic ($3$-regular). We now show that for \emph{Graphic TSP}, arbitrary \emph{vertex-potential} edge costs, and \emph{simple spanning $2$-edge-connected subgraphs ($2$-ECSS)}, the cubic restriction can be removed completely: $3$-vertex-connectivity of $L(G)$ alone forces the universal bound $\frac{7}{6}$ across all finite simple graphs $G$ of arbitrary vertex degrees, improving the $\frac{4}{3}$ claw-free bound of M\"omke and Svensson~\cite{MS2016} and cutting the worst-case gap above Hamiltonicity in half for every $4$-connected line graph in Thomassen's 1986 conjecture~\cite{Thomassen1986}.
+
+\begin{theorem}[Universal $\frac{7}{6}$ on All $3$-Connected Line Graphs]\label{thm:3connLG}
+Let $G$ be any finite simple graph with $|E(G)| = m \ge 4$ (arbitrary vertex degrees, planar or non-planar) whose line graph $L(G)$ is $3$-vertex-connected---in particular, every $4$-connected line graph. Then:
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item \emph{(Graphic TSP and Vertex-Potential TSP)} For every vertex weighting $p : V(L(G)) \to \mathbb{R}_{\ge 0}$, $L(G)$ admits a connected spanning Eulerian multigraph $W$ (visiting every vertex of $L(G)$ at most twice) of vertex-potential cost
+  \[
+    \sum_{v \in V(L(G))} p(v)\frac{\deg_W(v)}{2} \;\le\; \frac{7}{6}\sum_{v \in V(L(G))} p(v).
+  \]
+  In particular, setting $p \equiv 1$ yields a Graphic TSP tour of $L(G)$ of length at most $\frac{7}{6}|V(L(G))|$.
+  \item \emph{(Simple Spanning $2$-ECSS)} $L(G)$ admits a \emph{simple} (no parallel edges) spanning $2$-edge-connected subgraph $H \subseteq E(L(G))$ with $|E(H)| \le \frac{7}{6}|V(L(G))|$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Ignore isolated vertices of $G$; since $L(G)$ is connected, $G$ is connected with $\delta(G) \ge 1$. If $G$ is a star $K_{1,m}$, then $L(G) = K_m$ ($m \ge 4$) is Hamiltonian, yielding a Hamiltonian cycle of cost $\sum_v p(v)$ and a simple $2$-ECSS of size $m$. Assume henceforth that $G$ is not a star.
+
+\medskip\noindent\textbf{Step 1 (Degree-$1$ and degree-$2$ reduction to $G_{\mathrm{core}}$).}
+Because $L(G)$ is $3$-vertex-connected, $G$ is \emph{essentially $3$-edge-connected}: any edge-cut $\delta_G(S)$ separating two subgraphs $G[S]$ and $G[V \setminus S]$ that both contain at least one edge satisfies $|\delta_G(S)| \ge 3$ (else $\delta_G(S)$ would be a vertex-cut of $L(G)$ of size at most $2$). Two consequences follow immediately:
+\begin{itemize}[leftmargin=*]
+  \item \emph{No two vertices of degree $\le 2$ are adjacent:} if $uv \in E(G)$ has $\deg_G(u), \deg_G(v) \le 2$, then $G - \{u,v\}$ must contain an edge (otherwise every edge of $G$ meets $\{u,v\}$, giving $m \le \deg_G(u) + \deg_G(v) - 1 \le 3$, contradicting $m \ge 4$). Then $|\delta_G(\{u,v\})| = \deg_G(u) + \deg_G(v) - 2 \le 2$, contradicting essential $3$-edge-connectivity.
+  \item \emph{Every neighbor of a pendant has at least $3$ non-pendant edges:} if $u \in V(G)$ has a nonempty set $P_u$ of degree-$1$ neighbors, then since $G$ is not a star, $G - (\{u\} \cup P_u)$ contains at least one edge. The set $F_u = \delta_G(\{u\} \cup P_u)$ of non-pendant edges at $u$ separates the pendant edges at $u$ from the remaining edges in $L(G)$, forcing $|F_u| \ge 3$.
+\end{itemize}
+Delete all degree-$1$ vertices of $G$ to obtain a connected simple graph $G'$ with $\delta(G') \ge 2$ in which no two degree-$2$ vertices are adjacent (since deleting pendants never reduces any vertex's degree below $3$). Because $G'$ is simple, it must have at least two vertices of degree $\ge 3$. Suppress every degree-$2$ vertex $x$ of $G'$ (replacing its $2$-path $u - x - w$, where $u \neq w$ and $\deg_{G'}(u), \deg_{G'}(w) \ge 3$, by a single edge $e_x = uw$ carrying $\pi(e_x) = (e_u, e_w)$ and weight $w(e_x) := p(e_u) + p(e_w)$; unsuppressed edges carry $\pi(e) = (e)$ and $w(e) := p(e)$). Call the resulting connected loopless multigraph $G_{\mathrm{core}}$. Every vertex of $G_{\mathrm{core}}$ has degree at least $3$, $|V(G_{\mathrm{core}})| \ge 2$, and $\sum_{e \in E(G_{\mathrm{core}})} w(e) + \sum_{e \text{ pendant}} p(e) = \sum_{v \in V(L(G))} p(v)$.
+
+\medskip\noindent\textbf{Step 2 (Block decomposition and simple $3$-edge-connected cubic expansion).}
+Decompose $G_{\mathrm{core}}$ into its $2$-connected blocks $H_1, \dots, H_t$ (keeping parallel edges between vertices within each block). Note that $G_{\mathrm{core}}$ has no bridge $e = uv$: since $\delta(G_{\mathrm{core}}) \ge 3$, both components of $G_{\mathrm{core}} - e$ would contain edges, so $\pi(e)$ would form a vertex-cut of $L(G)$ of size $|\pi(e)| \le 2$.
+
+\emph{Case A ($|V(H_i)| = 2$).} Here $H_i$ consists of $k$ parallel edges $e_0, \dots, e_{k-1}$ between $u$ and $v$. We must have $k \ge 3$: if $k = 2$, then either $u$ or $v$ would have degree $2$ in $G_{\mathrm{core}}$ (impossible), or both $u$ and $v$ lie in other blocks $C_u, C_v$, in which case picking the $u$-incident $G$-edge from each of $e_0, e_1$ forms a $2$-vertex-cut of $L(G)$ separating $E(C_u)$ from $E(C_v)$ (impossible). Since $G'$ is simple, at most one of $e_0, \dots, e_{k-1}$ is a single edge of $G'$; label it $e_0$ if present, so $e_1, \dots, e_{k-1}$ are all $2$-paths $(e_{j,u}, e_{j,v})$. Traversing $e_0$ from $u$ to $v$ (as $e_0$ if unsuppressed, or $e_{0,u} \to e_{0,v}$ if a $2$-path), visiting $e_{2,v}, \dots, e_{k-1,v}$ inside the clique at $v$, traversing $e_{1,v} \to e_{1,u}$ back to $u$, and visiting $e_{2,u}, \dots, e_{k-1,u}$ inside the clique at $u$ before returning to the $u$-end of $e_0$ yields a Hamiltonian cycle of the original edges of $H_i$ in $L(G)$ of exact cost $\sum_{e \in H_i} w(e)$, containing direct transitions inside both the $u$-clique and the $v$-clique.
+
+\emph{Case B ($|V(H_i)| \ge 3$).} First, $\delta(H_i) \ge 3$: for any non-cut-vertex $v \in V(H_i)$, $\deg_{H_i}(v) = \deg_{G_{\mathrm{core}}}(v) \ge 3$; for any cut-vertex $v$, $2$-vertex-connectivity of $H_i$ implies $H_i - v$ is connected on $\ge 2$ vertices and therefore contains an edge, so the $\deg_{H_i}(v)$ $v$-incident $G$-edges of $H_i$ separate $E(H_i - v)$ from the rest of $E(G)$ in $L(G)$, forcing $\deg_{H_i}(v) \ge 3$. Second, $H_i$ is $3$-edge-connected: for any proper nonempty $S \subsetneq V(H_i)$, if $|S| = 1$ or $|V(H_i) \setminus S| = 1$ then $|\delta_{H_i}(S)| \ge \delta(H_i) \ge 3$; if either $S$ or $V(H_i) \setminus S$ is an independent set of size $\ge 2$ then $|\delta_{H_i}(S)| \ge 2 \cdot 3 = 6$; otherwise both $H_i[S]$ and $H_i[V(H_i) \setminus S]$ contain an edge, and since $H_i$ is a block no path outside $H_i$ connects $S$ to $V(H_i) \setminus S$, so selecting one $G$-edge per edge of $\delta_{H_i}(S)$ yields a vertex-cut of $L(G)$, forcing $|\delta_{H_i}(S)| \ge 3$. Third, no two degree-$3$ vertices $u, w \in V(H_i)$ can be joined by $\ge 2$ parallel edges, since then $\{u, w\} \subsetneq V(H_i)$ would satisfy $|\delta_{H_i}(\{u, w\})| \le 3 + 3 - 4 = 2$.
+
+Construct a cubic graph $B$ from $H_i$ by keeping every degree-$3$ vertex unchanged and replacing each vertex $v \in V(H_i)$ of degree $d_v \ge 4$ by a $d_v$-cycle $C_v$ of \emph{fake edges}, attaching the $d_v$ incident edges of $H_i$ bijectively to the $d_v$ vertices of $C_v$. Then $B$ is cubic and \emph{simple} (no loops since $H_i$ is loopless, and any parallel edges of $H_i$ have at least one endpoint of degree $\ge 4$ and hence attach to distinct vertices of $C_v$). Moreover, $B$ is $3$-edge-connected: for any proper nonempty $U \subsetneq V(B)$,
+\begin{itemize}[leftmargin=*]
+  \item if $U$ splits at least two fake cycles, then $|\delta_B(U)| \ge 2 + 2 = 4$;
+  \item if $U$ splits no fake cycle, then $U$ lifts a proper nonempty $S \subsetneq V(H_i)$, so $|\delta_B(U)| = |\delta_{H_i}(S)| \ge 3$;
+  \item if $U$ splits exactly one fake cycle $C_v$, then $U$ cuts at least $2$ fake edges of $C_v$. If $U$ cut zero real edges, then $S_1 = \{w \neq v : C_w \subseteq U\}$ and $S_2 = \{w \neq v : C_w \cap U = \emptyset\}$ (writing $C_w = \{w\}$ when $\deg_{H_i}(w) = 3$) would both be nonempty (since every vertex of $C_v \cap U$ and of $C_v \setminus U$ meets a real edge of loopless $H_i$, which cannot cross $U$) with no $H_i$-edges between them, making $v$ a cut-vertex of $H_i$, contradicting $2$-vertex-connectivity. Thus $U$ cuts at least one real edge, giving $|\delta_B(U)| \ge 2 + 1 = 3$.
+\end{itemize}
+
+\medskip\noindent\textbf{Step 3 (Weighted $\frac{7}{6}$ on $L(B)$, shortcutting, bounce-safe expansion, and gluing).}
+On $L(B)$, define vertex potentials $\tilde{p}(e) := w(e)$ for real edges $e \in E(H_i)$ and $\tilde{p}(e) := 0$ for fake edges $e \in \bigsqcup_v E(C_v)$, with edge costs $c(e_1, e_2) := \frac{1}{2}(\tilde{p}(e_1) + \tilde{p}(e_2))$. Since $L(B)$ is $4$-regular, $c(\frac{1}{2}\mathbf{1}_{E(L(B))}) = \sum_{e \in E(H_i)} w(e)$. Applying Theorem~\ref{thm:cubic}(i) to the simple $3$-edge-connected cubic graph $B$ yields a connected spanning simple even subgraph $J \subseteq E(L(B))$ (so $\deg_J(e) \in \{2, 4\}$ for every $e \in E(B)$) with
+\[
+  \sum_{e \in E(H_i)} w(e)\frac{\deg_J(e)}{2} \;=\; c(J) \;\le\; \frac{7}{6}\sum_{e \in E(H_i)} w(e).
+\]
+Fix an Eulerian circuit $\mathcal{C}$ of $J$ in $L(B)$. Because distinct fake cycles are vertex-disjoint in $B$, every maximal contiguous segment of fake vertices in $\mathcal{C}$ lies inside a single fake cycle $C_v$, so the two real edges $e_a, e_b$ flanking it both meet $v$ in $H_i$ and are adjacent (or equal) in $L(H_i)$. For each vertex $v \in V(H_i)$, notice that $\mathcal{C}$ supplies a \emph{free insertion slot at $v$}:
+\begin{itemize}[leftmargin=*]
+  \item If $\deg_{H_i}(v) = 3$, the construction in Theorem~\ref{thm:cubic}(i) includes at least one edge of $T_v$ in $J$, so $\mathcal{C}$ directly traverses a transition $e_a \to e_b$ ($e_a \neq e_b$) at $v$.
+  \item If $\deg_{H_i}(v) \ge 4$, $C_v$ is spanned by $J$; if any maximal fake segment in $C_v$ connects distinct real edges $e_a \neq e_b$, deleting it produces a direct transition $e_a \to e_b$ at $v$. Otherwise, every maximal fake segment in $C_v$ is a self-repeat $e \to F \to e$ at some real edge $e$ incident to $v$; pick one such self-repeat $e_1 \to F_1 \to e_1$. Because $F_1$ uses both $J$-edges of $e_1$ at $v$, while $\mathcal{C}$ is a single Eulerian circuit spanning $|E(H_i)| \ge 5$ real edges, $e_1$ must also use both $J$-edges at its other endpoint $u$ (forcing $\deg_J(e_1) = 4$) and cannot simultaneously host a self-repeat at $u$ (which would close $\mathcal{C}$ without visiting any other real edge). Keeping the single uncollapsed slot $e_1 \to [\text{slot at } v] \to e_1$ (while collapsing every undesignated self-repeat $e \to F \to e$ into a single visit) uses $e_1$ at most twice---already paid for by $\deg_J(e_1)/2 = 2$---and assigns $e_1$ as a self-loop slot at most once (at $v$ only). If nothing is ultimately inserted into a self-loop slot, collapsing the adjacent repeat $e_1 \to e_1$ (or $e_w \to e_w$ after $2$-path expansion) avoids any self-loop while only reducing cost.
+\end{itemize}
+Deleting all remaining fake segments produces a closed walk $W_i$ in $L(H_i)$ visiting every $e \in E(H_i)$ $t(e) \in \{1, 2\}$ times with $t(e) \le \deg_J(e)/2$, and containing a free insertion slot at every $v \in V(H_i)$.
+
+Now expand each suppressed $2$-path $e_x = (u - x - w)$ ($\pi(e_x) = (e_u, e_w)$, $w(e_x) = p(e_u) + p(e_w)$):
+\begin{itemize}[leftmargin=*]
+  \item Each crossing visit ($u \to w$ or $w \to u$) becomes $(e_u, e_w)$ or $(e_w, e_u)$, costing $p(e_u) + p(e_w) = w(e_x)$ (and if $e_x$ hosts a self-loop slot at $w$, traversing $u \to e_u \to e_w \to [\text{slot at } w] \to e_w \to e_u \to u$ costs $2w(e_x)$, matching $t(e_x) = 2$).
+  \item If a visit bounces at $u$ ($u \to e_x \to u$), replace it by $e_u$ alone (cost $p(e_u)$) and, if $e_w$ is not visited during any other visit to $e_x$, insert $e_w$ into the free insertion slot at $w$ (cost $p(e_w)$, total $p(e_u) + p(e_w) = w(e_x)$; a second bounce at $u$ visits only $e_u$, costing $p(e_u) \le w(e_x)$).
+\end{itemize}
+Finally, splice all block tours $W_1, \dots, W_t$ together along the block-cut tree of $G_{\mathrm{core}}$ using the free insertion slot at each shared cut-vertex (at zero extra cost, since all $G$-edges incident to $v$ form a clique in $L(G)$), and insert every deleted pendant edge $e = uv$ into the free insertion slot at $u$ (cost $p(e) \le \frac{7}{6}p(e)$). The resulting closed walk $W$ in $L(G)$ visits every vertex at most twice and satisfies
+\[
+  \sum_{v \in V(L(G))} p(v)\frac{\deg_W(v)}{2} \;\le\; \frac{7}{6}\sum_{e \in E(G_{\mathrm{core}})} w(e) + \sum_{e \text{ pendant}} p(e) \;\le\; \frac{7}{6}\sum_{v \in V(L(G))} p(v),
+\]
+proving (i).
+
+\medskip\noindent\textbf{Step 4 (De-doubling to a simple spanning $2$-ECSS).}
+Set $p \equiv 1$ and view the tour $W$ of (i) as a connected spanning Eulerian (hence $2$-edge-connected) multigraph $H_0$ on $V(L(G))$ with $|E(H_0)| \le \frac{7}{6}|V(L(G))|$. While $H_0$ contains any edge $(a, b)$ of multiplicity at least $2$, remove one copy of $(a, b)$:
+\begin{itemize}[leftmargin=*]
+  \item If the remaining multigraph is still $2$-edge-connected, continue (strictly decreasing both $|E(H_0)|$ and the number of excess parallel copies).
+  \item Otherwise, the removed edge must have had multiplicity $2$ and its remaining copy $(a, b)$ is now the unique bridge of $H_0 - (a, b)$, separating $V(L(G))$ into two connected components $A \ni a$ and $B \ni b$ with no other edge of $H_0$ crossing $(A, B)$. Because $L(G)$ is $3$-vertex-connected (hence $2$-edge-connected), there exists an edge $f = (a', b') \in E(L(G)) \setminus \{(a, b)\}$ crossing $(A, B)$. Since $f \notin E(H_0)$, adding $f$ introduces no parallel edge, keeps $|E(H_0)|$ unchanged, strictly reduces the number of parallel edges by $1$, and restores $2$-edge-connectivity (every cut not separating $a, b$ retains size $\ge 2$ from $H_0$; every cut separating $a, b$ either splits $A$ or $B$ and therefore crosses at least one edge inside $A$ or $B$ plus $(a, b)$, or equals $(A, B)$ and crosses both $(a, b)$ and $f$).
+\end{itemize}
+Upon termination, $H_0$ is a simple spanning $2$-edge-connected subgraph of $L(G)$ with $|E(H_0)| \le \frac{7}{6}|V(L(G))|$, proving (ii).
+\end{proof}
+
+\begin{remark}[Computational certification and scope boundary]\label{rem:3conn}
+We exhaustively audited the reduction $G \to G_{\mathrm{core}} \to \{H_i\} \to B$ across all $12{,}109$ connected simple graphs on $4 \le n \le 8$ vertices: all $9{,}376$ graphs with $3$-connected $L(G)$ ($3{,}131$ strictly $3$-connected and $6{,}245$ at least $4$-connected) passed with zero failures. We also executed the full constructive tour and Tarjan-verified simple $2$-ECSS algorithm across all $652$ $3$- and $4$-connected line graphs on $4 \le n \le 7$ vertices plus four adversarial non-planar, multi-block, pendant, subdivided, and non-Hamiltonian test graphs (including the $45$-vertex non-Hamiltonian $L(\mathrm{Trunc}(\mathrm{Petersen}))$), passing $656/656$ instances.
+
+Theorem~\ref{thm:3connLG}(i) holds for all Graphic TSP and vertex-potential costs $c(e_1,e_2) = \frac{1}{2}(p(e_1)+p(e_2))$, rather than arbitrary edge costs on $L(G)$ at the canonical fractional point $x^G_{(e_1,e_2)} = (\deg_G(v)-1)^{-1}$: exact enumeration over all cyclic orderings of a degree-$4$ fake cycle $C_v$ on an asymmetric degree-$4$ hub attached to the $3$-cube gives a worst-case edge-cost ratio of $1.4722 > \frac{7}{6}$, because global connectivity outside $v$ biases shortcut pairings inside the clique $K_{d_v}$.
+\end{remark}
+
+Lowering vertex connectivity from $3$ to $2$ causes a discontinuous jump in the Graphic TSP worst-case ratio from at most $\frac{7}{6}$ to exactly $\frac{4}{3}$:
+
+\begin{theorem}[Sharp Connectivity-$2$ Graphic TSP Supremum $\frac{4}{3}$]\label{thm:kappa2}
+Over all $2$-vertex-connected line graphs $L(G)$, the supremum of $\mathrm{OPT}_{\mathrm{GraphicTSP}}(L(G)) / |V(L(G))|$ is \emph{exactly} $\frac{4}{3}$.
+\end{theorem}
+
+\begin{proof}
+The upper bound $\frac{4}{3}$ follows from M\"omke and Svensson~\cite{MS2016} (since every line graph is claw-free). For the lower bound, let $G = \Theta(L, L, L)$ ($L \ge 3$) consist of two hubs joined by three internally disjoint paths of length $L$. Then $|V(L(G))| = 3L$, and $L(G)$ is $2$-vertex-connected (deleting the first and last edges of one arm disconnects its internal edges, whereas deleting any single vertex leaves $L(G)$ connected).
+
+Label the $L$ vertices along arm $i \in \{1,2,3\}$ as $v_{i,1}, \dots, v_{i,L}$, with $L - 1$ internal edges $e_{i,j} = (v_{i,j}, v_{i,j+1})$ ($1 \le j \le L-1$) and hub triangles $T_1 = \{v_{1,1}, v_{2,1}, v_{3,1}\}$ and $T_2 = \{v_{1,L}, v_{2,L}, v_{3,L}\}$. For any connected spanning Eulerian multigraph $H$ of $L(G)$, let $x_{i,j} = H(e_{i,j})$ for $1 \le j \le L-1$, let $x_{i,0}$ be the total multiplicity on the two $T_1$-edges incident to $v_{i,1}$, and let $x_{i,L}$ be the total multiplicity on the two $T_2$-edges incident to $v_{i,L}$. Then
+\[
+  |E(H)| \;=\; \sum_{i=1}^3 \left(\sum_{j=1}^{L-1} x_{i,j} + \frac{1}{2}(x_{i,0} + x_{i,L})\right).
+\]
+For every $0 \le a < b \le L$, the subset $\{v_{i,a+1}, \dots, v_{i,b}\}$ is proper and nonempty with cut equal to the disjoint union of interfaces $a$ and $b$, so $x_{i,a} + x_{i,b}$ is positive and even. Hence within each arm $i$, all $L + 1$ counts share a parity and at most one is zero:
+\begin{itemize}[leftmargin=*]
+  \item If arm $i$ is odd, then $x_{i,j} \ge 1$ for all $j$, so $\sum_{j=1}^{L-1} x_{i,j} + \frac{1}{2}(x_{i,0} + x_{i,L}) \ge (L-1) + 1 = L$.
+  \item If arm $i$ is even, then either some internal $x_{i,j} = 0$ (giving internal sum $\ge 2(L-2)$ and $x_{i,0}, x_{i,L} \ge 2$) or all internal $x_{i,j} \ge 2$ and at most one of $x_{i,0}, x_{i,L}$ vanishes (giving internal sum $\ge 2(L-1)$ and $x_{i,0}+x_{i,L} \ge 2$); in both cases $\sum_{j=1}^{L-1} x_{i,j} + \frac{1}{2}(x_{i,0} + x_{i,L}) \ge 2L - 2$.
+\end{itemize}
+Since $\sum_{i=1}^3 x_{i,0} = 2|E(H) \cap T_1|$ is even, at least one arm is even. Thus $|E(H)| \ge \min\{2L + (2L - 2),\; 3(2L - 2)\} = 4L - 2$ (attained by traversing two arms once and traversing the third arm back-and-forth while omitting one internal edge), giving $\mathrm{OPT}/(3L) = (4L-2)/(3L) \to \frac{4}{3}$ as $L \to \infty$.
+\end{proof}
+
+By contrast with Theorem~\ref{thm:bridgeless}, for \emph{unweighted} Graphic TSP and simple $2$-ECSS even $2$-edge-connected (bridgeless) simple cubic graphs stay strictly below $\frac{4}{3}$, obeying a sharp girth law:
+
+\begin{theorem}[Bridgeless Cubic Girth Law]\label{thm:girth}
+Let $B$ be any finite simple bridgeless cubic graph on $n$ vertices ($m = \frac{3}{2}n$ edges) of girth at least $g$. Then $L(B)$ admits a simple connected spanning Eulerian subgraph $J \subseteq E(L(B))$ (simultaneously a zero-doubling Graphic TSP tour and a simple spanning $2$-ECSS) of exact size
+\[
+  |E(J)| \;=\; m + r - 1 \;\le\; \left(1 + \frac{2}{3g}\right)m - 1,
+\]
+where $r \le \lfloor n / g \rfloor$ is the number of cycles of any $2$-factor of $B$. In particular, $|E(J)| \le \frac{11}{9}m - 1$ for all simple bridgeless cubic graphs ($g \ge 3$), $\frac{7}{6}m - 1$ for $g \ge 4$, $\frac{17}{15}m - 1$ for $g \ge 5$, and $\frac{10}{9}m - 1$ for $g \ge 6$.
+\end{theorem}
+
+\begin{proof}
+By Petersen's $1$-factor theorem~\cite{Petersen1891}, $B$ admits a perfect matching $M$ ($|M| = n/2$), leaving a $2$-factor $Q = E(B) \setminus M$ with $r \le \lfloor n/g \rfloor$ cycles. Choose a spanning tree $D \subseteq M$ of the connected quotient $B/Q$ ($|D| = r - 1$), set $\Phi := M \setminus D$ ($|\Phi| = \frac{n}{2} - r + 1$), and pick one endpoint $\sigma(e) \in e$ for each $e \in \Phi$. At each vertex $v \in V(B)$ with incident matching edge $e_M \in M$ and cycle edges $c_1, c_2 \in Q$, include $(c_1, c_2)$ in $J$ if $e_M \in \Phi$ and $\sigma(e_M) = v$, and include both $(e_M, c_1)$ and $(e_M, c_2)$ otherwise. As in Theorem~\ref{thm:cubic}, $J$ is simple, spanning, connected, and even, with
+\[
+  |E(J)| \;=\; 2n - |\Phi| \;=\; \frac{3}{2}n + r - 1 \;=\; m + r - 1 \;\le\; m + \frac{n}{g} - 1 \;=\; \left(1 + \frac{2}{3g}\right)m - 1. \qedhere
+\]
+\end{proof}
+
+\section{Modular \texorpdfstring{$4$}{4}-Cut Gluing, Universal Cubic Root Certificates, and Triangle-Square Routing}\label{sec:gluing}
+
+\subsection{Split-Edmonds, Modular \texorpdfstring{$4$}{4}-Cut Substitution, and Meredith \texorpdfstring{$\frac{6}{5}$}{6/5}}
+At each vertex $v$ of a $4$-regular $4$-edge-connected multigraph $G$, a \emph{local split} partitions the four incident edges into two ports $\{a, b\}$ and $\{c, d\}$. A $\mathrm{CPC}(\beta)$ law on $G$ is \emph{structured} (with respect to a fixed local split) if at every vertex $v$, the omitted edge set in each realized column is either empty or takes one edge from each port (one of the four cross pairs $ac, bd, ad, bc$).
+
+Replacing each vertex $v$ of $G$ by a spoke joining its two ports creates a cubic graph $\hat{G}$, which is bridgeless whenever $G$ is $4$-edge-connected (\texttt{TSP.Graph.Split.bridgeless}). Whenever no nontrivial cut of $G$ meets every port pair in at most one edge, Edmonds' matching polytope theorem applied to $\hat{G}$ yields a structured exact-thirds law $\mathrm{CPC}(1/3)$ and all-cost $\mathrm{Gap} \le \frac{4}{3}$ (\textbf{Theorem~T}, \texttt{TSP.Graph.Split.theoremT}), generalizing Boyd--Carr~\cite{BC2011} to arbitrary spanning unions of triangles and digons with extra cycles (\texttt{corollaryT1}) and iterative $4$-cycle closure (\texttt{corollaryT2}).
+
+To substitute arbitrary $4$-regular blocks across $4$-edge-cuts to arbitrary depth, we introduce rooted $3$-color certificates.
+
+\begin{definition}[Rooted $3$-Color Certificate]\label{def:3color}
+Let $(D, r)$ be a rooted $4$-regular $4$-edge-connected graph and let $\rho$ be one of the three pairings of $\delta_D(r)$. A \emph{rooted $3$-color certificate} for $(D, r, \rho)$ is an edge $3$-coloring of $D$ such that:
+\begin{enumerate}[leftmargin=*,label=(\arabic*)]
+  \item every vertex of $D$ sees color multiplicities $(2, 2, 0)$ in some order;
+  \item at $r$, the two used colors realize the pairing $\rho$;
+  \item after deleting $r$, the complement of \emph{each} of the three colors connects $V(D) \setminus \{r\}$.
+\end{enumerate}
+\end{definition}
+
+Note that an unrooted $3$-color certificate (dropping condition~(2) and requiring connectivity of all three complements on $D$) is equivalent to three connected spanning simple even subgraphs $(Y_1, Y_2, Y_1 \triangle Y_2)$ covering $E$ ($Y_1 \cup Y_2 = E$; \texttt{TSP.Planar.xorThirds}), and an unused third color recovers a Hamilton decomposition into two edge-disjoint Hamiltonian cycles.
+
+\begin{theorem}[Modular $4$-Cut Substitution and Meredith $\frac{6}{5}$; \texttt{TSP.Graph.Split.PortLift}, \texttt{Thirds}]\label{thm:gluing}
+Let $G$ be a $4$-regular $4$-edge-connected graph with a local split, and replace a vertex $v \in V(G)$ (with ports $\{a, b\} \mid \{c, d\}$) by $D - r$ along a bijection between $\delta_G(v)$ and $\delta_D(r)$, preserving $4$-edge-connectivity.
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item \emph{(Deterministic Hamilton Lifting; \texttt{PortLift.lift})} If $(D, r)$ admits a Hamilton decomposition realizing each of the two cross pairings $ac \mid bd$ and $ad \mid bc$ at $r$, then every structured $\mathrm{CPC}(\beta)$ law on $G$ lifts deterministically to a structured $\mathrm{CPC}(\beta)$ law on the substituted graph (preserving every marginal pointwise, simultaneously or iteratively to arbitrary depth).
+  \item \emph{(Meredith Graph at $\frac{6}{5}$)} The $70$-vertex $4$-regular $4$-connected non-Hamiltonian Meredith graph~\cite{Meredith1973} satisfies exact structured $\mathrm{CPC}(2/5)$, hence $\mathrm{Gap} \le \frac{6}{5}$ for every nonnegative metric cost $c \ge 0$.
+  \item \emph{(Exact-Thirds $3$-Color Substitution; \texttt{Thirds.Patch.lift})} If $G$ carries a structured exact-thirds law ($\Pr[e \notin J] = \frac{1}{3}$ for all $e$) and $(D, r)$ admits a rooted $3$-color certificate for each of the two cross pairings $ac \mid bd$ and $ad \mid bc$, then the substituted graph inherits a structured exact-thirds law ($\mathrm{CPC}(1/3)$, $\mathrm{Gap} \le \frac{4}{3}$) to arbitrary substitution depth.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{(i)} Deleting $r$ from a Hamilton decomposition yields two edge-disjoint spanning paths of $D - r$ joining the paired ports. When the outer column omits a cross pair at $v$, omit the spanning path of the corresponding decomposition joining that pair; its complementary path spans $D - r$. When the outer column omits nothing at $v$, keep all internal edges. At each internal vertex $w \in V(D) \setminus \{r\}$, the two Hamilton decompositions induce at most two partitions of $\delta_D(w)$ into pairs; choose a partition distinct from both as the new local split at $w$, so every omitted pair crosses the split. Each internal edge belongs to one path from each decomposition, whose two root pairs intersect in a unique edge label of $\delta_G(v)$, so each internal edge copies that old edge's omission indicator pointwise, preserving $\beta$ identically.
+
+\emph{(ii)} Start from the $10$-vertex Petersen graph with every spoke (rung) between its outer and inner $5$-cycles doubled, giving a $4$-regular $4$-edge-connected multigraph $P_{\mathrm{dbl}}$ with local split $\{\text{rim edges}\} \mid \{\text{rung copies}\}$ at every vertex. Define $10$ equiprobable columns indexed by $(i, b) \in \mathbb{Z}_5 \times \{0, 1\}$: leave index $i$ untouched on both rims, omit the unique $2$-edge perfect matching of the $4$-vertex path left on each rim after deleting index $i$, and at the other four indices $j \neq i$ omit copy $b$ of rung $j$ (keeping both copies of rung $i$). Every rim edge and every rung copy is omitted in exactly $4$ of the $10$ columns (exact omission probability $\frac{2}{5}$), and every vertex omits either nothing (at index $i$) or one rim edge and one rung copy (at $j \neq i$), respecting the split. In each column, at least one copy of every rung survives; contracting the five rungs for $i = 0$ leaves rim edges $01, 04, 02, 03$ connecting all five vertices of the quotient, and rotational symmetry handles all $i \in \mathbb{Z}_5$. Thus $P_{\mathrm{dbl}}$ satisfies exact structured $\mathrm{CPC}(2/5)$.
+
+The $70$-vertex Meredith graph is obtained by replacing each of the $10$ vertices of $P_{\mathrm{dbl}}$ by $K_{4,4} - r$. On two copies of $\mathbb{Z}_4$, decomposing $K_{4,4}$ into difference classes $\{0,1\}$ and $\{2,3\}$ gives a Hamilton decomposition; permuting the four neighbors of $r$ realizes all three pairings at $r$. Applying part~(i) simultaneously to all $10$ vertices gives exact structured $\mathrm{CPC}(2/5)$ and $\mathrm{Gap} \le 2(1 - \frac{2}{5}) = \frac{6}{5}$ for the Meredith graph.
+
+\emph{(iii)} In a structured exact-thirds law on $G$, let $u_1, u_2, v_1, v_2$ be the probabilities of omitting $ac, bd, ad, bc$ at $v$, and $p_0$ the probability of omitting nothing. The four marginal equations $u_1 + v_1 = u_2 + v_2 = u_1 + v_2 = u_2 + v_1 = \frac{1}{3}$ force $u_1 = u_2 =: u$, $v_1 = v_2 =: v$, $u + v = \frac{1}{3}$, and $p_0 = 1 - 2(u + v) = \frac{1}{3}$. Let $\chi_1, \chi_2$ be the rooted $3$-color certificates for $ac \mid bd$ and $ad \mid bc$, with colors $\{0, 1\}$ at $r$ and missing color $2$ at $r$. On a nonempty boundary state at $v$, omit the matching color ($0$ or $1$) in its certificate. On the empty boundary state (mass $\frac{1}{3}$), pick $\chi_1$ with conditional probability $3u$ and $\chi_2$ with conditional probability $3v$, omitting color $2$. Then the three colors of $\chi_1$ each receive mass $u$ and the three colors of $\chi_2$ each receive mass $v$, so every internal edge of $D - r$ has exact omission probability $u + v = \frac{1}{3}$ (\texttt{Thirds.Trace.uniform}). Condition~(3) of Definition~\ref{def:3color} guarantees interior connectivity in all six modes, and choosing at each internal vertex a local split distinct from the color partitions of $\chi_1$ and $\chi_2$ maintains the structured invariant.
+\end{proof}
+
+We also record a companion lifting lemma formalized in \texttt{TSP/UnitLift.lean} for half-integral supports containing unit edges ($x_e = 1$, represented by digons of two parallel half-edges):
+
+\begin{proposition}[Unit-Edge Digon Lifting and Hamiltonian Decompositions; \texttt{TSP.UnitLift}]\label{prop:unitlift}
+Let $G$ be obtained from a $4$-regular graph $G'$ by splitting a vertex $r \in V(G')$ into two vertices $p, q$ joined by a digon $\{d_0, d_1\}$ of two parallel half-edges.
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item Every tour multiset $H'$ of $G'$ lifts to a tour multiset $H$ of $G$ agreeing with $H'$ off the digon and using total digon multiplicity $1$ when $H'$ meets the $p$-side of $r$ an odd number of times, $0$ if $H'$ already yields a tour on $G$, and $2$ otherwise (\texttt{Split.lift\_tour}).
+  \item If $G'$ admits a distribution of tour multisets with expected load at most $\frac{2}{3}$ on every edge and crossing the $p$-side oddly with probability at least $\frac{2}{3}$, then $\mathrm{Gap}(G, \frac{1}{2}\mathbf{1}) \le \frac{4}{3}$ for every metric cost $c \ge 0$ (\texttt{Split.fourThirds}).
+  \item Any $4$-regular graph admitting two edge-disjoint Hamiltonian cycles satisfies $\mathrm{Gap}(G, \frac{1}{2}\mathbf{1}) = 1$ (\texttt{hamDecomp\_gap}).
+\end{enumerate}
+\end{proposition}
+
+\subsection{Theorem~C: Universal Cubic Root Certificates}
+Not every $3$-edge-connected cubic line graph admits a Hamilton decomposition, nor even a single Hamiltonian cycle (for instance, the $15$-vertex $L(\mathrm{Petersen})$ has no Hamilton decomposition and the $45$-vertex $L(\mathrm{Trunc}(\mathrm{Petersen}))$ is non-Hamiltonian; all $45$ and $135$ rooted $3$-color witnesses on these two graphs are independently kernel-checked in \texttt{TSP/RootExamples.lean}). Our main structural theorem proves that \emph{every} simple $3$-edge-connected cubic line graph admits rooted $3$-color certificates at every root and every pairing.
+
+\begin{theorem}[Theorem~C: Universal Cubic Root Certificates; \texttt{TSP.Graph.Cubic.allPairings}]\label{thm:C}
+Let $H$ be \emph{any} simple $3$-edge-connected cubic graph (Hamiltonian or not, Tait-colorable or not, including all snarks of unbounded oddness). For every root edge $r \in E(H)$ and every one of the three pairings of $\delta_{L(H)}(r)$, the line graph $L(H)$ admits a rooted $3$-color certificate.
+\end{theorem}
+
+\begin{proof}
+Call the pairing of $\delta_{L(H)}(r)$ that groups the two line edges at each endpoint of $r$ the \emph{straight} pairing, and the other two pairings the \emph{crossing} pairings. By Edmonds' matching polytope theorem (as in Theorem~\ref{thm:cubic}), the distribution of perfect matchings of $H$ meeting every $3$-cut once has marginal $\frac{1}{3}$ on $r$; hence there exists a good perfect matching $M$ with $r \in M$ (for the straight pairing) and a good perfect matching $M$ with $r \notin M$ (for either crossing pairing; \texttt{TSP.Graph.Cubic.rootChoice}).
+
+Contract each cycle of the $2$-factor $F = E(H) \setminus M$ to form the quotient multigraph $Q = H/F$; every proper cut of $Q$ lies inside $M$ and therefore has size at least $4$. Let $R \subseteq M$ be the set of matching edges incident to the endpoints of $r$. Then $|R| = 1$ in the straight case ($R = \{r\}$) and $|R| = 2$ in the crossing case (the two distinct matching edges at the endpoints of $r$, which cannot coincide because $H$ is simple at $r$). For any $p$-partition of $V(Q)$ ($p \ge 2$), at least $4p/2 = 2p$ edges cross in $Q$, so at least $2p - |R| \ge 2p - 2$ edges cross in $Q - R$. By the Nash-Williams--Tutte tree-packing theorem~\cite{NashWilliams1961,Tutte1961} (\texttt{Packing}), $Q - R$ contains two edge-disjoint spanning trees $T$ and $U$. In $H$, $F \cup U$ is spanning and connected; for each $e \in T$, pick a path in $F \cup U$ between its endpoints and take the $\mathbb{Z}_2$-sum of the resulting fundamental cycles to obtain an even subgraph $B \subseteq E(H) \setminus R$ containing all of $T$ (\texttt{TSP.Graph.Cubic.reserved}).
+
+Define the $\mathbb{Z}_2^2$-flow $\psi = (1_F, 1_B)$ on $E(H)$ with nonzero colors $s = (0,1)$, $a = (1,0)$, $b = (1,1)$ (and $0 = (0,0)$). Call a matching edge $h \in M$ \emph{live} if $h \in B$ ($\psi(h) = s$) and \emph{zero} if $h \notin B$ ($\psi(h) = 0$). At each vertex $v \in V(H)$ with factor edges $\ell, d \in F$ and matching edge $h \in M$, call the line edge $\ell d$ \emph{direct} and the line edges $h\ell, hd$ \emph{detours}, and color $T_v$ as follows:
+\begin{itemize}[leftmargin=*]
+  \item If $h$ is live, then $\psi(\ell) \neq \psi(d) \in \{a, b\}$ by flow conservation; color $T_v$ rainbow by assigning each corner the flow value on its opposite edge (so $\ell d$ receives $s$, and $h\ell, hd$ receive $a, b$).
+  \item If $h$ is zero, then $\psi(\ell) = \psi(d) =: \sigma \in \{a, b\}$; write $\bar{\sigma}$ for the other element of $\{a, b\}$. Orient $h$ by choosing one endpoint to receive $s$ on both detours and $\bar{\sigma}$ on the direct corner, and the other endpoint to receive $\bar{\sigma}$ on both detours and $s$ on the direct corner.
+\end{itemize}
+Every factor vertex $e \in F$ of flow value $\sigma$ sees $\{s, \bar{\sigma}\}$ at each end; every live matching vertex sees $\{a, b\}$ at each end; and every zero matching vertex sees $\{s, s\}$ at one end and $\{\bar{\sigma}, \bar{\sigma}\}$ at the other. Hence every vertex of $L(H)$ has color multiplicities $(2, 2, 0)$. In the straight case, $r \in R$ is zero, so its two endpoints receive $\{s, s\}$ and $\{\bar{\sigma}, \bar{\sigma}\}$, realizing the straight pairing. In the crossing case, both end-matchings of $r$ lie in $R$ (hence are zero) and are distinct, so orienting them independently aligns either the two direct corners with each other or each direct corner with the opposite detour, realizing both crossing pairings.
+
+Finally, fix any dropped color $i \in \{s, a, b\}$ and any binary marking $\mu : V(L(H)) \setminus \{r\} \to \{0, 1\}$ that is constant across every surviving edge of $L(H) - r$. At every vertex $v \in V(H)$ away from the endpoints of $r$, the surviving edges of $T_v$ connect $\ell$ and $d$ (directly or via $h$), forcing $\mu(\ell) = \mu(d)$.
+\begin{itemize}[leftmargin=*]
+  \item In the straight case, $r$ is a zero matching edge whose two endpoints have distinct direct colors ($s$ vs.\ $\bar{\sigma}$), so at most one endpoint of $r$ can lose its direct edge when $i$ is dropped; thus at most one direct transition on any $F$-circuit is broken.
+  \item In the crossing case, temporarily assign $r$ the mark of its factor neighbor at one endpoint of $r$; then only the other endpoint can disagree.
+\end{itemize}
+Because any closed $F$-circuit must undergo an even number of mark changes around the cycle, zero changes occur, so every $F$-circuit is monochromatic (\texttt{TSP.Graph.Ports.noSingle}). Each edge of $T \subseteq B$ avoids $R$, so both of its endpoints are live triangles away from $r$ and retain a surviving path across all three corners; spanning of $T$ in $Q$ equates the marks of all $F$-circuits. Every remaining matching vertex $h \neq r$ retains at least one surviving detour to a surviving factor vertex: a live edge $h$ avoids $r$ and has two distinct detour colors at each end, while a zero edge $h \neq r$ has distinct detour colors at its two ends and touches at least one surviving factor edge at each end (even if $h \in R$ in the crossing case, its root-adjacent endpoint still has a second, surviving factor edge). Thus $\mu$ is constant on $V(L(H)) \setminus \{r\}$, proving connectivity of all three complements.
+\end{proof}
+
+\begin{remark}[Exhaustive census through $n = 16$, snarks through $n = 26$, and near-bipartite roots]\label{rem:rootcensus}
+Using an exact C++ backtracking verifier with independent Python/NetworkX replay of every non-Hamilton witness, we verified that \emph{every} simple degree-cut $4$-regular graph through order $16$---all $8{,}484{,}000$ blocks ($92{,}680$ at $n \le 14$, $755{,}643$ at $n = 15$, and $7{,}635{,}677$ at $n = 16$; over $401.8$ million root/pairing tests)---admits a rooted $3$-color certificate at every root and every pairing with zero failures, as do all $429{,}865$ simple $3$-connected cubic bases through order $20$ and all $1{,}492$ snarks through order $26$ together with their full truncations. Moreover, whenever $D - r$ is bipartite splitting the four neighbors of $r$ evenly ($2 + 2$) across sides, parity forbids the same-side pairing $\{a,b\} \mid \{c,d\}$ from lying in any $2$-factorization (hence any Hamilton decomposition) of $D$; independent enumeration confirmed that all $770$ such near-bipartite degree-cut roots through $n = 16$ ($1, 5, 47, 717$ at orders $9, 11, 13, 15$) appear with their exact predicted non-Hamilton pairing among the extra $3$-color witnesses (accounting for $64.5\%$ of order-$15$ non-Hamilton witnesses).
+\end{remark}
+
+\subsection{Theorem~W: Rooted Certificates Beyond Triangles (Triangles and Squares)}
+Theorem~\ref{thm:C} handles pure triangle decompositions (line graphs of cubic graphs). We now extend rooted exact-thirds routing to simple $4$-regular graphs composed of both triangles and squares.
+
+Start from a simple $3$-edge-connected cubic graph $H$. Select disjoint pairs of \emph{nonincident} edges of $H$ (no edge reused). Subdivide both edges in each selected pair once and identify the two subdivision vertices into a $4$-valent \emph{square site}, ordering the two segments of each original edge \emph{consecutively} around the site (in either relative cyclic order). Call the resulting simple graph $K$, and form the simple $4$-regular graph $D$ whose vertices are $E(K)$ and whose edges join consecutive edges around each vertex of $K$ (original cubic vertices become triangles; new $4$-valent sites become squares).
+
+\begin{theorem}[Theorem~W: Compatible Triangle-and-Square Routing]\label{thm:W}
+Suppose $H$ admits a perfect matching $M$ meeting every $3$-cut of $H$ once and meeting each selected edge pair in \emph{exactly one} member. Then $D$ admits a rooted $3$-color certificate (straight at any segment of a matching edge, and either crossing pairing at any segment of a nonmatching edge) with every column connected after root deletion. In particular, selecting any even number of rungs at pairwise cyclic distance at least $5$ in the prism $C_n \square K_2$ ($n \ge 5$) and pairing them arbitrarily yields an infinite family of simple $4$-regular graphs with arbitrarily many squares admitting rooted $3$-color certificates at every root and all three pairings.
+\end{theorem}
+
+\begin{proof}
+Let $F = E(H) \setminus M$. Regard the one or two segments of each original edge of $H$ as a single \emph{strand}. Every triangle site has two factor ports $\ell, d$ and one matching port $h$; every square site has two factor ports $\ell, d$ and two matching ports $h, k$ in cyclic order $(\ell, d, h, k)$. Reserve the set $R \subseteq M$ of original matching strands incident to the endpoints of the root segment ($|R| = 1$ in the straight case; $|R| = 2$ distinct strands in the crossing case, because an unsplit factor edge has distinct end-matchings by simplicity of $H$, and a split factor edge is paired with a nonincident matching edge).
+
+Form the quotient $Q = H/F$ on the \emph{original} graph $H$. As in Theorem~\ref{thm:C}, every proper cut of $Q$ has size at least $4$, so Nash-Williams--Tutte packs two edge-disjoint spanning trees $T, U$ in $Q - R$, yielding an even subgraph $B \subseteq E(H) \setminus R$ containing $T$. Assign each strand the constant flow value $(1_F, 1_B) \in \{0, s, a, b\}$ along its one or two segments; call matching strands in $B$ \emph{live} and others \emph{zero}. At every zero site and every square site, both factor ports carry the same value $\sigma \in \{a, b\}$ (write $\bar{\sigma}$ for its partner); at every live triangle, they carry distinct values. Color the corners of $D$ as follows:
+\begin{itemize}[leftmargin=*]
+  \item \emph{Live triangle:} assign each corner the flow value on its opposite port (rainbow).
+  \item \emph{Live square:} in cyclic order $(\ell d, dh, hk, k\ell)$, assign colors $(s, \bar{\sigma}, \sigma, \bar{\sigma})$.
+  \item \emph{Zero strand:} alternate a binary sign along the sites of the strand (its two original ends, plus its intermediate square if subdivided). At one sign, give the direct corner $\ell d$ color $s$ and the entire detour path from $d$ to $\ell$ (two corners at a triangle, or three corners $dh, hk, k\ell$ at a square) color $\bar{\sigma}$; at the opposite sign, interchange $s$ and $\bar{\sigma}$ (using the local $\sigma$ at each site). Each zero strand's initial sign can be flipped independently.
+\end{itemize}
+Every factor port of value $\sigma$ sees $\{s, \bar{\sigma}\}$; every live matching port sees $\{a, b\}$; every zero port sees two equal colors differing from those at the opposite end of its segment by sign alternation. Thus every vertex of $D$ has color multiplicities $(2, 2, 0)$. The square flow pattern is $(\sigma, \sigma, t, t)$ ($t \in \{0, s\}$), avoiding alternating $4$-cycles, and independent sign choices on the reserved zero strand(s) realize the straight pairing at any matching segment and both crossing pairings at any factor segment.
+
+For connectivity after deleting the root segment $r$ and any color $i \in \{s, a, b\}$, consider any binary marking $\mu$ of $V(D) \setminus \{r\}$ constant across surviving edges. At every site away from $r$, the local table (formalized in \texttt{TSP.Planar43.Square.route}) enforces $\mu(\ell) = \mu(d)$, and at every live square also enforces $\mu(h) = \mu(k)$ (when $i = \bar{\sigma}$, both lateral corners disappear, but $\ell d$ has color $s \neq \bar{\sigma}$ and $hk$ has color $\sigma \neq \bar{\sigma}$, transmitting equality along both strands simultaneously!). Just as in Theorem~\ref{thm:C}, at most one transition along any subdivided $F$-circuit can be broken by $r$, forcing every $F$-circuit to be monochromatic. Every live matching strand avoids $R$ and hence $r$ and its endpoints; its two original triangles retain paths across all corners, and any intervening live square equates its two matching segments, so $T$ equates all $F$-circuits and attaches every live strand. Finally, every surviving zero segment $z \neq r$ keeps its detour color at least at one end: if a neighboring matching port at that end is $r$, $z$ stays adjacent to its own factor port; if a factor port at that end is $r$, the surviving detour reaches the other factor port (\texttt{TSP.Planar43.Square.oneFactorGone}). Hence $\mu$ is constant, proving connectivity.
+
+\emph{Infinite prism family.} Let $H = C_n \square K_2$ ($n \ge 5$) and select an even number of rungs at pairwise cyclic distance at least $5$, paired arbitrarily. Every $3$-cut of $C_n \square K_2$ is a vertex star (a cut splitting both rim cycles uses $\ge 4$ rim edges; a cut constant on both rims uses $n \ge 5$ rungs; a cut constant on one rim and nonconstant on the other uses $\ge 2$ rim edges and $\ge 1$ rung, equaling $3$ only for a singleton shore), so \emph{every} perfect matching meets every $3$-cut once. We tile the cyclic positions $\{0, \dots, n-1\}$ with singleton rungs (matched by their rung) and dominoes (two consecutive positions matched by their two horizontal rim edges):
+\begin{itemize}[leftmargin=*]
+  \item To force an original edge $e$ into $M$ or out of $M$, fix one initial singleton $\{p\}$ (forcing rung $p \in M$ and rim edge $(p,p+1) \notin M$) or one initial domino $\{p, p+1\}$ (forcing rung $p \notin M$ and rim edge $(p,p+1) \in M$); by the distance-$\ge 5$ condition, this touches at most one selected rung.
+  \item For each selected pair of rungs, assign one rung to be a singleton (in $M$) and the other to be covered by a domino (not in $M$), respecting any initial lock on one member. Each selected rung needing a domino has at least one free adjacent position (since the initial domino or singleton can block at most one side, and pairwise distances $\ge 5$ keep neighborhoods of distinct selected rungs disjoint).
+  \item Fill all remaining positions with singleton rungs.
+\end{itemize}
+This produces compatible matchings both including and excluding every original edge of $C_n \square K_2$, certifying all roots and all three pairings by the first part.
+\end{proof}
+
+As an independent computational check, we tested $400$ modified prisms ($10 \le n \le 40$, random pairwise distances $\ge 5$, random pairings and cyclic orders, up to $128$ vertices in $D$): all $93{,}252$ root/pairing queries passed full and post-deletion connectivity across all three colors with zero failures.
+
+\section{Lean~4 Formalization, Scope Boundary, and Methodology}\label{sec:lean}
+
+The Lean~4 formalization supporting this paper compiles cleanly under Lean~v4.37.0 (Mathlib commit \texttt{b19a33db}; archived in \nolinkurl{lean/metric-tsp/} at \url{https://github.com/jameskurz-filecoin/math}). Every \texttt{.lean} file begins with a Lean~4 \texttt{module} header compatible with independent kernel verification (such as the Palomar Registry). Restricting strictly to the $23$-module import closure of this paper's theorems ($20$ dedicated modules plus $3$ shared helper modules \texttt{TSP.Flip}, \texttt{TSP.BergeFaces}, and \texttt{TSP.FaceOrder}; excluding the $4$ companion general-half-integral LP/Bernstein modules and the planar-only modules of the companion planar paper), \texttt{lake env lean} audits \textbf{$932$ public declarations} (plus $13$ local square-routing declarations in \texttt{TSP.Planar43.Square}) with zero \texttt{sorry}, zero \texttt{native\_decide}, and zero custom axioms---every declaration depends strictly on the three standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+Table~\ref{tab:tsp-lean} maps each main result to its exact Lean~4 declarations and explicitly separates machine-checked steps from paper proofs and external textbook interfaces.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Theorem-to-Lean~4 map ($23$-module closure, $932$ public declarations, Lean~4.37.0 \texttt{module} mode, plus \texttt{TSP.Planar43.Square}).}
+\label{tab:tsp-lean}
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{4.3cm}@{}}
+\toprule
+Result & Lean~4 Declaration(s) & External Interfaces / Paper Scope \\
+\midrule
+Lemma~\ref{lem:detbound} ($6{\times}6$ PSD) & \texttt{TSP.determinantBound} & None (100\% self-contained) \\
+Theorem~\ref{thm:degreecut} ($187/128$) & \texttt{TSP.Graph.degreeCut187}, \texttt{TSP.Rates.ledger} & \texttt{PolytopeFacts} (Edmonds, SR transfer-current, $O$-join) \\
+Theorem~\ref{thm:cubic} ($7/6$, $17/15$) & \texttt{TSP.Graph.Cubic.sevenSixths}, \texttt{seventeenFifteenths} & \texttt{Edmonds}, \texttt{Cographic} (Tutte--NW) \\
+Theorem~\ref{thm:bridgeless} ($4/3$ sharp) & \texttt{TSP.Theta.Chains.lower}, \texttt{Diamonds.metricPrices} & Metric completion \& $k\to\infty$ limit on paper \\
+Thms.~\ref{thm:3connLG}, \ref{thm:kappa2}, \ref{thm:girth} ($L(G)$) & Builds on \texttt{TSP.Graph.Cubic.sevenSixths} & Core reduction, expansion, de-doubling, $\kappa=2$, girth on paper \\
+Theorem~\ref{thm:gluing} (4-cut lift) & \texttt{TSP.Graph.Split.\{theoremT, PortLift.lift, Thirds.Patch.lift\}} & \texttt{Edmonds} for \texttt{theoremT}; Meredith $6/5$ instance on paper \\
+Proposition~\ref{prop:unitlift} (unit lift) & \texttt{TSP.UnitLift.\{Split.lift\_tour, Split.fourThirds, hamDecomp\_gap\}} & None (100\% self-contained) \\
+Theorem~\ref{thm:C} (all cubic $L(H)$) & \texttt{TSP.Graph.Cubic.allPairings}, \texttt{TSP.Planar.xorThirds} & \texttt{Edmonds}, \texttt{Packing} (NW--Tutte) \\
+Petersen \& trunc.\ (180) & \texttt{TSP.RootExamples.\{petersenAll, truncatedAll\}} & None (kernel reduction) \\
+Theorem~\ref{thm:W} (squares) & \texttt{TSP.Planar43.Square.\{route, localTable, oneFactorGone\}} & Local $4$-bit square table in Lean; global lift \& prisms on paper \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Scope and AI-Assisted Research Disclosure}
+As documented in Table~\ref{tab:tsp-lean}, textbook polytope and tree-packing theorems (Edmonds' matching polytope, transfer-current spanning tree laws, Edmonds--Johnson $O$-join, and Nash-Williams--Tutte packing) are passed as explicit Lean hypotheses in \texttt{TSP/Interfaces.lean} and \texttt{TSP/Moonshot.lean} rather than axioms; metric shortcutting, Theorems~\ref{thm:3connLG}, \ref{thm:kappa2}, and~\ref{thm:girth}, the Meredith $6/5$ instantiation, the global lift of Theorem~\ref{thm:W}, and the finite census enumerations are proved in full above and cross-checked by deterministic scripts archived at \url{https://github.com/jameskurz-filecoin/math}. Proof exploration, C++/Python census verification, adversarial refereeing, and Lean~4 formalization were carried out with AI-assisted mathematical research workflows under the author's direction.
+
+\begin{thebibliography}{26}
+
+\bibitem{AGMGS2017} A.~Asadpour, M.~X.~Goemans, A.~M\k{a}dry, S.~Oveis Gharan, and A.~Saberi, \emph{An $O(\log n / \log\log n)$-approximation algorithm for the asymmetric traveling salesman problem}, Oper.\ Res.\ 65 (2017), 1043--1061.
+
+\bibitem{BC2011} S.~Boyd and R.~Carr, \emph{Finding low cost TSP and 2-matching solutions using certain half-integer subtour vertices}, Discrete Optim.\ 8 (2011), 525--539.
+
+\bibitem{BSSS2014} S.~Boyd, R.~Sitters, S.~van der Ster, and L.~Stougie, \emph{The traveling salesman problem on cubic and subcubic graphs}, Math.\ Program.\ Ser.~A 144 (2014), 227--245.
+
+\bibitem{BP1993} R.~Burton and R.~Pemantle, \emph{Local characteristics, entropy and limit theorems for spanning trees and domino tilings via transfer-impedances}, Ann.\ Probab.\ 21 (1993), 1329--1371.
+
+\bibitem{CHP2026} W.~Cook, S.~Hougardy, and K.~Petrich, \emph{On the integrality gap of the subtour LP for metric TSP}, arXiv:2603.12995 (2026).
+
+\bibitem{CLS2015} J.~Correa, O.~Larr\'e, and J.~A.~Soto, \emph{TSP tours in cubic graphs: beyond $4/3$}, SIAM J.\ Discrete Math.\ 29 (2015), 1966--1986.
+
+\bibitem{DKM2017} Z.~Dvo\v{r}\'ak, D.~Kr\'al', and B.~Mohar, \emph{Graphic TSP in cubic graphs}, Proc.\ 28th ACM--SIAM Symp.\ Discrete Algorithms (SODA 2017), 2258--2266.
+
+\bibitem{Edmonds1965} J.~Edmonds, \emph{Maximum matching and a polyhedron with $0,1$-vertices}, J.\ Res.\ Nat.\ Bur.\ Standards Sect.\ B 69B (1965), 125--130.
+
+\bibitem{Edmonds1970} J.~Edmonds, \emph{Submodular functions, matroids, and certain polyhedra}, in Combinatorial Structures and Their Applications (Calgary 1969), Gordon and Breach, New York, 1970, 69--87.
+
+\bibitem{EJ1973} J.~Edmonds and E.~L.~Johnson, \emph{Matching, Euler tours and the Chinese postman}, Math.\ Program.\ 5 (1973), 88--124.
+
+\bibitem{GLLMNS2024} A.~Gupta, E.~Lee, J.~Li, M.~Mucha, A.~Newman, and S.~Sarkar, \emph{Matroid-based TSP rounding for half-integral solutions}, Math.\ Program.\ 206 (2024), 541--576.
+
+\bibitem{HN2023} A.~Haddadan and A.~Newman, \emph{Towards improving Christofides algorithm on fundamental classes by gluing convex combinations of tours}, Math.\ Program.\ 198 (2023), 595--620.
+
+\bibitem{JKW2025} B.~Jin, N.~Klein, and D.~P.~Williamson, \emph{A $\frac{4}{3}$-approximation algorithm for half-integral cycle cut instances of the TSP}, Math.\ Program.\ Ser.~B 210 (2025), 511--538.
+
+\bibitem{KV2012} T.~Kaiser and P.~Vr\'ana, \emph{Hamilton cycles in $5$-connected line graphs}, European J.\ Combin.\ 33 (2012), 924--947.
+
+\bibitem{KKO2020} A.~R.~Karlin, N.~Klein, and S.~Oveis Gharan, \emph{An improved approximation algorithm for TSP in the half-integral case}, Proc.\ 52nd ACM Symp.\ Theory of Computing (STOC 2020), 28--39.
+
+\bibitem{KT2025} N.~Klein and M.~Taziki, \emph{Dual charging for half-integral TSP}, APPROX/RANDOM 2025, LIPIcs~353, Art.~21, arXiv:2507.17999.
+
+\bibitem{Meredith1973} G.~H.~J.~Meredith, \emph{Regular $n$-valent $n$-connected nonHamiltonian non-$n$-edge-colorable graphs}, J.\ Combin.\ Theory Ser.~B 14 (1973), 55--60.
+
+\bibitem{MS2016} T.~M\"omke and O.~Svensson, \emph{Removing and adding edges for the traveling salesman problem}, J.\ ACM 63(1) (2016), Art.~1.
+
+\bibitem{NashWilliams1961} C.~St.~J.~A.~Nash-Williams, \emph{Edge-disjoint spanning trees of finite graphs}, J.\ London Math.\ Soc.\ 36 (1961), 445--450.
+
+\bibitem{Petersen1891} J.~Petersen, \emph{Die Theorie der regul\"aren Graphs}, Acta Math.\ 15 (1891), 193--220.
+
+\bibitem{SWvZ2014} F.~Schalekamp, D.~P.~Williamson, and A.~van Zuylen, \emph{$2$-matchings, the fractional subtour LP, and the subtour LP for TSP}, SIAM J.\ Discrete Math.\ 28 (2014), 1007--1025.
+
+\bibitem{Thomassen1986} C.~Thomassen, \emph{Reflections on graph theory}, J.\ Graph Theory 10 (1986), 309--324.
+
+\bibitem{Tutte1961} W.~T.~Tutte, \emph{On the problem of decomposing a graph into $n$ connected factors}, J.\ London Math.\ Soc.\ 36 (1961), 221--230.
+
+\bibitem{WuPengTSP1} P.~Wu and Q.~Peng, \emph{Improved approximation algorithms for half-integral metric TSP}, Zenodo, DOI~10.5281/zenodo.25062180 (December 11, 2026).
+
+\bibitem{WuPengTSP2} P.~Wu and Q.~Peng, \emph{Half-integral metric TSP on claw-free supports, mixed cut hierarchies, and cubic prisms}, Zenodo, DOI~10.5281/zenodo.25060020 (December 11, 2026).
+
+\bibitem{Zhan1991} S.~Zhan, \emph{On Hamiltonian line graphs and connectivity}, Discrete Math.\ 89 (1991), 89--95.
+
+\end{thebibliography}
+
+\end{document}

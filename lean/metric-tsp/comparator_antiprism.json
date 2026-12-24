@@ -1,0 +1,18 @@
+{
+  "challenge_module": "PalomarAntiprismChallenge",
+  "solution_module": "PalomarAntiprismSolution",
+  "definition_names": [],
+  "theorem_names": [
+    "PalomarAntiprism.antiprism_P1_half",
+    "PalomarAntiprism.antiprism_J_exact_half",
+    "PalomarAntiprism.antiprism_full_simplex",
+    "PalomarAntiprism.antiprism_full_simplex_convex",
+    "PalomarAntiprism.inGp_iff_convexHull_fiveVertices",
+    "PalomarAntiprism.sp_closing_law_chain_closure"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

@@ -161,3 +161,164 @@ papers:
         statement: "Explicit 38-vertex treewidth-2 graph with gamma = 16 admits no weighted fair certificate of value 16"
         explicit_hypotheses: []
         scope: end_to_end_lean4
+
+  - id: 05-star-swap-roman-rainbow
+    title: "Star-Swap Potentials, Roman Vizing at 1/2, and O(1) / Exact-1 (k >= 4) k-Rainbow Domination in Cartesian Products"
+    lean_package: lean/integer-domination
+    theorems:
+      - name: Vizing.star_swap_ineq
+        file: lean/integer-domination/Vizing/Wave26StarSwapAndRainbowK4.lean
+        statement: "General one-cell Star-Swap inequality tau_k(G) * tau_k(H) <= (a + Gamma) * |D| + |U| for any StarSwapDesign k"
+        explicit_hypotheses:
+          - "1 <= k"
+          - "StarSwapDesign k"
+        scope: end_to_end_lean4
+      - name: Vizing.tauK_star_swap_hand
+        file: lean/integer-domination/Vizing/Wave26StarSwapAndRainbowK4.lean
+        statement: "tau_k(G) * tau_k(H) <= (3*k - 1) * |D| + |V(G box H) \\ N[D]| for all finite simple graphs G, H and integers k >= 1"
+        explicit_hypotheses:
+          - "1 <= k"
+        scope: end_to_end_lean4
+      - name: Vizing.roman_vizing_two_fifths
+        file: lean/integer-domination/Vizing/Wave26StarSwapAndRainbowK4.lean
+        statement: "2 * gamma_R(G) * gamma_R(H) <= 5 * gamma_R(G box H) for all finite simple graphs G, H"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: Vizing.rainbow_vizing_four_minus_two_div_k
+        file: lean/integer-domination/Vizing/Wave26StarSwapAndRainbowK4.lean
+        statement: "k * gamma_{rk}(G) * gamma_{rk}(H) <= (4*k - 2) * gamma_{rk}(G box H) for all finite simple graphs G, H and integers k >= 1"
+        explicit_hypotheses:
+          - "1 <= k"
+        scope: end_to_end_lean4
+      - name: Vizing.rainbow_vizing_ge_one_of_four_le
+        file: lean/integer-domination/Vizing/Wave26StarSwapAndRainbowK4.lean
+        statement: "gamma(G) * gamma(H) <= gamma_{rk}(G box H) for all finite simple graphs G, H and integers k >= 4"
+        explicit_hypotheses:
+          - "4 <= k"
+        scope: end_to_end_lean4
+      - name: Vizing.gamma_box_box_ge_of_four_le
+        file: lean/integer-domination/Vizing/Wave26StarSwapAndRainbowK4.lean
+        statement: "gamma(G) * gamma(H) <= gamma((G box H) box K) for all finite simple graphs G, H, K with |V(K)| >= 4"
+        explicit_hypotheses:
+          - "4 <= Fintype.card U"
+        scope: end_to_end_lean4
+      - name: Vizing.vizing_of_tau3_robust
+        file: lean/integer-domination/Vizing/Wave26StarSwapAndRainbowK4.lean
+        statement: "gamma(G) * gamma(H) <= gamma(G box H) whenever 8 * gamma(G) * gamma(H) <= tau_3(G) * tau_3(H)"
+        explicit_hypotheses:
+          - "8 * gamma G * gamma H <= tauK G 3 * tauK H 3"
+        scope: end_to_end_lean4
+      - name: Two-Draw Roman Vizing 1/2 and Mixed Roman 5/6
+        file: papers/05-star-swap-roman-rainbow/verify/bhk_w29b_opus_cert.py
+        statement: "gamma_R(G box H) >= (1/2) * gamma_R(G) * gamma_R(H) and gamma_R(G box H) >= (5/6) * gamma_R(G) * gamma(H)"
+        explicit_hypotheses: []
+        scope: written_proof_and_exact_integer_certificate
+      - name: Uniform real-k 51/20 and Two-Sided 2-Rainbow 5323/2000
+        file: papers/05-star-swap-roman-rainbow/verify/bhk_w23b_opus_unif_cert.py
+        statement: "Uniform real-k Star-Swap constant 51/20 and Two-Sided 2-rainbow constant 5323/2000"
+        explicit_hypotheses: []
+        scope: written_proof_and_exact_integer_certificate
+
+  - id: 06a-planar-43-gadget-tait-sp
+    title: "Zero-Doubling 4/3 Planar Half-Integral Metric TSP: Gadget-Tait (B_2 <= 1/12) and the Series-Parallel Closing Law"
+    lean_package: lean/metric-tsp
+    theorems:
+      - name: TSP.Wave17.antiprism_full_simplex_convex
+        file: lean/metric-tsp/TSP/Wave17AntiprismFullSimplex.lean
+        statement: "P_{A_k - v}^{open}(1/3) = Delta_9 for every concrete Mathlib SimpleGraph antiprism strip A_k - v (k >= 3)"
+        explicit_hypotheses:
+          - "3 <= k"
+          - "IsProbLaw mu"
+        scope: end_to_end_lean4
+      - name: TSP.Wave17.digon_chain_exact_polytope
+        file: lean/metric-tsp/TSP/Wave17PlanarFourPortGluing.lean
+        statement: "Exact characterization (iff) of P_{D_L}^{open}(beta) for every concrete digon chain D_L (L >= 1)"
+        explicit_hypotheses:
+          - "1 <= L"
+        scope: end_to_end_lean4
+      - name: TSP.Wave20.inGp_iff_convexHull_fiveVertices
+        file: lean/metric-tsp/TSP/Wave20SPClosingAnd2ECSS.lean
+        statement: "Exact 5-vertex simplex characterization of the uniform-frame SP invariant polytope G_p"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: TSP.Wave20.sp_closing_law_chain_closure
+        file: lean/metric-tsp/TSP/Wave20SPClosingAnd2ECSS.lean
+        statement: "All-k >= 2 SP Closing Law chain closure for every mu in G_p union {nu} and arbitrary connector weights"
+        explicit_hypotheses:
+          - "2 <= k"
+          - "InGp mu \\/ mu = nuClosing"
+        scope: algebraic_core_lean4_and_paper_duality
+      - name: TSP.Wave20.sp2ECSS_muStar_realizable
+        file: lean/metric-tsp/TSP/Wave20SPClosingAnd2ECSS.lean
+        statement: "15-state 2-ECSS single-point fixed law mu* realizes every SP medial expression tree at load 2/3"
+        explicit_hypotheses: []
+        scope: algebraic_core_lean4_and_paper_duality
+      - name: Gadget-Tait B_2(H) <= 1/12 - 1/(6|E(H)|) and Corollary S
+        file: papers/06a-planar-43-gadget-tait-sp/verify/gp43_w14_opus_b2_proof_check.py
+        statement: "Unconditional all-cost zero-doubling 4/3 on triangulation medials, nested digons, and Y-degree <= 3 cores"
+        explicit_hypotheses: []
+        scope: written_proof_and_exact_rational_certificate
+
+  - id: 06b-planar-43-spqr-wheels
+    title: "Typed SPQR Closure, All Wheels, and Interface Boundaries for Zero-Doubling 4/3 Planar Half-Integral Metric TSP"
+    lean_package: lean/metric-tsp
+    theorems:
+      - name: Theorem D / D' (SPQR-to-4-cut reduction) and Typed G_theta Z-Test
+        file: papers/06b-planar-43-spqr-wheels/verify/gp43_w30a_opus_zcensus.py
+        statement: "Zero-doubling CPC(1/3) for arbitrary SPQR trees over all 102 skeletons (<= 14 edges), 156/158 at 15 edges, and all wheels W_k (k >= 3)"
+        explicit_hypotheses: []
+        scope: written_proof_and_exact_rational_certificate
+      - name: All Wheels W_k (k >= 3) Z-Closure (Klein-triple 1-factorization + Braid Pumping)
+        file: papers/06b-planar-43-spqr-wheels/verify/gp43_w30a_opus_pump_verify.py
+        statement: "Every wheel W_k (k >= 3) satisfies the Z-test in both S and P frames"
+        explicit_hypotheses: []
+        scope: written_proof_and_exact_rational_certificate
+      - name: Minimal 15-edge Uniform-K_1 Boundary (B_5 and Pr_5)
+        file: papers/06b-planar-43-spqr-wheels/verify/gp43_w30a_opus_bip_diag.py
+        statement: "Exact 14-vertex GMP hull refutes only uniform K_1 typing on B_5/Pr_5 while concrete children close B_5"
+        explicit_hypotheses: []
+        scope: written_proof_and_exact_rational_certificate
+
+  - id: 07-degree-cut-and-line-graph-tsp
+    title: "Half-Integral Metric TSP on Degree-Cut Graphs and Line Graphs: Formalized Integrality Gaps, Universal 7/6 Bounds for 3-Connected Line Graphs, and Modular 4/3 Gluing"
+    lean_package: lean/metric-tsp
+    theorems:
+      - name: TSP.Graph.degreeCut187
+        file: lean/metric-tsp/TSP/DegreeCut.lean
+        statement: "Gap(G, 1/2) <= 187/128 for every degree-cut 4-regular graph G on n >= 5 vertices and every cost c >= 0"
+        explicit_hypotheses:
+          - "G.PolytopeFacts (Edmonds matching, SR transfer-current tree, Edmonds-Johnson O-join)"
+          - "5 <= Fintype.card V"
+        scope: end_to_end_lean4_with_explicit_polytope_interface
+      - name: TSP.Graph.Cubic.sevenSixths
+        file: lean/metric-tsp/TSP/CubicSevenSixths.lean
+        statement: "Zero-doubling Gap(L(H), 1/2) <= 7/6 for every simple 3-edge-connected cubic graph H"
+        explicit_hypotheses:
+          - "H.Edmonds"
+          - "H.Cographic"
+        scope: end_to_end_lean4_with_explicit_polytope_interface
+      - name: TSP.Graph.Cubic.seventeenFifteenths
+        file: lean/metric-tsp/TSP/CubicSevenSixths.lean
+        statement: "Zero-doubling Gap(L(H), 1/2) <= 17/15 for every cyclically 5-edge-connected cubic graph H"
+        explicit_hypotheses:
+          - "H.Edmonds"
+          - "H.Cographic"
+          - "H.CyclicFive"
+        scope: end_to_end_lean4_with_explicit_polytope_interface
+      - name: TSP.Theta.Diamonds.metricPrices
+        file: lean/metric-tsp/TSP/Theta.lean
+        statement: "Explicit 39-city positive metric on a simple bridgeless cubic line graph achieving OPT/LP >= 391/327 > 7/6"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: TSP.Graph.Cubic.allPairings
+        file: lean/metric-tsp/TSP/CubicRouting.lean
+        statement: "Theorem C: Every simple 3-edge-connected cubic line graph L(H) admits a rooted 3-color certificate at every root and all three pairings"
+        explicit_hypotheses:
+          - "H.Edmonds"
+          - "Nash-Williams-Tutte packing"
+        scope: end_to_end_lean4_with_explicit_polytope_interface
+      - name: TSP.UnitLift.Split.fourThirds
+        file: lean/metric-tsp/TSP/UnitLift.lean
+        statement: "Unit-edge digon lifting preserves zero-doubling 4/3 tour laws"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4

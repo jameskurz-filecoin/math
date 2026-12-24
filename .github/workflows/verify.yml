@@ -25,6 +25,13 @@ jobs:
               Vizing.TwoCovers.coupled
               Vizing.TwoCovers.criterion
               Vizing.two_of_witnessDefect
+              Vizing.tauK_star_swap_hand
+              Vizing.roman_vizing_two_fifths
+              Vizing.rainbow_vizing_four_minus_two_div_k
+              Vizing.tau3_mul_le_eight_gamma_box
+              Vizing.vizing_of_tau3_robust
+              Vizing.rainbow_vizing_ge_one_of_four_le
+              Vizing.gamma_box_box_ge_of_four_le
           - name: vizing
             dir: lean/vizing
             build_cmd: lake build Vizing Vizing.MathlibBridge
@@ -50,6 +57,30 @@ jobs:
               Vizing.FairCert.vizing_triple_subdivisions
               Vizing.FairCert.FullExample.gap
               Vizing.Round13.vizing_franklin
+          - name: metric-tsp
+            dir: lean/metric-tsp
+            build_cmd: lake build
+            audit_cmd: lake env lean Audit.lean
+            required_decls: >-
+              TSP.determinantBound
+              TSP.Graph.degreeCut187
+              TSP.Graph.Cubic.sevenSixths
+              TSP.Graph.Cubic.seventeenFifteenths
+              TSP.Theta.Diamonds.metricPrices
+              TSP.Graph.Split.theoremT
+              TSP.Graph.Split.PortLift.lift
+              TSP.Graph.Split.Thirds.Patch.lift
+              TSP.Graph.Cubic.allPairings
+              TSP.UnitLift.Split.fourThirds
+              TSP.Wave17.explicit_four_port_coupling
+              TSP.Wave17.digon_chain_exact_polytope
+              TSP.Wave17.antiprism_P1_half
+              TSP.Wave17.antiprism_J_exact_half
+              TSP.Wave17.antiprism_full_simplex
+              TSP.Wave17.antiprism_full_simplex_convex
+              TSP.Wave20.inGp_iff_convexHull_fiveVertices
+              TSP.Wave20.sp_closing_law_chain_closure
+              TSP.Wave20.sp2ECSS_muStar_realizable
     steps:
       - uses: actions/checkout@v4
       - name: Install elan

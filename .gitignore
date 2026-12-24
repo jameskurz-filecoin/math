@@ -4,6 +4,7 @@
 *.ilean
 *.trace
 *.jsonl
+!papers/06b-planar-43-spqr-wheels/verify/data/*.jsonl
 *.aux
 *.log
 *.out

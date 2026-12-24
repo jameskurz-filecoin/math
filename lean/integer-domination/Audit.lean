@@ -105,3 +105,29 @@ public import Vizing
 #print axioms Vizing.ThreeColor.free_exact
 #print axioms Vizing.ThreeColor.two_of_free_7006
 #print axioms Vizing.ThreeColor.two_of_three_colours_7006
+
+-- Paper 05: Star-Swap Potentials, Roman Vizing, and k-Rainbow Domination
+#check @Vizing.tauK_one_eq_gamma
+#print axioms Vizing.tauK_one_eq_gamma
+#check @Vizing.tauK_two_eq_gammaRoman
+#print axioms Vizing.tauK_two_eq_gammaRoman
+#check @Vizing.gammaRainbow_le_tauK
+#print axioms Vizing.gammaRainbow_le_tauK
+#check @Vizing.star_swap_ineq
+#print axioms Vizing.star_swap_ineq
+#check @Vizing.tauK_star_swap_hand
+#print axioms Vizing.tauK_star_swap_hand
+#check @Vizing.roman_vizing_two_fifths
+#print axioms Vizing.roman_vizing_two_fifths
+#check @Vizing.rainbow_vizing_four_minus_two_div_k
+#print axioms Vizing.rainbow_vizing_four_minus_two_div_k
+#check @Vizing.tau3_mul_le_eight_gamma_box
+#print axioms Vizing.tau3_mul_le_eight_gamma_box
+#check @Vizing.vizing_of_tau3_robust
+#print axioms Vizing.vizing_of_tau3_robust
+#check @Vizing.rainbow4_vizing_ge_one
+#print axioms Vizing.rainbow4_vizing_ge_one
+#check @Vizing.rainbow_vizing_ge_one_of_four_le
+#print axioms Vizing.rainbow_vizing_ge_one_of_four_le
+#check @Vizing.gamma_box_box_ge_of_four_le
+#print axioms Vizing.gamma_box_box_ge_of_four_le

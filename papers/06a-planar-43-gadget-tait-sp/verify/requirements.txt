@@ -1,0 +1,23 @@
+# Python dependencies for deterministic planar 4/3 Metric TSP verification scripts
+# (Papers 06A & 06B: Gadget-Tait, SP Closing Law, Typed SPQR Closure, Wheels, Barriers).
+# Requires Python >= 3.11.
+#
+# Notes on exact arithmetic dependencies:
+# - `highspy`: LP basis proposal only; every positive/negative SPQR verdict is
+#   re-certified in exact rational arithmetic via `python-flint` or `fractions.Fraction`.
+# - `python-flint`: exact rational linear algebra (basis inversion, reduced-cost
+#   and duality-gap certification).
+# - `pycddlib`: exact GMP rational polyhedral V/H conversion (`dd_set_global_constants`
+#   built against system GMP; avoid float-only `pycddlib-standalone` wheels for
+#   exact hull scripts such as `gp43_w22d_opus_poly.py` and `gp43_w30a_opus_lib.py`).
+# - External C tools used for exhaustive planar graph censuses: `plantri 5.5`
+#   (McKay & Brinkmann) and a C/C++ compiler (`cc`/`g++`) for `opus_r13_acyc.c`
+#   and `gp43_w16_opus_corr_enum.cpp`.
+
+highspy>=1.7.0
+python-flint>=0.6.0
+pycddlib>=3.0.0
+networkx>=3.3
+numpy>=1.26
+scipy>=1.13
+python-sat>=1.8.dev13

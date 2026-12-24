@@ -1,0 +1,966 @@
+% Single-file LaTeX source. Compile with tectonic (or twice with pdflatex).
+% No external figures, no external BibTeX file.
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx,enumitem,microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{bookmark}
+\hypersetup{
+  pdftitle={Star-Swap Potentials, Roman Vizing at 1/2, and O(1) / Exact-1 (k >= 4) k-Rainbow Domination in Cartesian Products},
+  pdfauthor={James Kurz},
+  pdfkeywords={Roman domination, weak Roman domination, rainbow domination, Cartesian product, Vizing's conjecture, digraphs, Lean 4}
+}
+\emergencystretch=2em
+\allowdisplaybreaks[1]
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{problem}[theorem]{Problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\cp}{\mathbin{\square}\nobreak}
+\newcommand{\lean}[1]{\nolinkurl{#1}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\gR}{\gamma_R}
+\newcommand{\gr}{\gamma_r}
+\newcommand{\grk}[1]{\gamma_{r#1}}
+\newcommand{\gkrt}[1]{\gamma_{#1\mathrm{rt}}}
+\newcommand{\grkf}[1]{\gamma_{r#1,f}}
+\newcommand{\ind}[1]{\mathbf{1}_{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\title[Star-swap potentials, Roman Vizing at $1/2$, and $k$-rainbow domination]{Star-Swap Potentials, Roman Vizing at $1/2$,\\
+and $O(1)$ / Exact-$1$ ($k\ge 4$) $k$-Rainbow Domination\\
+in Cartesian Products}
+\author{James Kurz}
+\email{james.kurz@gmail.com}
+\thanks{Independent researcher. ORCID: \href{https://orcid.org/0009-0005-1784-7675}{0009-0005-1784-7675}.}
+\date{December 24, 2026}
+\subjclass[2020]{05C69, 05C76, 68V20}
+\keywords{Domination number, Roman domination, weak Roman domination, rainbow domination, Cartesian product, Vizing's conjecture, directed graphs, Lean~4}
+
+\begin{document}
+
+\begin{abstract}
+We introduce the \emph{Star-Swap Potential} method for domination invariants on Cartesian products $G\cp H$, centered on the domination-deficit functional $\tau_k(G)=\min_{D\subseteq V(G)}(k|D|+|V(G)\setminus N_G[D]|)$, which interpolates between ordinary domination ($\tau_1=\gamma$) and Roman domination ($\tau_2=\gR$). Minimizing a concave cell-size potential over partitions of $V(H)$ into closed-neighborhood cells and sampling subsets inside a single cell yields $\tau_k(G)\tau_k(H)\le (3-1/k)k|D|+|U|$ by hand for every integer $k\ge 1$, giving $\gR(G\cp H)\ge \frac25\gR(G)\gR(H)$ and the first $O(1)$ $k$-rainbow bound $\grk{k}(G)\grk{k}(H)\le (4-2/k)\grk{k}(G\cp H)$ (replacing $2k$). Exact rational certificates sharpen the uniform real-$k$ constant to $\frac{51}{20}$, yielding $\grk{k}(G)\grk{k}(H)\le (\frac{71}{20}-1/k)\grk{k}(G\cp H)$ and total rainbow constant $\frac{91}{10}-4/k$ (beating $2k$ for $k\ge 5$). All one-cell bounds hold verbatim for finite digraphs, alongside the sharp bound $\vec{\gamma}_{rk}(\vec{G}\cp\vec{H})\ge \vec{\gamma}(\vec{G})\vec{\gamma}(\vec{H})$ for $k\ge 4$ (upgrading $\frac{k}{k+1}$ of Pilipczuk, Pilipczuk, and \v{S}krekovski). After proving a ceiling $C_2\ge \frac{33}{16}$ for single-draw one-cell designs with exchangeable leaves, we introduce \emph{Two-Draw Star-Swap} with partial swaps and adaptive cell-mix sampling. Exact integer verification across $31$ mix intervals proves the strictly stronger Roman-to-Roman bound $\gR(G\cp H)\ge \frac12\gR(G)\gR(H)$ (upgrading the $\frac13$ bound of Yero and Rodr\'iguez-Vel\'azquez). Combined with a self-contained $W$-restricted Bernoulli Star-Swap bound $\gR(G\cp H)\ge \frac{3\gamma(H)+\rho(H)}{4}\gR(G)$ and $\gR(H)\ge 2\gamma(H)-\rho(H)$, this yields the universal mixed Roman bound $\gR(G\cp H)\ge \frac56\gR(G)\gamma(H)$ (upgrading $\frac23$), while also giving an immediate new proof via $\gR\le 2\gamma$ of the results of Pei, Pan, and Hu ($\gamma(G\cp H)\ge \frac14\gR(G)\gR(H)$, $\gr(G\cp H)\ge \frac14\gr(G)\gr(H)$, and exact Vizing's inequality for all Roman-graph pairs). A complementary \emph{Two-Sided Star-Swap} architecture yields $\grk{2}(G)\grk{2}(H)\le \frac{5323}{2000}\grk{2}(G\cp H)$ and exact Vizing whenever $\tau_3\ge \sqrt{6.72}\,\gamma$. The integer-$k$ by-hand Star-Swap theorems and undirected $k\ge 4$ rainbow and $3$-factor bounds are verified in Lean~4.37.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Summary of Results}\label{sec:intro}
+
+All undirected graphs in this paper are finite and simple; in Section~\ref{subsec:k4-digraph} we also treat finite directed graphs (digraphs). In ratio expressions we assume graphs are nonempty, noting that every multiplicative inequality holds trivially when a factor is empty. For a graph $G=(V(G),E(G))$ and $v\in V(G)$, write $N_G(v)$ and $N_G[v]=N_G(v)\cup\{v\}$ for its open and closed neighborhoods, and $N_G[X]=\bigcup_{v\in X}N_G[v]$ for $X\subseteq V(G)$. A set $D\subseteq V(G)$ \emph{dominates} $S\subseteq V(G)$ if $S\subseteq N_G[D]$, and $\gamma(G)$ denotes the minimum size of a dominating set of $V(G)$. The \emph{Cartesian product} $G\cp H$ has vertex set $V(G)\times V(H)$, with $(g,h)$ adjacent to $(g',h')$ iff either $g=g'$ and $hh'\in E(H)$, or $h=h'$ and $gg'\in E(G)$.
+
+Vizing's conjecture \cite{Vizing1968} asserts that $\gamma(G\cp H)\ge \gamma(G)\gamma(H)$ for all finite simple graphs $G$ and $H$. Alongside ordinary domination, parallel Vizing-type problems have attracted sustained study for richer domination invariants:
+\begin{itemize}[leftmargin=1.8em]
+  \item \textbf{Roman domination} \cite{Cockayne2004}: a function $f:V(G)\to\{0,1,2\}$ such that every vertex with $f(v)=0$ has a neighbor with $f(u)=2$, with minimum weight $\gR(G)=\sum_v f(v)$, always satisfying $\gamma(G)\le \gR(G)\le 2\gamma(G)$. Yero and Rodr\'iguez-Vel\'azquez \cite{Yero2013} proved $\gR(G\cp H)\ge \frac13\gR(G)\gR(H)$ and $\gR(G\cp H)\ge \frac23\gR(G)\gamma(H)$ (improving on the earlier $\gR(G\cp H)\ge \gamma(G)\gamma(H)$). Subsequently, Pei, Pan, and Hu \cite{PeiPanHu2018} proved $\gamma(G\cp H)\ge \frac14\gR(G)\gR(H)$---which implies exact Vizing's inequality for every pair of Roman graphs ($\gR=2\gamma$) and, via $\gamma\le \gr\le \gR$, the weak Roman bound $\gr(G\cp H)\ge \frac14\gr(G)\gr(H)$---as well as $\gR(G\cp H)\ge \gamma(G)\gamma(H)+\frac12\min\{\gamma(G),\gamma(H)\}$. While $\gamma(G\cp H)\ge \frac14\gR(G)\gR(H)$ gives $\gR(G\cp H)\ge \frac14\gR(G)\gR(H)$, improving the Roman-to-Roman constant beyond $\frac13$ remained open.
+  \item \textbf{Weak Roman domination} \cite{HenningHedetniemi2003}: the minimum weight $\gr(G)$ of a Roman-like defense allowing a unit to move to an adjacent undefended vertex while preserving domination; it satisfies $\gamma(G)\le \gr(G)\le \gR(G)$.
+  \item \textbf{$k$-rainbow domination} \cite{BHR2008}: a map $f:V(G)\to 2^{\{1,\dots,k\}}$ such that every vertex with $f(v)=\emptyset$ satisfies $\bigcup_{u\in N_G(v)}f(u)=\{1,\dots,k\}$, with minimum total weight $\grk{k}(G)=\sum_v |f(v)|$. Equivalently, $\grk{k}(G)=\gamma(G\cp K_k)$. Its total variant is $\gkrt{k}(G)=\gamma_t(G\cp K_k)$ \cite{OST2021}, where $\gamma_t$ is the total domination number. Prior published product inequalities grew linearly in $k$: $\grk{k}(G)\grk{k}(H)\le 2k\,\grk{k}(G\cp H)$ and $\gkrt{k}(G)\gkrt{k}(H)\le 2k\,\gkrt{k}(G\cp H)$, while Ojakian, \v{S}krekovski, and Tepeh \cite{OST2021} conjectured an absolute constant~$2$. For the cross-product variant comparing $\grk{k}(G\cp H)$ to $\gamma(G)\gamma(H)$, Pilipczuk, Pilipczuk, and \v{S}krekovski \cite{Pilipczuk2012} proved $\grk{k}(G\cp H)\ge \frac{k}{k+1}\gamma(G)\gamma(H)$ for every integer $k\ge 1$. (Recent 2026 work by Erve\v{s}, Kraner~\v{S}umenjak, and Tepeh \cite{Erves2026} studies single-graph bounds and complexity for $\gkrt{k}$, while Tepeh \cite{Tepeh2026} studies $k$-limited domination on Cartesian products, a distinct capacity-constrained parameter.)
+  \item \textbf{Directed graphs}: although Vizing's inequality fails for digraphs (Niepel, \v{C}ern\'y, and AlBdaiwi \cite{NiepelCernyAlBdaiwi2009} noted $\vec{\gamma}(\vec{C}_3\cp\vec{C}_3)=3<4=\vec{\gamma}(\vec{C}_3)^2$), Bre\v{s}ar, Kuenzel, and Rall \cite[Theorem~5]{BKR2022} proved the sharp Zerbib-type digraph bound $\vec{\gamma}(\vec{G}\cp\vec{H})\ge \frac12\vec{\gamma}(\vec{G})(\vec{\gamma}(\vec{H})+1)$ for $\vec{\gamma}(\vec{G})\ge \vec{\gamma}(\vec{H})$ (leading constant $\frac12$).
+\end{itemize}
+
+\subsection*{The domination-deficit functional and Star-Swap framework}
+All of these invariants are controlled by a single one-parameter functional. For any real $k\ge 1$ and any graph $G$, define
+\begin{equation}\label{eq:tauk}
+  \tau_k(G)\ :=\ \min_{D\subseteq V(G)}\Bigl(k|D| + |V(G)\setminus N_G[D]|\Bigr).
+\end{equation}
+Then $\tau_1(G)=\gamma(G)$ and $\tau_2(G)=\gR(G)$ (taking $D=f^{-1}(2)$ and assigning label~$1$ to $V(G)\setminus N_G[D]$). Moreover, $k\mapsto \tau_k(G)$ is concave and nondecreasing on $[1,\infty)$, and for every integer $k\ge 1$ we have $\grk{k}(G)\le \tau_k(G)\le (2-1/k)\grk{k}(G)$ (Lemma~\ref{lem:rainbow-tauk}).
+
+Our main tool, the \emph{Star-Swap Potential} method, partitions $V(H)$ into closed-neighborhood \emph{cells} $\pi_1,\dots,\pi_m$ minimizing $\sum_i g(|\pi_i|)$ for an explicit concave potential $g$, then samples a random nonempty subset $T$ from these cells. For each row $g\in V(G)$, the columns affected by row~$g$ can be excised from the existing cells and repackaged into new cells centered on row~$g$'s dominating vertices (and singletons on its undominated vertices); minimality of the partition yields a local credit $\sum_i [g(s_i)-g(s_i-v_i)]$ that pays for the probability that row~$g$ is missed.
+
+The paper develops this method across three progressively sharper architectures:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \textbf{One-Cell Star-Swap and $k$-Rainbow Domination (Section~\ref{sec:onecell}):} An elementary by-hand design yields $\tau_k(G)\tau_k(H)\le (3-1/k)k|D|+|U|$ for all integers $k\ge 1$ and $3k|D|+|U|$ for all real $k\ge 1$ (Theorem~\ref{thm:onecell-hand}), immediately giving $\gR(G\cp H)\ge \frac25\gR(G)\gR(H)$ and the first $O(1)$ $k$-rainbow bound $4-2/k$. Exact rational certificates sharpen the uniform real-$k$ constant to $\frac{51}{20}$ and provide tighter fixed-$k$ bounds (Theorem~\ref{thm:onecell-cert}), giving $k$-rainbow constant $\frac{71}{20}-1/k$ and total $k$-rainbow constant $\frac{91}{10}-4/k$, which beats the published $2k$ bound \cite{OST2021} for every $k\ge 5$ (and at $k=4$ via the fixed-$k$ certificate $C_2=\frac{11}{5}$, giving $\frac{37}{5}<8$; Corollary~\ref{cor:rainbow-O1}). Every one-cell Star-Swap inequality holds verbatim for finite digraphs, alongside a self-contained slope-$4$ proof of the sharp cross-product bound $\vec{\gamma}_{rk}(\vec{G}\cp\vec{H})\ge \vec{\gamma}(\vec{G})\vec{\gamma}(\vec{H})$ for all $k\ge 4$ and all digraphs (Proposition~\ref{prop:slope4-digraph}, Theorem~\ref{thm:k4-digraph}), upgrading the $\frac{k}{k+1}$ undirected bound of Pilipczuk, Pilipczuk, and \v{S}krekovski \cite{Pilipczuk2012} to exact~$1$ and giving $\vec{\gamma}(\vec{G}\cp\vec{H}\cp\vec{K})\ge \vec{\gamma}(\vec{G})\vec{\gamma}(\vec{H})$ whenever $|V(\vec{K})|\ge 4$. For $k=3$, Fisher's fractional-rainbow bound settles bounded-degree classes by hand ($\Delta\le k$, $(\delta\ge 2,\Delta\le 4)$, and $(\delta\ge 3,\Delta\le 5)$), while a $127$-vertex non-orthogonality graph exhibits a genuine fractional-rainbow integrality gap (Proposition~\ref{prop:fisher-rainbow}, Theorem~\ref{thm:k3-classes}).
+  \item \textbf{One-Cell Ceiling and Two-Draw Star-Swap: Exact Roman Vizing at $1/2$ and Mixed Roman at $5/6$ (Sections~\ref{subsec:ceiling}--\ref{subsec:twodraw}):} For $k=2$, we first prove that even center-aware two-type single-draw designs (with nondecreasing potentials, $g(1)=1$, exchangeable leaf sampling, with or without re-heading) cannot beat $C_2=\frac{33}{16}=2.0625$ (Propositions~\ref{prop:center-b} and \ref{prop:center-c}). We reach $C_2=2$ via \emph{Two-Draw Star-Swap} (Theorem~\ref{thm:twodraw}): mixing a single draw with the union of two independent draws squares the miss probability of light rows from $\mu$ to $\mu^2$, while adapting sampling weights to a single cell-mix statistic $y\in[0,1]$ (keeping the potential $g$ fixed) and adding partial swaps restricted to small cells. Exact integer verification across $31$ intervals covering $y\in[0,1]$ ($114.3$~million cell inequalities, zero floating-point trust) proves $\gR(G)\gR(H)\le 2(2|D|+|U|)$ for all finite simple graphs $G,H$ and all $D\subseteq V(G\cp H)$, giving our strictly stronger Roman-to-Roman theorem $\gR(G\cp H)\ge \frac12\gR(G)\gR(H)$ (Theorem~\ref{thm:roman-half}\textup{(a)}, upgrading the $\frac13$ bound of \cite{Yero2013}). Pairing this with a self-contained $W$-restricted Bernoulli Star-Swap bound $\gR(G\cp H)\ge \frac{3\gamma(H)+\rho(H)}{4}\gR(G)$ (Lemma~\ref{lem:mixed-roman-w}) and $\gR(H)\ge 2\gamma(H)-\rho(H)$ yields the new mixed Roman bound $\gR(G\cp H)\ge \frac56\gR(G)\gamma(H)$ (Corollary~\ref{cor:mixed-roman-56}, upgrading the $\frac23$ bound of \cite{Yero2013}). Furthermore, applying $\gR(G\cp H)\le 2\gamma(G\cp H)$ to Theorem~\ref{thm:roman-half}\textup{(a)} provides an immediate new proof recovering the results of Pei, Pan, and Hu \cite{PeiPanHu2018}: $\gamma(G\cp H)\ge \frac14\gR(G)\gR(H)$, $\gr(G\cp H)\ge \frac14\gr(G)\gr(H)$, and exact Vizing's inequality for all Roman-graph pairs (Theorem~\ref{thm:roman-half}\textup{(b)--(d)}).
+  \item \textbf{Two-Sided Star-Swap for General $k\ge 2$ (Section~\ref{subsec:twosided}):} A complementary architecture peels $(k+1)$-stars of missed rows on the $G$ side and charges the remaining $k$-limited packing directly to $D$ (Theorem~\ref{thm:twosided}). Exact integer certificates for $k\in\{2,3,4,5,6,8\}$ deliver our sharpest $2$-rainbow bound $\grk{2}(G)\grk{2}(H)\le \frac{5323}{2000}\grk{2}(G\cp H)=2.6615\,\grk{2}(G\cp H)$ (since its $|U|$-coefficient $c_U=1.093$ is tighter than Two-Draw's $c_U\le 1.782$) and $\tau_3(G)\tau_3(H)\le \frac{168}{25}\gamma(G\cp H)=6.72\,\gamma(G\cp H)$, giving exact Vizing whenever $\tau_3\ge \sqrt{6.72}\,\gamma$ on both factors (Theorem~\ref{thm:twosided-certs}).
+\end{enumerate}
+
+Table~\ref{tab:summary} summarizes the main bounds alongside prior baselines, explicitly distinguishing Lean-verified theorems from hand-proved and exact-certified results. Section~\ref{sec:lean} gives the exact Lean~4.37 theorem map (full import closure: $5{,}960$ lines across $6$ files), verification scope, reproducibility scripts, and open problems.
+
+\begin{table}[htbp]
+\centering
+\caption{Main Cartesian-product domination bounds compared with prior baselines. ``Lean~4'' denotes machine-checked proofs in Lean~4.37 over Mathlib (Section~\ref{sec:lean}); ``Exact certificate'' denotes checked-in exact integer/rational verification outside Lean.}
+\label{tab:summary}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}Y l l l@{}}
+\toprule
+Inequality (all finite simple $G,H$) & Prior baseline & By hand & Exact certificate \\
+\midrule
+Roman Vizing, $\gR(G\cp H)\ge c\,\gR(G)\gR(H)$ &
+  $\frac13$ \cite{Yero2013} &
+  $\frac25$ (Lean~4) &
+  $\mathbf{\frac12}$ (Two-Draw); $\frac{200}{423}$ (2-sided) \\[3pt]
+Mixed Roman, $\gR(G\cp H)\ge c\,\gR(G)\gamma(H)$ &
+  $\frac23$ \cite{Yero2013} &
+  $\frac{3\gamma(H)+\rho(H)}{4}$ (hand) &
+  $\mathbf{\frac56}$ (Cor.~\ref{cor:mixed-roman-56}) \\[3pt]
+Domination via Roman, $\gamma(G\cp H)\ge c\,\gR\gR$ &
+  $\frac14$ \cite{PeiPanHu2018} &
+  $\frac15$ (Lean~4) &
+  $\frac14$ (new proof via $\frac12$) \\[3pt]
+Roman-pair Vizing ($\gR=2\gamma$ on both) &
+  Exact $1$ \cite{PeiPanHu2018} &
+  $\frac45$ (Lean~4) &
+  Exact $1$ (new proof via $\frac12$) \\[3pt]
+Weak Roman, $\gr(G\cp H)\ge c\,\gr(G)\gr(H)$ &
+  $\frac14$ (from \cite{PeiPanHu2018}) &
+  $\frac15$ (Cor.\ of $\frac25$) &
+  $\frac14$ (new proof via $\frac12$) \\[3pt]
+$k$-Rainbow, $\grk{k}(G)\grk{k}(H)\le C\,\grk{k}(G\cp H)$ &
+  $2k$ \cite{OST2021} &
+  $4-\frac{2}{k}$ (Lean~4) &
+  $\frac{71}{20}-\frac{1}{k}$; $\frac{5323}{2000}$ ($k=2$) \\[3pt]
+Total $k$-Rainbow ($k\ge 2$), $\gkrt{k}\gkrt{k}\le C\,\gkrt{k}$ &
+  $2k$ \cite{OST2021} &
+  $10-\frac{4}{k}$ ($<2k$ for $k\ge 5$) &
+  $\frac{91}{10}-\frac{4}{k}$; $\frac{37}{5}$ ($k=4$) \\[3pt]
+Cross-product $k$-Rainbow, $\grk{k}(G\cp H)\ge c\,\gamma\gamma$ &
+  $\frac{k}{k+1}$ \cite{Pilipczuk2012} &
+  Exact $1$ for $k\ge 4$ (Lean~4$^*$) &
+  --- \\[3pt]
+Exact Vizing via $\tau_3$, $\tau_3\tau_3\le C\,\gamma(G\cp H)$ &
+  --- &
+  $C=8$ (Lean~4) &
+  $C=\frac{168}{25}=6.72$ \\
+\bottomrule
+\end{tabularx}
+\smallskip
+\begin{flushleft}
+\scriptsize $^*$Lean~4 verifies the undirected case of $\grk{k}(G\cp H)\ge \gamma(G)\gamma(H)$ ($k\ge 4$) and the $3$-factor corollary $|V(K)|\ge 4$; the digraph extension (Proposition~\ref{prop:slope4-digraph}, Theorem~\ref{thm:k4-digraph}) is proved by hand.
+\end{flushleft}
+\end{table}
+
+% ============================================================================
+\section{The \texorpdfstring{$\tau_k$}{tau-k} Potential, One-Cell Star-Swap, and \texorpdfstring{$k$}{k}-Rainbow Domination}\label{sec:onecell}
+% ============================================================================
+
+\subsection{The general one-cell Star-Swap theorem}\label{subsec:onecell-thm}
+
+Fix finite simple graphs $G,H$, a real parameter $k\ge 1$, and an arbitrary subset $D\subseteq V(G\cp H)$. Let $U:=V(G\cp H)\setminus N_{G\cp H}[D]$ be the set of vertices not dominated by $D$. We refer to $g\in V(G)$ as \emph{rows} and $h\in V(H)$ as \emph{columns}. For each row $g\in V(G)$, set
+\[
+  D^g := \{h\in V(H):(g,h)\in D\},\qquad
+  U^g := \{h\in V(H):(g,h)\in U\},\qquad
+  V_g := N_H[D^g]\cup U^g.
+\]
+Observe that $N_H[D^g]$ and $U^g$ are disjoint, because every vertex $(g,h)$ with $h\in N_H[D^g]$ is dominated horizontally by $D^g$ and hence cannot lie in $U$.
+
+\begin{definition}[One-cell Star-Swap design]\label{def:onecell-design}
+For a real number $k\ge 1$, a \emph{one-cell design} consists of a real number $a>0$, a potential function $g:\mathbb{Z}_{\ge 0}\to\mathbb{R}_{\ge 0}$ with $g(0)=0$, $g(1)=1$, and $g(s)\le \Gamma$ for all $s\ge 1$, and for each integer $s\ge 1$ nonnegative weights $q_s(t)\ge 0$ on $1\le t\le s$ satisfying $\sum_{t=1}^s q_s(t)=\min(s,k)$, such that for all integers $s\ge 1$, $1\le v\le s$, and $0\le d\le v$:
+\begin{equation}\label{eq:star-onecell}
+  k\sum_{t=1}^s q_s(t)\left(1-\frac{\binom{s-d}{t}}{\binom{s}{t}}\right)
+  + \sum_{t=1}^s q_s(t)\frac{\binom{v-d}{t}}{\binom{s}{t}}
+  \ \le\ a\,d + g(s) - g(s-v),
+\end{equation}
+with the convention $\binom{m}{t}=0$ whenever $m<t$.
+\end{definition}
+
+Note that the summation runs over $1\le t\le s$ (no weight on $t=0$), so every sampled subset is nonempty.
+
+\begin{theorem}[One-Cell Star-Swap]\label{thm:onecell}
+If a one-cell design $(a,g,q,\Gamma)$ exists for real $k\ge 1$, then for all finite simple graphs $G$ and $H$ and every $D\subseteq V(G\cp H)$ with undominated set $U=V(G\cp H)\setminus N_{G\cp H}[D]$,
+\[
+  \tau_k(G)\,\tau_k(H)\ \le\ (a+\Gamma)\,|D| + |U|.
+\]
+Writing $C_k:=(a+\Gamma)/k$, this reads $\tau_k(G)\,\tau_k(H)\le C_k\cdot k|D| + |U|$.
+\end{theorem}
+
+\begin{proof}
+If $V(H)=\emptyset$, both sides are~$0$. Assume $V(H)\neq\emptyset$.
+\begin{enumerate}[leftmargin=1.8em]
+  \item \emph{Minimal cell partition.} Call a nonempty subset $\pi\subseteq V(H)$ a \emph{cell} if $\pi\subseteq N_H[x]$ for some $x\in V(H)$. Any nonempty subset of a cell is again a cell, and every singleton $\{h\}\subseteq N_H[h]$ is a cell. Choose a partition $\pi_1,\dots,\pi_m$ of $V(H)$ into cells minimizing $\sum_{i=1}^m g(|\pi_i|)$. Set $s_i:=|\pi_i|$ and $B:=\sum_{i=1}^m \min(s_i,k)$. Picking one center $x_i$ for each cell with $s_i\ge k$ and leaving all cells with $s_i<k$ undominated gives a subset $X\subseteq V(H)$ with $k|X|+|V(H)\setminus N_H[X]|\le B$, whence $B\ge \tau_k(H)$.
+  \item \emph{Sampling.} Draw an index $i\in\{1,\dots,m\}$ and a size $t\in\{1,\dots,s_i\}$ with probability $q_{s_i}(t)/B$ (these sum to $\sum_i \min(s_i,k)/B=1$), then choose a uniform $t$-subset $T\subseteq \pi_i$. Define the random set of rows $A:=\{g\in V(G): D^g\cap T\neq\emptyset\}$.
+  \item \emph{Missed rows.} Suppose row $g\in V(G)$ is not dominated by $A$ in $G$. Then for every $h\in T$, the vertex $(g,h)$ is not in $D$ and has no neighbor in $D$ within column $h$ (otherwise that neighbor's row would lie in $A$ and dominate $g$). Hence either $(g,h)\in U$ (so $h\in U^g$) or $(g,h)$ is dominated horizontally by some $(g,h')\in D$ with $h'\in N_H(h)$ (so $h\in N_H[D^g]\setminus D^g$). In either case $h\in V_g\setminus D^g$, so $T\subseteq V_g\setminus D^g$. By the definition of $\tau_k(G)$ and linearity of expectation,
+  \[
+    \tau_k(G)\ \le\ \E\bigl[k|A| + |V(G)\setminus N_G[A]|\bigr]
+    \ \le\ \sum_{g\in V(G)}\Bigl(k\,\Prb(D^g\cap T\neq\emptyset) + \Prb(T\subseteq V_g\setminus D^g)\Bigr).
+  \]
+  \item \emph{Local inequality per row.} Fix $g\in V(G)$ and set $v_i:=|\pi_i\cap V_g|$ and $d_i:=|\pi_i\cap D^g|$, so $0\le d_i\le v_i\le s_i$. For each cell $\pi_i$ with $v_i=0$ (hence $d_i=0$), both $\Prb(D^g\cap T\neq\emptyset\mid i)$ and $\Prb(T\subseteq V_g\setminus D^g\mid i)$ vanish because $T$ is always nonempty, matching $a\cdot 0+g(s_i)-g(s_i)=0$. For each cell with $v_i\ge 1$, applying \eqref{eq:star-onecell} and summing over $i=1,\dots,m$ yields
+  \[
+    B\Bigl(k\,\Prb(D^g\cap T\neq\emptyset) + \Prb(T\subseteq V_g\setminus D^g)\Bigr)
+    \ \le\ a|D^g| + \sum_{i=1}^m\bigl(g(s_i)-g(s_i-v_i)\bigr).
+  \]
+  \item \emph{Star-swap.} Fix $g\in V(G)$. Delete $V_g$ from each cell $\pi_i$ and discard any cell that becomes empty (using $g(0)=0$). Partition $N_H[D^g]$ into at most $|D^g|$ nonempty cells by assigning each column to one $x\in D^g$ whose closed neighborhood contains it, and place each column $h\in U^g$ into its own singleton cell $\{h\}$. Since $N_H[D^g]$ and $U^g$ are disjoint, this produces a valid partition of $V(H)$ into cells. By minimality of $\pi_1,\dots,\pi_m$, using $g(s)\le \Gamma$ and $g(1)=1$,
+  \[
+    \sum_{i=1}^m\bigl(g(s_i)-g(s_i-v_i)\bigr)\ \le\ \Gamma|D^g| + |U^g|.
+  \]
+  \item \emph{Aggregation.} Combining Steps~3--5 and summing over $g\in V(G)$ yields $\tau_k(H)\,\tau_k(G)\le B\,\tau_k(G)\le (a+\Gamma)|D|+|U|$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\subsection{By-hand designs: \texorpdfstring{$C_k = 3 - 1/k$}{Ck = 3 - 1/k} and real-\texorpdfstring{$k$}{k} constant \texorpdfstring{$3$}{3}}\label{subsec:onecell-hand}
+
+\begin{theorem}[By-hand Star-Swap design]\label{thm:onecell-hand}
+For all finite simple graphs $G$ and $H$ and every $D\subseteq V(G\cp H)$ with undominated set $U=V(G\cp H)\setminus N_{G\cp H}[D]$:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+  \item For every integer $k\ge 1$, $\tau_k(G)\,\tau_k(H)\le (3k-1)|D|+|U| = (3-1/k)k|D|+|U|$. In particular, $\gR(G\cp H)\ge \frac25\,\gR(G)\gR(H)$, $\gr(G\cp H)\ge \frac15\gr(G)\gr(H)$, and $\tau_3(G)\tau_3(H)\le 8\,\gamma(G\cp H)$.
+  \item For every real $k\ge 1$, $\tau_k(G)\,\tau_k(H)\le 3k|D|+|U|$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We apply Theorem~\ref{thm:onecell} with $a=k$.
+
+\emph{Proof of \textup{(a)}.} For $1\le s\le k$, put $q_s(1)=s$ (single columns) and $g(s)=s$. For $s\ge k$, let $q_s$ be supported on $t\in\{\lfloor s/k\rfloor,\lfloor s/k\rfloor+1\}$ with total weight $\sum_t q_s(t)=k$ and average size $\E|T|:=\frac1k\sum_t t\,q_s(t)=s/k$, and set
+\[
+  g(s)\ :=\ 2k-1 - \frac{k(k-1)}{s}\qquad (s\ge k).
+\]
+Notice that the two formulas for $g(s)$ agree at $s=k$ (and also at $s=k-1$ whenever $k\ge 2$), $g(1)=1$, and $g(s)\le \Gamma:=2k-1$, giving $a+\Gamma=3k-1$.
+
+To verify \eqref{eq:star-onecell}, observe first that for any $1\le t\le s$ and $0\le d\le s$, union-bounding over the $d$ elements gives $1-\binom{s-d}{t}/\binom{s}{t}\le \frac{td}{s}$. Since $\sum_t q_s(t)\frac{t}{s}=\min(s,k)\cdot\frac{\max(1,s/k)}{s}=1$, the hit term in \eqref{eq:star-onecell} is at most $k\cdot 1\cdot d = ad$. Moreover $\binom{v-d}{t}\le \binom{v}{t}$, so putting $r:=s-v\in\{0,\dots,s-1\}$ and writing $\E$ for expectation with respect to $q_s/\min(s,k)$, it suffices to prove
+\begin{equation}\label{eq:hand-miss}
+  \min(s,k)\,\E\!\left[\frac{\binom{s-r}{t}}{\binom{s}{t}}\right]\ \le\ g(s)-g(r)
+  \qquad (0\le r < s).
+\end{equation}
+If $s\le k$, both sides of \eqref{eq:hand-miss} equal $s-r=v$. If $k=1$, then $t=s$ deterministically and both sides equal $1$ when $r=0$ and $0$ when $r\ge 1$. Assume now that $k\ge 2$ and $s>k$.
+
+\emph{Subcase $0\le r\le k-1$.} Let $P_r:=\E[\binom{s-r}{t}/\binom{s}{t}]$, the probability that $T$ avoids $r$ specified columns. Then $P_r-P_{r+1}$ is the probability that $T$ avoids the first $r$ columns and contains the $(r+1)$-st, which is at most $\Prb(h\in T)=\E[|T|/s]=1/k$. Hence $kP_r+r$ is nondecreasing in $r$. Since $g(r)=r$ for all $0\le r\le k-1$, the case $r=k-1$ of \eqref{eq:hand-miss} implies all smaller $r$.
+
+\emph{Subcase $k-1\le r\le s-1$.} Here $r\ge 1$ and $v=s-r\ge 1$. Since $g(r)=2k-1-k(k-1)/r$ holds at $r=k-1$ as well, we have $g(s)-g(r)=\frac{k(k-1)v}{rs}$. Meanwhile,
+\[
+  \frac{\binom{v}{t}}{\binom{s}{t}}
+  = \frac{v}{s}\cdot\frac{\binom{v-1}{t-1}}{\binom{s-1}{t-1}}
+  = \frac{v}{s}\prod_{j=0}^{t-2}\frac{v-1-j}{s-1-j}
+  \le \frac{v}{s}\left(\frac{v-1}{s-1}\right)^{t-1}
+  = \frac{v}{s}\,x^{t-1},
+\]
+where $x:=1-\frac{r}{s-1}\in[0,1]$ (so $r=(s-1)(1-x)$). Canceling the common positive factor $\frac{kv}{s}$ from $k\frac{v}{s}\E[x^{t-1}]\le \frac{k(k-1)v}{rs}$, inequality \eqref{eq:hand-miss} follows from $\frac{r}{k-1}\E[x^{t-1}]\le 1$. Writing $y:=s/k>1$ and $\kappa:=k/(k-1)\le 2$, we have $\frac{s-1}{k-1}=1+\kappa(y-1)$, so $\frac{r}{k-1}=\bigl(1+\kappa(y-1)\bigr)(1-x)$ and \eqref{eq:hand-miss} reduces to
+\begin{equation}\label{eq:hand-x}
+  \bigl(1+\kappa(y-1)\bigr)\,\E\bigl[(1-x)x^{t-1}\bigr]\ \le\ 1
+  \qquad (0\le x\le 1).
+\end{equation}
+\begin{itemize}[leftmargin=1.6em]
+  \item If $1<y\le 2$, write $p:=y-1=j/k$ with $j\in\{1,\dots,k\}$. Then $t\in\{1,2\}$ with $\Prb(t=2)=p$, so the left-hand side of \eqref{eq:hand-x} is $(1+\kappa p)(1-x)(1-p+px)$. If $p\le \frac12$, the derivative of $(1-x)(1-p+px)$ is $2p-1-2px\le 0$ on $[0,1]$, so its maximum occurs at $x=0$ and equals
+  \[
+    (1+\kappa p)(1-p)
+    = \frac{(k-1+j)(k-j)}{k(k-1)}
+    = 1 - \frac{j(j-1)}{k(k-1)}\ \le\ 1.
+  \]
+  If $p\ge \frac12$, completing the square gives $(1-x)(1-p+px)\le \frac{1}{4p}$, so the left-hand side is at most $\frac{1+\kappa p}{4p}=\frac{1}{4p}+\frac{\kappa}{4}\le \frac12+\frac12=1$.
+  \item If $y\ge 2$, write $y=f+p$ with $f=\lfloor y\rfloor\ge 2$ and $p\in[0,1)$. For every integer $t\ge 2$ and $x\in[0,1]$, maximizing $(1-x)x^{t-1}$ at $x=1-1/t$ yields
+  \[
+    (1-x)x^{t-1}\ \le\ \frac{1}{t}\left(1-\frac{1}{t}\right)^{t-1}
+    = \frac{1}{t}\left(1+\frac{1}{t-1}\right)^{-(t-1)}
+    \ \le\ \frac{1}{2t},
+  \]
+  where $(1+\frac{1}{t-1})^{t-1}\ge 1+(t-1)\frac{1}{t-1}=2$ by Bernoulli's inequality. Since $1+\kappa(y-1)\le 2y-1=2f-1+2p$ and $\E[\frac{1}{2t}]=\frac{1-p}{2f}+\frac{p}{2(f+1)}=\frac{f+1-p}{2f(f+1)}$, the left-hand side of \eqref{eq:hand-x} is at most
+  \[
+    \frac{(2f-1+2p)(f+1-p)}{2f(f+1)}
+    = \frac{2f^2+f-1+3p-2p^2}{2f^2+2f}\ \le\ 1,
+  \]
+  because $3p-2p^2=\frac98-2(p-\frac34)^2\le \frac98<f+1$ for all $f\ge 2$.
+\end{itemize}
+Taking $k=2$ and choosing $D,U$ from an optimal Roman dominating function on $G\cp H$ gives $\gR(G)\gR(H)\le 5|D|+|U|\le \frac52(2|D|+|U|)=\frac52\gR(G\cp H)$; taking a minimum dominating set ($U=\emptyset$) at $k=2$ gives $\gamma(G\cp H)\ge \frac15\gR(G)\gR(H)$, whence $\gr(G\cp H)\ge \gamma(G\cp H)\ge \frac15\gr(G)\gr(H)$ (via $\gamma\le \gr\le \gR$); and taking $U=\emptyset$ at $k=3$ gives $\tau_3(G)\tau_3(H)\le 8\gamma(G\cp H)$.
+
+\emph{Proof of \textup{(b)}.} Let $k\ge 1$ be any real number, keep $a=k$ and the same sampling distribution $q_s$ (with $q_s(1)=s$ for $s\le k$ and $\E|T|=s/k$ supported on $\{\lfloor s/k\rfloor,\lfloor s/k\rfloor+1\}$ for $s>k$), and set $g(s)=s$ for $s\le k$ and $g(s)=2k-k^2/s$ for $s>k$, so $\Gamma=2k$ and $a+\Gamma=3k$. Let $x:=v/s=1-r/s$ and $y:=s/k>1$. Using $\binom{v}{t}/\binom{s}{t}\le (1-r/s)^t$, we have $\frac{d}{dr}(k\E[(1-r/s)^t]+r)=-k\E[\frac{t}{s}(1-r/s)^{t-1}]+1\ge -k\frac{\E t}{s}+1=0$ on $[0,k]$, so $r\le k$ reduces to $r=k$ (where $g(k)=k=2k-k^2/k$). For $r\ge k$, we have $g(s)-g(r)=k^2v/(rs)$ and $\binom{v}{t}/\binom{s}{t}\le x^t$, so \eqref{eq:hand-miss} follows from $y\,\E[(1-x)x^{t-1}]\le 1$ on $x\in[0,1]$. If $1<y\le 2$ with $p=y-1$, then $(1+p)(1-x)(1-p+px)$ is at most $1-p^2\le 1$ when $p\le \frac12$ and at most $\frac{1+p}{4p}\le \frac34<1$ when $p\ge \frac12$. If $y\ge 2$ with $y=f+p$, it is at most $\frac{(f+p)(f+1-p)}{2f(f+1)}=\frac{f^2+f+p-p^2}{2f^2+2f}<1$.
+\end{proof}
+
+\subsection{Exact-certified one-cell bounds: fixed \texorpdfstring{$k$}{k} and uniform real \texorpdfstring{$k$}{k}}\label{subsec:onecell-cert}
+
+Optimizing the weights $q_s(t)$ and parameter $a$ in \eqref{eq:star-onecell} via linear programming and verifying the resulting rational tables in exact integer arithmetic sharpens Theorem~\ref{thm:onecell-hand} both at fixed integers $k$ and uniformly over all real $k\ge 1$.
+
+\begin{theorem}[Exact-certified one-cell Star-Swap]\label{thm:onecell-cert}
+For all finite simple graphs $G$ and $H$ and every $D\subseteq V(G\cp H)$ with undominated set $U=V(G\cp H)\setminus N_{G\cp H}[D]$:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+  \item \emph{(Uniform real $k\ge 1$):} $\tau_k(G)\,\tau_k(H)\le \frac{51}{20}\,k|D| + |U|$ for every real $k\ge 1$.
+  \item \emph{(Fixed integer $k$):} $\tau_k(G)\,\tau_k(H)\le C_k\cdot k|D|+|U|$ with the exact rational constants $C_k$ of Table~\ref{tab:onecell-fixed}. In particular, $\gR(G\cp H)\ge \frac{5}{11}\gR(G)\gR(H)$ and $\tau_3(G)\tau_3(H)\le \frac{69}{10}\gamma(G\cp H)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact-certified one-cell Star-Swap constants $C_k$ (Theorem~\ref{thm:onecell-cert}\textup{(b)}) and implied $k$-rainbow constants $C_k+1-1/k$ (Corollary~\ref{cor:rainbow-O1}).}
+\label{tab:onecell-fixed}
+\small
+\begin{tabular}{@{}l*{8}{c}@{}}
+\toprule
+$k$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$ & $10$ \\
+\midrule
+$C_k$ & $\frac{11}{5}$ & $\frac{23}{10}$ & $\frac{47}{20}$ & $\frac{12}{5}$ & $\frac{121}{50}$ & $\frac{61}{25}$ & $\frac{49}{20}$ & $\frac{62}{25}$ \\
+$C_k+1-\frac{1}{k}$ & $2.700$ & $2.967$ & $3.100$ & $3.200$ & $3.253$ & $3.297$ & $3.325$ & $3.380$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof and verification structure]
+\emph{Part \textup{(a)}.} Take $a=k$, $g(s)=k\,G(s/k)$ for a continuous nondecreasing function $G:[0,\infty)\to[0,\frac{31}{20}]$ with $G(y)=y$ on $[0,1]$, and $|T|\in\{\lfloor s/k\rfloor,\lfloor s/k\rfloor+1\}$ of mean $s/k$ for $s>k$. Since $\binom{v}{t}/\binom{s}{t}\le (v/s)^t=(1-r/y)^t$ with $y=s/k$ and $r=(s-v)/k$, condition \eqref{eq:star-onecell} reduces to
+\begin{equation}\label{eq:unif-phi}
+  \varphi_y(1-r/y)\ \le\ G(y)-G(r)\qquad (0\le r < y,\ y>1),
+\end{equation}
+where $\varphi_y(x):=\E[x^{|T|}]$ for $|T|\in\{\lfloor y\rfloor,\lfloor y\rfloor+1\}$ of mean $y$. As in Theorem~\ref{thm:onecell-hand}\textup{(b)}, $\varphi_y(1-r/y)+r$ is nondecreasing in $r$ on $[0,1]$, so $r\le 1$ reduces to $r=1$. On $[1,12]$, $G$ is piecewise linear on $17{,}080$ cells; for $y-r\le 1/30$ inequality \eqref{eq:unif-phi} is checked via the local slope of $G$, and for $y-r>1/30$ via exact rational box bounds (minimum slack $0.00172$). For $y>12$, set $G(y)=\frac{31}{20}-A/y$ with $A=10^{-3}$. Write $y=f+p$ and $z=r/y$; then
+\[
+  \varphi_y(1-z)=(1-z)^f(1-pz)\ \le\ e^{-z(f+p)}=e^{-r}.
+\]
+For $r\le 12$, the verifier checks $e^{-r}+G(r)\le \frac{31}{20}-A/12$ on the grid. For $r>12$, factoring out $(1-r/y)$ gives $\varphi_y(1-r/y)=(1-r/y)(1-r/y)^{f-1}(1-p r/y)\le (1-r/y)e^{-r(f-1+p)/y}\le (1-r/y)e^{2-r}$ (since $r(f-1+p)/y=r-r/y\ge r-1$), while $G(y)-G(r)=A(1-r/y)/r$; thus \eqref{eq:unif-phi} follows from $r e^{2-r}\le 12 e^{-10}<10^{-3}=A$.
+
+\emph{Part \textup{(b)}.} For each $k$ in Table~\ref{tab:onecell-fixed}, rational weights $q_s(t)$ for $1\le s\le S$ are stored in the accompanying certificate archive (Section~\ref{sec:lean}). The exact verifier computes the least potential $g(s)$ satisfying \eqref{eq:star-onecell} for all $s\le S$ in integer arithmetic scaled by $2^{36}$ (rounding all upper bounds up and checking $g(1)=1$, $g(s)\le \Gamma$). For cells of size $s>S$, set $\tau:=a/k^2$, take $|T|=\lfloor \tau s\rfloor$ deterministically (total weight $k$), and define $g(s):=\Gamma-A/s$ with $A=10^{-3}$. Then:
+\begin{itemize}[leftmargin=1.6em]
+  \item the hit term is at most $k^2\frac{|T|}{s}d\le k^2\tau d=ad$;
+  \item if $r=s-v\le S$, then $\binom{s-r}{t}/\binom{s}{t}\le (1-t/s)^r\le \lambda^r$ with $\lambda:=1-\tau+1/S$, and the verifier checks $k\lambda^r+g(r)\le \Gamma-A/S$ for every $0\le r\le S$;
+  \item if $r>S$, factoring out $v/s$ leaves $\binom{v-1}{t-1}/\binom{s-1}{t-1}\le (1-\frac{t-1}{s-1})^r\le \mu^r$ with $\mu:=1-\tau+2/S$, while $g(s)-g(r)=Av/(rs)$; hence \eqref{eq:star-onecell} reduces to $kr\mu^r\le A$ for all $r\ge S$, which is nonincreasing in $r$ once $S(1-\mu)\ge 1$ and is checked at $r=S$. \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Universal \texorpdfstring{$O(1)$}{O(1)} \texorpdfstring{$k$}{k}-rainbow and total \texorpdfstring{$k$}{k}-rainbow domination}\label{subsec:rainbow-O1}
+
+We first record the elementary two-sided comparison between $\grk{k}$ and $\tau_k$ (and its total counterpart).
+
+\begin{lemma}\label{lem:rainbow-tauk}
+For every finite simple graph $G$:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+  \item For every integer $k\ge 1$, $\grk{k}(G)\le \tau_k(G)\le (2-1/k)\grk{k}(G)$.
+  \item For every integer $k\ge 2$, $\gkrt{k}(G)\le 2\,\tau_{k/2}(G)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\textup{(a)} For any $D\subseteq V(G)$, assigning $\{1,\dots,k\}$ to each $v\in D$, $\{1\}$ to each $v\in V(G)\setminus N_G[D]$, and $\emptyset$ to $N_G(D)\setminus D$ produces a $k$-rainbow dominating function of weight $k|D|+|V(G)\setminus N_G[D]|$, so $\grk{k}(G)\le \tau_k(G)$. Conversely, let $f$ be an optimal $k$-rainbow dominating function of weight $W=\grk{k}(G)$, and for each color $c\in\{1,\dots,k\}$ let $D_c:=\{v\in V(G): c\in f(v)\}$ and $U_c:=V(G)\setminus N_G[D_c]$. Every vertex with $f(v)=\emptyset$ has a neighbor carrying color $c$, so $v\in N_G(D_c)$ and thus $v\notin U_c$. Hence every $v\in U_c$ satisfies $f(v)\neq\emptyset$ and $c\notin f(v)$, which means each vertex $v$ belongs to at most $(k-|f(v)|)\ind{f(v)\neq\emptyset}\le (k-1)|f(v)|$ sets $U_c$. Summing over $c=1,\dots,k$ gives $\sum_{c=1}^k |D_c|=W$ and $\sum_{c=1}^k |U_c|\le (k-1)W$, so averaging over $c$ yields $\tau_k(G)\le \frac1k\sum_{c=1}^k(k|D_c|+|U_c|)\le (2-1/k)W$.
+
+\textup{(b)} Fix $k\ge 2$ and $D\subseteq V(G)$. Define $f:V(G)\to 2^{\{1,\dots,k\}}$ by $f(v)=\{1,\dots,k\}$ for $v\in D$, $f(v)=\{1,2\}$ for $v\in V(G)\setminus N_G[D]$, and $f(v)=\emptyset$ otherwise. Let $S=\{(v,c):c\in f(v)\}\subseteq V(G\cp K_k)$. Every $(v,c)$ with $v\in D$ has a neighbor $(v,c')\in S$ with $c'\neq c$; every $(v,c)$ with $v\notin N_G[D]$ has a neighbor in $\{(v,1),(v,2)\}\setminus\{(v,c)\}\subseteq S$; and every $(v,c)$ with $v\in N_G(D)\setminus D$ has a neighbor $(u,c)\in S$ with $u\in D$. Thus $S$ is a total dominating set of $G\cp K_k$ of size $k|D|+2|V(G)\setminus N_G[D]|=2(\frac{k}{2}|D|+|V(G)\setminus N_G[D]|)$, proving $\gkrt{k}(G)\le 2\tau_{k/2}(G)$.
+\end{proof}
+
+\begin{corollary}[Universal $O(1)$ $k$-rainbow and total $k$-rainbow product bounds]\label{cor:rainbow-O1}
+For all finite simple graphs $G$ and $H$:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+  \item For every integer $k\ge 1$, if Theorem~\ref{thm:onecell} holds with constant $C_k$, then
+  \[
+    \grk{k}(G)\,\grk{k}(H)\ \le\ \left(C_k + 1 - \frac{1}{k}\right)\grk{k}(G\cp H).
+  \]
+  In particular, by hand $\grk{k}(G)\grk{k}(H)\le (4-2/k)\grk{k}(G\cp H)$ (beating $2k$ for all $k\ge 2$), and with Theorem~\ref{thm:onecell-cert} uniformly $\grk{k}(G)\grk{k}(H)\le (\frac{71}{20}-1/k)\grk{k}(G\cp H)$ (with sharper fixed-$k$ values in Table~\ref{tab:onecell-fixed}).
+  \item For every integer $k\ge 2$, $\gkrt{k}(G)\,\gkrt{k}(H)\le (2C_{k/2}+4-4/k)\,\gkrt{k}(G\cp H)$, giving $10-4/k$ by hand and $\frac{91}{10}-4/k$ uniformly via Theorem~\ref{thm:onecell-cert}\textup{(a)} (and $6$ at $k=2$, $\frac{37}{5}=7.4$ at $k=4$ via $C_1=2$ and $C_2=\frac{11}{5}$). Compared with the $2k$ bound of Ojakian, \v{S}krekovski, and Tepeh \cite{OST2021} (which gives $4$, $6$, and $8$ at $k=2,3,4$), the uniform bounds $\frac{91}{10}-4/k$ and $10-4/k$ strictly beat $2k$ for all $k\ge 5$ (while the fixed-$k$ substitution $\frac{37}{5}$ also improves $2k=8$ at $k=4$), replacing $O(k)$ with $O(1)$ asymptotically.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+\textup{(a)} Let $f$ be an optimal $k$-rainbow dominating function on $G\cp H$ of weight $W=\grk{k}(G\cp H)$, with color classes $D_c$ and undominated sets $U_c=V(G\cp H)\setminus N_{G\cp H}[D_c]$. As in Lemma~\ref{lem:rainbow-tauk}\textup{(a)}, $\sum_{c=1}^k |D_c|=W$ and $\sum_{c=1}^k |U_c|\le (k-1)W$. Applying Lemma~\ref{lem:rainbow-tauk}\textup{(a)} and Theorem~\ref{thm:onecell} to each $D_c$ and averaging over $c\in\{1,\dots,k\}$ gives
+\[
+  \grk{k}(G)\,\grk{k}(H)\ \le\ \tau_k(G)\,\tau_k(H)
+  \ \le\ \frac{1}{k}\sum_{c=1}^k\bigl(C_k\cdot k|D_c|+|U_c|\bigr)
+  \ \le\ \left(C_k + 1 - \frac{1}{k}\right)W.
+\]
+\textup{(b)} Let $S\subseteq V((G\cp H)\cp K_k)$ be a minimum total dominating set of size $W=\gkrt{k}(G\cp H)$, and let $D_c:=\{x\in V(G\cp H):(x,c)\in S\}$ with $U_c:=V(G\cp H)\setminus N_{G\cp H}[D_c]$. If $x\in V(G\cp H)$ has no color in $S$ (i.e., $(x,c')\notin S$ for all $c'$), then $(x,c)$ has no neighbor in $\{x\}\times K_k$ lying in $S$, so $(x,c)$ must be adjacent along $G\cp H$ to some $(y,c)\in S$, implying $x\in N_{G\cp H}(D_c)$ and $x\notin U_c$. Hence again $\sum_{c=1}^k |U_c|\le (k-1)W$ while $\sum_{c=1}^k |D_c|=W$. Applying Lemma~\ref{lem:rainbow-tauk}\textup{(b)} and Theorem~\ref{thm:onecell} at real parameter $k/2\ge 1$ to each $D_c$ and averaging over $c\in\{1,\dots,k\}$ yields
+\[
+  \gkrt{k}(G)\,\gkrt{k}(H)\ \le\ 4\,\tau_{k/2}(G)\,\tau_{k/2}(H)
+  \ \le\ \frac{4}{k}\sum_{c=1}^k\left(C_{k/2}\cdot\frac{k}{2}|D_c|+|U_c|\right)
+  \ \le\ \left(2C_{k/2}+4-\frac{4}{k}\right)W.
+\]
+Substituting $C_{k/2}\le 3$ (Theorem~\ref{thm:onecell-hand}\textup{(b)}) gives $10-4/k$, and $C_{k/2}\le \frac{51}{20}$ (Theorem~\ref{thm:onecell-cert}\textup{(a)}) gives $\frac{91}{10}-4/k$. At $k=2$ and $k=4$, using $C_1=2$ and $C_2=\frac{11}{5}$ yields $6$ and $\frac{37}{5}$.
+\end{proof}
+
+\subsection{Exact constant \texorpdfstring{$1$}{1} for \texorpdfstring{$k\ge 4$}{k >= 4} rainbow domination and directed-graph universality}\label{subsec:k4-digraph}
+
+For the cross-product inequality comparing $\grk{k}(G\cp H)$ to $\gamma(G)\gamma(H)$, Pilipczuk, Pilipczuk, and \v{S}krekovski \cite{Pilipczuk2012} proved $\grk{k}(G\cp H)\ge \frac{k}{k+1}\gamma(G)\gamma(H)$ for every integer $k\ge 1$. Remarkably, both the sharp upgrade to constant~$1$ for all $k\ge 4$ and every one-cell Star-Swap inequality hold without symmetry of adjacency, i.e., for all finite directed graphs.
+
+For a finite digraph $\vec{G}=(V(\vec{G}),A(\vec{G}))$, write $N^+_{\vec{G}}[v]:=\{v\}\cup\{u:(v,u)\in A(\vec{G})\}$ for the closed out-neighborhood and $N^-_{\vec{G}}[v]:=\{v\}\cup\{u:(u,v)\in A(\vec{G})\}$ for the closed in-neighborhood. A set $D\subseteq V(\vec{G})$ \emph{out-dominates} $\vec{G}$ if $N^+_{\vec{G}}[D]=V(\vec{G})$; denote by $\vec{\gamma}(\vec{G})$, $\vec{\gamma}_R(\vec{G})$, $\vec{\gamma}_{rk}(\vec{G})$, and $\vec{\tau}_k(\vec{G}):=\min_D(k|D|+|V(\vec{G})\setminus N^+_{\vec{G}}[D]|)$ the corresponding directed invariants on the Cartesian product $\vec{G}\cp\vec{H}$ (whose arcs are $((g,h),(g',h))$ for $(g,g')\in A(\vec{G})$ and $((g,h),(g,h'))$ for $(h,h')\in A(\vec{H})$). Recall that Vizing's conjecture fails for digraphs ($\vec{\gamma}(\vec{C}_3\cp\vec{C}_3)=3<\vec{\gamma}(\vec{C}_3)^2=4$, Niepel, \v{C}ern\'y, and AlBdaiwi \cite{NiepelCernyAlBdaiwi2009}), whereas Bre\v{s}ar, Kuenzel, and Rall \cite[Theorem~5]{BKR2022} proved the sharp general bound $\vec{\gamma}(\vec{G}\cp\vec{H})\ge \frac12\vec{\gamma}(\vec{G})(\vec{\gamma}(\vec{H})+1)$ for $\vec{\gamma}(\vec{G})\ge \vec{\gamma}(\vec{H})$.
+
+We first prove a self-contained slope-$4$ domination bound for all digraphs, generalizing the undirected slope-$4$ Bernstein inequality of \cite{Kurz2026Slope4} to directed graphs (with the same eight Bernstein polynomial coefficients, adapted to closed out-neighborhoods $N^+_{\vec{Y}}$ and in-neighborhoods $N^-_{\vec{G}}$), from which the sharp $k\ge 4$ cross-product rainbow and $3$-factor theorems follow in three lines.
+
+\begin{proposition}[Slope-$4$ domination bound for all digraphs]\label{prop:slope4-digraph}
+For all finite digraphs $\vec{G}$ and $\vec{Y}$,
+\[
+  4\,\vec{\gamma}(\vec{G}\cp\vec{Y})\ \ge\ \vec{\gamma}(\vec{G})\,\vec{\tau}_4(\vec{Y}).
+\]
+\end{proposition}
+
+\begin{proof}
+Let $D\subseteq V(\vec{G}\cp\vec{Y})$ be a minimum out-dominating set and set $b:=\vec{\tau}_4(\vec{Y})$. If $b=0$ or $\vec{\gamma}(\vec{G})=0$, the bound is trivial; assume $b>0$. Put $r:=b/4>0$, $a_g:=|D^g|$ where $D^g=\{h:(g,h)\in D\}$, $z_g:=a_g/r\ge 0$, and
+\[
+  d_g\ :=\ \begin{cases} \dfrac{z_g}{4-3z_g} & \text{if } z_g<1,\\ 1 & \text{if } z_g\ge 1, \end{cases}
+\]
+so $d_g\in[0,1]$. Let $y_g:=\sum_{i\in N^-_{\vec{G}}[g]} z_i$. Clearly $y_g\ge z_g$. Moreover, for each $h\in V(\vec{Y})\setminus N^+_{\vec{Y}}[D^g]$, the vertex $(g,h)$ is not out-dominated along row~$g$, so $(g',h)\in D$ for some $g'\in N^-_{\vec{G}}(g)$; hence $|V(\vec{Y})\setminus N^+_{\vec{Y}}[D^g]|\le \sum_{i\in N^-_{\vec{G}}(g)}a_i$. Since $4a_g+|V(\vec{Y})\setminus N^+_{\vec{Y}}[D^g]|\ge b=4r$, dividing by $r$ yields
+\begin{equation}\label{eq:slope4-nbhd}
+  y_g\ =\ z_g + \sum_{i\in N^-_{\vec{G}}(g)} z_i\ \ge\ \max(z_g,\ 4-3z_g).
+\end{equation}
+
+\emph{Step 1 (Discounted-cover exchange inequality).} Fix any subset $R\subseteq V(\vec{G})$ and let $U:=V(\vec{G})\setminus N^+_{\vec{G}}[R]$. Set $w_g:=d_g$ for $g\in U$ and $w_g:=0$ for $g\notin U$. Among all sets $M\subseteq V(\vec{G})$ that out-dominate $U$ (i.e., $U\subseteq N^+_{\vec{G}}[M]$), choose one minimizing $\sum_{i\in M}(1-w_i)$. Since $R\cup M$ out-dominates $\vec{G}$, we have $\vec{\gamma}(\vec{G})\le |R|+|M|$. Partition $U$ into disjoint sets $\{U_i\}_{i\in M}$ with $U_i\subseteq N^+_{\vec{G}}[i]$, ensuring $i\in U_i$ whenever $i\in M\cap U$. For each $i\in M$, let $C_i:=\bigcup_{u\in U_i} D^u$ and $F_i:=V(\vec{Y})\setminus N^+_{\vec{Y}}[C_i]$. By definition of $b$, we have $b-4|C_i|\le |F_i|$, so multiplying by $1-w_i\ge 0$ and summing over $i\in M$ gives
+\begin{equation}\label{eq:disc-lhs}
+  b|M| - 4\sum_{i\in M}|C_i| - \sum_{i\in M\cap U} w_i(b-4|C_i|)
+  \ \le\ \sum_{i\in M}(1-w_i)|F_i|.
+\end{equation}
+Since $\sum_{i\in M}|C_i|\le \sum_{g\in U}a_g$, and for each $i\in M\cap U$ we have $i\in U_i$ so $|C_i|\ge a_i$ and thus $w_i(b-4|C_i|)\le w_i(b-4a_i)$, the left-hand side of \eqref{eq:disc-lhs} is at least
+\[
+  b|M| - 4\sum_{g\in U}a_g - \sum_{g\in M\cap U} w_g(b-4a_g).
+\]
+Now fix $h\in V(\vec{Y})$ and let $M_h:=\{i\in M:h\in F_i\}$ and $Q_h:=\{g'\in V(\vec{G})\setminus R:(g',h)\in D\}$. Every $u\in U_i$ with $i\in M_h$ has $h\notin N^+_{\vec{Y}}[D^u]$, so $(u,h)$ must be out-dominated along $\vec{G}$ by some $g'\in Q_h$ (note $g'\notin R$ since $u\notin N^+_{\vec{G}}[R]$). Thus $(M\setminus M_h)\cup Q_h$ out-dominates $U$. Furthermore, if $g\in M\cap U$ satisfies $(g,h)\in D$, then $h\in D^g\subseteq C_g$, so $h\notin F_g$ and $g\in M\setminus M_h$. Hence $Q_h\setminus(M\setminus M_h)\subseteq Q_h\setminus(M\cap U)$, and minimality of $M$ yields
+\[
+  \sum_{i\in M_h}(1-w_i)\ \le\ \sum_{g'\in Q_h\setminus(M\cap U)}(1-w_{g'}).
+\]
+Summing over $h\in V(\vec{Y})$ bounds the right-hand side of \eqref{eq:disc-lhs} by
+\[
+  \sum_{g\notin R} a_g - \sum_{g\in M\cap U} a_g - \sum_{g\in U\setminus M} w_g a_g.
+\]
+Comparing the two sides of \eqref{eq:disc-lhs} and noting that for every $g\in M\cap U$,
+\[
+  a_g - w_g(b-4a_g)\ =\ r\bigl(z_g - d_g(4-4z_g)\bigr)\ \ge\ r z_g d_g\ =\ a_g d_g
+\]
+(with equality when $z_g<1$ and $5z_g-4\ge z_g$ when $z_g\ge 1$), we obtain for every $R\subseteq V(\vec{G})$:
+\begin{equation}\label{eq:disc-det}
+  4r\bigl(\vec{\gamma}(\vec{G})-|R|\bigr)\ \le\ \sum_{g\notin R} a_g + \sum_{g\in U} a_g(4-d_g).
+\end{equation}
+
+\emph{Step 2 (Random sampling and exact polynomial verification).} Sample $R\subseteq V(\vec{G})$ by including each vertex $i\in V(\vec{G})$ independently with probability $1-e^{-\frac23 z_i}$. Then $\Prb(g\notin R)=e^{-\frac23 z_g}$ and $\Prb(g\in U)=\Prb(N^-_{\vec{G}}[g]\cap R=\emptyset)=e^{-\frac23 y_g}$. Taking expectations in \eqref{eq:disc-det} yields
+\[
+  4r\,\vec{\gamma}(\vec{G})\ \le\ \sum_{g\in V(\vec{G})}\Bigl(4r + (a_g-4r)e^{-\frac23 z_g} + a_g(4-d_g)e^{-\frac23 y_g}\Bigr).
+\]
+It therefore suffices to verify that for every $t\ge 0$, $y\ge \max(t,4-3t)$, and $d=\frac{t}{4-3t}$ ($t<1$) or $d=1$ ($t\ge 1$),
+\begin{equation}\label{eq:slope4-price}
+  4 + (t-4)e^{-\frac23 t} + t(4-d)e^{-\frac23 y}\ \le\ 4t.
+\end{equation}
+If $t\ge 1$, then $d=1$ and $e^{-\frac23 y}\le e^{-\frac23 t}\le 1$, so the left-hand side is at most $4+(4t-4)e^{-\frac23 t}\le 4t$. Assume $0\le t<1$, and set $u:=4-3t\in(1,4]$, $P(x):=1+x+\frac{x^2}{2}+\frac{x^3}{6}+\frac{x^4}{24}\le e^x$ ($x\ge 0$), and $Q(x):=1-x+\frac{x^2}{2}-\frac{x^3}{6}\le e^{-x}$ ($x\in[0,1]$, by alternating Taylor terms). Since $y-t\ge 4(1-t)\ge 0$, we have $e^{-\frac23 y}\le e^{-\frac23 t}/P(\frac83(1-t))$. Writing $p:=P(\frac83(1-t))\ge 1$, we have $(4-t)up - t(4u-t)\ge (4-t)u - t(4u-t) = 16(1-t)^2\ge 0$, so replacing $e^{-\frac23 t}$ by $Q(\frac23 t)$ reduces \eqref{eq:slope4-price} to
+\[
+  \bigl((4-t)up - t(4u-t)\bigr)\,Q\!\left(\tfrac23 t\right) - 4up(1-t)\ \ge\ 0.
+\]
+Expanding in the Bernstein basis on $[0,1]$ gives the exact polynomial identity
+\begin{align*}
+  \bigl((4-t)up &- t(4u-t)\bigr)Q\!\left(\tfrac23 t\right) - 4up(1-t) \\
+  &= t(1-t)\Bigl(\tfrac{476}{729}(1-t)^7 + \tfrac{125092}{2187}t(1-t)^6 + \tfrac{3548356}{19683}t^2(1-t)^5 \\
+  &\qquad\quad + \tfrac{4591588}{19683}t^3(1-t)^4 + \tfrac{338972}{2187}t^4(1-t)^3 + \tfrac{116780}{2187}t^5(1-t)^2 \\
+  &\qquad\quad + \tfrac{1868}{243}t^6(1-t) + \tfrac{4}{81}t^7\Bigr)\ \ge\ 0,
+\end{align*}
+completing the proof.
+\end{proof}
+
+\begin{theorem}[$k\ge 4$ rainbow constant $1$, $3$-factor Vizing, and directed universality]\label{thm:k4-digraph}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+  \item For all finite digraphs $\vec{G},\vec{H}$ and every integer $k\ge 4$,
+  \[
+    \vec{\gamma}_{rk}(\vec{G}\cp\vec{H})\ \ge\ \vec{\gamma}(\vec{G})\,\vec{\gamma}(\vec{H}).
+  \]
+  Consequently, for every finite digraph $\vec{K}$ with $|V(\vec{K})|\ge 4$, $\vec{\gamma}(\vec{G}\cp\vec{H}\cp\vec{K})\ge \vec{\gamma}(\vec{G})\vec{\gamma}(\vec{H})$. In particular, both inequalities hold for all finite simple undirected graphs $G,H,K$, upgrading the $\frac{k}{k+1}$ bound of Pilipczuk, Pilipczuk, and \v{S}krekovski \cite{Pilipczuk2012} to sharp constant~$1$ for $k\ge 4$.
+  \item Every one-cell Star-Swap inequality of Theorems~\ref{thm:onecell}--\ref{thm:onecell-cert} and Corollary~\ref{cor:rainbow-O1} holds verbatim for all finite digraphs $\vec{G},\vec{H}$, giving in particular $\vec{\gamma}_R(\vec{G}\cp\vec{H})\ge \frac{5}{11}\vec{\gamma}_R(\vec{G})\vec{\gamma}_R(\vec{H})$ ($\frac25$ by hand) and $\vec{\gamma}_{rk}(\vec{G})\vec{\gamma}_{rk}(\vec{H})\le (\frac{71}{20}-1/k)\vec{\gamma}_{rk}(\vec{G}\cp\vec{H})$ ($4-2/k$ by hand).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textup{(a)} Let $\vec{K}_k$ be the complete bidirectional digraph on $k\ge 4$ vertices, so $\vec{\gamma}_{rk}(\vec{X})=\vec{\gamma}(\vec{X}\cp\vec{K}_k)$. For any $C\subseteq V(\vec{H}\cp\vec{K}_k)$, let $S:=\{h\in V(\vec{H}): C\cap(\{h\}\times V(\vec{K}_k))\neq\emptyset\}$, so $|S|\le |C|$. Every $h\in V(\vec{H})\setminus N^+_{\vec{H}}[S]$ has all $k$ vertices of $\{h\}\times V(\vec{K}_k)$ outside $N^+[C]$. Since $k\ge 4$,
+\[
+  4|C| + |V(\vec{H}\cp\vec{K}_k)\setminus N^+[C]|
+  \ \ge\ 4|S| + k|V(\vec{H})\setminus N^+_{\vec{H}}[S]|
+  \ \ge\ 4\bigl(|S|+|V(\vec{H})\setminus N^+_{\vec{H}}[S]|\bigr)
+  \ \ge\ 4\,\vec{\gamma}(\vec{H}).
+\]
+Minimizing over $C$ gives $\vec{\tau}_4(\vec{H}\cp\vec{K}_k)\ge 4\vec{\gamma}(\vec{H})$, and Proposition~\ref{prop:slope4-digraph} with $\vec{Y}=\vec{H}\cp\vec{K}_k$ yields $\vec{\gamma}_{rk}(\vec{G}\cp\vec{H})\ge \vec{\gamma}(\vec{G})\vec{\gamma}(\vec{H})$. Adding arcs to a digraph $\vec{K}$ on $k\ge 4$ vertices only decreases $\vec{\gamma}$, so $\vec{\gamma}(\vec{G}\cp\vec{H}\cp\vec{K})\ge \vec{\gamma}(\vec{G}\cp\vec{H}\cp\vec{K}_k)=\vec{\gamma}_{rk}(\vec{G}\cp\vec{H})\ge \vec{\gamma}(\vec{G})\vec{\gamma}(\vec{H})$.
+
+\textup{(b)} In Theorem~\ref{thm:onecell}, replace $N_H[x]$ by $N^+_{\vec{H}}[x]$ (which contains $x$) in the definition of a cell, and set $V_g:=N^+_{\vec{H}}[D^g]\cup U^g$. If $A=\{g':D^{g'}\cap T\neq\emptyset\}$ does not out-dominate $g$ in $\vec{G}$, then $A\cap N^-_{\vec{G}}[g]=\emptyset$, so for every $h\in T$ the vertex $(g,h)$ is not out-dominated along $\vec{G}$ and hence $h\in V_g\setminus D^g$. In Step~5, each column of $N^+_{\vec{H}}[D^g]$ is placed in a cell inside $N^+_{\vec{H}}[x]$ for some $x\in D^g$, and each column of $U^g$ in $\{h\}\subseteq N^+_{\vec{H}}[h]$. Every inequality of Section~\ref{sec:onecell} carries over unchanged.
+\end{proof}
+
+\begin{remark}
+Our Lean~4 formalization in Section~\ref{sec:lean} proves the undirected case of Theorem~\ref{thm:k4-digraph}\textup{(a)} directly via a self-contained two-scheme packing and pair-peeling argument (\lean{Vizing.rainbow4_vizing_ge_one}, \lean{Vizing.rainbow_vizing_ge_one_of_four_le}, and \lean{Vizing.gamma_box_box_ge_of_four_le}).
+\end{remark}
+
+\subsection{Cross-product \texorpdfstring{$3$}{3}-rainbow domination: structured classes and integrality gap}\label{subsec:k3-rainbow}
+
+For $k\in\{2,3\}$, improving the $\frac{k}{k+1}$ cross-product bound of \cite{Pilipczuk2012} to constant~$1$ remains open in general. Applying Fisher's fractional-domination product bound \cite{Fisher1994} to $G\cp K_k$ yields a clean fractional-rainbow criterion. For $k\ge 1$, define
+\[
+  \grkf{k}(G)\ :=\ \min\left\{\sum_{v\in V(G)} x_v : x\ge 0,\; x_v + \frac{1}{k}\sum_{u\in N_G(v)} x_u \ge 1\text{ for all }v\in V(G)\right\}.
+\]
+Symmetrizing over permutations of $K_k$ shows $\grkf{k}(G)=\gamma_f(G\cp K_k)$, and Fisher's theorem gives the following proposition (with a four-line direct proof).
+
+\begin{proposition}[Fractional-rainbow bound]\label{prop:fisher-rainbow}
+For every integer $k\ge 1$ and all finite simple graphs $G$ and $H$,
+\[
+  \grk{k}(G\cp H)\ \ge\ \grkf{k}(G)\,\gamma(H)
+  \ \ge\ \left(\sum_{v\in V(G)}\frac{k}{k+D_v}\right)\gamma(H)
+  \ \ge\ \frac{k|V(G)|}{k+\Delta(G)}\,\gamma(H),
+\]
+where $D_v:=\max_{u\in N_G[v]}\deg_G(u)$.
+\end{proposition}
+
+\begin{proof}
+Let $f$ be a $k$-rainbow dominating function on $G\cp H$ of weight $W$, and set $n:=\gamma(H)>0$. For each row $i\in V(G)$, let $C_i:=\{h:f(i,h)\neq\emptyset\}$, $w_i:=\sum_h |f(i,h)|\ge |C_i|$, and $M_i:=V(H)\setminus N_H[C_i]$. Since $C_i\cup M_i$ dominates $H$, we have $|M_i|\ge n-|C_i|\ge n-w_i$. Each $h\in M_i$ has $(i,h)$ and all its row neighbors empty, so $(i,h)$ sees all $k$ colors in $N_G(i)\times\{h\}$. Summing over $h\in M_i$ yields $\sum_{j\in N_G(i)} w_j\ge k(n-w_i)$. Hence $x_i:=w_i/n$ is feasible for $\grkf{k}(G)$, giving $W/n=\sum_i x_i\ge \grkf{k}(G)$. For the dual bound, $y_v:=k/(k+D_v)$ satisfies $y_v+\frac1k\sum_{u\in N_G(v)}y_u\le \frac{k}{k+\deg(v)}+\frac{\deg(v)}{k+\deg(v)}=1$ (since $D_u\ge \deg(v)$ for every $u\in N_G[v]$), so LP weak duality yields $\grkf{k}(G)\ge \sum_v y_v$.
+\end{proof}
+
+\begin{theorem}[Structured classes and integrality-gap witness for $k=3$]\label{thm:k3-classes}
+For all finite simple graphs $G$ and $H$:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+  \item $\grk{k}(G\cp H)\ge \gamma(G)\gamma(H)$ whenever $\Delta(G)\le k$ (for any $k\ge 1$), or when $k=3$ and either $(\delta(G)\ge 2,\Delta(G)\le 4)$ or $(\delta(G)\ge 3,\Delta(G)\le 5)$.
+  \item \emph{(Limit of Fisher's bound at $k=3$):} The $127$-vertex non-orthogonality graph $X_7$ on $\mathbb{F}_2^7\setminus\{0\}$ ($u\sim v$ iff $u\neq v$ and $u\cdot v=1$) satisfies $\gamma(X_7)=6$ and $\grkf{3}(X_7)\le \frac{127}{22}\approx 5.7727<\gamma(X_7)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textup{(a)} Both $\gamma$ and $\grkf{k}$ are additive over components; isolated vertices contribute $1$ to each. On every connected component with $|V|\ge 2$: if $\Delta\le k$, Proposition~\ref{prop:fisher-rainbow} gives $\grkf{k}\ge |V|/2\ge \gamma$ by Ore's theorem \cite{Ore1962}. At $k=3$, suppose $\delta\ge 2$ and $\Delta\le 4$. By McCuaig and Shepherd \cite{McCuaigShepherd1989}, every connected graph with $\delta\ge 2$ satisfies $\gamma\le \frac25|V|$ except for $C_4$ and six $7$-vertex graphs. For all non-exceptional graphs, Proposition~\ref{prop:fisher-rainbow} gives $\grkf{3}\ge \frac37|V|>\frac25|V|\ge \gamma$. For $C_4$, $\Delta=2$ gives $\grkf{3}(C_4)\ge \frac{12}{5}>2=\gamma(C_4)$; for any $7$-vertex graph with $\delta\ge 2$ and $\Delta\le 4$, Ore's theorem gives $\gamma\le \lfloor 7/2\rfloor=3$, while Proposition~\ref{prop:fisher-rainbow} gives $\grkf{3}\ge \frac{3\cdot 7}{3+4}=3\ge \gamma$. Finally, if $\delta\ge 3$ and $\Delta\le 5$, then $\grkf{3}\ge \frac38|V|\ge \gamma$ by Reed \cite{Reed1996}.
+
+\textup{(b)} In $X_7$, a set $D\subseteq \mathbb{F}_2^7\setminus\{0\}$ dominates $X_7$ iff $\operatorname{span}(D)^\perp\setminus\{0\}\subseteq D$. The set $\{e_1+e_2,e_3,e_4,e_5,e_6,e_7\}$ dominates $X_7$, so $\gamma(X_7)\le 6$. Conversely, suppose $|D|=5$. If $\dim\operatorname{span}(D)\le 4$, then $|\operatorname{span}(D)^\perp\setminus\{0\}|\ge 2^3-1=7>5$, impossible. If $D$ is linearly independent, then $\dim\operatorname{span}(D)^\perp=2$, so the three nonzero vectors of $\operatorname{span}(D)^\perp$ lie in $D$ and sum to $0$, contradicting independence. Hence $\gamma(X_7)=6$. On the other hand, for every $v\in \mathbb{F}_2^7\setminus\{0\}$, the equation $u\cdot v=1$ has $64$ solutions in $\mathbb{F}_2^7$, at most one of which equals $v$, so $\deg_{X_7}(v)\in\{63,64\}$. Setting $x_v:=\frac{1}{22}$ for all $v$ therefore satisfies $x_v+\frac13\sum_{u\in N(v)}x_u\ge \frac{1}{22}+\frac{63}{66}=1$, proving $\grkf{3}(X_7)\le \frac{127}{22}<6=\gamma(X_7)$.
+\end{proof}
+
+% ============================================================================
+\section{One-Cell Ceiling, Two-Draw Roman Vizing at \texorpdfstring{$1/2$}{1/2}, and Two-Sided Star-Swap}\label{sec:twosided}
+% ============================================================================
+
+\subsection{The \texorpdfstring{$33/16$}{33/16} ceiling for single-draw one-cell designs}\label{subsec:ceiling}
+
+In Section~\ref{sec:onecell}, the certified one-cell constant for Roman domination ($k=2$) reached $C_2=\frac{11}{5}=2.200$, still short of $C_2=2$. A natural attempt to break this barrier is to make the single-draw Star-Swap design \emph{center-aware}: distinguish \emph{headed} cells (which still contain their star center $c$, with potential $g_H$) from \emph{headless} cells (whose center was removed by a previous swap, with potential $g_B$), allowing the sampling distribution on a headed cell to treat its center differently from its leaves. We prove that under natural structural hypotheses (nondecreasing potentials and exchangeable leaf sampling), this single-draw enrichment remains bounded strictly above $2$.
+
+\begin{definition}[Two-type one-cell design at $k=2$]\label{def:twotype}
+Fix $k=2$, and write $\beta(s):=\min(s,2)$. A \emph{two-type design} consists of a hit rate $a>0$, potentials $g_H,g_B:\mathbb{Z}_{\ge 0}\to\mathbb{R}_{\ge 0}$ with $g_H(0)=g_B(0)=0$, $g_H(1)=g_B(1)=1$, and $\Gamma:=\sup_{s\ge 1} g_H(s)<\infty$ (since newly created cells around vertices of $D^g$ are headed), and for each $s\ge 1$ probability distributions $\Prb_{H,s}$ (on nonempty subsets $T$ of a headed cell $\pi=\{c\}\cup L$ with $|L|=s-1$) and $\Prb_{B,s}$ (on nonempty subsets $T$ of a headless cell $\pi$ of size $s$), each weighted by $\beta(s)$:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Headed-cell constraints:} For every $s\ge 1$, every $d_c\in\{0,1\}$, $v_c\in\{d_c,1\}$, and $0\le d_\ell\le v_\ell\le s-1$ with $v_c+v_\ell\ge 1$ and $v_c=1$ whenever $d_\ell\ge 1$ (since any leaf in $D^g$ dominates the center $c$), let $D_i\subseteq V_i\subseteq \pi$ consist of $d_c$ (resp.\ $v_c$) copies of $c$ and $d_\ell$ (resp.\ $v_\ell$) leaves, and set $r:=s-v_c-v_\ell$. Then
+  \begin{equation}\label{eq:headed-constr}
+    2\beta(s)\Prb_{H,s}(D_i\cap T\neq\emptyset) + \beta(s)\Prb_{H,s}(T\subseteq V_i\setminus D_i)
+    \ \le\ a(d_c+d_\ell) + g_H(s) - g_{\mathrm{rem}}(r),
+  \end{equation}
+  where $g_{\mathrm{rem}}(r)=g_H(r)$ if $v_c=0$ (center survives), while if $v_c=1$ (center removed), $g_{\mathrm{rem}}(r)=g_B(r)$ without re-heading and $g_{\mathrm{rem}}(r)=\hat{g}(r):=\min(g_B(r),g_H(r+1))$ with re-heading (for $r\ge 2$, and $\hat{g}(0)=0$, $\hat{g}(1)=1$).
+  \item \emph{Headless-cell constraints:} At every size $s\ge 1$ (without re-heading), or at every size $s\ge 1$ where $g_B(s)<g_H(s+1)$ (with re-heading), for every $1\le v\le s$ and $0\le d\le v$ with $D_i\subseteq V_i\subseteq \pi$ of sizes $d,v$ and $r:=s-v$:
+  \begin{equation}\label{eq:headless-constr}
+    2\beta(s)\Prb_{B,s}(D_i\cap T\neq\emptyset) + \beta(s)\Prb_{B,s}(T\subseteq V_i\setminus D_i)
+    \ \le\ ad + g_B(s) - g_{\mathrm{rem}}(r),
+  \end{equation}
+  where $g_{\mathrm{rem}}(r)=g_B(r)$ without re-heading and $g_{\mathrm{rem}}(r)=\hat{g}(r)$ with re-heading.
+\end{itemize}
+We say leaves are sampled \emph{exchangeably} if $\Prb_{H,s}$ is invariant under permutations of the $s-1$ leaves $L$, and $\Prb_{B,s}$ is invariant under permutations of all $s$ vertices.
+\end{definition}
+
+Note the meaning of \emph{re-heading}: when the center $c$ is dominated (so $v_c=1$) and $r\ge 2$ leaves survive, the swap may either leave those $r$ leaves as a headless cell (cost $g_B(r)$) or keep $c$ attached to them as a headed cell of size $r+1$ (cost $g_H(r+1)$), yielding effective remnant cost $\hat{g}(r)=\min(g_B(r),g_H(r+1))$. Without re-heading, headless cells immediately reduce to symmetric one-cell designs.
+
+\begin{proposition}[Headless reduction without re-heading]\label{prop:center-b}
+Suppose a two-type design without re-heading satisfies \eqref{eq:headed-constr} and \eqref{eq:headless-constr} for all $s\ge 1$, with $\Prb_{B,s}$ invariant under vertex permutations. Then $(a,g_B,q_B)$ (where $q_B(s,t)=\beta(s)\Prb_{B,s}(|T|=t)$) is a symmetric one-cell design of Definition~\ref{def:onecell-design} whose constant $(a+\sup_s g_B(s))/2$ is at most $(a+\Gamma)/2$.
+\end{proposition}
+
+\begin{proof}
+Since $\Prb_{B,s}$ is symmetric, \eqref{eq:headless-constr} is identical to \eqref{eq:star-onecell}. On the other hand, applying \eqref{eq:headed-constr} to a headed cell of size $s+1$ with $d_c=d_\ell=v_\ell=0$ and $v_c=1$ (center dominated from outside, no leaf in $V_g$) yields $0\le g_H(s+1)-g_B(s)$ because the left-hand side is nonnegative. Hence $g_B(s)\le g_H(s+1)\le \Gamma$ for all $s\ge 1$, so $\sup_s g_B(s)\le \Gamma$.
+\end{proof}
+
+\begin{proposition}[Single-draw one-cell ceiling $C_2\ge \frac{33}{16}$]\label{prop:center-c}
+Let $k=2$. Every two-type design (Definition~\ref{def:twotype}, with or without re-heading) whose potentials $g_H,g_B$ are nondecreasing and normalized by $g_H(1)=g_B(1)=1$, and whose leaves are sampled exchangeably, satisfies
+\[
+  C_2\ =\ \frac{a+\Gamma}{2}\ \ge\ \frac{33}{16}\ =\ 2.0625.
+\]
+\end{proposition}
+
+\begin{proof}
+Put $\hat{g}(0):=0$, $\hat{g}(1):=1$, and for $r\ge 2$ set $\hat{g}(r):=g_B(r)$ (without re-heading) or $\hat{g}(r):=\min(g_B(r),g_H(r+1))$ (with re-heading). By \eqref{eq:headed-constr} at $s=1,d_c=v_c=1$ (a singleton cell in $D^g$), every nonempty sample hits it, so $2\cdot 1\cdot 1 + 0 \le a\cdot 1 + g_H(1)-g_H(0)=a+1$, giving $a\ge 1$. Next, applying \eqref{eq:headed-constr} to a headed cell of size $3$ with $v_c=1,v_\ell=2,d_c=d_\ell=0$ (fully dominated, no vertex in $D^g$, $r=0$) gives $2\le g_H(3)$; applying \eqref{eq:headless-constr} to a headless cell of size $2$ with $v=2,d=0$ (whenever $g_B(2)<g_H(3)$ or without re-heading) gives $2\le g_B(2)$. In both variants, $\hat{g}(2)\ge 2$ and $\Gamma\ge g_H(3)\ge 2$. In particular, if $a>4$ then $C_2=(a+\Gamma)/2>(4+2)/2=3>\frac{33}{16}$, so assume $a\in[1,4]$.
+
+Since $g_H$ and $g_B$ are nondecreasing and $g_B(s)\le g_H(s+1)$ whenever headless constraints are active without re-heading (or by definition of $\hat{g}$ with re-heading), $\hat{g}(r)\le g_H(r+1)\le \Gamma$ is bounded and nondecreasing on $\mathbb{Z}_{\ge 0}$. Therefore both $g_H(s)-g_H(s-1)\to 0$ and $\hat{g}(s)-\hat{g}(s-1)\to 0$ as $s\to\infty$.
+
+We now exhibit an infinite sequence of cell sizes $s\ge 4$ on which the marginal leaf sampling probability $p_s$ satisfies $\limsup p_s\le a/4$ and $\Gamma\ge \hat{g}(2)+2(1-p_s)^2-o(1)$:
+\begin{itemize}[leftmargin=1.6em]
+  \item \emph{Case 1: With re-heading, $g_B(r)\ge g_H(r+1)$ for all sufficiently large $r$.} Then $\hat{g}(s-2)=g_H(s-1)$ for all large $s$. On a headed cell of size $s$ with $s-1$ exchangeable leaves, let $p_s$ be the marginal probability under $\Prb_{H,s}$ that a fixed leaf lies in $T$. Taking $d_\ell=v_\ell=1$, $d_c=0$, $v_c=1$ in \eqref{eq:headed-constr} (one leaf in $D^g$, dominating $c$, leaving $r=s-2$ leaves) gives hit term $2\cdot 2\cdot p_s=4p_s\le a+g_H(s)-\hat{g}(s-2)=a+g_H(s)-g_H(s-1)\to a$, so $\limsup_{s\to\infty} p_s\le a/4$. Next, taking $d_c=d_\ell=0$, $v_c=1$, $v_\ell=s-3$ in \eqref{eq:headed-constr} (center and all but two leaves in $V_g\setminus D^g$, leaving $r=2$ leaves), $T\subseteq V_g\setminus D^g$ holds iff $T$ avoids the two remaining leaves. Writing $L:=|T\cap(\pi\setminus\{c\})|$ (so $\E[L]=(s-1)p_s$), exchangeability of leaves gives
+  \[
+    \Prb_{H,s}(T\subseteq V_g\setminus D^g\mid L)
+    = \frac{(s-1-L)(s-2-L)}{(s-1)(s-2)}
+    \ge \left(1-\frac{L}{s-1}\right)^2 - \frac{1}{s-2}.
+  \]
+  By Jensen's inequality, $\Prb_{H,s}(T\subseteq V_g\setminus D^g)\ge (1-p_s)^2-\frac{1}{s-2}$, so \eqref{eq:headed-constr} yields $2(1-p_s)^2-\frac{2}{s-2}\le g_H(s)-\hat{g}(2)\le \Gamma-\hat{g}(2)$.
+  \item \emph{Case 2: Otherwise (including without re-heading), headless constraints \eqref{eq:headless-constr} hold with $\hat{g}(s)=g_B(s)\le \Gamma$ for infinitely many $s$.} Along this infinite sequence, let $p_s$ be the marginal probability under $\Prb_{B,s}$ that a fixed vertex lies in $T$. Taking $v=d=1$ in \eqref{eq:headless-constr} gives $4p_s\le a+\hat{g}(s)-\hat{g}(s-1)\to a$, so $\limsup p_s\le a/4$. Taking $v=s-2,d=0$ ($r=2$) in \eqref{eq:headless-constr}, the same exchangeability and Jensen bound on $|T|$ gives $2(1-p_s)^2-\frac{2}{s-1}\le \hat{g}(s)-\hat{g}(2)\le \Gamma-\hat{g}(2)$.
+\end{itemize}
+Taking $\liminf$ along the chosen sequence in either case, using $\hat{g}(2)\ge 2$ and $\limsup p_s\le a/4\le 1$, yields
+\[
+  \Gamma\ \ge\ 2 + 2\left(1-\frac{a}{4}\right)^2.
+\]
+The function $f(a):=a+2+2(1-a/4)^2$ has derivative $f'(a)=a/4>0$ on $[1,4]$, so $a+\Gamma\ge f(1)=3+\frac{9}{8}=\frac{33}{8}$, and hence $C_2=(a+\Gamma)/2\ge \frac{33}{16}$.
+\end{proof}
+
+\begin{remark}
+This barrier is specific to drawing a single sample inside a single star cell. Numerical optimization over general nonempty column-sampling distributions (\lean{scripts/bhk_w27d_opus_game.py}) on small graphs finds worst-case ratio $\frac85$ at $C_5$ for $k=2$, with optimal samples spread across sparse sets rather than single stars.
+\end{remark}
+
+\subsection{Two-Draw Star-Swap and exact Roman Vizing at \texorpdfstring{$1/2$}{1/2}}\label{subsec:twodraw}
+
+To break completely past the one-cell ceiling and achieve $C_2=2$, we introduce three refinements on the $H$ side for $k=2$, with no packing step on $G$:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \emph{Two independent draws:} with probability $\lambda\in[0,1]$, $T$ is a single draw from law~$1$; otherwise $T$ is the union of two independent draws from law~$2$. A row missed with probability $\mu_2$ per draw is then missed with probability only $\mu_2^2$, nearly eliminating the cost of light missed rows.
+  \item \emph{Adaptation to cell-size mix:} the minimal cell partition of $V(H)$ determines a scalar statistic $y\in[0,1]$ measuring the share of its budget $B=\sum_i\beta(s_i)$ carried by small cells. The sampling weights depend on which interval $Y\subseteq[0,1]$ contains $y$, while the potential $g$ is fixed globally so there is no circularity.
+  \item \emph{Partial swaps:} moving only the columns of $N_H[D^g]$ that lie in cells of size at most $b$ yields an additional family of swap inequalities in which a vertex of $D^g$ receiving $k$ columns is charged an affine upper bound $\gamma_0+\gamma_1 k$ rather than the maximal credit $\Gamma$.
+\end{enumerate}
+
+Fix $k=2$ and $\beta(s):=\min(s,2)$. The \emph{fixed data} consist of a real number $\Gamma>0$, a potential $g:\mathbb{Z}_{\ge 0}\to[0,\Gamma]$ with $g(0)=0$, cell-mix weights $\psi(s)\in[0,1]$ for $s\ge 1$, and a finite list of pairs $(b_i,\gamma_{1,i})$ with $b_i\in\mathbb{Z}_{\ge 1}$, $\gamma_{1,i}\ge 0$, and intercepts $\gamma_{0,i}\ge 0$ such that $g(k)\le \gamma_{0,i}+\gamma_{1,i}k$ for all $k\ge 0$.
+
+\begin{definition}[Two-draw Star-Swap design]\label{def:twodraw-design}
+Given fixed data $(\Gamma,g,\psi,\{(b_i,\gamma_{0,i},\gamma_{1,i})\})$ and a target constant $C>0$, a \emph{two-draw design} for an interval $Y\subseteq[0,1]$ consists of:
+\begin{itemize}[leftmargin=1.6em]
+  \item a mixing probability $\lambda\in[0,1]$ and nonnegative weights $Q^1_s(t),Q^2_s(t)\ge 0$ on $1\le t\le s$ for all $s\ge 1$;
+  \item nonnegative numbers $b_1,b'_1,b_2,b'_2$ satisfying $\sum_{t=1}^s Q^j_s(t)\ge \beta(s)(\psi(s)b_j+(1-\psi(s))b'_j)$ for every $s\ge 1$ and $j\in\{1,2\}$, and for all $y\in Y$,
+  \begin{equation*}\tag{Q}\label{eq:td-Q}
+    y b_1 + (1-y)b'_1\ \ge\ \lambda \qquad\text{and}\qquad y b_2 + (1-y)b'_2\ \ge\ 1-\lambda;
+  \end{equation*}
+  \item a finite set of \emph{classes}, each specifying a load interval $[x_0,x_1]$, a miss interval $[l,h]\subseteq[0,1]$, a parameter $e\in[0,1]$, and nonnegative multipliers $\sigma,a,\nu,\kappa,\kappa'\ge 0$ and $\chi_i\ge 0$ (one per partial-swap pair $i$);
+  \item cap constants $K,\sigma_c,a_c\ge 0$.
+\end{itemize}
+For a cell of size $s\ge 1$, $0\le r<s$, and $0\le d\le s-r$, write
+\[
+  H_j(s,d)\ :=\ \sum_{t=1}^s Q^j_s(t)\left(1-\frac{\binom{s-d}{t}}{\binom{s}{t}}\right),
+  \qquad
+  M_j(s,n)\ :=\ \sum_{t=1}^s Q^j_s(t)\frac{\binom{s-n}{t}}{\binom{s}{t}},
+\]
+and set $R_j:=\sup_{s\ge 1}\sum_{t=1}^s Q^j_s(t)\frac{t}{s}$. The design must satisfy:
+\begin{itemize}[leftmargin=2.8em]
+  \item[\textup{(E)}] For every class and all $s\ge 1$, $0\le r<s$, $0\le d\le s-r$:
+  \begin{align*}
+    2H_1(s,d) + M_1(s,r+d) &+ 4(1-e)H_2(s,d) + (l+h)M_2(s,r+d) \\
+    &\le\ \sigma\bigl(g(s)-g(r)\bigr) + ad + \nu\bigl(\beta(s)-\beta(r)\bigr)
+      + \beta(s)\bigl(\psi(s)\kappa + (1-\psi(s))\kappa'\bigr) \\
+    &\quad + \sum_{i:\, s\le b_i} \chi_i\bigl(g(s)-g(r)-\gamma_{1,i}(s-r)\bigr).
+  \end{align*}
+  \item[\textup{(I)}] For every class, $x\in\{x_0,x_1\}$, and $y\in Y$:
+  \[
+    \frac{\sigma\Gamma + a + \sum_i\chi_i\gamma_{0,i}}{2}\,x + \nu x + y\kappa + (1-y)\kappa' + (1-\lambda)(2e^2-lh)\ \le\ C x,
+  \]
+  and $\nu\le C x_0$.
+  \item[\textup{(K)}] $M_2(s,r+d)\le \sigma_c(g(s)-g(r)) + a_c d$ for all $s\ge 1$, $0\le r<s$, $0\le d\le s-r$, and $(\sigma_c\Gamma+a_c)/2\le K(1-\lambda)$.
+  \item[\textup{(Cov)}] The load intervals $[x_0,x_1]$ cover $[0,X]$ for some $X$ with $CX\ge 2$, and for each load interval $[x_0,x_1]$ the miss intervals $[l,h]$ of classes with that load interval cover $[0,\min(1,Kx_1)]$.
+  \item[\textup{(U)}] $R_1 + (1+h)R_2\le C$ for every class.
+\end{itemize}
+\end{definition}
+
+\begin{theorem}[Two-Draw Star-Swap]\label{thm:twodraw}
+Suppose two-draw designs with the same fixed data and the same constant $C>0$ exist for finitely many intervals $Y$ covering $[0,1]$. Then for all nonempty finite simple graphs $G$ and $H$ and every $D\subseteq V(G\cp H)$ with undominated set $U=V(G\cp H)\setminus N_{G\cp H}[D]$,
+\[
+  \tau_2(G)\,\tau_2(H)\ \le\ C\bigl(2|D| + |U|\bigr).
+\]
+\end{theorem}
+
+\begin{proof}
+Let $N_g:=N_H[D^g]$ for each row $g\in V(G)$.
+\begin{enumerate}[leftmargin=1.8em]
+  \item \emph{Minimal partition and mix statistic.} Choose a partition $\pi_1,\dots,\pi_m$ of $V(H)$ into cells minimizing $\sum_{i=1}^m g(|\pi_i|)$. Set $s_i:=|\pi_i|$, $B:=\sum_{i=1}^m\beta(s_i)\ge \tau_2(H)$, $t:=\tau_2(H)/B\in(0,1]$, and $y:=\frac{1}{B}\sum_{i=1}^m \psi(s_i)\beta(s_i)\in[0,1]$. Fix a two-draw design whose interval $Y$ contains $y$.
+
+  \item \emph{Two-draw sampling.} For $j\in\{1,2\}$, law~$j$ draws a cell $\pi_i$ and size $m\in\{1,\dots,s_i\}$ with probability proportional to $Q^j_{s_i}(m)$, then a uniform $m$-subset of $\pi_i$. By \eqref{eq:td-Q}, the total weight of law~$1$ is at least $B(y b_1+(1-y)b'_1)\ge \lambda B$, and that of law~$2$ is at least $(1-\lambda)B$. With probability $\lambda$, let $T$ be one draw from law~$1$; with probability $1-\lambda$, let $T$ be the union of two independent draws from law~$2$. (If $\lambda\in\{0,1\}$, the unused law is ignored.)
+
+  \item \emph{$G$ side.} Let $A_T:=\{g\in V(G):D^g\cap T\neq\emptyset\}$ and $L_T:=V(G)\setminus N_G[A_T]$. Then $\tau_2(G)\le 2|A_T|+|L_T|$. As in Theorem~\ref{thm:onecell}, if $g\in L_T$ then every $h\in T$ lies in $(N_g\cup U^g)\setminus D^g$.
+
+  \item \emph{Row cost before $U^g$.} Fix $g\in V(G)$ and set $r_i:=|\pi_i\setminus N_g|$, $d_i:=|\pi_i\cap D^g|$, and $x:=2|D^g|/B$. For a single draw $T_j$ from law~$j$, put $h_j:=\Prb(D^g\cap T_j\neq\emptyset)$ and $\mu_j:=\Prb(T_j\subseteq N_g\setminus D^g)$, and let $\hat{h}_1:=\lambda h_1$, $\hat{\mu}_1:=\lambda\mu_1$, $\hat{h}_2:=(1-\lambda)h_2$, $\hat{\mu}_2:=(1-\lambda)\mu_2$. By Step~2, $\hat{h}_j\le \frac{1}{B}\sum_i H_j(s_i,d_i)$ and $\hat{\mu}_j\le \frac{1}{B}\sum_i M_j(s_i,r_i+d_i)$, where cells disjoint from $N_g$ ($r_i=s_i,d_i=0$) contribute $0$ because every sampled subset is nonempty. Ignoring $U^g$, the expected cost of row~$g$ is
+  \[
+    F_0\ :=\ \lambda(2h_1+\mu_1) + (1-\lambda)\bigl(2(2h_2-h_2^2)+\mu_2^2\bigr).
+  \]
+  We record three row-level swap inequalities before bounding $F_0$:
+  \begin{enumerate}[label=\textup{(\roman*)},leftmargin=1.6em]
+    \item \emph{Full swap:} deleting $N_g$ from every cell and partitioning $N_g$ into at most $|D^g|$ cells centered at $D^g$ gives $\sum_{i=1}^m[g(s_i)-g(r_i)]\le \Gamma|D^g|$.
+    \item \emph{Partial swaps:} for each pair $(b_j,\gamma_{0,j},\gamma_{1,j})$, deleting $N_g$ \emph{only} from cells with $s_i\le b_j$ and partitioning the $\sum_{s_i\le b_j}(s_i-r_i)$ removed columns into at most $|D^g|$ cells around $D^g$ (where a new cell of size $k$ has potential $g(k)\le \gamma_{0,j}+\gamma_{1,j}k$) gives by minimality of the partition
+    \[
+      \sum_{i:\,s_i\le b_j}\bigl(g(s_i)-g(r_i)-\gamma_{1,j}(s_i-r_i)\bigr)\ \le\ \gamma_{0,j}|D^g|.
+    \]
+    \item \emph{Domination of $H$:} selecting $D^g$ and paying $\beta(r_i)$ for each surviving cell gives $\tau_2(H)\le 2|D^g|+\sum_i\beta(r_i)$, i.e., $\sum_{i=1}^m[\beta(s_i)-\beta(r_i)]\le 2|D^g|+B-\tau_2(H)$.
+  \end{enumerate}
+
+  \item \emph{Rows with $x\le X$.} Summing \textup{(K)} over all cells and applying Step~4\textup{(i)} yields $(1-\lambda)\mu_2=\hat{\mu}_2\le \frac{\sigma_c\Gamma+a_c}{2}x\le K(1-\lambda)x$, so $\mu_2\le \min(1,Kx)$ (taking $\mu_2=0$ if $\lambda=1$). By \textup{(Cov)}, choose a class with $x\in[x_0,x_1]$ and $\mu_2\in[l,h]$. Using $2h_2-h_2^2\le 2(1-e)h_2+e^2$ (since $(h_2-e)^2\ge 0$) and $\mu_2^2\le (l+h)\mu_2-lh$ (since $(\mu_2-l)(h-\mu_2)\ge 0$),
+  \[
+    F_0\ \le\ 2\hat{h}_1 + \hat{\mu}_1 + 4(1-e)\hat{h}_2 + (l+h)\hat{\mu}_2 + (1-\lambda)(2e^2-lh).
+  \]
+  Summing \textup{(E)} over all cells (cells disjoint from $N_g$ contribute $0$ on the left and $\beta(s_i)(\psi(s_i)\kappa+(1-\psi(s_i))\kappa')\ge 0$ on the right), applying Step~4\textup{(i)}--\textup{(iii)}, and dividing by $B$ yields
+  \[
+    F_0\ \le\ \frac{\sigma\Gamma+a+\sum_i\chi_i\gamma_{0,i}}{2}x + \nu(x+1-t) + y\kappa + (1-y)\kappa' + (1-\lambda)(2e^2-lh)
+    \ \le\ Cx + \nu(1-t),
+  \]
+  because \textup{(I)} is affine in $x$ on $[x_0,x_1]$. Since $\nu\le Cx_0\le Cx$ and $t\in(0,1]$, multiplying by $t$ gives $tF_0\le tCx+t(1-t)Cx=(1-(1-t)^2)Cx\le Cx$.
+
+  \item \emph{Effect of $U^g$ for rows with $x\le X$.} Put $u:=|U^g|/B$, and for one draw $T_j$ from law~$j$ let $\upsilon_j:=\Prb(T_j\cap U^g\neq\emptyset)$. By union-bounding over $\pi_i\cap U^g$, $\lambda\upsilon_1\le R_1 u$ and $(1-\lambda)\upsilon_2\le R_2 u$. Including $U^g$, the single-draw miss probability $p_j:=\Prb(T_j\subseteq (N_g\cup U^g)\setminus D^g)$ satisfies $\mu_j\le p_j\le \min(1,\mu_j+\upsilon_j)$. Hence law~$1$ increases the expected cost by at most $\lambda(p_1-\mu_1)\le R_1 u$, and law~$2$ increases it by at most $(1-\lambda)(p_2^2-\mu_2^2)\le (1-\lambda)\upsilon_2(1+h)\le (1+h)R_2 u$ (as $p_2\le 1$ and $\mu_2\le h$ in the chosen class). By \textup{(U)} and $t\le 1$, the full expected cost $F$ of row~$g$ satisfies $tF\le tF_0 + t(R_1+(1+h)R_2)u\le Cx+Cu$.
+
+  \item \emph{Heavy rows ($x>X$).} Including $U^g$, the hit and miss events $\{g\in A_T\}$ and $\{g\in L_T\}$ are disjoint, so $F=2\Prb(g\in A_T)+\Prb(g\in L_T)\le 2\le CX<Cx$ by \textup{(Cov)}, whence $tF\le F\le Cx+Cu$.
+
+  \item \emph{Aggregation.} Summing over all $g\in V(G)$ gives $t\,\tau_2(G)\le \sum_{g\in V(G)} tF_g\le \frac{C}{B}(2|D|+|U|)$, and multiplying by $B$ yields $\tau_2(G)\tau_2(H)\le C(2|D|+|U|)$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{theorem}[Exact-certified Roman Vizing at $\frac12$ and consequences]\label{thm:roman-half}
+There exist fixed data and $31$ explicit integer-table two-draw designs covering $y\in[0,1]$ that satisfy Definition~\ref{def:twodraw-design} with $C=2$. Consequently, for all finite simple graphs $G$ and $H$ and every $D\subseteq V(G\cp H)$ with undominated set $U=V(G\cp H)\setminus N_{G\cp H}[D]$,
+\[
+  \gR(G)\,\gR(H)\ \le\ 2\bigl(2|D|+|U|\bigr).
+\]
+In particular, for all finite simple graphs $G$ and $H$:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=3pt]
+  \item \emph{(Roman Vizing at $\frac12$, upgrading \cite{Yero2013}):} $\gR(G\cp H)\ \ge\ \frac12\,\gR(G)\gR(H)$.
+  \item \emph{(Ordinary domination via Roman, recovering \cite{PeiPanHu2018}):} $\gamma(G\cp H)\ \ge\ \frac14\,\gR(G)\gR(H)$.
+  \item \emph{(Exact Vizing for Roman graphs, recovering \cite{PeiPanHu2018}):} If $\gR(G)=2\gamma(G)$ and $\gR(H)=2\gamma(H)$, then $\gamma(G\cp H)\ \ge\ \gamma(G)\gamma(H)$.
+  \item \emph{(Weak Roman Vizing at $\frac14$, recovering \cite{PeiPanHu2018}):} $\gr(G\cp H)\ \ge\ \frac14\,\gr(G)\gr(H)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Certificate structure and tail verification]
+The certificate archive (\lean{notes/wave29b_opus_tables.json}) and standalone exact verifier (\lean{scripts/bhk_w29b_opus_cert.py}, with zero floating-point trust: all quantities are exact fractions or $2^{36}$-scaled integers rounded conservatively with explicit $64$-bit overflow guards) check all conditions of Definition~\ref{def:twodraw-design} at $C=2$ across $31$ intervals partitioning $[0,1]$ (each with $92$ classes and $X=1.05$, checking $3{,}687{,}450$ cell inequalities per interval, $114{,}310{,}950$ in total):
+\begin{itemize}[leftmargin=1.6em]
+  \item \emph{Fixed data:} $g$ is tabulated for $0\le s\le S_0:=60$ with $g(0)=0$, $g(1)\approx 0.700$, $g(s)\le \Gamma-A/S_0$ ($\Gamma\approx 3.1011$, $A=10^{-3}$), and extended by $g(s):=\Gamma-A/s$ for $s>S_0$. The mix weight is $\psi(1)=\psi(2)=1$, $\psi(3)=\frac12$, and $\psi(s)=0$ for $s\ge 4$. Fifteen partial-swap pairs use $b\in\{3,5,8\}$ and slopes $\gamma_1=g(k+1)-g(k)$ ($1\le k\le 5$), with $\gamma_0=\max(\max_{0\le s\le S_0}(g(s)-\gamma_1 s),\Gamma-\gamma_1 S_0)$.
+  \item \emph{Finite sizes ($s\le 60$):} Every condition \eqref{eq:td-Q}, \textup{(I)}, \textup{(K)}, \textup{(Cov)}, \textup{(U)} (max $R_1+(1+h)R_2\le 1.7819<2$), and \textup{(E)} is verified directly in exact arithmetic (minimum margin $5.16\times 10^{-11}$ across all $114.3$~million cases).
+  \item \emph{Large cells ($s>S_0=60$):} For $s>9$, each law~$j\in\{1,2\}$ uses finitely many densities $(\rho_k,\omega_k)$ (total weight $w_j=\sum\omega_k$) with $|T|\in\{\lfloor \rho_k s\rfloor,\lfloor \rho_k s\rfloor+1\}$ of mean $\rho_k s$ (no partial swap applies since $b\le 8$, and $\psi(s)=0$). For hits with $d\le d_0:=25$, convexity of $t\mapsto \binom{s-d}{t}/\binom{s}{t}=\prod_{i<d}\frac{s-t-i}{s-i}$ on $0\le t\le s-d+1$ (enforced via $(1-\rho_k)(S_0+1)\ge d_0$) bounds the avoidance probability below by $\prod_{i<d}\max(0,1-\rho_k S_0/(S_0-i))$; for $d>d_0$, disjointness of hit and miss events bounds the left-hand side of \textup{(E)} by $2w_1+w_2\max(4(1-e),l+h)\le a(d_0+1)+2\kappa'$. For misses with $r\le S_0$, Taylor's theorem bounds $\E[\binom{s-n}{t}/\binom{s}{t}]\le (1-\rho_k)^n+\frac{n(n-1)}{8S_0^2}(1-\rho_k+\frac{1}{S_0})^{n-2}$ (minimum tail margin $1.14\times 10^{-6}$). For misses with $r>S_0$, factoring out $v/s$ leaves $\mu_0^r$ with $\mu_0:=1-\rho_k+2/S_0$, while $g(s)-g(r)=Av/(rs)$; the verifier checks $\sum_{\mathrm{law}\,1}\omega_k S_0\mu_0^{S_0}+(l+h)\sum_{\mathrm{law}\,2}\omega_k S_0\mu_0^{S_0}\le \sigma A$ (decreasing in $r\ge S_0$ since $S_0(1-\mu_0)\ge 1$, and analogously $\sum_{\mathrm{law}\,2}\omega_k S_0\mu_0^{S_0}\le \sigma_c A$ for \textup{(K)}), or else covers the miss term directly from the slack in $ad+2\kappa'$.
+\end{itemize}
+Taking $D,U$ from an optimal Roman dominating function gives \textup{(a)}. Parts \textup{(b)--(d)} follow immediately from the strictly stronger inequality \textup{(a)} via $\gR(G\cp H)\le 2\gamma(G\cp H)$ (equivalently, taking $U=\emptyset$ in $\gR(G)\gR(H)\le 2(2|D|+|U|)$), yielding a new proof of the results of Pei, Pan, and Hu \cite{PeiPanHu2018}: \textup{(c)} substitutes $\gR=2\gamma$ into \textup{(b)}, and \textup{(d)} uses $\gamma\le \gr\le \gR$.
+\end{proof}
+
+Combining Theorem~\ref{thm:roman-half}\textup{(a)} with a short self-contained $W$-restricted Bernoulli Star-Swap inequality (proved below) yields an unconditional improvement of Yero and Rodr\'iguez-Vel\'azquez's $\frac23$ mixed Roman bound \cite{Yero2013} to $\frac56$. Recall that the \emph{$2$-packing number} $\rho(H)$ is the maximum size of a subset $P\subseteq V(H)$ whose closed neighborhoods $N_H[p]$ ($p\in P$) are pairwise disjoint.
+
+\begin{lemma}[Self-contained $W$-restricted mixed Roman bound]\label{lem:mixed-roman-w}
+For all finite simple graphs $G$ and $H$,
+\[
+  \gR(G\cp H)\ \ge\ \frac{3\gamma(H)+\rho(H)}{4}\,\gR(G).
+\]
+\end{lemma}
+
+\begin{proof}
+Let $f=(V_2,V_1)$ be a minimum Roman dominating function on $G\cp H$, put $D:=V_2$ and $U:=V_1$, and let $P\subseteq V(H)$ be a maximum $2$-packing ($r:=|P|=\rho(H)$). Set $B:=N_H[P]\setminus P$, $W:=V(H)\setminus N_H[P]$, and $s:=\gamma_H(W)\ge \gamma(H)-r$, where $\gamma_H(W)$ is the minimum size of a subset of $V(H)$ dominating $W$. Split $D$ and $U$ across $P,B,W$ with counts $a,b,w$ and $u_P,u_B,u_W$ (and row-$g$ sets $D^g_B,D^g_W,U^g_W$ of sizes $b_g,w_g,u_{W,g}$), so $\gR(G\cp H)=2(a+b+w)+u_P+u_B+u_W$.
+
+First, for each $p\in P$, let $D_p:=\{g:(g,p)\in D\}$ ($a_p:=|D_p|$) and $U_p:=\{g:(g,p)\in U\}$ ($u_{P,p}:=|U_p|$). Every $g\in V(G)\setminus(N_G[D_p]\cup U_p)$ has $(g,p)\notin D\cup U$ and no neighbor in $D$ along column~$p$, so $(g,p)$ has a horizontal neighbor in $D\cap(\{g\}\times N_H(p))$. Thus $\gR(G)\le 2a_p+u_{P,p}+|D\cap(V(G)\times N_H(p))|$. Since the sets $N_H[p]$ ($p\in P$) are pairwise disjoint, summing over $p\in P$ gives $2a+b+u_P\ge r\gR(G)$.
+
+Second, we show $\frac43 b+\frac83 w+u_W\ge s\gR(G)$ (trivial if $W=\emptyset$). Call a nonempty $\pi\subseteq W$ a \emph{$W$-cell} if $\pi\subseteq N_H[x]$ for some $x\in V(H)$, and choose a partition $\pi_1,\dots,\pi_m$ of $W$ into $W$-cells minimizing $\sum_{i=1}^m g(|\pi_i|)$ for $g(0)=0$ and $g(c):=\frac43-3^{-c}$ ($c\ge 1$), so $g(1)=1$, $g(c)\le \frac43$, and $m\ge \gamma_H(W)=s$. Draw $i\in\{1,\dots,m\}$ uniformly, sample $T_0\subseteq \pi_i$ by including each element independently with probability $p=\frac23$ ($q=\frac13$), and set $T:=T_0$ if $T_0\neq\emptyset$ and $T:=\pi_i$ otherwise; put $A:=\{g\in V(G):D^g_W\cap T\neq\emptyset\}$. For each row $g$, set $V^W_g:=(N_H[D^g_B\cup D^g_W]\cap W)\cup U^g_W$. Since $W$ has no neighbor in $P$, every $g\notin N_G[A]$ satisfies $T\subseteq V^W_g\setminus D^g_W$. On any cell $\pi_i$ of size $c\ge 1$ with $v_i:=|\pi_i\cap V^W_g|\ge 1$, $d_i:=|\pi_i\cap D^g_W|\le v_i$, and $r_i:=c-v_i$, we have
+\[
+  2\,\Prb(D^g_W\cap T\neq\emptyset\mid i) + \Prb(T\subseteq V^W_g\setminus D^g_W\mid i)
+  \ \le\ \frac43 d_i + g(c)-g(r_i).
+\]
+Indeed, if $d_i=0$ the left-hand side is $1\le \frac43-q^c=g(c)-g(0)$ when $r_i=0$ and $q^{r_i}-q^c=g(c)-g(r_i)$ when $r_i\ge 1$; if $d_i\ge 1$, it equals $2(1-q^{d_i}+q^c)+(q^{r_i+d_i}-q^c)$, and since $g(c)-g(r_i)\ge q^{r_i}-q^c$, the inequality reduces to $2(1-q^{d_i}-\frac23 d_i)+2q^c\le q^{r_i}(1-q^{d_i})$, which holds because $1-q^{d_i}=\frac23(1+q+\dots+q^{d_i-1})\le \frac23 d_i$ and $2q^c\le 2q\cdot q^{r_i}=(1-q)q^{r_i}\le (1-q^{d_i})q^{r_i}$ (using $c\ge r_i+d_i\ge r_i+1$). Cells with $v_i=0$ contribute $0$ on both sides because $T\neq\emptyset$. Summing over $i=1,\dots,m$ and excising $V^W_g$ into at most $b_g+w_g$ nonempty $W$-cells around $D^g_B\cup D^g_W$ plus $u_{W,g}$ singletons yields (by minimality of the partition)
+\[
+  m\bigl(2\Prb(g\in A)+\Prb(g\notin N_G[A])\bigr)
+  \ \le\ \frac43 w_g + \frac43(b_g+w_g) + u_{W,g}
+  \ =\ \frac43 b_g + \frac83 w_g + u_{W,g}.
+\]
+Summing over $g\in V(G)$ and using $\E[2|A|+|V(G)\setminus N_G[A]|]\ge \gR(G)$ and $m\ge s$ gives $\frac43 b+\frac83 w+u_W\ge s\gR(G)$.
+
+Finally, adding $\frac12(2a+b+u_P\ge r\gR(G))$ and $\frac38(\frac43 b+\frac83 w+u_W\ge s\gR(G))$ yields
+\[
+  \frac12\gR(G\cp H)\ \ge\ a+b+w+\frac12 u_P+\frac38 u_W
+  \ \ge\ \left(\frac12 r+\frac38 s\right)\gR(G)
+  \ \ge\ \frac{3\gamma(H)+\rho(H)}{8}\,\gR(G). \qedhere
+\]
+\end{proof}
+
+\begin{corollary}[Universal mixed Roman domination at $\frac56$]\label{cor:mixed-roman-56}
+For all finite simple graphs $G$ and $H$,
+\[
+  \gR(G\cp H)\ \ge\ \frac56\,\gR(G)\,\gamma(H).
+\]
+\end{corollary}
+
+\begin{proof}
+We first note the elementary inequality $\gR(H)\ge 2\gamma(H)-\rho(H)$: choose $S_0\subseteq V(H)$ minimizing $2|S_0|+|U_0|=\gR(H)$ (where $U_0:=V(H)\setminus N_H[S_0]$) with $|S_0|$ maximum. No vertex $v\in V(H)$ satisfies $|N_H[v]\cap U_0|\ge 2$, else $S_0\cup\{v\}$ would have weight at most $\gR(H)$ with strictly larger $|S_0|$; hence $U_0$ is a $2$-packing of $H$ and $|U_0|\le \rho(H)$. Since $S_0\cup U_0$ dominates $H$, $\gamma(H)\le |S_0|+|U_0|$, so $\gR(H)=2(|S_0|+|U_0|)-|U_0|\ge 2\gamma(H)-\rho(H)$. Combining Theorem~\ref{thm:roman-half}\textup{(a)} (with weight $\frac13$) and Lemma~\ref{lem:mixed-roman-w} (with weight $\frac23$) eliminates $\rho(H)$ identically:
+\[
+  \gR(G\cp H)
+  \ \ge\ \frac13\cdot\frac12\,\gR(G)\bigl(2\gamma(H)-\rho(H)\bigr)
+       + \frac23\cdot\frac{3\gamma(H)+\rho(H)}{4}\,\gR(G)
+  \ =\ \frac56\,\gR(G)\,\gamma(H). \qedhere
+\]
+\end{proof}
+
+\subsection{Two-Sided Star-Swap for general \texorpdfstring{$k\ge 2$}{k >= 2}: \texorpdfstring{$2$}{2}-rainbow \texorpdfstring{$5323/2000$}{5323/2000} and \texorpdfstring{$\tau_3$}{tau-3}-robust Vizing}\label{subsec:twosided}
+
+Whereas Two-Draw Star-Swap yields $C_2=2$ for Roman domination, its $|U|$-coefficient $c_U\le 1.782$ does not tighten the $2$-rainbow constant $C_2+\frac12 c_U$, nor does it address $k\ge 3$. A complementary \emph{Two-Sided Star-Swap} architecture breaks the one-cell ceiling for every integer $k\ge 2$ by exploiting the $G$ side: decomposing the missed rows $L_T:=V(G)\setminus N_G[A_T]$ into a \emph{dense part} greedily covered by closed neighborhoods containing at least $k+1$ missed rows (at amortized cost $\theta:=\frac{k}{k+1}<1$ per row) and a \emph{sparse $k$-limited packing remainder} $L'_T\subseteq L_T$ satisfying $|N_G[v]\cap L'_T|\le k$ for every $v\in V(G)$, whose size is charged directly to $|D|$ and $|U|$.
+
+Fix an integer $k\ge 2$, and set $\beta(s):=\min(s,k)$, $\theta:=\frac{k}{k+1}$, and $e:=1-\frac{1}{k}$.
+
+\begin{definition}[Two-sided Star-Swap design]\label{def:twosided-design}
+A \emph{two-sided design} for integer $k\ge 2$ consists of real numbers $a,\Gamma,C,c_U,w\ge 0$ with $\frac{1}{k+1}\le w\le 1$, a potential $g:\mathbb{Z}_{\ge 0}\to\mathbb{R}_{\ge 0}$ with $g(0)=0$ and $0\le g(s)\le \Gamma$, weights $q_s(t)\ge 0$ on $1\le t\le s$ with $\sum_{t=1}^s q_s(t)=\beta(s)$, load breakpoints $0=h_0<h_1<\dots<h_J$, and for each $j\in\{1,\dots,J\}$ multipliers $\sigma_j>0$ and $\nu_j,\kappa_j\ge 0$. Writing $C_1:=C-w$, $m_j:=\max(\theta,\,1-w+w e h_j)$, and $P_s(b):=\sum_{t=1}^s q_s(t)\binom{s-b}{t}/\binom{s}{t}$, the parameters must satisfy:
+\begin{itemize}[leftmargin=2.6em]
+  \item[\textup{(E$'$)}] For all $j\in\{1,\dots,J\}$, $s\ge 1$, $1\le v\le s$, $0\le d\le v$, and $r=s-v$:
+  \[
+    k\bigl(\beta(s)-P_s(d)\bigr) + m_j P_s(r+d)
+    \ \le\ \sigma_j\bigl(g(s)-g(r)\bigr) + a d + \nu_j\bigl(\beta(s)-\beta(r)\bigr) + \kappa_j\beta(s).
+  \]
+  \item[\textup{(I0)}] $\nu_1=\kappa_1=0$.
+  \item[\textup{(I1)}] $\frac{\sigma_j\Gamma+a}{k}x + \nu_j x + \kappa_j \le C_1 x$ for $x\in\{h_{j-1},h_j\}$ and all $j\in\{1,\dots,J\}$.
+  \item[\textup{(I2)}] $\nu_j + w e h_{j-1}\le C_1 h_{j-1}$ for all $j\ge 2$, and $C_1\ge w e$.
+  \item[\textup{(I3)}] $\sigma_j g(1)+\nu_j+w\le c_U\le C$ for all $j\in\{1,\dots,J\}$.
+  \item[\textup{(I4)}] $C_1 h_J\ge k$ and $(C_1-w e)h_J\ge 1-w$.
+\end{itemize}
+\end{definition}
+
+\begin{theorem}[Two-Sided Star-Swap]\label{thm:twosided}
+If a two-sided design exists for integer $k\ge 2$, then for all finite simple graphs $G$ and $H$ and every $D\subseteq V(G\cp H)$ with undominated set $U=V(G\cp H)\setminus N_{G\cp H}[D]$,
+\[
+  \tau_k(G)\,\tau_k(H)\ \le\ C\cdot k|D| + c_U\,|U|.
+\]
+\end{theorem}
+
+\begin{proof}
+Assume $V(H)\neq\emptyset$ (else trivial).
+\begin{enumerate}[leftmargin=1.8em]
+  \item \emph{Minimal partition and sampling.} Partition $V(H)$ into cells $\pi_1,\dots,\pi_m$ minimizing $\sum_{i=1}^m g(|\pi_i|)$. Set $s_i:=|\pi_i|$, $B:=\sum_{i=1}^m\beta(s_i)\ge \tau_k(H)$, and $t:=\tau_k(H)/B\in(0,1]$. Sample a cell $i$ and size $m\in\{1,\dots,s_i\}$ with probability $q_{s_i}(m)/B$, then a uniform $m$-subset $T\subseteq \pi_i$. Let $A_T:=\{g\in V(G):D^g\cap T\neq\emptyset\}$ and $L_T:=V(G)\setminus N_G[A_T]$. As in Theorem~\ref{thm:onecell}, $g\in L_T$ implies $T\subseteq V_g\setminus D^g$, where $V_g=N_H[D^g]\cup U^g$.
+
+  \item \emph{Dense peeling on $G$.} Starting from $S:=L_T$, while there exists $v\in V(G)$ with $|N_G[v]\cap S|\ge k+1$, add $v$ to an auxiliary set $Z_T$ and delete $N_G[v]\cap S$ from $S$. Let $L'_T$ be the final remaining set. Then $|N_G[v]\cap L'_T|\le k$ for every $v\in V(G)$, and $|Z_T|\le \frac{1}{k+1}(|L_T|-|L'_T|)$. Selecting $A_T\cup Z_T$ in $\tau_k(G)$ leaves at most $L'_T$ undominated, whence
+  \begin{equation}\label{eq:twosided-dense}
+    \tau_k(G)\ \le\ k|A_T| + \theta\bigl(|L_T|-|L'_T|\bigr) + |L'_T|.
+  \end{equation}
+
+  \item \emph{Sparse limited-packing charge.} Set $P:=L'_T$. For each $g\in P$, selecting $D^g$ in $H$ yields $\tau_k(H)\le k|D^g|+|V(H)\setminus N_H[D^g]|$. Every column $h\notin N_H[D^g]$ has either $(g,h)\in U$ (so $h\in U^g$) or $(g',h)\in D$ for some neighbor $g'\in N_G(g)$. Because $|N_G[g']\cap P|\le k$ for every $g'\in V(G)$, row $g'$ has at most $k-\ind{g'\in P}$ neighbors in $P$. Summing over $g\in P$ gives
+  \begin{equation}\label{eq:twosided-sparse}
+    |P|\,\tau_k(H)\ \le\ \sum_{g\in P}\bigl(k|D^g|+|U^g|\bigr) + \sum_{g'\in V(G)}\bigl(k-\ind{g'\in P}\bigr)|D^{g'}|
+    \ =\ k|D| + \sum_{g\in P}\bigl((k-1)|D^g|+|U^g|\bigr).
+  \end{equation}
+
+  \item \emph{Convex combination.} For each $g\in V(G)$, put $\eta_g:=\Prb(D^g\cap T\neq\emptyset)$, $\mu_g:=\Prb(T\subseteq V_g\setminus D^g)$, $\mu'_g:=\Prb(g\in L'_T)\le \mu_g$, $x_g:=k|D^g|/B$, and $u_g:=|U^g|/B$. Take expectations in \eqref{eq:twosided-dense} and multiply by $t$; take expectations in \eqref{eq:twosided-sparse}, divide by $B$, and multiply by $w$; add the resulting inequalities. Since $t=\tau_k(H)/B$ and $(k-1)|D^g|/B=e x_g$, the term $w t\E|L'_T|$ cancels and we obtain $t\,\tau_k(G)\le \sum_{g\in V(G)} F_g$, where (dropping subscripts $g$)
+  \[
+    F\ :=\ t\bigl(k\eta + \theta\mu + (1-\theta-w)\mu'\bigr) + w x + w\mu'(e x + u).
+  \]
+  Showing $F\le C x + c_U u$ for every row $g$ and multiplying by $B$ yields the theorem.
+
+  \item \emph{Two swap inequalities per row.} Fix $g\in V(G)$ and set $r_i:=|\pi_i\setminus V_g|=s_i-v_i$. Minimality of the partition gives $\sum_{i=1}^m(g(s_i)-g(r_i))\le \Gamma|D^g|+g(1)|U^g|$, and selecting $D^g$, leaving $U^g$, and paying $\beta(r_i)$ per surviving cell gives $\sum_{i=1}^m(\beta(s_i)-\beta(r_i))\le k|D^g|+|U^g|+B-\tau_k(H)$.
+
+  \item \emph{Light and medium rows ($x\le h_J$).} Choose $j\in\{1,\dots,J\}$ with $h_{j-1}\le x\le h_j$. Split $w\mu' e x = t w\mu' e x + (1-t)w\mu' e x$. Since $0\le \mu'\le \mu$ and $x\le h_j$, $\theta\mu + (1-\theta-w+w e x)\mu'\le m_j\mu$. Summing \textup{(E$'$)} over all cells, applying Step~5, and dividing by $B$ gives
+  \[
+    k\eta + m_j\mu\ \le\ \frac{\sigma_j\Gamma+a}{k}x + \sigma_j g(1)u + \nu_j(x+u+1-t) + \kappa_j
+    \ \le\ C_1 x + (\sigma_j g(1)+\nu_j)u + \nu_j(1-t)
+  \]
+  by \textup{(I1)}. Multiplying by $t\in(0,1]$ and adding $(1-t)w\mu' e x + w x + w\mu' u$ yields $F\le t C_1 x + (1-t)(\nu_j+w e x) + w x + (\sigma_j g(1)+\nu_j+w)u\le Cx+c_U u$ by \textup{(I0)}, \textup{(I2)}, and \textup{(I3)}.
+
+  \item \emph{Heavy rows ($x>h_J$).} Since $1-\theta-w\le 0$ and $0\le \mu'\le \mu$, we have $t(k\eta+\theta\mu+(1-\theta-w)\mu')+w\mu' e x\le \max(t(k\eta+\theta\mu),\,t(k\eta+(1-w)\mu)+w\mu e x)\le \max(k,\,1-w+w e x)$ (using $t\in(0,1]$, $1-w\ge 0$, $\theta<k$, and $\eta+\mu\le 1$ since $T\neq\emptyset$). Hence $F\le \max(k,1-w+w e x)+wx+wu\le (C_1+w)x+c_U u=Cx+c_U u$ by \textup{(I2)}--\textup{(I4)}. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{theorem}[Exact-certified two-sided Star-Swap]\label{thm:twosided-certs}
+For each $k\in\{2,3,4,5,6,8\}$, there exists an explicit rational two-sided design satisfying Definition~\ref{def:twosided-design} with the constants $(C_k,c_U)$ of Table~\ref{tab:twosided}. Consequently, for all finite simple graphs $G$ and $H$:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=3pt]
+  \item \emph{($2$-Rainbow Vizing):} $\grk{2}(G)\,\grk{2}(H)\ \le\ \frac{5323}{2000}\,\grk{2}(G\cp H)=2.6615\,\grk{2}(G\cp H)$.
+  \item \emph{(Exact Vizing for $\tau_3$-robust pairs):} $\tau_3(G)\tau_3(H)\ \le\ \frac{168}{25}\,\gamma(G\cp H)=6.72\,\gamma(G\cp H)$. In particular, Vizing's inequality $\gamma(G\cp H)\ge \gamma(G)\gamma(H)$ holds whenever $\tau_3(G)\tau_3(H)\ge 6.72\,\gamma(G)\gamma(H)$ (e.g., $\tau_3\ge \sqrt{6.72}\,\gamma\approx 2.5923\,\gamma$ on both factors), and $\gamma(G\cp H)\ge \frac{75}{56}\gamma(G)\gamma(H)$ when $\tau_3=3\gamma$ on both factors.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact-certified two-sided Star-Swap parameters (Theorem~\ref{thm:twosided-certs}) across six integer values of $k$.}
+\label{tab:twosided}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l*{6}{c}@{}}
+\toprule
+$k$ & $2$ & $3$ & $4$ & $5$ & $6$ & $8$ \\
+\midrule
+$C_k$ & $\frac{423}{200}=2.115$ & $\frac{56}{25}=2.240$ & $\frac{231}{100}=2.310$ & $\frac{59}{25}=2.360$ & $\frac{239}{100}=2.390$ & $\frac{243}{100}=2.430$ \\
+$c_U$ & $1.093$ & $1.134$ & $1.148$ & $1.166$ & $1.208$ & $1.219$ \\
+Table size $S$ / intervals $J$ & $100$ / $42$ & $80$ / $37$ & $90$ / $37$ & $110$ / $36$ & $120$ / $38$ & $150$ / $34$ \\
+Min tail slack ($s>S,\,r\le S$) & $0.00268$ & $0.00845$ & $0.00801$ & $0.01888$ & $0.02004$ & $0.02001$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof and tail verification]
+For each $k$, the exact verifier \lean{scripts/bhk_w27d_opus_cert.py} reads \lean{notes/wave27d_opus_tables.json} for $s\le S$, computes the least potential $g(s)$ satisfying \textup{(E$'$)} in exact $2^{36}$-scaled integer arithmetic (rounding conservatively), and verifies \textup{(I0)}--\textup{(I4)} in exact rational arithmetic. For cells of size $s>S$, set $\rho:=a/k^2$, choose $|T|\in\{\lfloor \rho s\rfloor,\lfloor \rho s\rfloor+1\}$ with mean $\rho s$ and total weight $k$, and put $g(s):=\Gamma-A/s$ with $A=10^{-3}$. Then the hit term is at most $ad$; for $r\le S$, Taylor's theorem bounds $\E[(1-|T|/s)^r]\le (1-\rho)^r+\frac{r(r-1)}{8S^2}(1-\rho+\frac{1}{S})^{r-2}$; and for $r>S$, factoring out $v/s$ leaves $\mu_0^r$ with $\mu_0:=1-\rho+2/S$, reducing \textup{(E$'$)} to $m_j kr\mu_0^r\le \sigma_j A$ (checked at $r=S$, ratio $<0.001$ at $k=2$ and $\le 0.797$ at $k=8$). Averaging Theorem~\ref{thm:twosided} over the two color classes of an optimal $2$-rainbow dominating function gives $C_2+\frac12 c_U=\frac{423}{200}+\frac{1093}{2000}=\frac{5323}{2000}$, and taking $U=\emptyset$ at $k=3$ gives $\tau_3(G)\tau_3(H)\le 3\cdot\frac{56}{25}\gamma(G\cp H)=\frac{168}{25}\gamma(G\cp H)$.
+\end{proof}
+
+\begin{remark}[Scope of the $\tau_3$ and Roman-pair exact-Vizing criteria]
+Theorem~\ref{thm:roman-half}\textup{(c)} gives a new proof of Pei, Pan, and Hu's theorem \cite{PeiPanHu2018} settling Vizing's inequality for every pair $(G,H)$ of Roman graphs ($\gR=2\gamma$) as a consequence of our stronger $\gR(G\cp H)\ge \frac12\gR(G)\gR(H)$, while Theorem~\ref{thm:twosided-certs}\textup{(b)} (with its by-hand Lean-verified counterpart $\tau_3(G)\tau_3(H)\le 8\gamma(G\cp H)$) certifies pairs with large $\tau_3/\gamma$. Note that the class of Roman graphs is large (for instance, the strong product $G\boxtimes K_2$ always satisfies $\gR=2\gamma$ with the same domination number as $G$), although applying Theorem~\ref{thm:roman-half}\textup{(c)} to $G\boxtimes K_2$ and $H\boxtimes K_2$ recovers only $\gamma(G\cp H)\ge \frac12\gamma(G)\gamma(H)$ for general graphs. By contrast, single-factor criteria such as Bre\v{s}ar's theorem for graphs with $\gamma(G)\le 3$ \cite{Bresar2015} and Bre\v{s}ar--Rall fair reception \cite{BresarRall2009} certify Vizing's inequality for $G$ paired with \emph{every} graph $H$.
+\end{remark}
+
+% ============================================================================
+\section{Machine-Checked Formalization in Lean~4, Verification Scope, and Open Problems}\label{sec:lean}
+% ============================================================================
+
+\subsection{Lean~4.37 formalization over Mathlib}\label{subsec:lean-map}
+
+A substantial core of Section~\ref{sec:onecell} has been formally verified end to end in Lean~4.37 over Mathlib in the \lean{module}-headed file \lean{lean/Vizing/Wave26StarSwapAndRainbowK4.lean} ($4{,}126$ lines), wired into the root library \lean{lean/Vizing.lean} and axiom-audit script \lean{lean/Audit.lean}. Its full local import closure comprises $6$ files totaling $5{,}960$ lines:
+\begin{itemize}[leftmargin=1.8em]
+  \item \lean{lean/Vizing/Cover.lean} ($88$ lines), \lean{lean/Vizing/Product.lean} ($146$ lines), \lean{lean/Vizing/TwoPacking.lean} ($545$ lines),
+  \item \lean{lean/Vizing/Wave17ItalianVizing.lean} ($463$ lines),
+  \item \lean{lean/Vizing/Wave19SealedRomanItalian.lean} ($592$ lines),
+  \item \lean{lean/Vizing/Wave26StarSwapAndRainbowK4.lean} ($4{,}126$ lines).
+\end{itemize}
+Running \texttt{lake build} and \texttt{lake env lean Audit.lean} succeeds with zero errors, zero warnings, zero \lean{sorry}, zero \lean{admit}, zero \lean{native_decide}, and zero custom axioms. Every exported theorem quantifies over arbitrary finite Mathlib \lean{SimpleGraph}s (using the actual Cartesian product $G\cp H$ and closed neighborhoods) and depends strictly on Lean's three standard axioms \lean{[propext, Classical.choice, Quot.sound]}. Table~\ref{tab:lean-map} lists every declaration verified in Lean~4.37. The Lean bundle and exact certificate scripts are archived in our public repository \url{https://github.com/jameskurz-filecoin/math} (under \lean{papers/05-star-swap-roman-rainbow/} and \lean{lean/integer-domination/}).
+
+\begin{table}[htbp]
+\centering
+\caption{Exact correspondence between results in this paper and formally verified Lean~4.37 declarations in \lean{Vizing.Wave26StarSwapAndRainbowK4} (standard axioms only).}
+\label{tab:lean-map}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth} Y >{\raggedright\arraybackslash}p{0.42\textwidth}@{}}
+\toprule
+Paper reference & Statement formalized (all finite \lean{SimpleGraph}s) & Lean declaration (\lean{Vizing.*}) \\
+\midrule
+Sec.~\ref{sec:intro}, Lem.~\ref{lem:rainbow-tauk}\textup{(a)} & $\tau_1=\gamma$, $\tau_2=\gR$, lower bound $\grk{k}\le \tau_k$ & \lean{tauK_one_eq_gamma}, \lean{tauK_two_eq_gammaRoman}, \lean{gammaRainbow_le_tauK} \\
+Thm.~\ref{thm:onecell} (int.\ $k$) & One-cell Star-Swap inequality for integer $k\ge 1$ & \lean{star_swap_ineq} \\
+Thm.~\ref{thm:onecell-hand}\textup{(a)} & By-hand $\tau_k(G)\tau_k(H)\le (3k-1)|D|+|U|$ (integer $k\ge 1$) & \lean{tauK_star_swap_hand} \\
+Thm.~\ref{thm:onecell-hand}\textup{(a)} & Roman Vizing $\gR(G\cp H)\ge \frac25\gR(G)\gR(H)$ & \lean{roman_vizing_two_fifths}, \lean{roman_vizing_two_fifths_real} \\
+Cor.~\ref{cor:rainbow-O1}\textup{(a)} & $O(1)$ $k$-Rainbow $\grk{k}\grk{k}\le (4-2/k)\grk{k}$ & \lean{rainbow_vizing_four_minus_two_div_k}, \lean{rainbow_vizing_four_minus_two_div_k_real} \\
+Thm.~\ref{thm:onecell-hand}\textup{(a)} & $\tau_3(G)\tau_3(H)\le 8\gamma(G\cp H)$; $\tau_3$-robust Vizing & \lean{tau3_mul_le_eight_gamma_box}, \lean{vizing_of_tau3_robust} \\
+Thm.~\ref{thm:onecell-hand}\textup{(a)} & $\tau_3=3\gamma\Rightarrow \frac98$ Vizing; $\gR=2\gamma\Rightarrow \frac45$ Vizing & \lean{vizing_of_tau3_eq_three_gamma}, \lean{vizing_four_fifths_of_roman_eq_two_gamma} \\
+Thm.~\ref{thm:k4-digraph}\textup{(a)} (undir.) & $\grk{k}(G\cp H)\ge \gamma(G)\gamma(H)$ ($k\ge 4$), $3$-factor $|V(K)|\ge 4$ & \lean{rainbow4_vizing_ge_one}, \lean{rainbow_vizing_ge_one_of_four_le}, \lean{gamma_box_box_ge_of_four_le} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Explicit verification scope}\label{subsec:scope}
+
+To prevent any ambiguity between machine-checked Lean proofs, hand proofs, and standalone exact-arithmetic certificates:
+\begin{itemize}[leftmargin=1.6em]
+  \item \textbf{Machine-checked in Lean~4.37:} Exactly the $8$ rows of Table~\ref{tab:lean-map}. Note that \lean{star_swap_ineq} and \lean{tauK_star_swap_hand} are formalized for \emph{integer} $k\ge 1$ (whereas Theorem~\ref{thm:onecell} and Theorem~\ref{thm:onecell-hand}\textup{(b)} state real $k\ge 1$), and \lean{rainbow_vizing_ge_one_of_four_le} formalizes the \emph{undirected} case of Theorem~\ref{thm:k4-digraph}\textup{(a)}.
+  \item \textbf{Proved by hand (not formalized in Lean~4 in this bundle):} Theorem~\ref{thm:onecell-hand}\textup{(b)} (real-$k$ constant~$3$), the weak Roman corollary $\gr\ge \frac15\gr\gr$, the upper bound $\tau_k\le (2-1/k)\grk{k}$ of Lemma~\ref{lem:rainbow-tauk}\textup{(a)}, the total-rainbow bounds of Lemma~\ref{lem:rainbow-tauk}\textup{(b)} and Corollary~\ref{cor:rainbow-O1}\textup{(b)}, all digraph results (Proposition~\ref{prop:slope4-digraph} and Theorem~\ref{thm:k4-digraph}), the $k=3$ fractional-rainbow results (Proposition~\ref{prop:fisher-rainbow} and Theorem~\ref{thm:k3-classes}), the single-draw one-cell ceiling (Propositions~\ref{prop:center-b} and \ref{prop:center-c}), the general two-draw and two-sided inequalities (Theorems~\ref{thm:twodraw} and \ref{thm:twosided}), and Lemma~\ref{lem:mixed-roman-w} (proved self-contained in Section~\ref{subsec:twodraw}).
+  \item \textbf{Exact-arithmetic certificates outside Lean~4} (zero floating-point trust in verification; all checks use Python \lean{fractions.Fraction} or conservatively rounded $2^{36}$-scaled integer arithmetic):
+  \begin{itemize}[leftmargin=1.4em]
+    \item One-cell fixed-$k$ and uniform real-$k$ $\frac{51}{20}$ certificates (Theorem~\ref{thm:onecell-cert}, Corollary~\ref{cor:rainbow-O1}): verified by \lean{scripts/bhk_w23b_opus_star_cert.py} and \lean{scripts/bhk_w23b_opus_unif_cert.py} using \lean{notes/wave23b_opus_star_tables.json}.
+    \item Two-draw Roman $\frac12$ certificate (Theorem~\ref{thm:roman-half} and its mixed-Roman consequence Corollary~\ref{cor:mixed-roman-56}): verified by \lean{scripts/bhk_w29b_opus_cert.py} using \lean{notes/wave29b_opus_tables.json} ($31$ segments, $114{,}310{,}950$ exact cell inequalities).
+    \item Two-sided Star-Swap $k\in\{2,3,4,5,6,8\}$ certificates (Theorem~\ref{thm:twosided-certs}): verified by \lean{scripts/bhk_w27d_opus_cert.py} using \lean{notes/wave27d_opus_tables.json}.
+  \end{itemize}
+\end{itemize}
+
+\subsection{Open problems}\label{subsec:open}
+
+Three natural targets stand directly beyond the methods developed here:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt,topsep=3pt]
+  \item \textbf{Sharp Roman Vizing constant and computer-free / Lean~4 proof of $1/2$:} Theorem~\ref{thm:roman-half} establishes $\gR(G\cp H)\ge \frac12\gR(G)\gR(H)$ via an exact integer certificate, while numerical experiments suggest that the true infimum of $\gR(G\cp H)/(\gR(G)\gR(H))$ may exceed $\frac12$ (the smallest ratio observed across all connected pairs on at most $6$ vertices is $\frac58$, attained at $C_5\cp C_5$). Can $\frac12$ be proved cleanly by hand or inside the Lean~4 kernel, and what is the sharp universal constant?
+  \item \textbf{Optimal $O(1)$ $k$-rainbow constant:} Can the universal constant in $\grk{k}(G)\grk{k}(H)\le C\,\grk{k}(G\cp H)$ be lowered from $\frac{71}{20}-\frac{1}{k}$ (and $\frac{5323}{2000}$ at $k=2$) to $2$ \cite{OST2021}? Reducing to a single color class incurs an unavoidable $1-1/k$ penalty on top of $C_k$, so reaching $2$ requires an all-colors-at-once argument.
+  \item \textbf{Cross-product $2$- and $3$-rainbow domination:} Does $\grk{3}(G\cp H)\ge \gamma(G)\gamma(H)$ (or $\grk{2}(G\cp H)\ge \gamma(G)\gamma(H)$) hold for all graphs? By Theorem~\ref{thm:k3-classes}\textup{(b)}, Fisher's fractional-rainbow method alone cannot settle $k=3$ unconditionally, because $X_7$ has $\grkf{3}(X_7)<\gamma(X_7)$.
+\end{enumerate}
+
+\subsection*{Acknowledgments and AI-assistance disclosure}
+AI reasoning and coding assistants were used during exploratory experimentation, linear-programming design search, certificate script construction, manuscript drafting, and Lean~4 tactic engineering. All mathematical proofs presented in this paper have been checked line by line; all declarations in Table~\ref{tab:lean-map} are checked end to end by the Lean~4.37 kernel over Mathlib using standard axioms only; and all certified constants outside Lean are verified by independent exact integer or rational arithmetic scripts with zero floating-point trust.
+
+\begin{thebibliography}{99}
+
+\bibitem{Bresar2015}
+B.~Bre\v{s}ar, \emph{Vizing's conjecture for graphs with domination number $3$---a new proof}, Electron.\ J.\ Combin.\ \textbf{22} (2015), no.~3, \#P3.38.
+
+\bibitem{BHR2008}
+B.~Bre\v{s}ar, M.~A.~Henning, and D.~F.~Rall, \emph{Rainbow domination in graphs}, Taiwanese J.\ Math.\ \textbf{12} (2008), no.~1, 213--225.
+
+\bibitem{BKR2022}
+B.~Bre\v{s}ar, K.~Kuenzel, and D.~F.~Rall, \emph{Domination in digraphs and their direct and Cartesian products}, J.\ Graph Theory \textbf{99} (2022), no.~3, 359--377 (arXiv:2007.15504).
+
+\bibitem{BresarRall2009}
+B.~Bre\v{s}ar and D.~F.~Rall, \emph{Fair reception and Vizing's conjecture}, J.\ Graph Theory \textbf{61} (2009), no.~1, 45--54.
+
+\bibitem{Cockayne2004}
+E.~J.~Cockayne, P.~A.~Dreyer~Jr., S.~M.~Hedetniemi, and S.~T.~Hedetniemi, \emph{Roman domination in graphs}, Discrete Math.\ \textbf{278} (2004), no.~1--3, 11--22.
+
+\bibitem{Erves2026}
+R.~Erve\v{s}, T.~Kraner~\v{S}umenjak, and A.~Tepeh, \emph{On $k$-rainbow total domination and a related conjecture}, Bull.\ Malays.\ Math.\ Sci.\ Soc.\ \textbf{49} (2026), Art.~62.
+
+\bibitem{Fisher1994}
+D.~C.~Fisher, \emph{Domination, fractional domination, $2$-packing, and graph products}, SIAM J.\ Discrete Math.\ \textbf{7} (1994), no.~3, 493--498.
+
+\bibitem{HenningHedetniemi2003}
+M.~A.~Henning and S.~T.~Hedetniemi, \emph{Defending the Roman Empire---a new strategy}, Discrete Math.\ \textbf{266} (2003), no.~1--3, 239--251.
+
+\bibitem{Kurz2026Slope4}
+J.~Kurz, \emph{A slope-$4$ invariant for Vizing's conjecture}, Zenodo, 2026, doi:\href{https://doi.org/10.5281/zenodo.25581510}{10.5281/zenodo.25581510}.
+
+\bibitem{McCuaigShepherd1989}
+W.~McCuaig and B.~Shepherd, \emph{Domination in graphs with minimum degree two}, J.\ Graph Theory \textbf{13} (1989), no.~6, 749--762.
+
+\bibitem{NiepelCernyAlBdaiwi2009}
+\v{L}.~Niepel, A.~\v{C}ern\'y, and B.~F.~AlBdaiwi, \emph{Efficient domination in directed tori and the Vizing's conjecture for directed graphs}, Ars Combin.\ \textbf{91} (2009), 411--422.
+
+\bibitem{OST2021}
+K.~Ojakian, R.~\v{S}krekovski, and A.~Tepeh, \emph{Bounding the $k$-rainbow total domination number}, Discrete Math.\ \textbf{344} (2021), no.~11, 112425 (arXiv:2003.09470).
+
+\bibitem{Ore1962}
+O.~Ore, \emph{Theory of Graphs}, Amer.\ Math.\ Soc.\ Colloq.\ Publ., Vol.~38, American Mathematical Society, Providence, RI, 1962.
+
+\bibitem{PeiPanHu2018}
+L.-D.~Pei, X.-F.~Pan, and F.-T.~Hu, \emph{Some improved inequalities related to Vizing's conjecture}, Inform.\ Process.\ Lett.\ \textbf{135} (2018), 85--91, doi:\href{https://doi.org/10.1016/j.ipl.2018.03.003}{10.1016/j.ipl.2018.03.003}.
+
+\bibitem{Pilipczuk2012}
+M.~Pilipczuk, M.~Pilipczuk, and R.~\v{S}krekovski, \emph{Some results on Vizing's conjecture and related problems}, Discrete Appl.\ Math.\ \textbf{160} (2012), no.~16--17, 2484--2490.
+
+\bibitem{Reed1996}
+B.~A.~Reed, \emph{Paths, stars and the number three}, Combin.\ Probab.\ Comput.\ \textbf{5} (1996), no.~3, 277--295.
+
+\bibitem{Tepeh2026}
+A.~Tepeh, \emph{On $k$-limited domination: complexity and Cartesian products}, preprint, arXiv:2606.22428v2 (2026).
+
+\bibitem{Vizing1968}
+V.~G.~Vizing, \emph{Some unsolved problems in graph theory}, Uspekhi Mat.\ Nauk \textbf{23} (1968), no.~6, 117--134.
+
+\bibitem{Yero2013}
+I.~G.~Yero and J.~A.~Rodr\'iguez-Vel\'azquez, \emph{Roman domination in Cartesian product graphs and strong product graphs}, Appl.\ Anal.\ Discrete Math.\ \textbf{7} (2013), no.~2, 262--274.
+
+\end{thebibliography}
+
+\end{document}

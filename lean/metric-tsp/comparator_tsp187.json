@@ -1,0 +1,16 @@
+{
+  "challenge_module": "PalomarTsp187Challenge",
+  "solution_module": "PalomarTsp187Solution",
+  "definition_names": [],
+  "theorem_names": [
+    "PalomarTsp187.Graph.degreeCut187",
+    "PalomarTsp187.Graph.Cubic.sevenSixths",
+    "PalomarTsp187.Graph.Cubic.seventeenFifteenths",
+    "PalomarTsp187.Diamonds.metricPrices"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

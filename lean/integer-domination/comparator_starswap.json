@@ -1,0 +1,18 @@
+{
+  "challenge_module": "PalomarStarSwapChallenge",
+  "solution_module": "PalomarStarSwapSolution",
+  "definition_names": [],
+  "theorem_names": [
+    "PalomarStarSwap.tauK_star_swap_hand",
+    "PalomarStarSwap.roman_vizing_two_fifths",
+    "PalomarStarSwap.rainbow_vizing_four_minus_two_div_k",
+    "PalomarStarSwap.rainbow_vizing_ge_one_of_four_le",
+    "PalomarStarSwap.gamma_box_box_ge_of_four_le",
+    "PalomarStarSwap.vizing_of_tau3_robust"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

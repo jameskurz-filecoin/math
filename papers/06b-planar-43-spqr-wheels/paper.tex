@@ -1,0 +1,739 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx,enumitem,microtype}
+\emergencystretch=2em
+\raggedbottom
+\newcommand{\code}[1]{{\footnotesize\ttfamily\def\_{\textunderscore\penalty0\hskip0pt}#1}}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!55!black,urlcolor=blue!55!black]{hyperref}
+\def\UrlBreaks{\do\/\do-\do\_\do.}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\CPC}{\mathrm{CPC}}
+\newcommand{\BMP}{\mathrm{BMP}}
+\newcommand{\cyc}{\mathrm{cyc}}
+\newcommand{\conv}{\mathrm{conv}}
+\newcommand{\supp}{\mathrm{supp}}
+\newcommand{\RT}{\mathrm{RT}^\sim}
+\newcommand{\Vsym}{V_{\mathrm{sym}}}
+\newcommand{\Deq}{D_{=}}
+\newcommand{\Dx}{D_{\times}}
+\newcommand{\Eq}{\mathrm{Eq}}
+\newcommand{\RJ}{\mathrm{RJ}}
+\newcommand{\EJ}{\mathrm{EJ}}
+\newcommand{\RD}{\mathrm{RD}}
+\newcommand{\RR}{\mathrm{RR}}
+\newcommand{\Fpl}{F_{\mathrm{pl}}}
+\newcommand{\HH}{\mathrm{HH}}
+
+\title[Typed SPQR Closure, All Wheels, and Interface Boundaries for Planar $4/3$ TSP]{Typed SPQR Closure, All Wheels, and Interface Boundaries for Zero-Doubling $4/3$ Planar Half-Integral Metric TSP}
+\author{James Kurz}
+\email{james.kurz@gmail.com}
+\thanks{Independent researcher, ORCID: \href{https://orcid.org/0009-0005-1784-7675}{0009-0005-1784-7675}. Public code, Lean~4.37.0 formalization, and deterministic verification scripts: \url{https://github.com/jameskurz-filecoin/math} (under \nolinkurl{papers/06b-planar-43-spqr-wheels/} and \nolinkurl{lean/metric-tsp/}).}
+\date{December 24, 2026}
+\subjclass[2020]{90C27, 05C10, 05C15, 05C45, 68W25}
+\keywords{Metric TSP, Held--Karp relaxation, half-integral subtour elimination, planar graphs, SPQR trees, wheel graphs, antiprism graphs, acyclic coloring, exact rational linear programming}
+
+\begin{document}
+
+\begin{abstract}
+We lift the zero-doubling $\frac{4}{3}$ Series-Parallel Medials Closing Law of our companion paper across SPQR decompositions of $2$-connected plane multigraphs $\Gamma$, establishing connected parity-cut laws $\CPC(1/3)$---zero-doubling Carr--Vempala tour decompositions of expected cost at most $\frac{4}{3}c(x)$ for every metric cost $c \ge 0$---on broad planar half-integral Held--Karp classes. First, we prove the SPQR-to-$4$-cut bridge, refute pure $2|2$ vertex substitution, and give a complete inductive proof of Theorem~D reducing global $\CPC(1/3)$ to local skeleton transfer ($\RT$) via conditional-independence gluing and forest preservation across virtual edges. Second, we resolve the $\Vsym$ wall through a typed interface ($\Fpl / K_1 / H_p / \HH / G_\theta$), a class-free $Z$-test, a Corner Lemma eliminating continuous $\theta$-quantification, and exact arbitrary-$\theta$ chain seeds ($25{,}410/25{,}410$). Third, we give a complete hand proof that every wheel $W_k$ ($k \ge 3$) is $Z$-closed via a Klein-triple perfect $1$-factorization and Braid Pumping Lemma, proving $\CPC(1/3)$ whenever all R-nodes lie among all $102$ skeletons with $\le 14$ edges, $156/158$ at $15$ edges, and all wheels $W_k$. Fourth, we prove that the minimal $15$-edge obstruction (pentagonal bipyramid and prism) refutes only the uniform $K_1$-typed interface rather than $\CPC(1/3)$ itself, and document base-atom theorems, a $128.6$-million-graph census, and four structural barriers.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction, Planar Duality, and Overview}\label{sec:intro}
+
+In the Held--Karp (Subtour Elimination) LP relaxation of Metric TSP, Schalekamp, Williamson, and van Zuylen~\cite{SWvZ2014} conjectured that the worst-case integrality gap is attained on half-integral subtour points $x \in \{0, \frac{1}{2}, 1\}^E$. By the general polyhedral equivalence of Carr and Vempala~\cite{CV2004}, an $\alpha$-integrality gap on $\frac{2}{k}$-uniform Held--Karp points is equivalent to dominating a convex combination of spanning connected Eulerian multigraphs by $\alpha x$ on $k$-regular $k$-edge-connected multigraphs. Specializing to $k = 4$ in the plane, replacing each unit edge $x_e = 1$ by two parallel half-edges (a digon) lifts every planar half-integral subtour point to $x \equiv \frac{1}{2}$ on a $4$-regular $4$-edge-connected plane multigraph $G = M(\Gamma) = Q^*$, where $\Gamma$ is a $2$-connected loopless plane multigraph ($|E(\Gamma)| \ge 2$), $Q = R(\Gamma) = (X \sqcup Y, E)$ is its simple plane bipartite radial quadrangulation ($X = V(\Gamma)$, $Y = F(\Gamma)$), and $G = M(\Gamma)$ is its medial graph.
+
+A $4$-regular $4$-edge-connected multigraph $G$ satisfies the \emph{zero-doubling Connected Parity-Cut Law} $\CPC(\beta)$ if there exists a probability distribution over connected spanning \emph{simple} even subgraphs $J \subseteq E(G)$ with $\Pr[e \notin J] \ge \beta$ for every $e \in E(G)$. Whenever $G$ satisfies $\CPC(1/3)$, every nonnegative metric cost $c \ge 0$ satisfies $\mathbb{E}[c(J)] \le \frac{2}{3}c(E(G)) = \frac{4}{3}c(\frac{1}{2}\mathbf{1})$, giving a zero-doubling Carr--Vempala $\frac{4}{3}$ decomposition. By planar forest-cut duality (see~\cite{Kurz2026A}, Proposition~1.2), $J = E(G) \setminus F(t)$ is a connected spanning simple even subgraph of $G$ if and only if $F(t) = \{uv \in E(Q) : t(u) = t(v)\}$ is a forest in $Q$ for the corresponding $2$-coloring $t : V(Q) \to \{0,1\}$; thus $\CPC(1/3)$ on $G$ is equivalent to a distribution on forest $2$-colorings of $Q$ in which every edge (corner) of $Q$ is monochromatic with probability at least $\frac{1}{3}$.
+
+\subsection{Context and Relation to Prior Work}
+For general half-integral Metric TSP, the best known approximation ratios have progressed from $1.49993$~\cite{KKO2020} through $1.49842$~\cite{GLLMNS2024} to $1.49776$~\cite{KT2025}. On fundamental and uniform-cover half-integral classes, Carr and Ravi~\cite{CR1998} proved a $\frac{4}{3}$ $2$-ECSS multigraph decomposition for all $4$-regular $4$-EC graphs, M\"omke and Svensson~\cite{MS2016} proved $\frac{4}{3}$ for subcubic graph TSP, Boyd and Seb\H{o}~\cite{BS2021} achieved $\frac{10}{7}$ on $k$-donut classes, Haddadan, Newman, and Ravi~\cite{HNR2021} studied uniform covers, and Haddadan and Newman~\cite{HN2023} obtained $1.476$ on fundamental classes (improved to $1.4671$ on degree-cut instances in~\cite{KT2025}). Exact $\frac{4}{3}$ bounds are known for disjoint triangle points~\cite{BC2011}, half-integral cycle-cut instances~\cite{JKW2025} (with edge doubling in gluing; and $\frac{10}{7}$ for max-entropy trees~\cite{JKW2026}), supports of size at most $n + 6$~\cite{VVBM2025}, and exhaustively up to $n = 16$ general and $n = 18$ half-integral vertices~\cite{CHP2026}. Concurrent unrefereed preprints by Wu and Peng~\cite{WuPengTSP1,WuPengTSP2} (December~11, 2026, without machine formalization) claim bounds of $\frac{143}{96} \approx 1.4896$ (general half-integral), $\frac{5841}{4000} \approx 1.4603$ (essentially $6$-EC), $\frac{7}{6}$ (claw-free essentially $6$-EC), and $\frac{4}{3}$ (mixed cut hierarchies with quotients $\le 7$ or $K_{4,4}$).
+
+In our companion paper~\cite{Kurz2026A}, we proved all-cost $\frac{4}{3}$ on all triangulation medials, nested digons, and $Y$-degree-$\le 3$ irreducible-core supports via the Gadget-Tait theorem ($B_2 \le \frac{1}{12} - \frac{1}{6|E|}$), and proved the \emph{Series-Parallel Medials Closing Law}: every $2$-terminal plane series-parallel block $X$ realizes every law in the $5$-vertex simplex $G_p$ and the closing law $\nu$ in its uniform rails/ends frame (with the $9$-state algebraic core, explicit $4$-port coupling, concrete digon chains, and concrete \texttt{SimpleGraph} antiprism strips verified in Lean~4.37.0).
+
+\subsection{Recap of the Uniform Rails/Ends Frame and Summary of Results}
+For a $2$-terminal plane piece $X$ bounded by a $4$-cycle $(e_1, r_1, e_2, r_2)$ in $Q$ (ports = its four corners, corresponding to the four half-edges of a reference edge $e^* = uv$ with incident faces $L, R$), the uniform frame assigns \emph{rails} $(r_1, r_2) = (L, R)$ and \emph{ends} $(e_1, e_2) = (u, v)$ in \emph{frame~$S$}, and swaps rails and ends in \emph{frame~$P$}. Up to global color swap, a valid forest $2$-coloring of $Q_X$ falls into one of $9$ boundary states (Table~\ref{tab:uniform-states}): six $2$-port states ($\Eq_1, \Eq_2, \Deq, \Dx, h_1, h_2$) and three non-crossing $4$-port states ($J$: no boundary join; $\RJ$: rails joined inside $X$; $\EJ$: ends joined inside $X$). Write $\Eq = \Eq_1 + \Eq_2$, $D = \Deq + \Dx$, $h = h_1 + h_2$, and $\RD = \Eq + D = \Pr[r_1 \neq r_2]$. The four port monochromatic probabilities are $p_{e_1 r_1} = \Eq_1 + \Deq + h_1$, $p_{e_1 r_2} = \Eq_2 + \Dx + h_1$, $p_{e_2 r_1} = \Eq_1 + \Dx + h_2$, and $p_{e_2 r_2} = \Eq_2 + \Deq + h_2$. Recall the $5$-vertex simplex $G_p = \conv\{\Vsym, U_0, U_1, U_2, U_3\}$ and closing law $\nu = \frac{1}{3}(\Eq_1 + \Eq_2 + \RJ)$, where $\Vsym = \frac{1}{3}(\Deq + \Dx + \RJ)$ and
+\begin{align*}
+  U_0 &= \tfrac{1}{3}(\Eq_1 + \Deq + h_1), & U_1 &= \tfrac{1}{3}(\Eq_2 + \Dx + h_1), \\
+  U_2 &= \tfrac{1}{3}(\Eq_1 + \Dx + h_2), & U_3 &= \tfrac{1}{3}(\Eq_2 + \Deq + h_2).
+\end{align*}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{The $9$ uniform boundary states in the rails/ends frame ($c$ denotes the common rail color when $r_1 = r_2$).}
+\label{tab:uniform-states}
+\begin{tabular}{@{}llll@{}}
+\toprule
+State & Boundary coloring / internal mono join & Frame $S$ (cyclic) & Frame $P$ (cyclic) \\
+\midrule
+$\Eq_1, \Eq_2$ & $r_1 \neq r_2$, $e_1 = e_2 = r_1$ (resp.\ $r_2$) & $s_{34}, s_{12}$ & $s_{23}, s_{14}$ \\
+$\Deq, \Dx$ & $r_1 \neq r_2$, $(e_1, e_2) = (r_1, r_2)$ (resp.\ $(r_2, r_1)$) & $s_{24}, s_{13}$ & $s_{24}, s_{13}$ \\
+$h_1, h_2$ & $r_1 = r_2 = c$, $e_1 = c \neq e_2$ (resp.\ $e_2 = c \neq e_1$) & $s_{23}, s_{14}$ & $s_{34}, s_{12}$ \\
+$J, \RJ, \EJ$ & $r_1 = r_2 \neq e_1 = e_2$: none / rails joined / ends joined & $J, P_1, P_2$ & $J, P_2, P_1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:overview} summarizes the main theorems established in this paper.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\caption{Summary of SPQR closure theorems, wheel proofs, boundary obstructions, and base-atom results in this paper.}
+\label{tab:overview}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.8cm}@{}}
+\toprule
+Theorem / Section & Scope Covered & Method / Exact Verification \\
+\midrule
+SPQR Bridge \& Thm.~D (Sec.~\ref{sec:spqr-bridge}) & Exact $4$-cut/SPQR equivalence; local $\RT$ reduction to global $\CPC(1/3)$; $2|2$ refutation & Complete analytic proof (conditional-independence gluing + forest survival) \\
+Typed Interface \& Thm.~E$^\sharp$ (Sec.~\ref{sec:typed-spqr}) & $\Fpl / K_1 / H_p / \HH / G_\theta$, Insertion Lemmas I/I$'$, Class-Free $Z$-Test, Corner Lemma, $25{,}410$ seeds, all $102$ skeletons ($\le 14$ edges), $156/158$ ($15$ edges) & Analytic + exact rational LPs (\texttt{python-flint} / GMP \texttt{pycddlib}) \\
+All Wheels $W_k$ (Sec.~\ref{sec:wheels}) & Every wheel $W_k$ ($k \ge 3$) is $Z$-closed ($\frac{1}{2} \in I_Z$); mixes freely in Thm.~E$^\sharp$ & Complete hand proof (Klein-triple P1F + Braid Pumping Lemma) \\
+$15$-Edge Boundary (Sec.~\ref{sec:boundary-15}) & Minimal $K_1$-interface obstruction on $B_5, \mathrm{Pr}_5$ ($\RJ \ge \Eq + D$); closes for plain and all concrete compound-$P$ families tested & Exact phase-$1$ LPs + exact $14$-vertex GMP hull \\
+Base Atoms, Census \& Barriers (Sec.~\ref{sec:atoms}) & Stacked quads + universal disks (sharp $\frac{4}{3}$), unbounded core degrees, Lemma~E, $128.6$M distinct quads, $4$ barriers & Analytic + Lean~4.37.0 (\code{TSP.Planar43}) + exact C/Python census \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{The SPQR Bridge, Refutation of \texorpdfstring{$2|2$}{2|2}, and Complete Proof of Theorem~D}\label{sec:spqr-bridge}
+
+To extend zero-doubling $\CPC(1/3)$ beyond series-parallel medials to arbitrary $2$-connected plane multigraphs $\Gamma$, we decompose $\Gamma$ along its SPQR tree~\cite{DiBattistaTamassia1996} and prove an exact local reduction theorem.
+
+\subsection{The Exact SPQR-to-\texorpdfstring{$4$}{4}-Cut Bridge and Refutation of the \texorpdfstring{$2|2$}{2|2} Conjecture}\label{subsec:spqr-bridge}
+
+\begin{theorem}[SPQR Bridge (Theorems~A--C)]\label{thm:spqr-bridge}
+Let $\Gamma$ be a $2$-connected loopless plane multigraph ($|E(\Gamma)| \ge 2$), $Q = R(\Gamma)$ its radial graph, and $G = M(\Gamma) = Q^*$ its medial graph.
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item \textbf{($4$-cuts $\iff$ $2$-separations.)} Every nontrivial $4$-edge bond of $G$ (both sides having $\ge 2$ vertices) is dual to a non-facial $4$-cycle $C = (v, f, w, f')$ of $Q$ ($v, w \in V(\Gamma)$, $f, f' \in F(\Gamma)$), splitting $\Gamma = \Gamma_Y \cup \Gamma_{\bar{Y}}$ across the $2$-separation $\{v, w\}$ into two cyclic intervals of $\{v, w\}$-bridges with $\ge 2$ edges each; conversely, every such cyclic interval of $\{v, w\}$-bridges arises this way.
+  \item \textbf{(Prime $\iff$ R-rooted.)} A side $Y$ of a nontrivial $4$-cut admits a \emph{$2|2$ split} (a $4$-cut $\delta(S)$ of $Y + x$ with $S \subsetneq V(Y)$ using exactly two port edges) if and only if some interior $Q$-vertex $z$ is adjacent to both $v, w$ or to both $f, f'$, which holds if and only if the $2$-terminal piece $\Gamma_Y$ is \emph{series} or \emph{parallel}. Thus $Y$ is \emph{prime} (no $2|2$ split) if and only if the SPQR node of $\Gamma_Y + vw$ containing the reference edge $vw$ is an R-node.
+  \item \textbf{(Termination.)} Repeatedly contracting any prime side with $\ge 2$ vertices to a single vertex (replacing $\Gamma_Y$ by one edge $vw$) in any order preserves $2$-connectedness and planarity and terminates either at an \emph{atom} (no nontrivial $4$-cut: $\Gamma_0$ simple $3$-connected or $|E(\Gamma_0)| \le 3$) or at a series-parallel graph.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) In a plane graph, bonds are dual to cycles, and $Q$ is bipartite so a $4$-cycle alternates vertices and faces; it is non-facial iff both sides contain $\ge 2$ vertices of $G$. The corners $(v, f), (v, f')$ are cut edges, so $v$ (and $w$) have edges on both sides, while any other common vertex would lie on $C$. Conversely, by the Jordan curve theorem, $\{v, w\}$-bridges cannot interleave cyclically around $v$ and $w$, so any contiguous cyclic interval of bridges is separated by the $4$-cycle through its two bounding faces.
+
+(ii) If $Y + x$ has a $4$-cut $\delta(S)$ using two ports, its dual $4$-cycle $C'$ uses two edges of $C$. Because $Q$ is bipartite, those two edges cannot be opposite on $C$, so they are adjacent, say $(v, f)$ and $(f, w)$, forcing $C' = (v, f, w, z)$ with interior $z$ adjacent to $v, w$ (or symmetrically to $f, f'$). Conversely, such a $z$ splits the disk along $(v, f, w, z)$ and $(v, z, w, f')$ into two disks giving a $2|2$ split. An interior face $z$ adjacent to $v, w$ splits $\Gamma_Y$ along an arc $v \to z \to w$ into $\ge 2$ bridges (parallel); an interior vertex $z$ adjacent to $f, f'$ lies on both boundary walks of $\Gamma_Y$ and separates $v$ from $w$ (series).
+
+(iii) If the terminal graph $\Gamma_0$ has a nontrivial $4$-cut and is not SP, its SPQR tree has at least two nodes including an R-node $\mu$ adjacent to a neighbor $\nu$ across a virtual pair $\{v, w\}$. Because an R-skeleton minus $\{v, w\}$ is connected, the expansion $\Gamma_\mu$ of $\mu$'s side forms a single $\{v, w\}$-bridge with $\ge 2$ edges on each side; by (i) and (ii) it is a prime side, contradicting termination.
+\end{proof}
+
+Theorem~\ref{thm:spqr-bridge} was exhaustively cross-checked on $2{,}174$ graphs ($23{,}278$ sides, $0$ mismatches). One might hope to replace prime blocks using pure $7$-state ($J$-perfect) vertex substitution (the \emph{$2|2$ conjecture}). However, this conjecture is \emph{false}: replacing a single rim edge of $K_4$ next to $e^*$ by a $k$-edge series path or parallel bundle yields a prime block $M(\Gamma) - v_{e^*}$ whose pure $2$-port states require internal edge load exactly $\frac{3k-4}{4k-4} \to \frac{3}{4} > \frac{2}{3}$ for every $k \ge 5$ (specifically $\frac{11}{16}$ at $k=5$, $\frac{7}{10}$ at $k=6$, $\frac{17}{24}$ at $k=7$, confirmed independently by forest $2$-coloring enumeration and $\mathbb{F}_2$ open-tour enumeration across all $28$ blocks). Thus prime blocks containing SP children cannot be compressed to pure-state substitution; we must propagate a fractional boundary interface through R-nodes directly.
+
+\subsection{Two Localization Lemmas and the Exact Local R-Transfer Property \texorpdfstring{$\RT$}{RT~}}\label{subsec:localization}
+
+For any skeleton edge $e = uv$ with incident faces $L, R$, write $c_P(e) := \Pr[c(u) \neq c(v)]$ and $c_S(e) := \Pr[c(L) \neq c(R)]$. Say that a $2$-terminal piece $X$ \emph{realizes a boundary law $\mu$ up to $\RJ \to J$} if there is a distribution over valid forest $2$-colorings of $Q_X$ whose boundary-state law $\mu'$ satisfies:
+\begin{itemize}[leftmargin=*]
+  \item $\mu'(s) = \mu(s)$ for every $s \notin \{J, \RJ\}$ (in particular $\mu'(\EJ) = \mu(\EJ)$),
+  \item $\mu'(J) + \mu'(\RJ) = \mu(J) + \mu(\RJ)$ with $\mu'(\RJ) \le \mu(\RJ)$, and
+  \item every internal corner of $Q_X$ (edge other than the four boundary ports) is monochromatic with probability $\ge \frac{1}{3}$.
+\end{itemize}
+More generally, when a target $\mu$ allows both $\RJ$ and $\EJ$ (Section~\ref{sec:typed-spqr}), we say $X$ realizes $\mu$ \emph{up to $\RJ/\EJ \to J$} if $\mu'$ agrees with $\mu$ on all six $2$-port states, $\mu'(\RJ) \le \mu(\RJ)$, $\mu'(\EJ) \le \mu(\EJ)$, and $\mu'(J) + \mu'(\RJ) + \mu'(\EJ) = \mu(J) + \mu(\RJ) + \mu(\EJ)$.
+
+Two elementary facts localize SPQR induction to one $3$-connected skeleton at a time:
+
+\begin{lemma}[Frame-Freeness of $G_p$ at a Vertex]\label{lem:frame-free}
+Restrict a boundary law on a single skeleton edge $e$ with $Q$-face $(u, L, v, R)$ to its corner coloring, reading every $4$-port event ($u = v \neq L = R$) as rail-joined ($\RJ$). The resulting law lies in $G_p$ (in either frame $S$ or frame $P$) if and only if $c_P(e) = c_S(e) = \frac{2}{3}$, every one of the four corners of $e$ is monochromatic with probability $\ge \frac{1}{3}$, and no all-monochromatic face occurs.
+\end{lemma}
+
+\begin{proof}
+In either frame, $\Eq + D = \Pr[\text{rails differ}] = \frac{2}{3}$, and $\Eq = h \iff D + h = \Pr[\text{ends differ}] = \frac{2}{3}$. These two equations together with $J = \EJ = 0$ and the four port-monochromatic bounds $\ge \frac{1}{3}$ are invariant under exchanging rails and ends. The two frames differ solely in which pair is joined by the rail chord in a $4$-port event: $(L, R)$ for an S-child and $(u, v)$ for a P-child.
+\end{proof}
+
+\begin{lemma}[$J/\RJ$ Relaxation for SP Chains (Lemma~J$'$)]\label{lem:j-relax}
+The Series-Parallel Medials Closing Law (\cite{Kurz2026A}, Theorem~3.3) remains valid if each non-edge child $C_i$ in a flattened chain $X = C_1 \cdots C_k$ realizes its demanded $G_p$ law only up to $\RJ \to J$. The parent $X$ still realizes its target $\mu \in G_p \cup \{\nu\}$ exactly (with $\EJ = 0$ and all internal corners monochromatic with probability $\ge \frac{1}{3}$).
+\end{lemma}
+
+\begin{proof}
+In the proof of the SP Closing Law (\cite{Kurz2026A}, Theorem~3.3), the auxiliary graph $H_{\mathrm{aux}}$ on $\{r_1, r_2, x_0, \dots, x_k\}$ has one edge per monochromatic interior corner and one chord $x_{i-1} x_i$ per child in state $\RJ$. Replacing a child's $\RJ$ realization by $J$ deletes its chord $x_{i-1} x_i$ from $H_{\mathrm{aux}}$, which preserves acyclicity. In every $\RD$ outcome and every $\RR$ outcome with $\pi \in \{0, k\}$, the parent's boundary state depends solely on the boundary colors $(r_1, r_2, x_0, x_k)$. In an $\RR$ outcome with interior connector $1 \le \pi \le k-1$, the parent's rails are joined exclusively through the $2$-edge path $r_1$--$x_\pi$--$r_2$ (while the adjacent children $C_\pi, C_{\pi+1}$ sit in the $2$-port states $\Eq_2, \Eq_1$); hence dropping any chord $x_{i-1} x_i$ of another child leaves $r_1 \sim r_2$ intact and cannot create an end-to-end join $\EJ$ (which would require a chain $x_0 \sim \dots \sim x_k$ across every child). Finally, all corner monochromatic probabilities depend only on the vertex colors.
+\end{proof}
+
+\begin{definition}[Local R-Transfer Property $\RT(\Gamma_R, e^*, \tau, \mu)$]\label{def:rt}
+Let $\Gamma_R$ be a $3$-connected plane graph, $e^* \in E(\Gamma_R)$ a reference edge, $\tau : E(\Gamma_R) \setminus \{e^*\} \to \{e, S, P\}$ a typing of the remaining edges (where an R-child may be typed $S$ or $P$), and $\mu$ a vertex of $G_p$ in frame $F \in \{S, P\}$. We say $\RT(\Gamma_R, e^*, \tau, \mu)$ holds if there exists a probability distribution $\mathcal{D}$ on $2$-colorings $c : V(Q_R) \to \{0,1\}$ of the radial graph $Q_R = R(\Gamma_R)$ such that:
+\begin{enumerate}[leftmargin=*,label=(\arabic*)]
+  \item for every $c \in \supp(\mathcal{D})$, the skeleton auxiliary graph
+  \[H_R(c) \;:=\; \mathrm{mono}_{Q_R}(c) \;\cup\; \bigl\{\text{rail chord of } e : e \in E(\Gamma_R) \setminus \{e^*\},\; \tau(e) \in \{S, P\},\; e \text{ is } 4\text{-port under } c\bigr\}\]
+  is a forest (where the rail chord of $e = uv$ with incident faces $L, R$ is the edge $LR$ if $\tau(e) = S$ and $uv$ if $\tau(e) = P$, and no $Q_R$-face is all-monochromatic);
+  \item the induced boundary-state law at $e^*$ in frame $F$, with boundary joins read in $H_R(c)$, equals $\mu$ up to $\RJ \to J$ (with $\EJ = 0$);
+  \item every corner of $Q_R$ other than the four corners of $e^*$ is monochromatic with probability at least $\frac{1}{3}$;
+  \item $c_P(e) = c_S(e) = \frac{2}{3}$ for every typed edge $e$ ($\tau(e) \in \{S, P\}$).
+\end{enumerate}
+\end{definition}
+
+Note that by (3), (4), and Lemma~\ref{lem:frame-free}, the marginal law induced on every typed edge $e$ by $\mathcal{D}$ belongs to $G_p$ in its declared frame $\tau(e)$, while the four corners of $e^*$ are the piece's external ports, whose monochromatic probabilities are fixed by $\mu \in G_p$ and hence are $\ge \frac{1}{3}$.
+
+\subsection{Theorem~D: Complete Proof of the Exact SPQR Reduction}\label{subsec:thm-d}
+
+We now state and prove Theorem~D in full, explicitly verifying conditional-independence gluing, forest preservation across every virtual edge (including $\RJ \to J$ chord drops), internal corner loads, and root closure.
+
+\begin{theorem}[Theorem~D: Exact Local SPQR Reduction to $\RT$]\label{thm:D}
+Suppose $\RT(\Gamma_R, e^*, \tau, \mu)$ holds for every $3$-connected plane graph $\Gamma_R$, every reference edge $e^* \in E(\Gamma_R)$, every typing $\tau : E(\Gamma_R) \setminus \{e^*\} \to \{e, S, P\}$, and every vertex $\mu$ of $G_p$ in both frames $S$ and $P$. Then every $4$-regular $4$-edge-connected plane multigraph $G = M(\Gamma)$ satisfies $\CPC(1/3)$, and hence all-cost zero-doubling Metric TSP integrality gap at most $\frac{4}{3}$.
+\end{theorem}
+
+\begin{proof}
+Let $\Gamma$ be any $2$-connected loopless plane multigraph with $|E(\Gamma)| \ge 2$ and let $\mathcal{T}$ be its SPQR tree~\cite{DiBattistaTamassia1996}, whose nodes are S-nodes (cycles), P-nodes (bonds), and R-nodes ($3$-connected simple plane skeletons), with adjacent nodes sharing a unique virtual edge corresponding to a $2$-separation of $\Gamma$ (no two S-nodes and no two P-nodes are adjacent). If $\mathcal{T}$ has a single node that is a $2$-edge bond, $M(\Gamma)$ is a doubled $2$-cycle and $\CPC(1/3)$ is trivial. Otherwise, choose a root node $\rho_0 \in V(\mathcal{T})$ containing a real edge $e_0 \in E(\Gamma)$ (every finite $\Gamma$ has at least one real edge; for completeness, Case~4 below also handles rooting at a virtual edge if a root R-node has no real edge).
+
+Orient $\mathcal{T}$ away from $\rho_0$. Every non-root node $\alpha \in V(\mathcal{T})$ has a unique parent virtual edge $e_\alpha$; deleting $e_\alpha$ from the expansion of the subtree $\mathcal{T}_\alpha$ yields a $2$-terminal plane piece $X_\alpha$ whose four boundary ports are the four corners of $e_\alpha$ in $Q(\Gamma)$. Assign each non-root node $\alpha$ a \emph{placement frame} $F(\alpha) \in \{S, P\}$:
+\begin{itemize}[leftmargin=*]
+  \item if the parent of $\alpha$ is an S-node, set $F(\alpha) = P$ (the rails of $\alpha$ are its two terminals, matching the child frame of a series chain);
+  \item if the parent of $\alpha$ is a P-node, set $F(\alpha) = S$ (the rails of $\alpha$ are its two outer faces, matching the child frame of a parallel bundle);
+  \item if the parent of $\alpha$ is an R-node, set $F(\alpha) = S$ if $\alpha$ is an S-node, $F(\alpha) = P$ if $\alpha$ is a P-node, and either chosen frame $F(\alpha) \in \{S, P\}$ if $\alpha$ is an R-node.
+\end{itemize}
+
+\textbf{Inductive Claim.} \emph{For every non-root node $\alpha \in V(\mathcal{T})$, the $2$-terminal piece $X_\alpha$ realizes every boundary law $\mu \in G_p$ in frame $F(\alpha)$ up to $\RJ \to J$.}
+
+We prove the claim by bottom-up induction on the height of $\mathcal{T}_\alpha$. Since the set of boundary laws realizable by $X_\alpha$ up to $\RJ \to J$ is convex (taking a convex combination of two distributions mixes their boundary laws and preserves all corner monochromatic bounds $\ge \frac{1}{3}$), it suffices by the $5$-vertex simplex characterization of $G_p$ (\cite{Kurz2026A}, Lemma~3.2) to realize the five extreme vertices of $G_p$.
+
+\smallskip
+\noindent\emph{Case 1: $\alpha$ is an S-node or P-node.}
+By SPQR adjacency, every child of $\alpha$ across a virtual edge $e$ of $\alpha$'s skeleton is either a real edge, a node of the opposite SP type (P under S, or S under P), or an R-node; in every non-edge case, the child's placement frame equals the rotated child frame demanded by $\alpha$'s flattened chain $X_\alpha = C_1 \cdots C_k$ ($k \ge 2$). By the induction hypothesis, each non-edge child $C_i$ realizes every law in $G_p$ (in its own placement frame) up to $\RJ \to J$, while each real-edge child realizes every law on the $7$ non-joined states. By the Series-Parallel Closing Law (\cite{Kurz2026A}, Theorem~3.3) strengthened by Lemma~\ref{lem:j-relax} (Lemma~J$'$), $X_\alpha$ realizes every $\mu \in G_p$ exactly (hence a fortiori up to $\RJ \to J$) in frame $F(\alpha)$, with every internal corner monochromatic with probability $\ge \frac{1}{3}$.
+
+\smallskip
+\noindent\emph{Case 2: $\alpha$ is an R-node.}
+Let $\Gamma_R$ be the $3$-connected plane skeleton of $\alpha$ with parent virtual edge $e^* = e_\alpha$, and define the typing $\tau : E(\Gamma_R) \setminus \{e^*\} \to \{e, S, P\}$ by setting $\tau(e) = e$ if $e$ is a real edge of $\Gamma$ and $\tau(e) = F(\beta)$ if $e$ is a virtual edge to child node $\beta$. Fix any target vertex $\mu$ of $G_p$ in frame $F(\alpha)$. By hypothesis, $\RT(\Gamma_R, e^*, \tau, \mu)$ yields a probability distribution $\mathcal{D}$ on $2$-colorings $c : V(Q_R) \to \{0,1\}$ satisfying conditions~(1)--(4) of Definition~\ref{def:rt}.
+
+For each typed virtual edge $e \in E(\Gamma_R) \setminus \{e^*\}$ with child piece $C_e = X_\beta$, let $\mu_e$ be the marginal boundary-state law induced on $e$ by $\mathcal{D}$ (reading every $4$-port event of $e$ as $\RJ$). By conditions~(1), (3), (4), and Lemma~\ref{lem:frame-free}, $\mu_e \in G_p$ in frame $\tau(e) = F(\beta)$. By the induction hypothesis, child $C_e$ admits a distribution $\mathcal{D}_e$ over valid forest $2$-colorings of $Q_{C_e}$ whose boundary-state law $\mu'_e$ satisfies $\mu'_e = \mu_e$ on all six $2$-port states, $\mu'_e(\EJ) = 0$, $\mu'_e(\RJ) \le \mu_e(\RJ)$, and $\mu'_e(J) + \mu'_e(\RJ) = \mu_e(\RJ)$, with every internal corner of $C_e$ monochromatic with probability $\ge \frac{1}{3}$.
+
+We construct a global distribution $\mathcal{D}_\alpha$ on $2$-colorings of $Q_{X_\alpha}$ by \emph{conditional-independence gluing}:
+\begin{enumerate}[leftmargin=*,label=(G\arabic*)]
+  \item Sample a skeleton $2$-coloring $c \sim \mathcal{D}$ on $V(Q_R)$.
+  \item For each typed virtual edge $e$ independently, let $s_e(c)$ be the boundary state of $e$ under $c$ (with $4$-port events tagged $\RJ$). If $s_e(c)$ is a $2$-port state, set $\tilde{s}_e := s_e(c)$. If $s_e(c) = \RJ$ (so $\mu_e(\RJ) > 0$), sample $\tilde{s}_e \in \{\RJ, J\}$ with conditional probabilities
+  \[\Pr[\tilde{s}_e = \RJ \mid s_e(c) = \RJ] = \frac{\mu'_e(\RJ)}{\mu_e(\RJ)}, \qquad \Pr[\tilde{s}_e = J \mid s_e(c) = \RJ] = \frac{\mu'_e(J)}{\mu_e(\RJ)},\]
+  which are nonnegative and sum to $1$.
+  \item Conditioned on $(c, \{\tilde{s}_e\})$, sample an internal forest $2$-coloring $c_e$ of each child piece $C_e$ independently from $\mathcal{D}_e(\cdot \mid \text{boundary state} = \tilde{s}_e)$, oriented to agree with $c$ on the four boundary $Q$-vertices of $e$ (unique because every boundary state specifies the boundary coloring up to global flip).
+\end{enumerate}
+
+We verify the three required properties of $\mathcal{D}_\alpha$:
+\begin{itemize}[leftmargin=*]
+  \item \emph{Acyclic forest survival across every virtual edge.} Let $c_{\mathrm{glob}}$ be the glued $2$-coloring of $Q_{X_\alpha}$, and let $F_{\mathrm{glob}} = \mathrm{mono}(c_{\mathrm{glob}})$ be its monochromatic edge set. By construction of radial graphs under SPQR substitution, $Q_{X_\alpha}$ is obtained from $Q_R$ by replacing each virtual edge $e$'s $Q$-face (together with its four boundary corners in $Q_R$, which are not edges of $Q(\Gamma)$) by the child radial graph $Q_{C_e}$ glued along the four boundary $Q$-vertices $B_e = \{u_e, L_e, v_e, R_e\}$, while retaining all real edges of $Q_R$ and the four boundary corners of $e^*$. Inside each $Q_{C_e}$, the monochromatic subgraph $F_e = \mathrm{mono}(c_e)$ is a forest. What boundary connectivity does $F_e$ induce on $B_e$?
+  \begin{itemize}[leftmargin=*]
+    \item In every $2$-port state $s_e(c)$, the four vertices of $B_e$ split as $3+1$ or $2+2$ (two adjacent corners same color, or two adjacent corners monochromatic in $Q_R$), so the vertices of $B_e$ connected in $F_e$ are a subset of the vertices already connected by the monochromatic corners of $e$ in $\mathrm{mono}_{Q_R}(c)$! Specifically, in $Q_R$ a $2$-port state has two monochromatic corners forming a path connecting the three same-colored boundary vertices (for $\Eq_1, \Eq_2, h_1, h_2$), or two opposite monochromatic corners connecting the two same-colored adjacent pairs (for $\Deq, \Dx$); inside $Q_{C_e}$, the monochromatic forest $F_e$ cannot join vertices of different colors, and for $\Deq, \Dx$ the two vertices of each color are adjacent on the $4$-cycle $B_e$, so they are already joined by a monochromatic corner of $e$ in $\mathrm{mono}_{Q_R}(c)$.
+    \item In a $4$-port state $u_e = v_e \neq L_e = R_e$: if $\tilde{s}_e = \RJ$, then $F_e$ joins the two rails of $e$ (matching the rail chord of $e$ in $H_R(c)$) and does \emph{not} join the two ends (no $\EJ$); if $\tilde{s}_e = J$, then all four vertices of $B_e$ lie in distinct connected components of $F_e$ (no boundary vertices are joined at all).
+  \end{itemize}
+  Suppose for contradiction that $F_{\mathrm{glob}}$ contained a simple cycle $W$. Since each $F_e$ is a forest, $W$ cannot lie inside a single $Q_{C_e}$; therefore $W$ decomposes into real edges of $\mathrm{mono}_{Q_R}(c)$ and maximal nontrivial paths $P_1, \dots, P_m$ through distinct child pieces $Q_{C_{e_j}}$ between distinct same-colored boundary vertices $a_j, b_j \in B_{e_j}$. By the case check above, for every $j$ the pair $\{a_j, b_j\}$ is connected in the local subgraph of $H_R(c)$ on $B_{e_j}$ (by monochromatic corners of $e_j$ in a $2$-port state, or by the single rail chord of $e_j$ when $\tilde{s}_{e_j} = \RJ$). Replacing each $P_j$ by the unique simple path between $a_j$ and $b_j$ inside that local subgraph of $H_R(c)$ on $B_{e_j}$---using the fact that distinct virtual edges $e_j$ have edge-disjoint $Q$-faces in $Q_R$ and distinct chords in $H_R(c)$---yields a closed walk in $H_R(c)$ traversing at least one edge with odd multiplicity, hence containing a cycle in $H_R(c)$, contradicting condition~(1) of $\RT$! Thus $F_{\mathrm{glob}}$ is a forest.
+
+  \item \emph{Boundary state at $e^*$ (only $\RJ \to J$ chord drops).} Because $c_{\mathrm{glob}}|_{B_{e^*}} = c|_{B_{e^*}}$, every $2$-port boundary state of $X_\alpha$ at $e^*$ is identical to that of $H_R(c)$. When $e^*$ is $4$-port under $c$, the boundary connectivity induced on $B_{e^*}$ by $F_{\mathrm{glob}}$ is at most the boundary connectivity induced by $H_R(c)$ (since every $2$-port child has connectivity at most its $Q_R$-face corners, every $\RJ$ child matches its rail chord, and every $J$ child drops its rail chord). Because $H_R(c)$ never joins the ends of $e^*$ ($\EJ = 0$ by condition~(2)), neither does $F_{\mathrm{glob}}$; dropping chords can at most disconnect the rails of $e^*$, turning $\RJ$ into $J$. Thus the boundary law of $\mathcal{D}_\alpha$ equals $\mu$ up to $\RJ \to J$.
+
+  \item \emph{Internal corner monochromatic probabilities $\ge \frac{1}{3}$.} By construction~(G2)--(G3), the unconditional marginal distribution of the boundary state fed to each child $C_e$ is identically $\mu'_e$. Hence every internal corner of every child $C_e$ has unconditional monochromatic probability $\ge \frac{1}{3}$ by the induction hypothesis. Every remaining internal corner of $Q_{X_\alpha}$ is a corner of a real edge of $\Gamma_R$ (not on $e^*$), which is monochromatic with probability $\ge \frac{1}{3}$ by condition~(3) of $\RT$.
+\end{itemize}
+This completes the induction.
+
+\smallskip
+\noindent\emph{Case 3: Root closure at a real edge $e_0$.}
+In the root node $\rho_0$ containing real edge $e_0$, treat $e_0$ as the reference edge $e^*$ of $\rho_0$ and apply Case~1 (if $\rho_0$ is S or P) or Case~2 (if $\rho_0$ is R) with target law $U_0 \in G_p$ (in either frame). This yields a distribution over forest $2$-colorings of the complementary piece $X_{\rho_0}$ whose boundary law at $e_0$ is $U_0$ (note $U_0$ has zero $4$-port mass, so $\RJ \to J$ is vacuous and $U_0$ is realized identically!). Because $e_0$ is a single real edge of $\Gamma$, closing $X_{\rho_0}$ with the single $4$-port vertex $v_{e_0}$ in $M(\Gamma)$ corresponds in $Q(\Gamma)$ simply to retaining the four boundary corners of $e_0$---the $Q$-face of $e_0$ has no interior vertices or edges, so $Q(\Gamma) = Q_{X_{\rho_0}}$ verbatim. Every sampled $2$-coloring is therefore a forest $2$-coloring of $Q(\Gamma)$; every internal edge of $Q_{X_{\rho_0}}$ is monochromatic with probability $\ge \frac{1}{3}$, and the four corners of $e_0$ have monochromatic probabilities given by $U_0$, namely $(1, \frac{1}{3}, \frac{1}{3}, \frac{1}{3}) \ge \frac{1}{3}$. By planar forest-cut duality, $M(\Gamma)$ satisfies $\CPC(1/3)$.
+
+\smallskip
+\noindent\emph{Case 4: Root R-node with no real edge (virtual-edge closure).}
+If instead one roots $\mathcal{T}$ at a virtual edge $e^*$ separating $\mathcal{T}$ into two subtrees with $2$-terminal pieces $X_1$ and $X_2$ (for instance when studying an all-virtual R-node), apply the Inductive Claim to both $X_1$ and $X_2$ in the same frame with target $U_0 \in G_p$. Because $U_0$ has zero $4$-port mass ($S_4 = 0$), both pieces realize $U_0$ identically with no $\RJ$ or $\EJ$ states; gluing $X_1$ and $X_2$ conditioned on their shared $2$-port boundary state (the trivial $S_4 = 0$ case of the $2$-inequality coupling lemma, \cite{Kurz2026A}, Lemma~3.1) produces a distribution over forest $2$-colorings of $Q(\Gamma)$ in which every edge of $Q(\Gamma)$ is monochromatic with probability $\ge \frac{1}{3}$, again establishing $\CPC(1/3)$.
+\end{proof}
+
+\subsection{The \texorpdfstring{$\Vsym$}{Vsym} Wall on \texorpdfstring{$K_4$}{K4} and Why It Is an Interface Artifact}\label{subsec:vsym-wall}
+
+Testing $\RT$ exhaustively on the smallest $3$-connected skeleton $\Gamma_R = K_4$ over all $3^5 \times 2 \times 6 = 2{,}916$ cases (\code{gp43\_w20\_opus\_rtransfer.py}) exposes a sharp phenomenon:
+\begin{itemize}[leftmargin=*]
+  \item All $1{,}944/1{,}944$ tests at the four $2$-port targets $U_0, \dots, U_3$ pass with $0$ failures.
+  \item Every typing with at least one real edge passes all $6$ targets.
+  \item Exactly $82/2{,}916$ cases fail---all on the $32$ \emph{fully typed} $K_4$'s (all $5$ non-reference edges virtual), at the $\RJ$-heavy targets $\Vsym$ ($32$ failures, one frame per full typing, exact $t^* \in \{\frac{1}{6}, \frac{2}{9}, \frac{1}{3}\}$) and $\nu$ ($50$ failures).
+\end{itemize}
+Because the SP Closing Law's long chains allocate $q_i \approx 0$ to almost every interior child, they demand $\approx \Vsym$ from an R-child---creating the \emph{$\Vsym$ wall} and limiting plain-$G_p$ induction to SPQR trees with at most one all-virtual $K_4$ R-node (Corollary~E). Yet replacing the abstract $G_p$ children of fully typed $K_4$ by concrete chains or compound children $S(P_\infty, P_\infty)$ passes $192/192$ times! Thus the $\Vsym$ wall is an artifact of forcing every SP and R child through the single $4$-dimensional polytope $G_p$. (Similarly, $18$ fixed 4CT partitions cannot realize pure leaf states on triangulations: a 4CT $2$-coloring splits $K_3$ as $2+1$ and $K_4$ as $2+2$, forcing a load-$1$ corner on states $01, 23$ of every leaf across $110/110$ leaves $n \le 7$, and minor-4CT still fails at degree-$3$ vertices where $K_4$ must split $1+3$.)
+
+\section{Typed SPQR Interface, Class-Free \texorpdfstring{$Z$}{Z}-Test, and Theorem~E\texorpdfstring{$^\sharp$}{\#}}\label{sec:typed-spqr}
+
+\subsection{The Structure-Aware Typed Interface and the Insertion Lemmas}\label{subsec:typed-interface}
+
+To break the $\Vsym$ wall, we distinguish children by structural type (Table~\ref{tab:typed-families}), introducing the dual R-node polytope
+\[H_p \;=\; \conv\{U_0, U_1, U_2, U_3, V_0\}, \qquad V_0 \;=\; \tfrac{1}{3}\bigl(\mathbf{1}_{h_1} + \mathbf{1}_{h_2} + \mathbf{1}_{\RJ}\bigr),\]
+which is $G_p$ with $D$ and $h$ exchanged ($H_p = \{J = \EJ = 0,\, D = \Eq,\, \Eq + h = \frac{2}{3},\, \RJ = \frac{1}{3} - \Eq,\, \text{port monos} \ge \frac{1}{3}\}$). Crucially, $V_0$ is the \emph{non-flipping bead}: an R-child inserted into a long chain keeps its terminals equal rather than flipping them, bypassing $\Vsym$ completely.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Typed boundary-state families in the structure-aware SPQR interface (own frame).}
+\label{tab:typed-families}
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.9cm}@{}}
+\toprule
+Node / child type & Family (own frame) & Extreme vertices \\
+\midrule
+Real edge & Any law on the $7$ non-joined states & --- \\
+Plain chain ($S_k$ or $P_k$, all edges real) & $\Fpl = \{\EJ = 0,\, \RD \ge 2/3\}$ & --- \\
+Compound $S/P$ block ($\ge 1$ non-edge child) & $K_1 = \conv(G_p \cup \{\nu\}) = \{J = \EJ = 0,\, \RD = 2/3,\, \Eq \ge h,\, D \ge h,\, \text{ports} \ge 1/3\}$ & $\Vsym, \nu, U_0, U_1, U_2, U_3$ \\
+R-block (demand in each frame $S$ and $P$) & $H_p = \conv\{U_0, U_1, U_2, U_3, V_0\}$ & $U_0, U_1, U_2, U_3, V_0$ \\
+R-block (offered as a child, either frame) & $\HH = \conv(H_p \cup \rho H_p)$ & $U_0\dots U_3, V_0, \rho V_0 = \frac{1}{3}(\Eq_1 + \Eq_2 + \EJ)$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Four short hand lemmas govern this typed system:
+
+\begin{lemma}[Plain Chains, Dominance, Frame Mixing, and Bulk Laws]\label{lem:four-short}
+\leavevmode
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item \textbf{(Lemma~P: plain chains.)} Every plain chain $S_k$ ($k \ge 2$ real edges in series, frame~$S$) realizes every boundary law in $\Fpl = \{\EJ = 0,\,\allowbreak \RD \ge \frac{2}{3}\}$; dually, every plain bundle $P_k$ realizes $\Fpl$ in frame~$P$. Note that $\Fpl \supseteq K_1$.
+  \item \textbf{(Lemma~Dom: dominance.)} In any parent LP, replacing a typed child by a real edge, or replacing a compound child by a plain child of the same frame, only enlarges the feasible set. Thus only the three dominant slots $\{\text{compound-}S,\, \text{compound-}P,\, R\}$ need testing at R-nodes.
+  \item \textbf{(Lemma~R: frames are coordinates.)} The frame-$P$ state of any column equals $\rho$ of its frame-$S$ state, where $\rho$ fixes $\Deq, \Dx, J$ and swaps $\Eq_1 \leftrightarrow h_1$, $\Eq_2 \leftrightarrow h_2$, $\RJ \leftrightarrow \EJ$. Hence an R-block realizing $H_p$ in both frames $S$ and $P$ realizes $\HH = \conv(H_p \cup \rho H_p)$ in frame-$S$ coordinates (up to $\RJ/\EJ \to J$).
+  \item \textbf{(Lemma~B: bulk laws.)} In any chain realizing a $K_1$ law ($\RD = \frac{2}{3}$), every interior vertex $x_i$ that is never a connector satisfies $\Pr[\RD,\, x_i = b] = \frac{1}{3}$ for both $b \in \{0,1\}$. Hence any child between two consecutive non-connector vertices has $\Eq = 0$, $4$-port mass $\frac{1}{3}$, and port-forced marginal on the segment $M(\theta) := \theta\,\Vsym + (1-\theta)\,V_0$ ($\theta \in [0,1]$, $4$-port mass in $J/\RJ$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) In $\RD$ outcomes, sample the ends from $\mu$ and color every interior vertex with an independent fair coin; each interior corner is monochromatic with probability $\RD/2 \ge \frac{1}{3}$, and the mono graph is two stars. In $\RR$ outcomes (common rail color $c$), give one end color $c$ for $h_1, h_2$, all interior vertices $\bar{c}$ for $J$, and one interior connector color $c$ for $\RJ$; at most one vertex joins the rails, so the mono graph is a forest and $\EJ$ never arises.
+
+(ii) Real edges realize all $7$-state laws and plain chains realize $\Fpl \supseteq K_1$. Whenever a replaced child carried an $\RJ$ or $\EJ$ chord, substituting $J$ deletes that chord, preserving acyclicity and shifting the parent's state at most from $\RJ$ to $J$ (since parents never demand $\EJ$).
+
+(iii) Direct inspection of Table~\ref{tab:uniform-states}: swapping rails and ends fixes $\Deq, \Dx, J$ and exchanges $\Eq_i \leftrightarrow h_i$ and $\RJ \leftrightarrow \EJ$. Mixing the frame-$S$ realization of $a \in H_p$ with weight $\lambda$ and the frame-$P$ realization of $b \in H_p$ with weight $1-\lambda$ realizes $\lambda a + (1-\lambda)\rho b \in \HH$ up to dropping $\RJ/\EJ$ chords to $J$.
+
+(iv) At a non-connector $x_i$, its two interior corners are monochromatic only in $\RD$ outcomes, with probabilities $\Pr[\RD,\, x_i = 1]$ and $\Pr[\RD,\, x_i = 0]$ summing to $\RD = \frac{2}{3}$; requiring both $\ge \frac{1}{3}$ forces equality to $\frac{1}{3}$. For a child $C_i$ between two consecutive non-connectors, its $\Eq$-mass (from $\RR$ connectors at its ends) is $0$, its $4$-port mass (from $\RR$ outcomes) is $\frac{1}{3}$, and its port monos $\ge \frac{1}{3}$ force $\Deq = \Dx = \frac{\theta}{3}$ and $h_1 = h_2 = \frac{1-\theta}{3}$ for some $\theta \in [0,1]$, i.e., $M(\theta)$.
+\end{proof}
+
+Now let $\tau$ be the involution swapping $\Eq_1 \leftrightarrow \Deq$ and $\Eq_2 \leftrightarrow \Dx$ while fixing $h_1, h_2, J, \RJ, \EJ$ (geometrically, flipping the far end $x_k$ in every $\RD$ outcome). Notice $\tau(K_1) = K_1$ ($\tau$ swaps $\Vsym \leftrightarrow \nu$, fixes $U_0, U_3$, and swaps $U_1 \leftrightarrow U_2$), whereas $\tau(G_p) \not\ni \Vsym$---which is why $\nu$ must be adjoined to $G_p$ to form $K_1$.
+
+\begin{lemma}[Insertion Lemma~I and Generalized Insertion Lemma~I$'$]\label{lem:insertion}
+Let a chain $C_1 \cdots C_k$ realize $\tau^\varepsilon(\mu)$ ($\mu \in K_1$, $\varepsilon \in \{0,1\}$) such that interior vertex $x_1$ is never a connector (so $\Pr[\RD,\, x_1 = b] = \frac{1}{3}$ for $b \in \{0,1\}$ by Lemma~\ref{lem:four-short}(iv)). Insert a new child $C'$ immediately after $x_1$ with a new interior vertex $x'$:
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item \textbf{(No-flip, $\varepsilon = 0$.)} Setting $x' = x_1$ in every outcome yields a valid realization of $\mu$ whenever $C'$ realizes $V_0$ (with $4$-port mass as $\RJ$ or $J$).
+  \item \textbf{(Flip, $\varepsilon = 1$.)} Setting $x' = \neg x_1$ and flipping $x_2, \dots, x_k$ in every $\RD$ outcome (while setting $x' = \bar{c}$ in $\RR$ outcomes) yields a valid realization of $\tau(\tau(\mu)) = \mu$ whenever $C'$ realizes $\Vsym$.
+  \item \textbf{(Lemma~I$'$: arbitrary $\theta \in [0,1]$.)} Mixing (i) with probability $1-\theta$ (from a short-chain realization of $\mu$) and (ii) with probability $\theta$ (from a short-chain realization of $\tau(\mu)$) yields a valid realization of $\mu$ whenever $C'$ realizes $M(\theta) = \theta\,\Vsym + (1-\theta)\,V_0$.
+\end{enumerate}
+In all three cases, both $x_1$ and $x'$ are non-connectors.
+\end{lemma}
+
+\begin{proof}
+In (i) and (ii), all $\RR$ outcomes, connector positions, and children before $x_1$ are unchanged. In (ii), only $\RD$ outcomes change: every later child $C_j$ ($j \ge 2$) is in a $D$ or $h$ state, and flipping both of its rails ($x_{j-1}, x_j$) swaps $\Deq \leftrightarrow \Dx$ and $h_1 \leftrightarrow h_2$ while fixing $\Eq, J, \RJ, \EJ$---which is the Klein end-swap symmetry of $C_j$'s own family (all of $\Fpl, K_1, H_p, \HH$, and $GG(I_S, I_P)$ are Klein-symmetric). Later interior angles merely swap their two values ($\ge \frac{1}{3}$), while the parent's far end flips, applying $\tau$ to $\tau(\mu)$ to recover $\mu$. Directly from $\Pr[\RD,\, x_1 = b] = \frac{1}{3}$ and $\Pr[\RR] = \frac{1}{3}$, the inserted child $C'$ receives marginal $\frac{1}{3}h_1 + \frac{1}{3}h_2 + \frac{1}{3}\RJ = V_0$ in (i) and $\frac{1}{3}\Deq + \frac{1}{3}\Dx + \frac{1}{3}\RJ = \Vsym$ in (ii), and its new angles at $x'$ have monochromatic probability $\frac{1}{3}$. Acyclicity is preserved because $\RD$ mono graphs stay two stars and in $\RR$ outcomes the new $\RJ$ chord joins two $\bar{c}$ vertices without closing a cycle (and never turns a parent $J$ outcome into $\EJ$). Part (iii) follows by convex combination since both branches produce parent marginal $\mu$ and conditional-independence gluing depends only on $C'$'s marginal $(1-\theta)V_0 + \theta\Vsym = M(\theta)$.
+\end{proof}
+
+\begin{corollary}[All Chain Lengths from $k \le 3$ Seeds]\label{cor:chain-seeds}
+If every child type realizes some $M(\theta)$ (real edge: all $\theta$; plain: $\theta=1$ with $J$; compound: $\Vsym \in K_1$; R-block: some $M(\theta)$) and every $\mu \in K_1$ is realizable by every chain typing of length $k = 2$ and every typing of length $k = 3$ with $x_1$ non-connector, then every $\mu \in K_1$ is realizable by every chain typing of every length $k \ge 2$ (with $x_1$ non-connector for $k \ge 3$).
+\end{corollary}
+
+\begin{proof}
+Induct on $k \ge 4$: remove child $C_2$, realize $\mu$ and $\tau(\mu) \in K_1$ on the $(k-1)$-chain with $x_1$ free, and re-insert $C_2$ via Lemma~\ref{lem:insertion}. Parallel bundles follow by vertex/face duality.
+\end{proof}
+
+Exact cutting-plane fixpoint iteration (\code{gp43\_w22d\_opus\_fixpoint2.py}, \code{gp43\_w22d\_opus\_infeas\_cert.py}) starting from $\{\EJ = 0,\, \RD \ge \frac{2}{3},\, \text{ports} \ge \frac{1}{3}\}$ certifies why no simpler interface works: (i) on SP blocks alone, iterating over chains $k = 2$ and $k = 3, 4$ (free $x_1$) stabilizes in $3$ rounds at the \emph{exact} $6$-vertex polytope $K_1$; (ii) if compound SP blocks and R-blocks share a single family, $K_4$ cuts remove $\Vsym, \nu$ on round~$1$ and the seed chains $S(c,c,\mathrm{pl},c)$ and $S(c,c,c,c)$ become empty (exact phase-$1$ optima $\frac{2}{3}$ and $\frac{5}{6}$); and (iii) frame-blind $H_p$ fails on $40/21{,}060$ $K_4$ cases (all at $V_0$ with four R-children around $e^*$), all $40$ resolved by Lemma~\ref{lem:four-short}(iii) ($\HH$).
+
+\subsection{\texorpdfstring{$\HH$}{HH}-Closure, Two-Pair Chord Gluing (Theorem~\texorpdfstring{D$'$}{D'}), and Non-Universality at 12 Edges}\label{subsec:hh-closure}
+
+Say a $3$-connected plane skeleton $\Gamma_R$ satisfies \emph{$\HH$-closure} if for every reference edge $e^*$ (up to automorphism), every typing of $E(\Gamma_R) \setminus \{e^*\}$ by the dominant slots $\{\text{compound-}S,\allowbreak\, \text{compound-}P,\allowbreak\, R\}$, and both frames $F \in \{S, P\}$, the piece realizes all five vertices $U_0, U_1, U_2, U_3, V_0$ of $H_p$ when compound children lie in $K_1$ and R-children lie in $\HH$ (with $4$-port columns tagged as either $\RJ$ rail chord or $\EJ$ end chord).
+
+\begin{theorem}[Theorem~D$'$: Typed SPQR Closure with Two-Pair Chords]\label{thm:hh-closure}
+Let $\Gamma$ be any $2$-connected plane multigraph such that every R-node skeleton in the SPQR tree of $\Gamma$ satisfies $\HH$-closure. Then $M(\Gamma)$ satisfies $\CPC(1/3)$, hence all-cost zero-doubling Metric TSP integrality gap at most $\frac{4}{3}$.
+\end{theorem}
+
+\begin{proof}
+Induct bottom-up on the SPQR tree rooted at a node containing a real edge $e_0$, following Theorem~\ref{thm:D} with each non-root piece realizing its type's family up to dropping $\RJ/\EJ$ chords to $J$: plain chains by Lemma~\ref{lem:four-short}(i), compound chains by Corollary~\ref{cor:chain-seeds} and the $5{,}472/5{,}472$ verified $k \le 3$ seeds (\code{gp43\_w22d\_opus\_chainseeds.py}), and R-nodes by $\HH$-closure plus Lemma~\ref{lem:four-short}(ii).
+
+The gluing step at an R-node extends Case~2 of Theorem~\ref{thm:D} by one coupling step because an R-child now allows both $\RJ$ and $\EJ$ chords. The parent LP assigns each R-child $C_e$ a law $p \in \HH$ together with column tags marking $4$-port events of $e$ as $\RJ$ (rail chord) or $\EJ$ (end chord). Write $p = \lambda a + (1-\lambda)\rho b$ with $a, b \in H_p$, so $p(\RJ) = \lambda\,a(\RJ)$ and $p(\EJ) = (1-\lambda)\,b(\RJ_P)$. By induction and Lemma~\ref{lem:four-short}(iii), $C_e$ realizes $a$ up to $\RJ \to J$ in frame~$S$ and $b$ up to $\RJ_P \to J$ in frame~$P$; mixing these two constructions with weight $\lambda$ yields a concrete realization of $C_e$ with boundary law $p'$ agreeing with $p$ on all six $2$-port states, satisfying $p'(\RJ) \le p(\RJ)$ and $p'(\EJ) \le p(\EJ)$, and placing the deficit $(p(\RJ) - p'(\RJ)) + (p(\EJ) - p'(\EJ))$ in $J$. Couple $p'$ to the parent columns by routing $\RJ$ samples only to $\RJ$-tagged columns (with conditional probability $p'(\RJ)/p(\RJ)$), routing $\EJ$ samples only to $\EJ$-tagged columns (with conditional probability $p'(\EJ)/p(\EJ)$), and filling the remaining mass of both tagged column classes with $J$ samples. Every $J$ substitution deletes a chord from $H_R(c)$, so the exact forest-survival argument of Theorem~\ref{thm:D} applies verbatim: no cycle can form in $F_{\mathrm{glob}}$, and the parent boundary state shifts at most from $\RJ$ to $J$ (since parents never demand $\EJ$). Closing at real edge $e_0$ with $U_0$ completes the proof.
+\end{proof}
+
+Exact rational LP basis certification (\code{python-flint}) proved $\HH$-closure for every $3$-connected plane graph with $\le 9$ edges ($0$ failures across all $7$ reference-edge orbits and $158{,}420$ total exact tests: $K_4$ ($31{,}250$ all-$5^5$-slot + $810$ dominant), square pyramid $W_4$ ($22{,}680$), triangular bipyramid ($51{,}840$), and triangular prism ($51{,}840$)), establishing Theorems~E$^*$ (all-$K_4$ SPQR trees with arbitrary nesting) and~E$^{**}$ (all $\le 9$-edge skeletons mixed freely), confirmed end-to-end without interface machinery on four explicit graphs with two all-virtual $K_4$ nodes up to $1{,}998{,}256$ tours (\code{gp43\_w22d\_opus\_e2e.py}).
+
+However, sampled $\HH$-closure testing at $11$--$12$ edges (\code{gp43\_w22d\_opus\_fail\_theta.py}) \emph{refuted universality of $H_p$ at $12$ edges} with exact phase-$1$ certificates:
+\begin{itemize}[leftmargin=*]
+  \item On the $6$-vertex triangulation $T_6$ (degrees $5,4,4,3,5,3$, $e^*$ joining the two degree-$5$ vertices) with all $11$ children compound-$P$ in frame~$P$, $V_0$ is infeasible (phase-$1$ opt.\ $\frac{2}{3}$), while $U_0, \dots, U_3$ and $M(\theta)$ are realized precisely for $\theta \in [\frac{1}{2}, \frac{3}{4}]$ (neither $V_0$ nor $\Vsym$).
+  \item On the octahedron ($12$ edges) with all $11$ children compound-$P$ in frame~$P$, $V_0$ is infeasible (phase-$1$ opt.\ $\frac{4}{3}$), while $U_0, \dots, U_3, \nu$, and $M(1) = \Vsym$ are realized ($\theta = 1$).
+\end{itemize}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.02,
+  vtx/.style={circle,draw=black!80,fill=white,inner sep=1.8pt,font=\scriptsize}]
+  \fill[blue!6] (0,0) -- (2.2,-0.55) -- (3.8,0.15) -- (1.6,0.7) -- cycle;
+  \draw[thick,blue!60!black] (0,0) -- (2.2,-0.55) -- (3.8,0.15) -- (1.6,0.7) -- cycle;
+  \node[vtx,label=left:{\scriptsize $U_0$}] (u0) at (0,0) {};
+  \node[vtx,label=below:{\scriptsize $U_1$}] (u1) at (2.2,-0.55) {};
+  \node[vtx,label=right:{\scriptsize $U_2$}] (u2) at (3.8,0.15) {};
+  \node[vtx,label={[xshift=-3pt,yshift=2pt]left:{\scriptsize $U_3$}}] (u3) at (1.6,0.7) {};
+
+  \node[vtx,fill=teal!25,label={[align=center]above left:{\scriptsize $V_0 = M(0)$\\[-2pt]\scriptsize ($H_p$ apex)}}] (v0) at (0.4,2.2) {};
+  \node[vtx,fill=red!20,label={[align=center]above right:{\scriptsize $\Vsym = M(1)$\\[-2pt]\scriptsize ($G_p$ apex)}}] (vsym) at (3.8,2.2) {};
+  \node[vtx,fill=orange!40,label=above:{\scriptsize $M(\theta)$}] (mth) at (2.1,2.2) {};
+  \draw[very thick,orange!75!black] (v0) -- (vsym);
+
+  \draw[dashed,teal!60!black] (v0) -- (u0) (v0) -- (u1) (v0) -- (u3);
+  \draw[dashed,red!60!black] (vsym) -- (u1) (vsym) -- (u2) (vsym) -- (u3);
+  \draw[thick,orange!70!black] (mth) -- (u0) (mth) -- (u1) (mth) -- (u2) (mth) -- (u3);
+
+  \node[font=\scriptsize,align=left,anchor=west] at (4.7,1.85) {$G_\theta = \conv\{U_0,U_1,U_2,U_3, M(\theta)\}$};
+  \node[font=\scriptsize,align=left,anchor=west] at (4.7,1.35) {$\bullet\;\theta = 0$: $H_p$ (all $\le 9$-edge R-nodes)};
+  \node[font=\scriptsize,align=left,anchor=west] at (4.7,0.85) {$\bullet\;\theta \in [\frac{1}{2}, \frac{3}{4}]$: $12$-edge $T_6$ (all-cP)};
+  \node[font=\scriptsize,align=left,anchor=west] at (4.7,0.35) {$\bullet\;\theta = 1$: $G_p$ (SP blocks; octahedron all-cP)};
+  \node[font=\scriptsize,align=left,anchor=west] at (4.7,-0.15) {$\bullet$ Lemma~I$'$ inserts \emph{any} $\theta \in [0,1]$ into chains};
+\end{tikzpicture}
+\caption{The one-parameter family $G_\theta = \conv\{U_0, U_1, U_2, U_3, M(\theta)\}$ interpolating $H_p$ ($\theta = 0$) and $G_p$ ($\theta = 1$), with universal base facet $Z = \conv\{U_0, U_1, U_2, U_3\}$.}
+\label{fig:gtheta}
+\end{figure}
+
+Defining the one-parameter family $G_I := \conv(\{U_0, \dots, U_3\} \cup \{M(\theta) : \theta \in I\})$ and $G_\theta := G_{\{\theta\}}$ (Figure~\ref{fig:gtheta}), an R-child realizing $G_{I_S}$ in frame~$S$ and $G_{I_P}$ in frame~$P$ offers its parent $GG(I_S, I_P) := \conv(G_{I_S} \cup \rho G_{I_P})$ in frame-$S$ coordinates. Crucially, the two-pair chord coupling in Theorem~\ref{thm:hh-closure} uses only $p = \lambda a + (1-\lambda)\rho b$ ($a \in G_{I_S}, b \in G_{I_P}$), so $\theta_S$ and $\theta_P$ are completely independent parameters.
+
+\subsection{The Class-Free \texorpdfstring{$Z$}{Z}-Test, Corner Lemma, Arbitrary-\texorpdfstring{$\theta$}{theta} Chain Seeds, and Theorem~E\texorpdfstring{$^\sharp$}{\#}}\label{subsec:ztest}
+
+Let $Z := \conv\{U_0, U_1, U_2, U_3\}$ be the four-port-free base facet shared by $G_p$, $H_p$, $K_1$, and every $G_\theta$.
+
+\begin{lemma}[Universal Base Facet $Z$]\label{lem:ztest-monotone}
+Every child type in the SPQR interface contains $Z$ in its own frame: real edges, plain chains ($\Fpl \supseteq K_1 \supset Z$), compound SP blocks ($K_1 \supset Z$), and R-children ($GG(I_S, I_P) \supset Z$ for every choice of intervals $I_S, I_P$, even empty). Moreover, $Z$ is $\rho$-invariant ($\rho$ fixes $U_0, U_3$ and swaps $U_1 \leftrightarrow U_2$), has $J = \RJ = \EJ = 0$, and is cut out inside $\{J = \RJ = \EJ = 0,\, \Eq = D = h = \frac{1}{3}\}$ by the four port facets $\ge \frac{1}{3}$.
+\end{lemma}
+
+\begin{proof}
+Immediate from the $5$-vertex simplex characterization of $G_p$ (setting $\RJ = 0$ forces $h = \Eq = D = \frac{1}{3}$) and Table~\ref{tab:typed-families}.
+\end{proof}
+
+\begin{theorem}[Class-Free $Z$-Test]\label{thm:ztest}
+Fix a $3$-connected plane piece $(\Gamma_R, e^*)$ and frame $F \in \{S, P\}$. Let $I_Z(F) \subseteq [0,1]$ be the exact $\theta$-interval of $M(\theta)$ realized when every non-reference edge of $\Gamma_R$ is typed as a $Z$-child (no $4$-port columns). If the all-$Z$ piece realizes $U_0, U_1, U_2, U_3$ and $I_Z(F) \neq \emptyset$, then for \emph{every} typing of the children by real child types (plain, compound $K_1$, real edge, or R-child of arbitrary classes $(\theta_{S,i}, \theta_{P,i}) \in [0,1]^2$), the piece realizes $U_0, \dots, U_3$ and $M(\theta)$ for every $\theta \in I_Z(F)$ in frame~$F$.
+\end{theorem}
+
+\begin{proof}
+Realizability is LP feasibility. Replacing each $Z$-child by its true family enlarges its allowed marginal polytope (Lemma~\ref{lem:ztest-monotone}) and only adds $4$-port column variables, while the target constraints stay fixed.
+\end{proof}
+
+Call $(\Gamma_R, e^*)$ \emph{$Z$-closed} if it passes Theorem~\ref{thm:ztest} in both frames $S$ and $P$, and \emph{robustly $G_\theta$-closed} if for every real typing with R-children of arbitrary classes $(\theta_{S,i}, \theta_{P,i}) \in [0,1]^2$ it realizes $U_0, \dots, U_3$ and some $M(\theta_F)$ in each frame $F \in \{S, P\}$. To eliminate continuous $\theta$-quantification exactly:
+
+\begin{lemma}[Corner Lemma (Lemma~C)]\label{lem:corner}
+Fix a piece, a typing with $r$ R-children, and a target that is either a fixed $U_i$ or the existential bulk target ``$M(\theta)$ for some $\theta \in [0,1]$''. Let $\mathcal{F} \subseteq [0,1]^{2r}$ be the set of class vectors $(\theta_{S,1}, \theta_{P,1}, \dots, \theta_{S,r}, \theta_{P,r})$ of the R-children for which the target is realizable. If $\mathcal{F}$ contains all $4^r$ corner vectors $\{0,1\}^{2r}$, then $\mathcal{F} = [0,1]^{2r}$.
+\end{lemma}
+
+\begin{proof}
+Fix all parameters except one, say $\theta_S$ of R-child $j$. In V-representation, the law $p \in GG(\{\theta_S\}, \{\theta_P\})$ assigned to child $j$ writes as
+\[p \;=\; \sum_{u=0}^3 a_u U_u + b\,M(\theta_S) + c\,\rho M(\theta_P) \;=\; \sum_{u=0}^3 a_u U_u + b V_0 + s(\Vsym - V_0) + c\,\rho M(\theta_P),\]
+with $a_u, b, c \ge 0$, $\sum a_u + b + c = 1$, and $s = b\theta_S \in [0, b]$. Note that $p(\RJ) = \frac{1}{3}b$ and $p(\EJ) = \frac{1}{3}c$ are independent of $s$ and $\theta_S$, and the target $M(\theta)$ is affine in $\theta$. Dropping the single bilinear equation $s = \theta_S b$ leaves a convex polyhedron $\mathcal{Q}$ of feasible solutions; a value $\theta_S \in [0,1]$ is feasible iff some point of $\mathcal{Q}$ satisfies $s = \theta_S b$. If some point of $\mathcal{Q}$ has $b = 0$, then $0 \le s \le b$ forces $s = 0$ and every $\theta_S \in [0,1]$ is feasible. Otherwise $b > 0$ throughout $\mathcal{Q}$, and the continuous map $q \mapsto s(q)/b(q)$ sends the convex set $\mathcal{Q}$ onto an interval. Thus every axis-parallel line intersects $\mathcal{F}$ in an interval. By induction on dimension $d = 2r$, a subset of $[0,1]^d$ containing $\{0,1\}^d$ with convex axis-parallel slices equals all of $[0,1]^d$.
+\end{proof}
+
+\begin{theorem}[Exact Arbitrary-$\theta$ Chain Seeds (Theorem~C)]\label{thm:chain-seeds-theta}
+Let $C = C_1 \cdots C_k$ be a series chain (or dually a parallel bundle) in which each child $C_i$ is plain ($\Fpl$), compound ($K_1$), or an R-child offering $GG(\{\theta_{S,i}\}, \{\theta_{P,i}\})$ for arbitrary independent parameters $\theta_{S,i}, \theta_{P,i} \in [0,1]$. Then:
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item for $k = 2$, $C$ realizes all six vertices of $K_1$ in its own frame;
+  \item for $k = 3$, $C$ realizes all six vertices of $K_1$ with interior vertex $x_1$ never a connector, and also with $x_2$ never a connector;
+  \item consequently, by Lemma~\ref{lem:insertion}(iii) and Corollary~\ref{cor:chain-seeds}, every compound chain or bundle of every length $k \ge 2$ with arbitrary-$\theta$ R-children realizes all of $K_1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:corner} and V/F duality, it suffices to verify all typings over the six letters $\{\text{plain}, \text{compound}, r_{00}, r_{01}, r_{10}, r_{11}\}$ where $r_{ab} = GG(\{a\}, \{b\})$. Exact rational LP certification (\code{gp43\_w30a\_opus\_chainseeds.py}) over the larger grid $\{0, \frac{1}{2}, 1\}^2$ ($11$ child letters) verified all $25{,}410/25{,}410$ tests with $0$ failures ($726$ S-chains at $k=2$, $7{,}986$ at $k=3$ with $x_1$ free, $7{,}986$ with $x_2$ free, plus direct P-bundle cross-checks of $726$ at $k=2$ and $7{,}986$ at $k=3$). Replacing R-children by $Z$ fails $1{,}382/2{,}538$ seed tests at $k = 2, 3, 4$, confirming that R-children's $4$-port laws are genuinely used inside chains.
+\end{proof}
+
+\begin{theorem}[Theorem~E$^\sharp$: Arbitrary Mixing of Robustly $G_\theta$-Closed R-Nodes]\label{thm:e-sharp}
+Let $\mathcal{R}$ be any class of $3$-connected plane skeletons such that every pair $(\Gamma_R, e^*)$ with $\Gamma_R \in \mathcal{R}$ is robustly $G_\theta$-closed. Then $\CPC(1/3)$---hence all-cost zero-doubling Metric TSP integrality gap at most $\frac{4}{3}$---holds for every planar $4$-edge-connected quartic $M(\Gamma)$ whose SPQR R-node skeletons all lie in $\mathcal{R}$, mixed freely and nested arbitrarily.
+\end{theorem}
+
+\begin{proof}
+Induct bottom-up on the SPQR tree rooted at a node containing a real edge $e_0$, exactly as in Theorems~\ref{thm:D} and~\ref{thm:hh-closure}: real edges and plain chains by Lemma~\ref{lem:four-short}(i); compound S/P blocks realize $K_1$ by Theorem~\ref{thm:chain-seeds-theta}(iii) for arbitrary $\theta_i \in [0,1]$; each R-node realizes $G_{\theta_S}$ in frame~$S$ and $G_{\theta_P}$ in frame~$P$ by robust closure and couples to its parent via the parameter-independent two-pair chord coupling of Theorem~\ref{thm:hh-closure}; finally close at $e_0$ with $U_0$.
+\end{proof}
+
+Running the exact $Z$-test across all $3$-connected plane graphs up to $15$ edges (\texttt{plantri -pa}, matching OEIS~\cite{OEIS-A002840}: $1, 0, 1, 2, 2, 4, 12, 22, 58, 158$ for $m = 6, \dots, 15$) yields Table~\ref{tab:zcensus}.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\caption{Exact $Z$-test and robust $G_\theta$-closure census over all $3$-connected plane skeletons with $m \le 15$ edges (matching OEIS~\cite{OEIS-A002840}; at $m = 13$, the $4$ $Z$-failures are $4$ $(\text{skeleton}, e^*)$ pairs on $2$ dual skeletons; at $m = 15$, $4$ frames have $I_Z = \emptyset$).}
+\label{tab:zcensus}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$m$ & Skeletons & $e^*$ orbits & $Z$-closed & Robustly closed & $0 \in I_Z$ & $1 \in I_Z$ & $\frac{1}{2} \in I_Z$ \\
+\midrule
+$6$  & $1$   & $1$       & $1$       & $1$             & $0/2$           & $0/2$           & $2/2$ \\
+$8$  & $1$   & $2$       & $2$       & $2$             & $0/4$           & $0/4$           & $4/4$ \\
+$9$  & $2$   & $4$       & $4$       & $4$             & $8/8$           & $4/8$           & $8/8$ \\
+$10$ & $2$   & $8$       & $8$       & $8$             & $8/16$          & $2/16$          & $16/16$ \\
+$11$ & $4$   & $22$      & $22$      & $22$            & $44/44$         & $36/44$         & $44/44$ \\
+$12$ & $12$  & $65$      & $65$      & $65$            & $106/130$       & $78/130$        & $128/130$ \\
+$13$ & $22$  & $188$     & $184$     & $188$ ($4$ trees) & $366/376$     & $332/376$       & $374/376$ \\
+$14$ & $58$  & $594$     & $594$     & $594$           & $1{,}122/1{,}188$ & $954/1{,}188$ & $1{,}188/1{,}188$ \\
+\midrule
+$\le 14$ & $\mathbf{102}$ & $\mathbf{884}$ & $\mathbf{880}$ & $\mathbf{884}$ & & & \\
+$15$ & $158$ & $1{,}902$ & $1{,}898$ & $1{,}898$ ($4$ fail) & $3{,}766/3{,}800$ & $3{,}480/3{,}800$ & $3{,}788/3{,}800$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Observe from Table~\ref{tab:zcensus} that: (a) $K_4$ and $W_4$ have $I_Z = \{\frac{1}{2}\}$ in both frames; (b) no single fixed $\theta$ works globally ($I_Z(P) = \{1\}$ for the octahedron, $[\frac{1}{2}, \frac{3}{4}]$ for $T_6$); and (c) the only four $Z$-failures through $14$ edges are precisely \textbf{four $(\text{skeleton}, e^*)$ pairs on two dual $13$-edge skeletons}: \texttt{n7\#2} at $e^* \in \{(3,6), (4,6)\}$ and its dual \texttt{n8\#181} at $e^* \in \{(3,7), (6,7)\}$. Each fails only a $U$-target (exact phase-$1$ optima $\frac{8}{39}, \frac{4}{27}$), never $I_Z$, and each is closed by an exact depth-$1$ decision tree (\code{gp43\_w30a\_opus\_robust.py}, \code{gp43\_w30a\_opus\_robust2.py}) branching on a single child position (over either the $6$ corner/compound letters or the $3$ meet letters $A = \conv(Z \cup \{\Vsym\})$, $B = \conv(Z \cup \{\rho\Vsym\})$, $r_{00}$).
+
+\section{Complete Analytic Proof That Every Wheel \texorpdfstring{$W_k$ ($k \ge 3$)}{Wk (k >= 3)} Is \texorpdfstring{$Z$}{Z}-Closed}\label{sec:wheels}
+
+We now prove unconditionally by hand that every wheel $W_k$ ($k \ge 3$) is $Z$-closed at every reference edge and in both frames, placing the entire infinite wheel family inside $\mathcal{R}$ of Theorem~\ref{thm:e-sharp}.
+
+Label the vertices of the medial graph $M(W_k)$ on $n = 2k$ vertices by mapping spoke $s_i \mapsto z_{2i-1}$ and rim edge $r_i \mapsto z_{2i}$ ($i \in \mathbb{Z}_k$, indices mod~$n$). Then $M(W_k)$ is the antiprism circulant $C_{2k}(1,2)$, where $z_j$ is adjacent to $z_{j \pm 1}$ and $z_{j \pm 2}$ in cyclic order $(-2, -1, +1, +2)$ around every vertex.
+
+\begin{lemma}[Antiprism Circulant Dictionary (Lemma~T)]\label{lem:wheel-dict}
+For $(W_k, e^*)$ ($k \ge 3$, $n = 2k$) with every non-reference edge typed as a $Z$-child and $e^*$ placed at $z_0$, realizable laws correspond bijectively to probability distributions over subgraphs of $C_n(1,2)$ that are either \emph{Hamiltonian cycles} (when $e^*$ is $2$-port) or \emph{figure-eights} (two cycles meeting only at $z_0$, when $e^*$ is $4$-port), subject to:
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item at every vertex $z_j$ ($j \neq 0$), the three unordered transition classes $P = \{\{\pm 1\}, \{\pm 2\}\}$, $T = \{\{+1,+2\}, \{-1,-2\}\}$, and $X = \{\{-1,+2\}, \{-2,+1\}\}$ each occur with probability exactly $\frac{1}{3}$;
+  \item every edge of $C_n(1,2)$ (including the four incident to $z_0$) is used with probability at most $\frac{2}{3}$;
+  \item at a rim vertex $z_0$ in frame~$S$, the $2$-port transitions read as $\Eq_1 = \{\pm 2\}$, $\Eq_2 = \{\pm 1\}$, $h_1 = \{+1,+2\}$, $h_2 = \{-1,-2\}$, $\Deq = \{+1,-2\}$, $\Dx = \{-1,+2\}$, while figure-eights read as $\RJ = \mathrm{TT}$ (loops $\{+1,+2\} \mid \{-1,-2\}$) and $\EJ = \mathrm{PP}$ (loops $\{\pm 1\} \mid \{\pm 2\}$); frame~$P$ applies $\rho$, and a spoke $e^*$ is the shift $j \mapsto j+1$ composed with $\rho$ and end reversal (self-duality of $W_k$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By planar forest-cut duality, a forest $2$-coloring of $Q(W_k)$ corresponds (up to global flip) to its non-monochromatic dual edge set $H \subseteq E(C_n(1,2))$, which is connected, spanning, and even. Because $Z$-children admit no $4$-port or all-monochromatic state, every $z_j$ ($j \neq 0$) has degree $2$ in $H$, while $z_0$ has degree $2$ ($2$-port) or $4$ ($4$-port); hence $H$ is a Hamiltonian cycle or a figure-eight at $z_0$. At each $z_j$, the classes $\{P, T\}$ equal $\{\Eq, h\}$ and $X = D$, so $Z$'s condition $\Eq = D = h = \frac{1}{3}$ is $P = T = X = \frac{1}{3}$, and the four port facets $\ge \frac{1}{3}$ are edge usage $\le \frac{2}{3}$. In a $4$-port state, the two loops of the figure-eight cannot cross (Jordan curve theorem), so they enclose either the two ends ($\RJ = \mathrm{TT}$) or the two rails ($\EJ = \mathrm{PP}$). Reading the four $Q$-sectors around rim $r_i$ and spoke $s_i$ gives~(iii).
+\end{proof}
+
+Independent exact LP enumeration of all Hamiltonian cycles and figure-eights of $C_n(1,2)$ reproduced the $Q$-coloring engine's $Z$-profiles identically for $k = 3, \dots, 9$ (both $e^*$ types, both frames, zero crossing figure-eights) and extended them to $k \le 12$: $U_0, \dots, U_3$ always pass, $I_Z(S) = \{\frac{1}{2}\}$, and $I_Z(P) = \{\frac{1}{2}\}$ for $k$ even and $[0, \frac{1}{2}]$ for $k$ odd.
+
+\begin{lemma}[Klein-Triple Characterization (Lemma~K)]\label{lem:klein-triple}
+Three tours of $C_n(1,2)$ with weight $\frac{1}{3}$ each realize a $U$-target in the $Z$-test iff they are the three bicolored $2$-factors $M_a \cup M_b$, $M_a \cup M_c$, $M_b \cup M_c$ of a proper $4$-edge-coloring $E(C_n(1,2)) = S_0 \sqcup M_a \sqcup M_b \sqcup M_c$ in which all three tours are Hamiltonian (equivalently, a perfect matching $S_0$ whose cubic complement admits a perfect $1$-factorization). At a rim vertex $z_0$ in frame~$S$, the offset of the $S_0$-edge incident to $z_0$ selects the target: $-1 \mapsto U_0$, $-2 \mapsto U_1$, $+1 \mapsto U_2$, $+2 \mapsto U_3$.
+\end{lemma}
+
+\begin{proof}
+$(\Leftarrow)$ At every vertex $z_j$, the three tours use the three pairs among the three edges outside $S_0$. Because adjacent pairs in $(-2,-1,+1,+2)$ alternate $T, P, T, P$ and opposite pairs are $X$, deleting any one edge leaves three pairs forming exactly one $P$, one $T$, and one $X$. Every edge outside $S_0$ is used twice ($\frac{2}{3}$) and every $S_0$-edge $0$ times. Reading the three avoided pairs at $z_0$ through Lemma~\ref{lem:wheel-dict}(iii) matches $U_0, \dots, U_3$: avoiding $-1$ gives $\{\Eq_1, \Deq, h_1\} = 3U_0$; avoiding $-2$ gives $\{\Eq_2, \Dx, h_1\} = 3U_1$; avoiding $+1$ gives $\{\Eq_1, \Dx, h_2\} = 3U_2$; avoiding $+2$ gives $\{\Eq_2, \Deq, h_2\} = 3U_3$.
+
+$(\Rightarrow)$ At any vertex, three pairs use $6$ edge incidences on $4$ edges with multiplicity at most $2$, so the sorted multiplicities are $(2,2,2,0)$ or $(2,2,1,1)$. In $(2,2,1,1)$ with degree-$2$ edges $a, b$ and degree-$1$ edges $c, d$, the three pairs must be $\{a,b\}, \{a,c\}, \{b,d\}$ (else $\{a,b\}$ repeats); checking $(-2,-1,+1,+2)$ shows that whichever class $\{a,b\}$ has, the remaining two pairs $\{a,c\}$ and $\{b,d\}$ fall in the same class, contradicting $\{P, T, X\}$. Thus every vertex has one unused edge, forming a perfect matching $S_0$; coloring each used edge by the unique tour omitting it yields $M_a \sqcup M_b \sqcup M_c$.
+\end{proof}
+
+\begin{theorem}[Theorem~W1: $U_0, \dots, U_3$ for All Wheels $W_k$]\label{thm:w1}
+For every $k \ge 3$, every reference edge $e^*$ of $W_k$, and both frames $S$ and $P$, the $Z$-test realizes $U_0, U_1, U_2$, and $U_3$.
+\end{theorem}
+
+\begin{proof}
+Write $x_i := z_{2i}$ and $y_i := z_{2i+1}$ ($i \in \mathbb{Z}_k$). Define \emph{domino} $\{i, i+1\} := \{x_i x_{i+1},\, y_i y_{i+1}\}$ (two $2$-edges), \emph{monomer} $i := \{x_i y_i\}$ (an even $1$-edge), and $M_a := \{y_i x_{i+1} : i \in \mathbb{Z}_k\}$ (all odd $1$-edges). Set $S_0 := \text{domino } \{0,1\} \cup \{\text{monomer } i : 2 \le i \le k-1\}$, and define $M_b, M_c$ by parity of $k$:
+\begin{itemize}[leftmargin=*]
+  \item \emph{$k$ odd:} $M_b$ consists of dominoes $\{1,2\}, \{3,4\}, \dots, \{k-2, k-1\}$ and monomer~$0$; $M_c$ consists of dominoes $\{2,3\}, \{4,5\}, \dots, \{k-1, 0\}$ and monomer~$1$.
+  \item \emph{$k$ even:} $M_b$ consists of dominoes $\{1,2\}, \{3,4\}, \dots, \{k-1, 0\}$; $M_c$ consists of dominoes $\{2,3\}, \{4,5\}, \dots, \{k-2, k-1\}$ and monomers~$0, 1$.
+\end{itemize}
+Each of the $k$ dominoes and $k$ monomers lies in a unique set among $S_0, M_b, M_c$, and each covers every vertex of $C_{2k}(1,2)$ once; together with $M_a$, this partitions $E(C_{2k}(1,2))$ into four perfect matchings. We verify Hamiltonicity of all three tours:
+\begin{enumerate}[leftmargin=*,label=(\arabic*)]
+  \item \emph{$M_a \cup M_b$ and $M_a \cup M_c$:} For any domino/monomer tiling of $\mathbb{Z}_k$, $M_a$ joins each tile strictly forward: through monomer $i$, the tour runs $x_i \to y_i \to x_{i+1}$; through domino $\{i, i+1\}$, it runs $x_i \to x_{i+1} \to y_i \to y_{i+1} \to x_{i+2}$. Hence the tour advances monotonically around $\mathbb{Z}_k$, visiting all $2k$ vertices in a single cycle.
+  \item \emph{$M_b \cup M_c$:} For both odd and even $k$, edges alternate between $M_b$ and $M_c$ along the single closed walk
+  \[x_0 \xrightarrow{\text{m}_0} y_0 \xrightarrow{\text{d}_{\{k-1,0\}}} y_{k-1} \to y_{k-2} \to \dots \to y_1 \xrightarrow{\text{m}_1} x_1 \xrightarrow{\text{d}_{\{1,2\}}} x_2 \to \dots \to x_{k-1} \xrightarrow{\text{d}_{\{k-1,0\}}} x_0,\]
+  visiting all $2k$ vertices (for $k$ odd, $\text{m}_0 \in M_b$, $\text{m}_1, \text{d}_{\{k-1,0\}} \in M_c$; for $k$ even, $\text{d}_{\{k-1,0\}} \in M_b$ and $\text{m}_0, \text{m}_1 \in M_c$).
+\end{enumerate}
+Since $k \ge 3$, $S_0$ contains the $2$-edge $x_0 x_1$ (offset $+2$ at $x_0$, $-2$ at $x_1$) and the $1$-edge $x_2 y_2$ (offset $+1$ at $x_2$, $-1$ at $y_2$). Rotating $z_0$ to $y_2, x_1, x_2, x_0$ realizes $U_0, U_1, U_2, U_3$ respectively in frame~$S$ at a rim $e^*$ by Lemma~\ref{lem:klein-triple}; frame~$P$ and spoke $e^*$ follow by $\rho$-invariance of $Z$ and Lemma~\ref{lem:wheel-dict}(iii).
+\end{proof}
+
+Independent graph-level verification (\code{gp43\_w30a\_opus\_p1f\_verify.py}) confirmed Theorem~\ref{thm:w1} for all $n = 6, 8, \dots, 120$ ($W_{60}$). To realize $M(\frac{1}{2}) = \frac{1}{2}V_0 + \frac{1}{2}\Vsym$ for all $k \ge 3$, we use integral \emph{sextuples}: $4$ Hamiltonian cycles and $2$ figure-eights of weight $\frac{1}{6}$ each, giving every vertex $z_j$ ($j \neq 0$) transition multiset $\{P, P, T, T, X, X\}$, every edge usage at most $4$ ($\le \frac{2}{3}$), and $z_0$ state multiset $\{\Deq, \Dx, h_1, h_2, \mathrm{TT}, \mathrm{TT}\}$ (frame~$S$) or $\{\Deq, \Dx, \Eq_1, \Eq_2, \mathrm{PP}, \mathrm{PP}\}$ (frame~$P$).
+
+\begin{lemma}[Braid Pumping Lemma ($n \to n + 4$)]\label{lem:pumping}
+Suppose a valid sextuple for $C_n(1,2)$ ($n \ge 12$) has a window $[c, c+7] \subseteq \{1, \dots, n-1\}$ on which:
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item four columns (of any kind) are pure $4$-periodic \emph{braid tilings} in the four distinct phases modulo~$4$, where one braid block on $(z_j, z_{j+1}, z_{j+2}, z_{j+3})$ is the path $z_{j-1} \to z_j \to z_{j+2} \to z_{j+1} \to z_{j+3} \to z_{j+4}$ with transition word $\mathrm{XTTX}$ ($X(-1,+2)$, $T(+1,+2)$, $T(-1,-2)$, $X(-2,+1)$);
+  \item the other two columns use pure $P(\pm 2)$ on the entire window.
+\end{enumerate}
+Then inserting $4$ new vertices after $z_{c+3}$ and continuing each column's $4$-periodic edge pattern produces a valid sextuple for $C_{n+4}(1,2)$ satisfying the same window property.
+\end{lemma}
+
+\begin{proof}
+Split the graph between $z_{c+3}$ and $z_{c+4}$ (centered inside the two-period window $[c, c+7]$) and splice in one $4$-vertex period.
+\begin{enumerate}[leftmargin=*,label=(\arabic*)]
+  \item \emph{Connectivity and figure-eight pairing:} In each braid column, the used edges in $[c, c+7]$ form a single $4$-periodic directed strand crossing the cut (crossing once at offsets $0, 1, 3$ and three times through a block at offset $2$, where $(j,j+1,j+2,j+3)$ expands to $j \to j+2 \to j+1 \to j+3 \to j+4 \to j+6 \to j+5 \to j+7$); splicing one period replaces a band by a longer band with the identical pairing of boundary half-edges, visiting all $4$ new vertices. In each $P(\pm 2)$ column, two parallel strands (even and odd $\pm 2$-chains) cross the cut; inserting $4$ vertices extends each by $2$ vertices while preserving parity and boundary pairing. Hence every Hamiltonian cycle stays Hamiltonian and every figure-eight keeps its exact loop pairing at $z_0$.
+  \item \emph{Transition counts:} At each of the $4$ new vertices, the four distinct braid phases contribute the four cyclic rotations of $\mathrm{XTTX}$ ($2T + 2X$), while the two $P(\pm 2)$ columns contribute $2P$, giving $\{P, P, T, T, X, X\}$; old vertices keep their exact incident offsets.
+  \item \emph{Edge usage:} Inside the spliced period, every $1$-edge is used by $2$ of the $4$ braid phases ($2 \le 4$), and every $2$-edge is used by $2$ braid phases plus both $P(\pm 2)$ columns ($4 \le 4$). The enlarged window $[c, c+11]$ retains the pure window property. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{theorem}[Theorem~W2: $M(1/2)$ for All Wheels $W_k$]\label{thm:w2}
+For every $k \ge 3$, every reference edge $e^*$ of $W_k$, and both frames $S$ and $P$, the $Z$-test realizes $M(\frac{1}{2})$. Consequently, every wheel $W_k$ ($k \ge 3$) is $Z$-closed with $\frac{1}{2} \in I_Z(S) \cap I_Z(P)$ and belongs to $\mathcal{R}$ of Theorem~\ref{thm:e-sharp}.
+\end{theorem}
+
+\begin{proof}
+For $n \le 16$ in frame~$S$ and $n \le 14$ in frame~$P$, $M(\frac{1}{2})$ is certified by the exact circulant LP of Lemma~\ref{lem:wheel-dict}. For all larger $n$, four explicit exact base sextuples on window $[3, 10]$---at $(S, n = 20)$ for $n \equiv 0 \pmod 4$, $(S, n = 18)$ for $n \equiv 2 \pmod 4$, $(P, n = 16)$ for $n \equiv 0 \pmod 4$, and $(P, n = 18)$ for $n \equiv 2 \pmod 4$ (verified via \code{gp43\_w30a\_opus\_pump\_verify.py})---satisfy Lemma~\ref{lem:pumping}, proving every larger $n = 2k$ inductively. Spoke $e^*$ follows by Lemma~\ref{lem:wheel-dict}(iii).
+\end{proof}
+
+Independent graph-level verification explicitly checked all pumped sextuples through $n = 80$ ($W_{40}$) across all four (frame, residue) classes, and a separate $Q$-coloring verifier checked Theorem~\ref{thm:w1} ($k = 3 \dots 14$) and pumped sextuples through $n = 48$. Independent end-to-end exact full-tour enumeration (\code{gp43\_w30a\_opus\_e2e.py}, zero interface machinery) also confirmed exact $\CPC(1/3)$ ($t^* = 0$) on $W_5$ with every edge subdivided ($112{,}952$ tours) and the octahedron with every edge subdivided ($1{,}264{,}819$ tours).
+
+\begin{corollary}[All $\le 14$-Edge Skeletons, $156/158$ at $15$ Edges, and All Wheels Mixed Freely]\label{cor:e-sharp-class}
+$\CPC(1/3)$---hence all-cost zero-doubling Metric TSP integrality gap at most $\frac{4}{3}$---holds for every planar $4$-edge-connected quartic $M(\Gamma)$ whose SPQR R-node skeletons all belong to the union of: (a)~all $102$ three-connected plane graphs with $\le 14$ edges, (b)~all $156$ $Z$-closed $15$-edge $3$-connected plane graphs (every $15$-edge skeleton except the pentagonal bipyramid $B_5$ and pentagonal prism $\mathrm{Pr}_5$), and (c)~every wheel $W_k$ ($k \ge 3$), mixed freely and nested to arbitrary depth.
+\end{corollary}
+
+\section{The Sharp 15-Edge Boundary of the Uniform \texorpdfstring{$K_1$}{K1}-Typed Interface}\label{sec:boundary-15}
+
+At $15$ edges, the exact two skeletons absent from Corollary~\ref{cor:e-sharp-class}---the pentagonal bipyramid $B_5$ and its plane dual, the pentagonal prism $\mathrm{Pr}_5$---refute \emph{specifically the uniform $K_1$-typed $G_\theta$ interface}. We emphasize unmistakably that this is an obstruction to the abstract $K_1$-typing relaxation, \emph{not} a counterexample to $\CPC(1/3)$ (or to planar half-integral $\frac{4}{3}$): every concrete plain or compound SP child family tested closes $B_5$ completely.
+
+\begin{theorem}[Minimal $15$-Edge $K_1$-Interface Obstruction (Not a $\CPC(1/3)$ Counterexample)]\label{thm:b5-boundary}
+Let $\Gamma_R = B_5$ be the pentagonal bipyramid ($15$ edges) with $e^*$ an apex--equator edge and all $14$ remaining edges typed abstractly as compound-$P$ (family $K_1$ in frame~$P$).
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item \textbf{(Exact refutation of uniform $K_1$-typed $G_\theta$-closure.)} In frame~$S$, the $K_1$-typed block realizes none of $U_0, \dots, U_3$ (exact phase-$1$ optimum $\frac{8}{9}$ each) and no $M(\theta)$ for any $\theta \in [0,1]$ (exact phase-$1$ optimum $\frac{8}{3}$ for the whole segment). In frame~$P$, it realizes none of $U_0, \dots, U_3$ (phase-$1$ optimum $\frac{10}{9}$ each) while realizing $M(\theta)$ on $\theta \in [0, \frac{1}{2}]$. The equator orbit $e^*$ fails identically (frame~$S$: no $U_i$ and no $\theta$; frame~$P$: no $U_i$ and $\theta \in [0, \frac{1}{3}]$), and by V/F duality the pentagonal prism $\mathrm{Pr}_5$ with all $14$ children compound-$S$ fails in frame~$P$ (verified directly). Because all $102$ skeletons with $\le 14$ edges close (Table~\ref{tab:zcensus}), $\{B_5, \mathrm{Pr}_5\}$ is the unique minimal obstruction to the uniform $K_1$-typed interface.
+  \item \textbf{(Exact $14$-vertex realisable polytope and facet diagnosis.)} In frame~$P$, the exact realisable polytope $R$ of this $K_1$-typed $B_5$ block (certified via exact GMP hull iteration in \code{gp43\_w30a\_opus\_bip\_diag.py}) has $14$ vertices and $10$ facets ($J = 0$, nonnegativity of $\Eq_1, \Eq_2, \Deq, \Dx, \EJ$, the four port facets $\ge \frac{1}{3}$, and one nontrivial facet):
+  \begin{equation}\label{eq:b5-facet}
+    \RJ \;\ge\; \Eq_1 + \Eq_2 + \Deq + \Dx \;=\; \RD_P.
+  \end{equation}
+  Summing the four port inequalities yields $\RD_P + h \ge \frac{2}{3}$, hence $\RJ \le 1 - (\RD_P + h) \le \frac{1}{3}$ and therefore $\RD_P \le \frac{1}{3}$ throughout $R$. Consequently, every four-port-free law in $R$ ($\RJ = \EJ = 0$) is forced onto the $h$-only segment $\conv\{\frac{2}{3}h_1 + \frac{1}{3}h_2,\, \frac{1}{3}h_1 + \frac{2}{3}h_2\}$ with $\RD_P = 0$, whereas every law in $Z = \conv\{U_0, \dots, U_3\}$ has $\RD_P = \frac{2}{3}$. Thus $Z \cap R = Z \cap \rho R = \emptyset$: under uniform $K_1$-typing, the block realizes no four-port-free $U$-law in either frame, refuting every $U$-containing R-interface ($G_p, H_p, \HH, G_\theta$) that types compound children uniformly by $K_1$.
+  \item \textbf{(Specificity to uniform $K_1$ and full $\CPC(1/3)$ survival.)} Replacing the pessimistic $K_1$ relaxation by concrete children eliminates the obstruction immediately: with all $14$ children plain-$P$ ($\Fpl \supsetneq K_1$), $B_5$ realizes $U_0, \dots, U_3$ and $M(\theta)$ for all $\theta \in [0,1]$ in both frames and both orbits. Moreover, replacing $K_1$ by the exact realisable polytopes (even restricted to the $J = \EJ = 0$ subfamily, \code{gp43\_w30a\_opus\_bip\_concrete.py}) of every concrete compound-$P$ family tested---$P(S_2, S_2)$ ($35$ vertices), $P(S_2, S_2, S_2)$ ($25$ vertices), and the alternating tower $X_{d+1} = P(S(X_d, X_d), S(X_d, X_d))$ through depth~$4$ (stabilizing at $35$ vertices $\supsetneq K_1$)---closes $B_5$ completely ($U_0, \dots, U_3$ and $\theta \in [0,1]$, both frames, both orbits). Finally, even the pessimistic $K_1$-typed failing block $X$ achieves exact $\CPC$ margin $\frac{1}{2} > \frac{1}{3}$ when closed by $e^*$ or placed in every tested context $S(X,e), S(X,X), S(X,e,e), S(X,X,e)$ and their $P$-analogues (\code{gp43\_w30a\_opus\_bip\_context.py}).
+\end{enumerate}
+\end{theorem}
+
+Beyond $15$ edges, exact $Z$-profiles show that $\mathrm{Pr}_3, \mathrm{Pr}_4$ (the cube) and $B_3, B_4$ (the octahedron) are $Z$-closed, while $\mathrm{Pr}_6$ ($I_Z(S) = \emptyset$ at a rim $e^*$) and $B_6$ ($I_Z(P) = \emptyset$ at an apex--equator $e^*$) fail the $Z$-test; their robust closure remains open. Thus full planar zero-doubling $\frac{4}{3}$ via SPQR trees now reduces sharply to replacing the uniform insertion-scheme relaxation $K_1$ by the true intersection $K_\infty$ of real compound SP polytopes (or by shape/depth-refined compound types).
+
+\section{Base-Atom Classes, Exact 128.6M Census, and Four Structural Barriers}\label{sec:atoms}
+
+Complementing the fractional SPQR closure of Sections~\ref{sec:spqr-bridge}--\ref{sec:boundary-15}, we summarize our integral $4$-coloring base-atom theorems, our $128.6$-million-graph exact planar census, and four sharp obstructions.
+
+\subsection{Theorem~A, Stacked Quadrangulations (Theorem~S), Theorem~H, and Lemma~E}\label{subsec:atoms-thms}
+
+Say a simple plane quadrangulation $Q$ satisfies \emph{Theorem~A} if there exists a (possibly improper) $4$-coloring $c : V(Q) \to \mathbb{F}_2^2$ such that for every one of the six $2$-element subsets $\{a,b\} \subset \mathbb{F}_2^2$, the edges with both endpoints in $c^{-1}(\{a,b\})$ form a forest. The three nonzero linear forms $\ell \in (\mathbb{F}_2^2)^* \setminus \{0\}$ then yield three connected spanning simple even subgraphs of $G = Q^*$ keeping every proper edge twice and every improper edge zero times, giving $\CPC(1/3)$ (\code{TSP.Planar.Tetra.fourThirds}).
+
+\begin{theorem}[Theorem~S: Stacked Quadrangulations, Universal Disk Insertions, and Sharp Supremum $\frac{4}{3}$]\label{thm:S}
+Start from a plane $4$-cycle and repeatedly insert a new vertex joined to two opposite corners of any current quadrilateral face, followed by arbitrary-depth insertions of any disk whose six color-pair subgraphs (deleting outer-face edges) are forests with at most one boundary vertex per component.
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item Every resulting quadrangulation $Q$ satisfies Theorem~A, so $G = Q^*$ satisfies $\CPC(1/3)$ and all-cost $\mathrm{Gap} \le \frac{4}{3}$.
+  \item The worst-case Metric TSP integrality-gap supremum on this class is \emph{exactly} $\frac{4}{3}$, attained in the limit by Williamson's~\cite{Williamson1990} envelope family $E_L$ ($N = 3(L+1)$ cities, $L \ge 4$), which achieves exact ratio $\frac{4L+2}{3L+3} = \frac{4}{3} - \frac{2}{3L+3}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (i), color the initial $4$-cycle $(0,0,1,2)$ and maintain the invariant that every current face is either rainbow or has three colors with one monochromatic edge, reserving a \emph{temporary edge} between the opposite poles $\{p, q\}$ of each pending rainbow disk inside the forest of $\{c(p), c(q)\}$. Batch all consecutive same-pole $\{p, q\}$ insertions inside a pending disk $(p, b, q, d)$ into a linear rim $b, x_1, \dots, x_m, d$; keep a single rim vertex in $\{A, B\} = \{c(p), c(q)\}$ (if neither $b$ nor $d$ is in $\{A, B\}$, set $c(x_1) = A$) and alternate the complementary pair $\{C, D\}$ along each remaining rim segment. In pair $AB$, $x_1$ subdivides the removed temporary edge $pq$; in pair $CD$, new temporary edges split into paths each meeting the host in at most one endpoint; and in mixed pairs each new vertex has degree~$1$ with no new temporary edges. Universal disk insertion attaches internal trees meeting the host forest in at most one boundary vertex each (\code{TSP.Planar.attachTetra}).
+
+For (ii), the dual of $E_L$ is stacked ($K_{2,3}$ with $L$ parallel insertions per sector). Under the unit shortest-path metric, $\mathrm{LP} = N$, and in any connected spanning Eulerian multiset on $E_L$, all steps along an arm share parity with at most one zero step, and an even number of arms are odd. With $0$ odd arms the arms cost $\ge 6(L-1) \ge 4L+2$ ($L \ge 4$); with $2$ odd arms, either the even arm has no zero step (cost $\ge 4L$, plus $\ge 1$ edge per triangle) or has a zero step (cost $\ge 4L-2$, plus $\ge 2$ edges per triangle), always $\ge 4L+2$, attained by two single arms, one doubled arm minus one step, and two edges per triangle (the $4L-2$ limit is formalized in \code{TSP.Planar43.Paths.obstruction}).
+\end{proof}
+
+Exhaustive exact backtracking (\code{codex\_round13\_planar43.py}) verified that \emph{every} irreducible $3$-connected plane quadrangulation (\texttt{plantri -qc4}) on $8 \le n \le 23$ vertices---all $104{,}473$ maps, $2{,}146{,}959$ faces, and $15{,}028{,}713$ boundary words---passes the universal disk criterion with proper interior edges and $0$ failures.
+
+\begin{theorem}[Theorem~H (Unbounded Core Degrees) and Lemma~E / Hugging Lemma]\label{thm:H-lemE}
+\leavevmode\par\nobreak\noindent\vspace{-\baselineskip}
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item \textbf{(Theorem~H.)} Let $\Gamma$ be a simple $3$-connected plane graph. Greedily peel any face having at most $3$ vertices incident to remaining faces. If every surviving core face is a quadrilateral with at least $3$ corners of core degree $2$ (the fourth corner may have unbounded core degree), then $R(\Gamma)$ satisfies Theorem~A and $M(\Gamma)$ satisfies $\CPC(1/3)$ (and dually with shores interchanged).
+  \item \textbf{(Lemma~E.)} For any graph $G$ and vertex ordering $\sigma = (w_1, \dots, w_N)$, let $K_i$ be the $2$-core of $G[w_i, \dots, w_N]$; if $w_i \in K_i$, call $w_i$ a \emph{center} with live neighbors $L(w_i) = N_G(w_i) \cap V(K_i)$, and set $H_\sigma = \bigcup_{\text{centers } w_i} K(\{w_i\} \cup L(w_i))$. Every proper $4$-coloring of $H_\sigma$ is a Theorem~A coloring of $G$.
+  \item \textbf{(Hugging Lemma.)} If $G$ is plane and every center $w$ has $|L(w)| = 3$ with no dirty gap (a cyclic gap between live neighbors containing an earlier center $u$ with $w \in L(u)$), or $|L(w)| = 2$ with at least one clean gap, then $H_\sigma$ is planar, so 4CT~\cite{RSST1997} gives Theorem~A for $G$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (i), draw the non-low-pair diagonal in every core quad, add a clique on the $\le 3$ later-shared corners of each peeled face, $4$-color via 4CT~\cite{RSST1997}, and give each peeled face a missing color. On the core, repeated faces decompose along repeated diagonals into paths and cycles; cycles of constant missing color $d$ form \emph{rings}. Forming the auxiliary port-link graph on rainbow faces and rings (each having $\ge 3$ low ports), orienting components with loose ends toward them and closed components toward a directed cycle that either visits two distinct faces of a ring or collects $\ge 3$ colors, and recoloring each rainbow face and one face per ring to its selected port color eliminates every $2$-colored cycle, yielding an \code{ExitOrder} certificate (\code{TSP.Planar.ExitOrder.fourThirds}).
+
+For (ii), the $\sigma$-first vertex $w_i$ of any cycle $C \subseteq G$ lies in $K_i$ with both $C$-neighbors in $L(w_i)$, so $K(\{w_i\} \cup L(w_i)) \subseteq H_\sigma$ gives those three vertices three distinct colors. For (iii), routing each clique chord $xy$ ($x, y \in L(w)$) in a thin strip hugging $x$--$w$--$y$ through a clean gap avoids all earlier strips, embedding $H_\sigma$ in the plane.
+\end{proof}
+
+Lemma~E certifies all $32{,}068$ radials through $n = 22$, all $14$ improper-only quadrangulations at $n \in \{17, 18\}$, and all $211{,}805$ $\{3,4\}$-faced $3$-connected polyhedra on $6 \le n \le 11$ primal vertices (\code{opus\_r13\_elim.py}).
+
+\subsection{The Deduplicated 128,620,815-Graph Exact Planar Census}\label{subsec:census}
+
+Using an exact C backtracking solver with six rollback union-find forests (\code{opus\_r13\_acyc.c}) and independent post-hoc verification on \texttt{plantri 5.5} generations (Table~\ref{tab:census}), we exhaustively certified \textbf{$128{,}620{,}815$ distinct plane quadrangulations} with $0$ Theorem~A failures.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Exact exhaustive planar Theorem~A census ($128{,}620{,}815$ distinct quadrangulations; $0$ failures).}
+\label{tab:census}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Class (\texttt{plantri 5.5}) & Orders & Graphs & Proper & Improper only & Fails \\
+\midrule
+Radials $R(\Gamma)$, $\Gamma$ $3$-conn.\ (\texttt{-qc4}) & $n = 8\text{--}28$ ($\le 26$ edges) & $47{,}216{,}583$ & all & $0$ & $0$ \\
+Min-deg-$3$ quads (\texttt{-qc2}) & $n = 8\text{--}26$ ($\le 24$ cities) & $12{,}601{,}656$ & all & $0$ & $0$ \\
+All simple quads (\texttt{-qc2m2}) & $n = 4\text{--}19$ ($\le 17$ cities) & $72{,}791{,}045$ & all but $120$ & $120$ & $0$ \\
+\midrule
+\textbf{Union (distinct graphs)} & & \textbf{$128{,}620{,}815$} & & \textbf{$120$} & \textbf{$0$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Consequently: (1)~every simple $4$-edge-connected plane quartic on $\le 24$ cities satisfies proper Theorem~A and zero-doubling $\CPC(1/3)$; (2)~every planar half-integral subtour point on $\le 17$ cities satisfies improper Theorem~A and zero-doubling $\CPC(1/3)$ (independent of~\cite{CHP2026}, without edge doubling); and (3)~in \texttt{-qc2m2}, the $120$ improper-only quadrangulations occur at $n = 17$ ($2$ graphs), $n = 18$ ($12$ graphs), and $n = 19$ ($106$ graphs), confirming by exhaustive census that $n = 17$ is the minimum order of a simple planar quadrangulation (and hence planar bipartite graph) admitting no proper acyclic $4$-coloring, with both $17$-vertex obstructions exhibiting the odd-cycle forcing-pair mechanism introduced by Kostochka and Mel'nikov~\cite{KM1976} (cross-checked by an independent Python solver). Every observed failure of proper acyclic $4$-coloring contains degree-$2$ vertices.
+
+\subsection{Four Exact Structural Barriers}\label{subsec:barriers}
+
+\begin{proposition}[The 4CT / Weighted Planar Max-Cut $3/10$ Barrier]\label{prop:4ct-barrier}
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item For any weighted simple planar graph $(T, w)$, replacing each edge $uv \in E_T$ by $k$ parallel degree-$2$ vertices $y_1, \dots, y_k$ (both edges of weight $w(uv)$) and quadrangulating with weight-$0$ vertices gives a simple plane quadrangulation $Q(T, k)$ with
+  \[\beta_{\mathrm{CD}}\bigl(Q(T, k),\, w_k\bigr) \;=\; \frac{1}{2}\cdot\frac{\mathrm{MaxCut}(T, w)}{w(E_T)} + O\!\left(\frac{1}{k}\right).\]
+  Hence proving $\beta_{\mathrm{CD}} \ge \frac{1}{3}$ for all simple plane quadrangulations implies Weighted Planar Max-Cut $\ge \frac{2}{3}$ (whose only known proof is 4CT~\cite{RSST1997}).
+  \item Any $5$-coloring bound hits the ceiling $\frac{1}{2}\cdot\frac{3}{5} = \frac{3}{10} < \frac{1}{3}$: on the explicit $39$-vertex simple plane quadrangulation $\mathrm{5xK24\_Quad}$ (five $K_{2,4}$ blocks across all five hub colors joined in a weight-$0$ acyclic ring) with a verified proper acyclic $5$-coloring~\cite{Borodin1979}, every one of the $15$ splits $(C_a \cup C_b,\, C_c \cup C_d,\, C_e)$ yields $\mathrm{credit}_w \le \frac{12}{40} = \frac{3}{10}$ (persisting on minimum-degree-$3$ quadrangulations $\mathrm{MinDeg3\_PentA}(k)$ at $k \ge 6$; \code{gp43\_w4\_neon\_planar\_cd\_test6.py}).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+In (i), on a cut edge $uv \in \delta_T(S)$, every leaf $y_i$ contributes $w(uv)$ without cycles; on an uncut edge, $r \ge 1$ leaves on the hubs' side add $2r$ edges of rank $\le r + 1$, giving net credit $\le 2w(uv)$; dividing by $2k\,w(E_T)$ gives the limit. In (ii), the unique block with hub color $E$ contributes at most $4$, while each of the four remaining blocks contributes at most $2$ (from its partner-color leaf, $0$ from opposite-side leaves, and net $0$ from its $E$-leaf), totaling $\le 12/40 = 3/10$.
+\end{proof}
+
+Three additional barriers complete the landscape:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Three tours $\neq$ fractional $\CPC(1/3)$:} Decomposition into three connected spanning simple even subgraphs is equivalent to proper acyclic $4$-coloring of $Q$ and fails on the $17$-vertex Kostochka--Mel'nikov graph $\mathrm{KM}(5,2)$ (and its $37$-vertex minimum-degree-$3$ thickening), yet $\mathrm{KM}(5,2)$ has fractional slack $\beta^* = \frac{17}{40} > \frac{1}{3}$.
+  \item \textbf{No uniform $1/12$ slack on minimum-degree-$3$ cores:} Replacing each degree-$2$ twin of $\mathrm{KM}(3, L)$ by a $4$-edge wheel block produces $\mathrm{thick}\,\mathrm{KM}(3, L)$ (simple, $4$-EC, minimum-degree-$3$); uniform arm parity forces every tour to use at least $4L - 2$ of the $6L$ segment edges, proving $\beta^*(\mathrm{thick}\,\mathrm{KM}(3, L)) \le \frac{1}{3} + \frac{1}{3L} \to \frac{1}{3}$ (exact $\frac{5}{12}$ at $L=2$, $\frac{2}{5}$ at $L=3$).
+  \item \textbf{Single-polytope gluing obstruction on $W_5$:} Exhaustive exact LP certification (\code{gp43\_w22a\_opus\_e2.py}) shows that all $2{,}019$ atom leaves $A - v$ across all $143$ \texttt{-qc4} atoms through $n_Q \le 17$ realize $G_p \cup \{\nu\}$ in both frames ($16{,}740/16{,}740$ exact witnesses). Yet abstract single-polytope $K_1$ gluing on $W_5 = \text{octahedron} - v$ fails in $2/243$ facing-frame rim configurations with exact Farkas certificates using \emph{zero} edge-load rows (values $-2/9, -1/3, -1/3$; \code{gp43\_w22a\_opus\_farkas.py}), motivating the typed SPQR architecture of Section~\ref{sec:typed-spqr}.
+\end{itemize}
+
+\section{Conclusions and Open Problems}\label{sec:conclusions}
+
+We have established an exact SPQR reduction (Theorem~D and Theorem~D$'$), a structure-aware typed $G_\theta$ interface with a class-free $Z$-test and Corner Lemma, a complete hand proof for all wheels $W_k$ ($k \ge 3$), zero-doubling $\CPC(1/3)$ for arbitrary nested SPQR trees over all $102$ skeletons ($\le 14$ edges), $156/158$ at $15$ edges, and every wheel $W_k$ (Corollary~\ref{cor:e-sharp-class}), and the exact $15$-edge boundary of the uniform $K_1$-typed interface on $\{B_5, \mathrm{Pr}_5\}$ (Theorem~\ref{thm:b5-boundary}). Two sharp open problems remain:
+\begin{enumerate}[leftmargin=*,label=(\arabic*)]
+  \item \textbf{From uniform $K_1$ to $K_\infty$ (or shape-refined compound types):} Theorem~\ref{thm:b5-boundary} proves that the minimal $15$-edge obstruction is specific to typing compound SP blocks uniformly by $K_1$, whereas every concrete compound-$P$ family tested closes $B_5$. Computing the true intersection $K_\infty$ of real compound SP polytopes (or a finite shape/depth-refined compound typing) and checking whether it closes $B_5$, $\mathrm{Pr}_5$, and $\mathrm{Pr}_6$---reusing Theorem~\ref{thm:ztest} and Lemma~\ref{lem:corner} verbatim---is the direct path to full planar $\CPC(1/3)$.
+  \item \textbf{Formalizing Wheels $W_k$ in Lean~4:} Both the two-line Klein-triple construction (Theorem~\ref{thm:w1}) and the local Braid Pumping Lemma (Lemma~\ref{lem:pumping}) are self-contained finite-graph arguments well suited to formalization alongside the concrete antiprism library of~\cite{Kurz2026A}.
+\end{enumerate}
+
+\appendix
+\section{Deterministic Reproducibility Script Inventory}\label{app:scripts}
+
+All computational receipts in this paper use exact integer or rational arithmetic (Python \texttt{fractions}, GMP/\texttt{pycddlib}, \texttt{python-flint}, or C exact backtracking; floating-point HiGHS proposes LP bases whose feasibility, reduced costs, and duality gap are re-verified in exact rationals). Python dependencies are listed in \nolinkurl{verify/requirements.txt} inside \nolinkurl{papers/06b-planar-43-spqr-wheels/} at \url{https://github.com/jameskurz-filecoin/math}. Every script filename in Table~\ref{tab:scripts} has been verified verbatim against \nolinkurl{papers/06b-planar-43-spqr-wheels/verify/}.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\caption{Exact deterministic verification scripts in \nolinkurl{papers/06b-planar-43-spqr-wheels/verify/} corresponding to Sections~\ref{sec:spqr-bridge}--\ref{sec:atoms}.}
+\label{tab:scripts}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{4.0cm}@{}}
+\toprule
+Section / Result & Exact Script Filename(s) in \code{scripts/} & Scope Verified \\
+\midrule
+\S\ref{sec:spqr-bridge} (SPQR bridge, $2|2$, $\RT$) & \code{gp43\_w20\_opus\_spqr\_audit.py}, \code{gp43\_w20\_opus\_22\_counterexample.py}, \code{gp43\_w20\_opus\_rtransfer.py}, \code{gp43\_w20\_opus\_4ct\_pure.py}, \code{gp43\_w20\_opus\_4ct\_minor.py} & $2{,}174$ graphs ($23{,}278$ sides), $28$ $2|2$ blocks, $2{,}916$ $K_4$ $\RT$, $110$ 4CT leaves \\
+\S\ref{subsec:typed-interface}--\ref{subsec:hh-closure} ($\HH$, E$^*$/E$^{**}$, $T_6$) & \code{gp43\_w22d\_opus\_chainseeds.py}, \code{gp43\_w22d\_opus\_fixpoint2.py}, \code{gp43\_w22d\_opus\_infeas\_cert.py}, \code{gp43\_w22d\_opus\_verify\_hh.py}, \code{gp43\_w22d\_opus\_hh\_census.py}, \code{gp43\_w22d\_opus\_fail\_theta.py}, \code{gp43\_w22d\_opus\_triples.py}, \code{gp43\_w22d\_opus\_e2e.py} & $5{,}472$ seeds, $K_1$ fixpoint, $158{,}420$ $\HH$ tests ($\le 9$ edges), $12$-edge $T_6$/octahedron, $4$ E2E graphs to $1.998$M tours \\
+\S\ref{subsec:ztest}--\ref{sec:boundary-15} ($Z$-test, Thm.~C, Wheels $W_k$, $B_5$/$\mathrm{Pr}_5$) & \code{gp43\_w30a\_opus\_lib.py}, \code{gp43\_w30a\_opus\_zcensus.py}, \code{gp43\_w30a\_opus\_chainseeds.py}, \code{gp43\_w30a\_opus\_robust.py}, \code{gp43\_w30a\_opus\_robust2.py}, \code{gp43\_w30a\_opus\_p1f\_verify.py}, \code{gp43\_w30a\_opus\_pump\_verify.py}, \code{gp43\_w30a\_opus\_bip\_diag.py}, \code{gp43\_w30a\_opus\_bip\_concrete.py}, \code{gp43\_w30a\_opus\_bip\_context.py}, \code{gp43\_w30a\_opus\_e2e.py} & $25{,}410$ arbitrary-$\theta$ seeds, $m \le 15$ $Z$-census ($260$ skeletons), $W_{60}$/$W_{40}$ wheel checks, $B_5$ $14$-vertex GMP hull \& concrete families, $W_5$/oct E2E \\
+\S\ref{sec:atoms} (Disks, Lemma~E, $128.6$M census, Barriers) & \code{codex\_round13\_planar43.py}, \code{opus\_r13\_acyc.c}, \code{opus\_r13\_elim.py}, \code{gp43\_w4\_neon\_planar\_cd\_test6.py}, \code{gp43\_w22a\_opus\_e2.py}, \code{gp43\_w22a\_opus\_farkas.py} & $15.03$M disk patterns, $211{,}805$ $\{3,4\}$ polyhedra, $128.6$M distinct quads, $3/10$ barrier, $2{,}019$ E2 atoms, $W_5$ Farkas \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Acknowledgments and AI-Assisted Research Disclosure}
+All exact verifiers, compact receipts, and accompanying Lean~4 files are archived at \url{https://github.com/jameskurz-filecoin/math} (under \nolinkurl{papers/06b-planar-43-spqr-wheels/} and \nolinkurl{lean/metric-tsp/}). Proof discovery, exact LP and census verification, and adversarial self-auditing were carried out using AI-assisted mathematical research workflows under the author's direction, with every computational claim verified by deterministic exact arithmetic.
+
+\begin{thebibliography}{22}
+
+\bibitem{Borodin1979} O.~V.~Borodin, \emph{On acyclic colorings of planar graphs}, Discrete Math.\ 25 (1979), 211--236.
+
+\bibitem{BC2011} S.~Boyd and R.~Carr, \emph{Finding low cost TSP and 2-matching solutions using certain half-integer subtour vertices}, Discrete Optim.\ 8 (2011), 525--539.
+
+\bibitem{BS2021} S.~C.~Boyd and A.~Seb\H{o}, \emph{The salesman's improved tours for fundamental classes}, Math.\ Program.\ Ser.~A 186 (2021), 289--307 (arXiv:1705.02385).
+
+\bibitem{CR1998} R.~Carr and R.~Ravi, \emph{A new bound for the 2-edge connected subgraph problem}, in Proc.\ 6th Int.\ Conf.\ Integer Programming and Combinatorial Optimization (IPCO 1998), LNCS~1412, Springer, 1998, pp.~112--125.
+
+\bibitem{CV2004} R.~D.~Carr and S.~S.~Vempala, \emph{On the Held--Karp relaxation for the asymmetric and symmetric traveling salesman problems}, Math.\ Program.\ Ser.~A 100 (2004), 569--587.
+
+\bibitem{CHP2026} W.~Cook, S.~Hougardy, and M.~Petrich, \emph{Extending exact integrality gap computations for the metric TSP}, arXiv:2603.12995 (2026).
+
+\bibitem{DiBattistaTamassia1996} G.~Di~Battista and R.~Tamassia, \emph{On-line maintenance of triconnected components with SPQR-trees}, Algorithmica 15 (1996), 302--318.
+
+\bibitem{GLLMNS2024} A.~Gupta, E.~Lee, J.~Li, M.~Mucha, A.~Newman, and S.~Sarkar, \emph{Matroid-based TSP rounding for half-integral solutions}, Math.\ Program.\ 206 (2024), 541--576.
+
+\bibitem{HN2023} A.~Haddadan and A.~Newman, \emph{Towards improving Christofides algorithm on fundamental classes by gluing convex combinations of tours}, Math.\ Program.\ 198 (2023), 595--620 (arXiv:1907.02120; prel.\ version ESA 2019).
+
+\bibitem{HNR2021} A.~Haddadan, A.~Newman, and R.~Ravi, \emph{Shorter tours and longer detours: uniform covers and a bit beyond}, Math.\ Program.\ 185 (2021), 245--273 (arXiv:1707.05387).
+
+\bibitem{JKW2025} B.~Jin, N.~Klein, and D.~P.~Williamson, \emph{A $\frac{4}{3}$-approximation algorithm for half-integral cycle cut instances of the TSP}, Math.\ Program.\ Ser.~B 210 (2025), 511--538.
+
+\bibitem{JKW2026} B.~Jin, N.~Klein, and D.~P.~Williamson, \emph{Maximum entropy is a $\frac{10}{7}$-approximation algorithm for the TSP on half-integral cycle cut instances}, Oper.\ Res.\ Lett.\ 69 (2026), arXiv:2607.01536.
+
+\bibitem{KKO2020} A.~R.~Karlin, N.~Klein, and S.~Oveis Gharan, \emph{An improved approximation algorithm for TSP in the half-integral case}, Proc.\ 52nd ACM Symp.\ Theory of Computing (STOC 2020), 28--39.
+
+\bibitem{KT2025} N.~Klein and M.~Taziki, \emph{Dual charging for half-integral TSP}, APPROX/RANDOM 2025, LIPIcs~353, Art.~21, 21:1--21:22 (arXiv:2507.17999).
+
+\bibitem{KM1976} A.~V.~Kostochka and L.~S.~Mel'nikov, \emph{Note to the paper of Gr\"unbaum on acyclic colorings}, Discrete Math.\ 14 (1976), 403--406.
+
+\bibitem{Kurz2026A} J.~Kurz, \emph{Zero-doubling $4/3$ planar half-integral metric TSP: Gadget-Tait ($B_2 \le 1/12$) and the series-parallel closing law}, companion manuscript, December 2026, \url{https://github.com/jameskurz-filecoin/math}.
+
+\bibitem{MS2016} T.~M\"omke and O.~Svensson, \emph{Removing and adding edges for the traveling salesman problem}, J.\ ACM 63 (2016), no.~1, Art.~2, 1--28.
+
+\bibitem{OEIS-A002840} OEIS Foundation Inc., \emph{Number of $3$-connected planar graphs with $n$ edges}, Entry A002840 in The On-Line Encyclopedia of Integer Sequences, \url{https://oeis.org/A002840}.
+
+\bibitem{RSST1997} N.~Robertson, D.~Sanders, P.~Seymour, and R.~Thomas, \emph{The four-colour theorem}, J.\ Combin.\ Theory Ser.~B 70 (1997), 2--44.
+
+\bibitem{SWvZ2014} F.~Schalekamp, D.~P.~Williamson, and A.~van Zuylen, \emph{$2$-matchings, the fractional subtour LP, and the subtour LP for TSP}, SIAM J.\ Discrete Math.\ 28 (2014), 1007--1025.
+
+\bibitem{VVBM2025} T.~Villa, E.~Vercesi, J.~Barta, and M.~Mastrolilli, \emph{The integrality gap of the traveling salesman problem is $4/3$ if the LP solution has at most $n+6$ non-zero components}, arXiv:2507.07003 (2025).
+
+\bibitem{Williamson1990} D.~P.~Williamson, \emph{Analysis of the Held--Karp heuristic for the traveling salesman problem}, Master's thesis, Massachusetts Institute of Technology, 1990.
+
+\bibitem{WuPengTSP1} P.~Wu and Q.~Peng, \emph{Improved approximation algorithms for half-integral metric TSP}, Zenodo, DOI~10.5281/zenodo.25062180 (December 11, 2026).
+
+\bibitem{WuPengTSP2} P.~Wu and Q.~Peng, \emph{Half-integral metric TSP on claw-free supports, mixed cut hierarchies, and cubic prisms}, Zenodo, DOI~10.5281/zenodo.25060020 (December 11, 2026).
+
+\end{thebibliography}
+
+\end{document}

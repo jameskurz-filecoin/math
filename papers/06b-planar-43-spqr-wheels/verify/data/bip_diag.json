@@ -1,0 +1,1774 @@
+{
+ "certificates": {
+  "S_segment_phase1": "8/3",
+  "S_U0_phase1": "8/9",
+  "P_U0_phase1": "10/9",
+  "S_U1_phase1": "8/9",
+  "P_U1_phase1": "10/9",
+  "S_U2_phase1": "8/9",
+  "P_U2_phase1": "10/9",
+  "S_U3_phase1": "8/9",
+  "P_U3_phase1": "10/9",
+  "P_theta_interval": [
+   "0",
+   "1/2"
+  ]
+ },
+ "polytope_P": {
+  "vertices": [
+   [
+    "1/6",
+    "1/6",
+    "0",
+    "0",
+    "1/6",
+    "1/6",
+    "0",
+    "1/3",
+    "0"
+   ],
+   [
+    "1/6",
+    "0",
+    "0",
+    "0",
+    "1/3",
+    "1/3",
+    "0",
+    "1/6",
+    "0"
+   ],
+   [
+    "1/9",
+    "0",
+    "0",
+    "1/9",
+    "2/9",
+    "1/3",
+    "0",
+    "2/9",
+    "0"
+   ],
+   [
+    "1/9",
+    "0",
+    "1/9",
+    "0",
+    "1/3",
+    "2/9",
+    "0",
+    "2/9",
+    "0"
+   ],
+   [
+    "0",
+    "0",
+    "1/6",
+    "0",
+    "1/3",
+    "1/3",
+    "0",
+    "1/6",
+    "0"
+   ],
+   [
+    "0",
+    "1/9",
+    "1/9",
+    "0",
+    "2/9",
+    "1/3",
+    "0",
+    "2/9",
+    "0"
+   ],
+   [
+    "0",
+    "1/6",
+    "0",
+    "0",
+    "1/3",
+    "1/3",
+    "0",
+    "1/6",
+    "0"
+   ],
+   [
+    "0",
+    "0",
+    "0",
+    "1/6",
+    "1/3",
+    "1/3",
+    "0",
+    "1/6",
+    "0"
+   ],
+   [
+    "0",
+    "1/9",
+    "0",
+    "1/9",
+    "1/3",
+    "2/9",
+    "0",
+    "2/9",
+    "0"
+   ],
+   [
+    "0",
+    "0",
+    "1/6",
+    "1/6",
+    "1/6",
+    "1/6",
+    "0",
+    "1/3",
+    "0"
+   ],
+   [
+    "0",
+    "0",
+    "0",
+    "0",
+    "2/3",
+    "1/3",
+    "0",
+    "0",
+    "0"
+   ],
+   [
+    "0",
+    "0",
+    "0",
+    "0",
+    "1/3",
+    "2/3",
+    "0",
+    "0",
+    "0"
+   ],
+   [
+    "0",
+    "0",
+    "0",
+    "0",
+    "1/3",
+    "1/3",
+    "0",
+    "1/3",
+    "0"
+   ],
+   [
+    "0",
+    "0",
+    "0",
+    "0",
+    "1/3",
+    "1/3",
+    "0",
+    "0",
+    "1/3"
+   ]
+  ],
+  "facets": [
+   "1*Eq2 >= 0",
+   "1*Eq1 >= 0",
+   "3*Eq1 + 3*Dx + 3*h2 >= 1",
+   "3*Eq1 + 3*D= + 3*h1 >= 1",
+   "1*D= >= 0",
+   "1*Dx >= 0",
+   "-1*Eq1 + -1*Eq2 + -1*D= + -1*Dx + 1*RJ >= 0",
+   "3*Eq2 + 3*Dx + 3*h1 >= 1",
+   "3*Eq2 + 3*D= + 3*h2 >= 1",
+   "-1*Eq1 + -1*Eq2 + -1*D= + -1*Dx + -1*h1 + -1*h2 + -1*RJ >= -1"
+  ],
+  "eqs": [
+   "1*J == 0",
+   "1*Eq1 + 1*Eq2 + 1*D= + 1*Dx + 1*h1 + 1*h2 + 1*RJ + 1*EJ == 1"
+  ]
+ },
+ "single_child_changes": [
+  {
+   "tag": "pos4:plP:edge(1, 5)",
+   "S": {
+    "U": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "I": null
+   },
+   "P": {
+    "U": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "I": [
+     "0",
+     "1/2"
+    ]
+   },
+   "ok": false
+  },
+  {
+   "tag": "pos0:cS:edge(0, 2)",
+   "S": {
+    "U": [
+     false,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     false,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": false
+  },
+  {
+   "tag": "pos0:e:edge(0, 2)",
+   "S": {
+    "U": [
+     false,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     false,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": false
+  },
+  {
+   "tag": "pos6:cS:edge(1, 2)",
+   "S": {
+    "U": [
+     true,
+     false,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     false,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": false
+  },
+  {
+   "tag": "pos5:cS:edge(1, 6)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "tag": "pos5:plP:edge(1, 6)",
+   "S": {
+    "U": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "I": null
+   },
+   "P": {
+    "U": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "I": [
+     "0",
+     "1/2"
+    ]
+   },
+   "ok": false
+  },
+  {
+   "tag": "pos3:plP:edge(0, 5)",
+   "S": {
+    "U": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "I": null
+   },
+   "P": {
+    "U": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": false
+  },
+  {
+   "tag": "pos6:plP:edge(1, 2)",
+   "S": {
+    "U": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "I": null
+   },
+   "P": {
+    "U": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "I": [
+     "0",
+     "1/2"
+    ]
+   },
+   "ok": false
+  },
+  {
+   "tag": "pos0:plP:edge(0, 2)",
+   "S": {
+    "U": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "I": null
+   },
+   "P": {
+    "U": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": false
+  },
+  {
+   "tag": "pos4:cS:edge(1, 5)",
+   "S": {
+    "U": [
+     true,
+     true,
+     false,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     false,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": false
+  },
+  {
+   "tag": "pos4:e:edge(1, 5)",
+   "S": {
+    "U": [
+     true,
+     true,
+     false,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     false,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": false
+  },
+  {
+   "tag": "pos3:cS:edge(0, 5)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     false
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     false
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": false
+  },
+  {
+   "tag": "pos4:plS:edge(1, 5)",
+   "S": {
+    "U": [
+     true,
+     true,
+     false,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     false,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": false
+  },
+  {
+   "tag": "pos0:plS:edge(0, 2)",
+   "S": {
+    "U": [
+     false,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     false,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": false
+  },
+  {
+   "tag": "pos1:plP:edge(0, 3)",
+   "S": {
+    "U": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "I": null
+   },
+   "P": {
+    "U": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": false
+  },
+  {
+   "tag": "pos1:cS:edge(0, 3)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "tag": "pos2:plP:edge(0, 4)",
+   "S": {
+    "U": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "I": null
+   },
+   "P": {
+    "U": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": false
+  },
+  {
+   "tag": "pos3:plS:edge(0, 5)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     false
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     false
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": false
+  },
+  {
+   "tag": "pos3:e:edge(0, 5)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     false
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     false
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": false
+  },
+  {
+   "tag": "pos2:cS:edge(0, 4)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "tag": "pos5:plS:edge(1, 6)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "tag": "pos1:e:edge(0, 3)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "tag": "pos2:e:edge(0, 4)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "tag": "pos5:e:edge(1, 6)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "tag": "pos1:plS:edge(0, 3)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "tag": "pos6:e:edge(1, 2)",
+   "S": {
+    "U": [
+     true,
+     false,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     false,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": false
+  },
+  {
+   "tag": "pos2:plS:edge(0, 4)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "tag": "pos6:plS:edge(1, 2)",
+   "S": {
+    "U": [
+     true,
+     false,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     false,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": false
+  },
+  {
+   "tag": "pos7:cS:edge(2, 6)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "tag": "pos7:plS:edge(2, 6)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "tag": "pos9:plP:edge(3, 6)",
+   "S": {
+    "U": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "I": null
+   },
+   "P": {
+    "U": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": false
+  },
+  {
+   "tag": "pos10:plS:edge(3, 4)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "5/6"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "tag": "pos7:plP:edge(2, 6)",
+   "S": {
+    "U": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "I": null
+   },
+   "P": {
+    "U": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": false
+  },
+  {
+   "tag": "pos8:cS:edge(2, 3)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "5/6"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "tag": "pos10:cS:edge(3, 4)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "5/6"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "tag": "pos10:plP:edge(3, 4)",
+   "S": {
+    "U": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "I": null
+   },
+   "P": {
+    "U": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "I": [
+     "0",
+     "1/2"
+    ]
+   },
+   "ok": false
+  },
+  {
+   "tag": "pos8:plP:edge(2, 3)",
+   "S": {
+    "U": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "I": null
+   },
+   "P": {
+    "U": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "I": [
+     "0",
+     "1/2"
+    ]
+   },
+   "ok": false
+  },
+  {
+   "tag": "pos9:cS:edge(3, 6)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "tag": "pos9:e:edge(3, 6)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "tag": "pos12:e:edge(4, 5)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "5/6"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "tag": "pos9:plS:edge(3, 6)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "tag": "pos8:plS:edge(2, 3)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "5/6"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "tag": "pos7:e:edge(2, 6)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "tag": "pos8:e:edge(2, 3)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "5/6"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "tag": "pos11:plP:edge(4, 6)",
+   "S": {
+    "U": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "I": null
+   },
+   "P": {
+    "U": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": false
+  },
+  {
+   "tag": "pos11:e:edge(4, 6)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "tag": "pos12:plP:edge(4, 5)",
+   "S": {
+    "U": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "I": null
+   },
+   "P": {
+    "U": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "I": [
+     "0",
+     "1/2"
+    ]
+   },
+   "ok": false
+  },
+  {
+   "tag": "pos11:cS:edge(4, 6)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "tag": "pos12:cS:edge(4, 5)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "5/6"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "tag": "pos11:plS:edge(4, 6)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "tag": "pos10:e:edge(3, 4)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "5/6"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "tag": "pos13:cS:edge(5, 6)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "tag": "pos13:plP:edge(5, 6)",
+   "S": {
+    "U": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "I": null
+   },
+   "P": {
+    "U": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": false
+  },
+  {
+   "tag": "pos12:plS:edge(4, 5)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "5/6"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "tag": "pos13:plS:edge(5, 6)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "tag": "pos13:e:edge(5, 6)",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": true
+  }
+ ],
+ "prism": [
+  {
+   "tag": "prism e*=(0,1) all-cS",
+   "S": {
+    "U": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "I": [
+     "0",
+     "1/2"
+    ]
+   },
+   "P": {
+    "U": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "I": null
+   },
+   "ok": false
+  },
+  {
+   "tag": "prism e*=(0,1) all-cP",
+   "S": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "P": {
+    "U": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "I": [
+     "0",
+     "1"
+    ]
+   },
+   "ok": true
+  }
+ ]
+}

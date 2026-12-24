@@ -13,3 +13,4 @@ public import Vizing.ThreeColorTwo
 public import Vizing.TwoCovers
 public import Vizing.TwoReceive
 public import Vizing.TwoUniversal
+public import Vizing.Wave26StarSwapAndRainbowK4

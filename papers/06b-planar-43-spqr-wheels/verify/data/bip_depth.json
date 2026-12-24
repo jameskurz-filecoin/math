@@ -1,0 +1,210 @@
+{
+ "1": {
+  "vertices": 35,
+  "K1_inside": true,
+  "(0, 1)S": {
+   "U": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "I": [
+    "0",
+    "1"
+   ]
+  },
+  "(0, 1)P": {
+   "U": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "I": [
+    "0",
+    "1"
+   ]
+  },
+  "(1, 5)S": {
+   "U": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "I": [
+    "0",
+    "1"
+   ]
+  },
+  "(1, 5)P": {
+   "U": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "I": [
+    "0",
+    "1"
+   ]
+  }
+ },
+ "2": {
+  "vertices": 35,
+  "K1_inside": true,
+  "(0, 1)S": {
+   "U": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "I": [
+    "0",
+    "1"
+   ]
+  },
+  "(0, 1)P": {
+   "U": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "I": [
+    "0",
+    "1"
+   ]
+  },
+  "(1, 5)S": {
+   "U": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "I": [
+    "0",
+    "1"
+   ]
+  },
+  "(1, 5)P": {
+   "U": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "I": [
+    "0",
+    "1"
+   ]
+  }
+ },
+ "3": {
+  "vertices": 35,
+  "K1_inside": true,
+  "(0, 1)S": {
+   "U": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "I": [
+    "0",
+    "1"
+   ]
+  },
+  "(0, 1)P": {
+   "U": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "I": [
+    "0",
+    "1"
+   ]
+  },
+  "(1, 5)S": {
+   "U": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "I": [
+    "0",
+    "1"
+   ]
+  },
+  "(1, 5)P": {
+   "U": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "I": [
+    "0",
+    "1"
+   ]
+  }
+ },
+ "4": {
+  "vertices": 35,
+  "K1_inside": true,
+  "(0, 1)S": {
+   "U": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "I": [
+    "0",
+    "1"
+   ]
+  },
+  "(0, 1)P": {
+   "U": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "I": [
+    "0",
+    "1"
+   ]
+  },
+  "(1, 5)S": {
+   "U": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "I": [
+    "0",
+    "1"
+   ]
+  },
+  "(1, 5)P": {
+   "U": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "I": [
+    "0",
+    "1"
+   ]
+  }
+ }
+}

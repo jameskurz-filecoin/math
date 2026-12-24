@@ -1,6 +1,6 @@
 name = "vizing"
 version = "0.1.0"
-defaultTargets = ["Vizing", "PalomarSolution"]
+defaultTargets = ["Vizing", "PalomarSolution", "PalomarStarSwapSolution"]
 
 [[require]]
 name = "mathlib"
@@ -15,3 +15,9 @@ name = "PalomarChallenge"
 
 [[lean_lib]]
 name = "PalomarSolution"
+
+[[lean_lib]]
+name = "PalomarStarSwapChallenge"
+
+[[lean_lib]]
+name = "PalomarStarSwapSolution"

@@ -1,0 +1,799 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx,enumitem,microtype}
+\emergencystretch=2em
+\raggedbottom
+\newcommand{\code}[1]{{\footnotesize\ttfamily\def\_{\textunderscore\penalty0\hskip0pt}#1}}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!55!black,urlcolor=blue!55!black]{hyperref}
+\def\UrlBreaks{\do\/\do-\do\_\do.}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\CPC}{\mathrm{CPC}}
+\newcommand{\BMP}{\mathrm{BMP}}
+\newcommand{\cyc}{\mathrm{cyc}}
+\newcommand{\ex}{\mathrm{ex}}
+\newcommand{\conv}{\mathrm{conv}}
+\newcommand{\supp}{\mathrm{supp}}
+\newcommand{\Deq}{D_{=}}
+\newcommand{\Dx}{D_{\times}}
+\newcommand{\Eq}{\mathrm{Eq}}
+\newcommand{\RJ}{\mathrm{RJ}}
+\newcommand{\EJ}{\mathrm{EJ}}
+\newcommand{\RD}{\mathrm{RD}}
+\newcommand{\RR}{\mathrm{RR}}
+
+\title[Zero-Doubling $4/3$ Planar Half-Integral Metric TSP: Gadget-Tait and SP]{Zero-Doubling $4/3$ Planar Half-Integral Metric TSP: Gadget-Tait ($B_2 \le 1/12$) and the Series-Parallel Closing Law}
+\author{James Kurz}
+\email{james.kurz@gmail.com}
+\thanks{Independent researcher, ORCID: \href{https://orcid.org/0009-0005-1784-7675}{0009-0005-1784-7675}. Public code, Lean~4.37.0 formalization, and deterministic verification scripts: \url{https://github.com/jameskurz-filecoin/math} (under \nolinkurl{papers/06a-planar-43-gadget-tait-sp/} and \nolinkurl{lean/metric-tsp/}).}
+\date{December 24, 2026}
+\subjclass[2020]{90C27, 05C10, 05C15, 05C45, 68W25, 68V20}
+\keywords{Metric TSP, Held--Karp relaxation, half-integral subtour elimination, planar graphs, medial graphs, Tait coloring, series-parallel graphs, antiprism graphs, Lean~4 verification}
+
+\begin{document}
+
+\begin{abstract}
+We study the \emph{zero-doubling} $\frac{4}{3}$ integrality-gap problem for planar half-integral Held--Karp points of Metric TSP. Replacing unit edges by digons lifts every such point to $x \equiv \frac{1}{2}$ on a $4$-regular $4$-edge-connected plane multigraph $G = M(\Gamma) = Q^*$, dual to a simple plane bipartite quadrangulation $Q$. In the Carr--Vempala convex-combination framework for $k = 4$, a connected parity-cut law $\CPC(1/3)$ gives a distribution over connected spanning simple even subgraphs (zero-doubling tours) of expected cost at most $\frac{4}{3}c(x)$ for every metric cost $c \ge 0$. We establish three main results:
+(1)~an unconditional Gadget-Tait theorem proving $B_2(H) \le \frac{1}{12} - \frac{1}{6|E(H)|}$ on plane triangulation radials, yielding all-cost $\frac{4}{3}$ via $18$ fixed $4$-coloring partitions on triangulation medials, nested digons, and $Y$-degree-$\le 3$ irreducible-core supports (Corollary~S), plus sharp correlated-bit and $36$-term bicolour barriers;
+(2)~a Series-Parallel Medials Closing Law proving $\CPC(1/3)$ and simultaneous Both-Axes Marked Parity on all $2$-connected plane series-parallel medials; and
+(3)~exact $9$-state coupling, digon-chain polytopes, and a concrete full-simplex theorem for all antiprism strips $A_k - v$ ($k \ge 3$).
+The $9$-state/$15$-state algebraic closure, explicit coupling, digon chains, and concrete \texttt{SimpleGraph} antiprism theorems are kernel-verified in Lean~4.37.0 ($391$ hand-written declarations across $9$ planar modules, standard axioms only); planar duality, $\sigma$-symmetry, and tree gluing are proved on paper.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction, Framework, and Main Results}\label{sec:intro}
+
+The Held--Karp (Subtour Elimination) LP relaxation of Metric TSP minimizes $c(x) = \sum_{e \in E} c_e x_e$ over $x \ge 0$ subject to $x(\delta(v)) = 2$ for every vertex $v \in V$ and $x(\delta(S)) \ge 2$ for every proper nonempty $S \subsetneq V$. The longstanding $\frac{4}{3}$ conjecture asserts that for every nonnegative metric cost $c$ and feasible $x$, there exists a spanning connected Eulerian multigraph (hence, by metric shortcutting, a tour) of cost at most $\frac{4}{3}c(x)$. Schalekamp, Williamson, and van Zuylen~\cite{SWvZ2014} conjectured that the worst-case integrality gap is attained on \emph{half-integral} subtour points $x \in \{0, \frac{1}{2}, 1\}^E$.
+
+In the general polyhedral framework of Carr and Vempala~\cite{CV2004}, an $\alpha$-integrality gap on $\frac{2}{k}$-uniform Held--Karp points is equivalent to expressing $\alpha x$ as dominating a convex combination of spanning connected Eulerian multigraphs on $k$-regular $k$-edge-connected multigraphs. Our work studies the \emph{planar, zero-doubling} specialization of Carr--Vempala at $k = 4$. Replacing each unit edge $x_e = 1$ by two parallel half-edges (a \emph{digon}) represents every planar half-integral subtour point as $x \equiv \frac{1}{2}$ on a $4$-regular $4$-edge-connected plane multigraph $G = (V, E)$. Its plane dual $Q = G^*$ is a simple plane bipartite quadrangulation: a loop in $Q$ would be a bridge of $G$, and parallel edges in $Q$ would be a $2$-edge bond of $G$. Conversely, every $2$-connected loopless plane multigraph $\Gamma$ ($|E(\Gamma)| \ge 2$) determines its radial graph $Q = R(\Gamma)$ (with bipartition $X = V(\Gamma)$ and $Y = F(\Gamma)$ and one edge per vertex-face incidence) and its medial graph $G = M(\Gamma) = R(\Gamma)^*$; every $4$-regular $4$-edge-connected plane multigraph arises in this way.
+
+\subsection{Zero-Doubling Parity-Cut Laws, Planar Duality, and Layer-Cake Integration}
+A \emph{tour multiset} on $G = (V, E)$ is a vector $H : E \to \mathbb{N}$ such that $H(\delta_G(S))$ is positive and even for every proper nonempty $S \subsetneq V$. We say $H$ is \emph{zero-doubling} (or \emph{simple}) if $H_e \in \{0,1\}$ for every edge label $e \in E$; note that on a unit edge represented by two parallel half-edge labels, a zero-doubling tour uses at most one copy of each half-edge label, hence multiplicity at most $2$ on the original unit edge.
+
+\begin{definition}[Connected Parity-Cut Law $\CPC(\beta)$]\label{def:cpc}
+A $4$-regular $4$-edge-connected multigraph $G = (V, E)$ satisfies $\CPC(\beta)$ if there is a probability distribution over connected spanning simple even subgraphs $J \subseteq E$ such that $\Pr[e \notin J] \ge \beta$ for every $e \in E$.
+\end{definition}
+
+Whenever $G$ satisfies $\CPC(\beta)$, linearity of expectation yields
+\[\mathbb{E}[c(J)] \;=\; \sum_{e \in E} c_e \Pr[e \in J] \;\le\; (1-\beta)\sum_{e \in E} c_e \;=\; 2(1-\beta)\,c\!\left(\tfrac{1}{2}\mathbf{1}\right)\]
+for every nonnegative edge cost $c \ge 0$, so $\CPC(1/3)$ gives a zero-doubling Carr--Vempala convex decomposition achieving an all-cost bound of $\frac{4}{3}c(x)$.
+
+On a plane dual pair $(G, Q)$ with $Q = G^* = (X \sqcup Y, E)$, the Flip Lemma (formalized in \texttt{TSP.Planar.flip\_lemma} and \texttt{TSP.Planar.Medial.tour}) translates $\CPC(\beta)$ into a dual forest-cut problem on $Q$.
+
+\begin{proposition}[Planar Forest-Cut Duality and Cycle-Doubling Identity]\label{prop:duality}
+Let $G$ be a $4$-regular $4$-edge-connected plane multigraph and $Q = G^* = (X \sqcup Y, E)$ its simple plane bipartite quadrangulation. For any $2$-coloring $t : V(Q) \to \{0,1\}$, let $F(t) = \{uv \in E(Q) : t(u) = t(v)\}$ be the monochromatic edge set, and identify $E(Q)$ with $E(G)$ by duality.
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item $J = E(G) \setminus F(t)$ is a connected spanning simple even subgraph of $G$ if and only if $F(t)$ is a forest in $Q$ (equivalently, both color classes $t^{-1}(0)$ and $t^{-1}(1)$ induce forests in $Q$).
+  \item More generally, for any $2$-coloring $t$ (allowing monochromatic cycles) and any maximal spanning forest $T^* \subseteq F(t)$ with cotree $D^* = F(t) \setminus T^*$, the multigraph $H = (E(G) \setminus F(t)) + 2D^*$ is a connected spanning Eulerian multigraph of $G$ with cost
+  \[c(H) \;=\; c(E(G)) - \bigl(2c(T^*) - c(F(t))\bigr).\]
+  Writing $\mathrm{credit}_w(t) := \max_{T^* \subseteq F(t) \text{ forest}} \bigl(2w(T^*) - w(F(t))\bigr)$ for $w : E(Q) \to \mathbb{R}_{\ge 0}$, we have the exact \emph{Layer-Cake Identity}
+  \begin{equation}\label{eq:layercake}
+    \mathrm{credit}_w(t) \;=\; \int_0^\infty \bigl(2\,\mathrm{rank}(F(t) \cap H_\lambda) - |F(t) \cap H_\lambda|\bigr)\,d\lambda,
+  \end{equation}
+  where $H_\lambda = \{e \in E(Q) : w_e \ge \lambda\}$ is the $\lambda$-level set and $\mathrm{rank}$ denotes graphic matroid rank.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Because $Q$ is bipartite, $E(Q) = \delta_Q(X)$, so $F(t) = E(Q) \triangle \delta_Q(t^{-1}(0))$ is a cut of $Q$ (the symmetric difference of two cuts). Duals of cuts in a plane graph are Eulerian subgraphs of $G$; hence $E(G) \setminus F(t)$ is even, and adding $2D^*$ preserves parity while giving $H$ underlying edge support $(E(G) \setminus F(t)) \cup D^* = E(G) \setminus T^*$. Moreover, removing $T^*$ from $G$ leaves a connected subgraph if and only if $T^*$ contains no bond of $G$, i.e., $T^*$ contains no cycle of $Q$. Setting $T^* = F(t)$ gives (i), and $H = (E(G) \setminus F(t)) + 2D^*$ has weight $c(E(G)) - c(F(t)) + 2(c(F(t)) - c(T^*)) = c(E(G)) - (2c(T^*) - c(F(t)))$, proving the first half of (ii). Finally, by Kruskal's greedy algorithm on the graphic matroid of $Q$, the maximum-weight forest $T^* \subseteq F(t)$ satisfies $w(T^*) = \int_0^\infty \mathrm{rank}(F(t) \cap H_\lambda)\,d\lambda$, while $w(F(t)) = \int_0^\infty |F(t) \cap H_\lambda|\,d\lambda$; subtracting yields~\eqref{eq:layercake}.
+\end{proof}
+
+When $\mathrm{credit}_w(t) \ge \frac{1}{3}w(E(Q))$, the tour $H$ satisfies $c(H) \le \frac{2}{3}c(E(G)) = \frac{4}{3}c(\frac{1}{2}\mathbf{1})$. When $F(t)$ is already a forest (so $D^* = \emptyset$), $H$ is zero-doubling.
+
+\subsection{Related Work and Context}
+On general half-integral Metric TSP, Karlin, Klein, and Oveis Gharan~\cite{KKO2020} first broke the $\frac{3}{2}$ barrier with $1.49993$, improved by Gupta, Lee, Li, Mucha, Newman, and Sarkar~\cite{GLLMNS2024} to $1.49842$ and by Klein and Taziki~\cite{KT2025} to $1.49776$. On fundamental and uniform-cover half-integral classes, Carr and Ravi~\cite{CR1998} proved that the everywhere-$\frac{2}{3}$ vector decomposes into a convex combination of $2$-edge-connected spanning multigraphs ($2$-ECSS) on every $4$-regular $4$-EC graph; M\"omke and Svensson~\cite{MS2016} established $\frac{4}{3}$ for subcubic (half-integral) graph TSP via removable pairings; Boyd and Seb\H{o}~\cite{BS2021} achieved $\frac{10}{7}$ on fundamental $k$-donut and square-point classes; Haddadan, Newman, and Ravi~\cite{HNR2021} studied uniform covers; and Haddadan and Newman~\cite{HN2023} achieved $1.476$ on fundamental half-integral classes by gluing convex combinations of tours (improved on degree-cut instances to $1.4671$ by~\cite{KT2025}).
+
+For exact $\frac{4}{3}$ bounds on structured classes, Boyd and Carr~\cite{BC2011} established $\frac{4}{3}$ for disjoint triangle-point supports, Jin, Klein, and Williamson~\cite{JKW2025,JKW2026} proved $\frac{4}{3}$ on half-integral cycle-cut instances (using edge doubling in the gluing step) and $\frac{10}{7}$ for max-entropy trees on cycle-cut instances, Villa, Vercesi, Barta, and Mastrolilli~\cite{VVBM2025} proved $\frac{4}{3}$ whenever the subtour LP support has at most $n + 6$ nonzeros, and Cook, Hougardy, and Petrich~\cite{CHP2026} exhaustively verified the $\frac{4}{3}$ integrality gap up to $n = 16$ general and $n = 18$ half-integral vertices. Concurrent unrefereed preprints by Wu and Peng~\cite{WuPengTSP1,WuPengTSP2} (December~11, 2026, without machine formalization) claim bounds of $\frac{143}{96} \approx 1.4896$ (general half-integral), $\frac{5841}{4000} \approx 1.4603$ (essentially $6$-EC), $\frac{7}{6}$ (claw-free essentially $6$-EC), and $\frac{4}{3}$ (mixed cut hierarchies with quotients of size $\le 7$ or $K_{4,4}$).
+
+In a complementary direction, the present paper establishes zero-doubling planar $\frac{4}{3}$ theorems via two self-contained techniques---the Gadget-Tait inequality (Section~\ref{sec:gadgettait}) and the Series-Parallel Medials Closing Law (Section~\ref{sec:sp})---together with a concrete \texttt{SimpleGraph} full-simplex theorem for all antiprism strips $A_k - v$ (Section~\ref{sec:antiprism}) and honest Lean~4.37.0 kernel verification of the algebraic and finite-graph cores (Section~\ref{sec:lean}). A companion paper~\cite{Kurz2026B} lifts the Series-Parallel Closing Law across arbitrary SPQR R-nodes via a typed $G_\theta$-closure interface, a class-free $Z$-test, a complete hand proof for all wheels $W_k$ ($k \ge 3$), the sharp $15$-edge $K_1$-interface obstruction, and base-atom / census barriers. Table~\ref{tab:overview} summarizes our contributions here.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\caption{Main planar zero-doubling $\frac{4}{3}$ results in this paper, proof methods, and verification scope.}
+\label{tab:overview}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{4.0cm}@{}}
+\toprule
+Theorem / Class & Planar Half-Integral Scope Covered & Method / Verification \\
+\midrule
+Gadget-Tait (Thm.~\ref{thm:gadget-tait}, Cor.~\ref{cor:tri-medial}, \ref{cor:s}) & All triangulation medials, nested digons, and irreducible-core supports of $Y$-deg $\le 3$ & Analytic ($B_2 \le \frac{1}{12} - \frac{1}{6|E|}$) + exact $119.2$M pattern check \\
+Correlated-Bit Boundary (Thms.~\ref{thm:cb-boundary}, \ref{thm:bicolour-barrier}) & One-Quad $\mathrm{CB}_4$, irreducibility necessity, $B_2$ supermodularity \& coordinate sub-average barriers & Analytic proof sketches + exact checks through $n = 24$ \\
+SP Closing Law (Thm.~\ref{thm:sp-closing}, Cor.~\ref{cor:sp-cpc-bmp}) & All $2$-connected plane SP medials ($\CPC(1/3)$ + simultaneous $\BMP$) & Analytic + Lean~4.37.0 algebraic core ($87$ hand-written decls) \\
+$4$-Port Gluing \& Digons (Sec.~\ref{subsec:sp-frame}, \ref{sec:antiprism}) & Exact $9$-state coupling ($\leftrightarrow$) and exact digon-chain polytope $P_{D_L}^{\mathrm{open}}(\beta)$ ($\forall L \ge 1$) & Lean~4.37.0 kernel ($64$ hand-written decls, both $\leftrightarrow$ directions) \\
+Antiprism Full Simplex (Thm.~\ref{thm:antiprism}) & Concrete \texttt{SimpleGraph} strips $A_k - v$ ($\forall k \ge 3$): $P_{A_k-v}^{\mathrm{open}}(1/3) = \Delta_9$ & Lean~4.37.0 kernel ($145$ hand-written decls, $4{,}307$ lines) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{The Gadget-Tait Theorem (\texorpdfstring{$B_2 \le 1/12$}{B2 <= 1/12}) and Correlated-Bit Obstructions}\label{sec:gadgettait}
+
+\subsection{The 18-Partition Face-Diagonal Law and Degree-2 Elimination}\label{subsec:face18}
+Let $Q = (X \sqcup Y, E)$ be a simple plane quadrangulation. Let $M$ be the plane graph on $X$ obtained by connecting the two $X$-corners of each face of $Q$; its plane dual $M^*$ connects the two $Y$-corners of each face, and $Q = R(M)$ is the radial graph of $M$. Given a proper $4$-coloring $c_X : X \to \{0,1,2,3\}$ of $M$ and a proper $4$-coloring $c_Y : Y \to \{0,1,2,3\}$ of $M^*$ (guaranteed by the Four Color Theorem~\cite{RSST1997}), define the \emph{$18$-partition face law} $\mu_{\mathrm{face}}(c_X, c_Y)$ as the uniform distribution over the $18$ triples $s = (P, R, \sigma)$, where:
+\begin{itemize}[leftmargin=*]
+  \item $P$ is one of the $3$ pairings of $\{0,1,2,3\}$ into two unordered pairs $\{B_0(P), B_1(P)\}$ (with $0 \in B_0(P)$), inducing the $X$-split $s_X(x) = \mathbf{1}[c_X(x) \in B_1(P)]$;
+  \item $R$ is one of the $3$ pairings of $\{0,1,2,3\}$ into $\{A_0(R), A_1(R)\}$ (with $0 \in A_0(R)$), inducing $s_Y(y) = \mathbf{1}[c_Y(y) \in A_1(R)]$;
+  \item $\sigma \in \{0,1\}$ is a uniform polarity bit, setting $t_s(x) = s_X(x)$ for $x \in X$ and $t_s(y) = s_Y(y) \oplus \sigma$ for $y \in Y$.
+\end{itemize}
+Write $F_s = F(t_s)$ for the monochromatic edge set in state $s$, and $\cyc(K) = |E(K)| - \mathrm{rank}(K)$ for the cycle rank (cyclomatic number) of a graph $K$.
+
+\begin{lemma}[$\sigma$-Symmetry and Fixed-Law LP Duality]\label{lem:sigma-duality}
+For any product law $\mu$ (in particular $\mu_{\mathrm{face}}(c_X, c_Y)$), every edge $e \in E(Q)$ satisfies $\Pr_\mu[e \in F_s] = \frac{1}{2}$. Hence for any $\beta \in [0, \frac{1}{2}]$ the following are equivalent:
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item $\mathbb{E}_\mu[\mathrm{credit}_w(t_s)] \ge \beta\,w(E(Q))$ for every $w \in \mathbb{R}_{\ge 0}^{E(Q)}$;
+  \item $\mathbb{E}_\mu[\cyc(H \cap F_s)] \le \bigl(\frac{1}{4} - \frac{\beta}{2}\bigr)|E(H)|$ for every subgraph $H \subseteq Q$;
+  \item there exists a distribution on pairs $(s, T^*)$ with marginal $\mu$ on $s$ and $T^* \subseteq F_s$ a forest such that $2\Pr[e \in T^*] - \Pr[e \in F_s] \ge \beta$ for all $e \in E(Q)$ (hence a convex combination of tours of $G = Q^*$ dominated by $2(1-\beta)x$).
+\end{enumerate}
+In particular, $\beta \ge \frac{1}{3}$ (all-cost $\frac{4}{3}$ in convex-combination form) holds if and only if
+\begin{equation}\label{eq:one-twelfth}
+  \mathbb{E}_\mu[\cyc(H \cap F_s)] \;\le\; \frac{1}{12}|E(H)| \qquad \text{for every } H \subseteq Q.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Flipping $\sigma$ swaps $e \in F_s$ with $e \notin F_s$, so $\Pr[e \in F_s] = \frac{1}{2}$. Since $2\,\mathrm{rank}(K) - |E(K)| = |E(K)| - 2\,\cyc(K)$, we have $\mathbb{E}_\mu[2\,\mathrm{rank}(H \cap F_s) - |H \cap F_s|] = \frac{1}{2}|E(H)| - 2\,\mathbb{E}_\mu[\cyc(H \cap F_s)]$. Thus (i)$\iff$(ii) by the Layer-Cake Identity~\eqref{eq:layercake}. Equivalence (i)$\iff$(iii) is LP duality: the achievable coverage vectors $v_e = 2\Pr[e \in T^*] - \Pr[e \in F_s]$ form a compact convex polytope, and by hyperplane separation it meets $\{v \ge \beta\mathbf{1}\}$ iff $\max_v w^\top v \ge \beta w^\top\mathbf{1}$ for all $w \ge 0$; the maximum splits per state $s$ into $\mathbb{E}_\mu[\mathrm{credit}_w(t_s)]$.
+\end{proof}
+
+Before proving~\eqref{eq:one-twelfth} on triangulation radials, we record that nested degree-$2$ vertices (unit edges / digons in $G$) are eliminated unconditionally by the face law.
+
+\begin{theorem}[Degree-2 / Nested Digon Elimination]\label{thm:deg2-elim}
+Let $Q$ be a simple plane quadrangulation and let $Q_c$ be obtained by repeatedly deleting degree-$2$ vertices (so $Q_c$ is either a minimum-degree-$3$ quadrangulation or $C_4$). Then every pair of proper $4$-colorings $(c_X, c_Y)$ of $(M(Q_c), M^*(Q_c))$ extends to proper $4$-colorings of $(M(Q), M^*(Q))$ such that for every $w \in \mathbb{R}_{\ge 0}^{E(Q)}$,
+\[\mathbb{E}_{\mu_{\mathrm{face}}(Q)}[\mathrm{credit}_w] \;\ge\; \mathbb{E}_{\mu_{\mathrm{face}}(Q_c)}[\mathrm{credit}_{w|_{Q_c}}] \;+\; \frac{1}{3}\,w\bigl(E(Q) \setminus E(Q_c)\bigr).\]
+In particular, $\beta_{\mathrm{fixed}}(Q) \ge \min\bigl(\beta_{\mathrm{fixed}}(Q_c),\, \frac{1}{3}\bigr)$, where $\beta_{\mathrm{fixed}}(Q) = \inf_{w \ge 0} \mathbb{E}_{\mu_{\mathrm{face}}}[\mathrm{credit}_w]/w(E(Q))$.
+\end{theorem}
+
+\begin{proof}
+Re-insert the deleted degree-$2$ vertices in reverse order. Suppose $v \in Y$ is inserted inside a face $(x, a, y, b)$ of the current quadrangulation $Q_j$ (with $x, y \in X$ and $a, b \in Y$, $a \neq b$). Then $M(Q_{j+1})$ merely duplicates the edge $xy$ (so $c_X$ remains proper), while $M^*(Q_{j+1})$ subdivides the edge $ab$ into $a$--$v$--$b$. Assign $v$ any color in $\{0,1,2,3\} \setminus \{c_Y(a), c_Y(b)\}$; the colorings stay proper and restrict identically to $Q_j$.
+
+For any state $s'$ of $Q_{j+1}$ with restriction $s$ to $Q_j$, take an optimal forest $T^* \subseteq F_s$ on $Q_j$ and add the heavier monochromatic edge at $v$ (if any). Since $v$ has degree $1$ in the enlarged subgraph, it remains a forest, so $\mathrm{credit}_w(s') \ge \mathrm{credit}_{w|_{Q_j}}(s) + \delta_v(s')$, where:
+\begin{itemize}[leftmargin=*]
+  \item $\delta_v = w(xv)$ (resp.\ $w(vy)$) if $x$ and $y$ lie on opposite sides and $v$ matches $x$ (resp.\ $y$);
+  \item $\delta_v = |w(xv) - w(vy)| \ge 0$ if $x, y, v$ all lie on the same side;
+  \item $\delta_v = 0$ if $v$ differs from both $x$ and $y$.
+\end{itemize}
+Because $xy \in E(M(Q_j))$ and $c_X$ is proper, $P$ separates $c_X(x)$ and $c_X(y)$ in exactly $2$ of the $3$ pairings. Conditioned on $(P, R)$, the polarity $\sigma$ places $v$ on $x$'s side or $y$'s side with probability $\frac{1}{2}$ each. Hence
+\[\mathbb{E}[\delta_v] \;\ge\; \frac{2}{3}\cdot\frac{1}{2}\bigl(w(xv) + w(vy)\bigr) \;=\; \frac{1}{3}\bigl(w(xv) + w(vy)\bigr).\]
+By symmetry for $v \in X$ and induction over all insertions, the theorem follows.
+\end{proof}
+
+\subsection{Derivation of the \texorpdfstring{$B_2$}{B2} Upper Bound and Excess Functional}\label{subsec:ex-derivation}
+
+Now specialize to a simple plane triangulation $T$ on $n \ge 4$ vertices, with radial graph $Q(T)$ ($X = V(T)$, $Y = F(T)$) and cubic $3$-connected plane dual $G = T^*$ on $v = 2n - 4$ vertices. Let $c_X$ be any proper $4$-coloring of $T$ and $c_Y$ any proper $4$-coloring of $G = T^*$. For each of the three pairings $P$ of $\{0,1,2,3\}$, let $T_P \subseteq E(T)$ be the edges whose endpoint colors share a block of $P$. Every triangle of $T$ has three distinct colors, hence exactly one edge in each $T_P$. Coloring each dual edge $e^* \in E(G)$ by the unique $P$ with $e \in T_P$ produces a proper $3$-edge-coloring (Tait coloring) $E(G) = M_{P_1} \sqcup M_{P_2} \sqcup M_{P_3}$ of $G$.
+
+Fix any subgraph $H \subseteq Q(T)$. Deleting degree-$1$ vertices of $Y$ in $H$ removes pendant edges, which never lie in any cycle of $H \cap F_s$ and strictly decrease $|E(H)|$; thus it suffices to bound the pendant-free core of $H$, partitioning $V(G) = Y$ into:
+\begin{itemize}[leftmargin=*]
+  \item $R = Y_3$: triangles with all $3$ radial edges in $H$;
+  \item $W = Y_2$: triangles with exactly $2$ radial edges in $H$; each $w \in W$ selects the unique dual edge $\varepsilon(w) \in E(G)$ incident to $w$ corresponding to the $T$-edge joining its two $H$-corners;
+  \item $O = V(G) \setminus (R \cup W)$: triangles with $0$ edges in the pendant-free core.
+\end{itemize}
+Thus $|E(H)| = 3|R| + 2|W|$. Define the \emph{support multiplicity} of each edge $e = uv \in E(G)$ by
+\[s(e) \;=\; \mathbf{1}[u \in R] + \mathbf{1}[v \in R] + \#\bigl\{w \in \{u,v\} \cap W : \varepsilon(w) = e\bigr\} \;\in\; \{0,1,2\},\]
+and set $U = \{e \in E(G) : s(e) \ge 1\}$, $D = \{e \in E(G) : s(e) = 2\}$, $U_P = U \cap M_P$, and $D_P = D \cap M_P$.
+
+\begin{proposition}[Exact Derivation of the $B_2$ Bound and Excess Functional $\ex(H)$]\label{prop:excess-derivation}
+For every pendant-free subgraph $H \subseteq Q(T)$ and every proper pair $(c_X, c_Y)$,
+\begin{equation}\label{eq:b2-def}
+  \mathbb{E}_{\mu_{\mathrm{face}}}[\cyc(H \cap F_s)] \;\le\; \frac{|D| + 3\sum_P\bigl(\cyc_T(U_P^*) + \cyc_T(D_P^*)\bigr)}{18} \;=:\; B_2(H)\,|E(H)|.
+\end{equation}
+Equivalently, defining the integer \emph{excess} $\ex(H) := 36\,B_2(H)\,|E(H)| - 3|E(H)|$, we have
+\begin{equation}\label{eq:excess}
+  \ex(H) \;=\; 2|D| + 6\sum_{P}\bigl(k(G - U_P) + k(G - D_P)\bigr) - 36 - 9|R| - 6|W|,
+\end{equation}
+where $k(\cdot)$ counts connected components. In particular, $B_2(H) \le \frac{1}{12}$ if and only if $\ex(H) \le 0$.
+\end{proposition}
+
+\begin{proof}
+Fix a pairing pair $(P, R_Y)$ and examine both polarities $\sigma \in \{0,1\}$ simultaneously.
+\begin{enumerate}[leftmargin=*,label=(\arabic*)]
+  \item \emph{$2$-Path contraction on $Y$.} Consider any triangle $y \in R \cup W$ in state $s = (P, R_Y, \sigma)$:
+  \begin{itemize}[leftmargin=*]
+    \item If $y \in R$, its three corners in $X$ receive three distinct colors under $c_X$, so under $P = \{B_0(P), B_1(P)\}$ exactly two corners share a block $B_{\alpha(y)}(P)$ (joined by the unique $T_P$-edge $e_P(y)^*$) and the third lies in the opposite block. In the unique polarity $\sigma$ with $t_s(y) = \alpha(y)$, vertex $y$ has degree $2$ in $H \cap F_s$, forming a monochromatic $2$-path between the endpoints of $e_P(y)^*$; in the opposite polarity $1-\sigma$, $y$ has degree $1$ (a pendant edge, contributing nothing to cycles).
+    \item If $y \in W$ and $\varepsilon(y) \in M_P$, its two $H$-corners share a block $B_{\alpha(y)}(P)$, so $y$ forms a monochromatic $2$-path across $\varepsilon(y)^*$ in polarity $\sigma = \alpha(y) \oplus s_Y(y)$ and has degree $0$ in $H \cap F_s$ in the opposite polarity.
+    \item If $y \in W$ and $\varepsilon(y) \notin M_P$, its two $H$-corners lie in opposite blocks of $P$, so $y$ has degree $1$ in $H \cap F_s$ in \emph{both} polarities.
+  \end{itemize}
+  Deleting all degree-$0$ and degree-$1$ $Y$-vertices preserves cycle rank. In the remaining bipartite graph every surviving $Y$-vertex has degree $2$, forming a $2$-path across its $T_P$-edge. Contracting each such $2$-path to a single edge on $X$ decreases both $|V|$ and $|E|$ by $1$ without changing the number of connected components (and preserves parallel multiplicity if two $2$-paths share both endpoints), so it leaves cycle rank invariant. This produces two multigraphs $J_0, J_1$ on $X$ (with edges in $T_P$) satisfying $\cyc(H \cap F_{P, R_Y, \sigma}) = \cyc(J_\sigma)$ for $\sigma \in \{0,1\}$.
+
+  \item \emph{Multiplicity accounting and properness of $c_Y$.} For each edge $e \in M_P$, the total number of copies of $e^*$ across $J_0$ and $J_1$ combined is precisely $s(e) \in \{0, 1, 2\}$:
+  \begin{itemize}[leftmargin=*]
+    \item If $s(e) = 0$ ($e \notin U_P$), $e^*$ lies in neither $J_0$ nor $J_1$.
+    \item If $s(e) = 1$ ($e \in U_P \setminus D_P$), $e^*$ appears once in one of $J_0, J_1$ and $0$ times in the other.
+    \item If $s(e) = 2$ ($e = y_1 y_2 \in D_P$), the two triangles $y_1, y_2$ are adjacent in $G = T^*$, so $c_Y(y_1) \neq c_Y(y_2)$. If $R_Y$ merges $c_Y(y_1)$ and $c_Y(y_2)$ (which happens for exactly $1$ of the $3$ pairings $R_Y$), then $s_Y(y_1) = s_Y(y_2)$, so both $2$-paths occur in the \emph{same} polarity $\sigma$, giving $e^*$ multiplicity $2$ in $J_\sigma$ and $0$ in $J_{1-\sigma}$. For the other $2$ pairings $R_Y$, $s_Y(y_1) \neq s_Y(y_2)$, so $e^*$ appears with multiplicity $1$ in $J_0$ and $1$ in $J_1$.
+  \end{itemize}
+  Let $J'_0, J'_1 \subseteq T_P$ be the simple underlying supports of $J_0, J_1$, and let $\mathrm{dbl}(P, R_Y)$ count the edges $e = y_1 y_2 \in D_P$ whose endpoints are merged by $R_Y$. Removing one copy of each doubled edge reduces $|E|$ by $1$ without altering rank, so
+  \[\cyc(J_0) + \cyc(J_1) \;=\; \mathrm{dbl}(P, R_Y) + \cyc(J'_0) + \cyc(J'_1).\]
+
+  \item \emph{Supermodularity of cycle rank.} On any graph, the graphic matroid rank function $r(\cdot)$ is submodular ($r(A) + r(B) \ge r(A \cup B) + r(A \cap B)$) while cardinality is modular ($|A| + |B| = |A \cup B| + |A \cap B|$); subtracting yields supermodularity of $\cyc(K) = |K| - r(K)$:
+  \[\cyc(J'_0) + \cyc(J'_1) \;\le\; \cyc(J'_0 \cup J'_1) + \cyc(J'_0 \cap J'_1).\]
+  Because $J'_0 \cup J'_1 \subseteq U_P^*$ and $J'_0 \cap J'_1 \subseteq D_P^*$ (and $\cyc(\cdot)$ is monotone under edge inclusion),
+  \[\cyc(J_0) + \cyc(J_1) \;\le\; \mathrm{dbl}(P, R_Y) + \cyc_T(U_P^*) + \cyc_T(D_P^*).\]
+
+  \item \emph{Averaging over all $18$ states and planar duality.} Summing over the $3$ pairings $R_Y$ gives $\sum_{R_Y} \mathrm{dbl}(P, R_Y) = |D_P|$ (each $e \in D_P$ is merged once) while the right-hand side's remaining terms multiply by $3$. Summing over the $3$ pairings $P$ (using $\sum_P |D_P| = |D|$) and dividing by $18$ proves~\eqref{eq:b2-def}. Finally, for any $S \subseteq E(G)$, the plane graph $(V(T), S^*)$ has $f$ faces where $f = k(G - S)$ by planar duality; Euler's formula $|V(T)| - |S^*| + f = c(V(T), S^*) + 1$ gives
+  \[\cyc_T(S^*) \;=\; |S^*| - \bigl(|V(T)| - c(V(T), S^*)\bigr) \;=\; f - 1 \;=\; k(G - S) - 1.\]
+  Substituting $\cyc_T(U_P^*) = k(G - U_P) - 1$ and $\cyc_T(D_P^*) = k(G - D_P) - 1$ into $36\,B_2(H)|E(H)| - 3|E(H)| = 2|D| + 6\sum_P(\cyc_T(U_P^*) + \cyc_T(D_P^*)) - 3(3|R| + 2|W|)$ yields~\eqref{eq:excess}. \qedhere
+\end{enumerate}
+\end{proof}
+
+\subsection{The Gadget-Tait Theorem (\texorpdfstring{$B_2(H) \le \frac{1}{12} - \frac{1}{6|E(H)|}$}{B2(H) <= 1/12 - 1/(6|E(H)|)})}\label{subsec:gadget-tait-proof}
+
+\begin{theorem}[Gadget-Tait Theorem]\label{thm:gadget-tait}
+For every simple plane triangulation $T$ on $n \ge 4$ vertices, every proper $4$-coloring $c_X$ of $T$, and every subgraph $H \subseteq Q(T)$ (pendants allowed):
+\begin{itemize}[leftmargin=*]
+  \item $\ex(H) = 0$ if the support pattern is empty ($R = W = \emptyset$);
+  \item $\ex(H) \le -6$ if $R = \emptyset$ and $W \neq \emptyset$;
+  \item $\ex(H) \le -8$ if $\emptyset \neq R \neq V(G)$;
+  \item $\ex(H) = -12 - 12\,\mathrm{eg}(\Sigma) \le -12$ if $R = V(G)$, where $\mathrm{eg}(\Sigma) \ge 0$ is the Euler genus of the Tait gem surface of $(G, \{M_P\})$.
+\end{itemize}
+In particular, for every $H \subseteq Q(T)$ with a nonempty support pattern ($R \cup W \neq \emptyset$),
+\begin{equation}\label{eq:b2-sharp}
+  B_2(H) \;\le\; \frac{1}{12} - \frac{1}{6|E(H)|},
+\end{equation}
+and $B_2(H) \le \frac{1}{12}$ holds unconditionally for all $H \subseteq Q(T)$.
+\end{theorem}
+
+The extreme cases are immediate:
+\begin{itemize}[leftmargin=*]
+  \item \emph{Case $R = V(G)$:} Then $U_P = D_P = M_P$, $|D| = \frac{3}{2}v$, $|W| = 0$, and $G - M_P$ is the $2$-factor of bicolored cycles in the two colors other than $P$. Gluing a disk to every bicolored cycle across all three $P$ forms a closed surface $\Sigma$ (the Tait gem) with $V = v$, $E = \frac{3}{2}v$, and $F = \sum_P k(G - M_P)$, so Euler's formula gives
+  \begin{equation}\label{eq:thm-g}
+    \sum_P k(G - M_P) \;=\; \frac{v}{2} + 2 - \mathrm{eg}(\Sigma) \;\le\; \frac{v}{2} + 2,
+  \end{equation}
+  and substituting into~\eqref{eq:excess} yields $\ex(H) = 3v + 12(\frac{v}{2} + 2 - \mathrm{eg}(\Sigma)) - 36 - 9v = -12 - 12\,\mathrm{eg}(\Sigma) \le -12$.
+  \item \emph{Case $R = \emptyset$, $W \neq \emptyset$:} Note $|U| + |D| = |W|$, and by planar duality $k(G - S) - 1 = |S| - r_T(S^*)$ where $r_T$ is the graphic rank in $T$. Substituting into~\eqref{eq:excess} gives
+  \[\ex(H) \;=\; 2|D| + 6\sum_P\bigl(|U_P| - r_T(U_P^*) + |D_P| - r_T(D_P^*)\bigr) - 6|W| \;=\; 2|D| - 6\sum_P\bigl(r_T(U_P^*) + r_T(D_P^*)\bigr).\]
+  Each $D_P^* \subseteq T_P$ is a simple plane bipartite graph (each color pair induces a bipartite subgraph of $T$), so every component with $c_v \ge 2$ vertices has at most $2c_v - 4$ edges if $c_v \ge 3$ (and $1$ edge if $c_v = 2$), hence $r_T(D_P^*) \ge \frac{1}{2}|D_P|$. Since $W \neq \emptyset$, $U \neq \emptyset$, so $\sum_P r_T(U_P^*) \ge 1$. Therefore $\ex(H) \le 2|D| - 6 - 3|D| = -6 - |D| \le -6$.
+\end{itemize}
+
+The heart of Theorem~\ref{thm:gadget-tait} is the general intermediate case $\emptyset \neq R \neq V(G)$, which we prove via four elementary lemmas and a local charging argument.
+
+\begin{lemma}[Component Comparison]\label{lem:gt-comp}
+Let $H_1, H_2$ be finite graphs and $\varphi : V(H_2) \to V(H_1)$ a map such that (a) both endpoints of every edge of $H_2$ map into the same connected component of $H_1$, and (b) every connected component of $H_1$ meets $\varphi(V(H_2))$. Then $k(H_1) \le k(H_2)$.
+\end{lemma}
+
+\begin{proof}
+By (a), $x \mapsto [\varphi(x)]_{H_1}$ is constant on components of $H_2$, inducing a map $\pi_0(H_2) \to \pi_0(H_1)$ that is surjective by (b).
+\end{proof}
+
+\begin{lemma}[Gem Euler Bound and Cubic Parity]\label{lem:gt-euler-parity}
+Let $\Gamma$ be a loopless cubic multigraph with a proper $3$-edge-coloring $E(\Gamma) = M_{P_1} \sqcup M_{P_2} \sqcup M_{P_3}$.
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item If $\Gamma$ is connected, then $\sum_P k(\Gamma - M_P) \le \frac{|V(\Gamma)|}{2} + 2$.
+  \item For every $S \subseteq V(\Gamma)$ and every color $P$, $|\delta_\Gamma(S) \cap M_P| \equiv |S| \pmod{2}$. Consequently $|\delta_\Gamma(S)| \equiv |S| \pmod{2}$, and $\Gamma$ has no bridges.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part (i) is~\eqref{eq:thm-g} applied to the closed gem surface of $\Gamma$ (valid for loopless multigraphs: every bicolored cycle bounds a disk, and every edge lies on two disks). For (ii), every vertex of $S$ has degree $1$ in $M_P$, and edges of $M_P$ inside $S$ use two ends; summing degrees mod~$2$ gives $|\delta_\Gamma(S) \cap M_P| \equiv |S| \pmod{2}$. If $e \in M_P$ were a bridge separating $S$ from $V \setminus S$, then $1 = |\delta(S) \cap M_P| \equiv |S| \equiv |\delta(S) \cap M_{P'}| = 0 \pmod{2}$ for $P' \neq P$, a contradiction.
+\end{proof}
+
+\begin{lemma}[Gadget Strand Graph]\label{lem:gt-gadget}
+Partition $V(G)$ into a set $K$ of \emph{kept} vertices and nonempty disjoint \emph{blocks} $B_1, \dots, B_m$, and let $\mathrm{Ign} \subseteq E(G)$ be a set of edges each having both ends inside a single block. Call an incidence $(e, x)$ with $e \notin \mathrm{Ign}$ and $x \in B_i$ a \emph{port} of $B_i$ (a non-ignored edge with both ends in $B_i$ contributes two ports). Give each block $B_i$ a gadget of $q_i = 1$ vertex if $|B_i|$ is odd and $q_i = 2$ vertices if $|B_i|$ is even, with each gadget vertex carrying one \emph{slot} of each color $P$. Then for every $(i, P)$, the set of $P$-ports of $B_i$ together with the $P$-slots of gadget $i$ has even cardinality.
+
+Choose a perfect matching $\mu_{i,P}$ on that union for each $(i, P)$, and form the \emph{strand graph} whose tokens are the $K$-slots ($3$ per $K$-vertex), gadget slots, and ports, with edges given by all non-ignored $G$-edges (joining their two end-tokens) and all $\mu_{i,P}$-pairs. Every slot has degree $1$ and every port has degree $2$, so the strand graph decomposes into monochromatic paths between distinct slots plus discarded monochromatic port cycles. Replacing each $P$-path by a $P$-edge between its endpoint vertices produces a loopless properly $3$-edge-colored cubic multigraph $\Gamma$ on $K \cup \bigcup_i (\text{gadget } i)$.
+
+Moreover, if $\widehat{G}_P$ is any spanning subgraph of $G$ such that (i) every non-ignored edge of color $\neq P$ lies in $\widehat{G}_P$, and (ii) each block $B_i$ lies inside a single connected component of $\widehat{G}_P$, then $k(\widehat{G}_P) \le k(\Gamma - M_P)$.
+\end{lemma}
+
+\begin{proof}
+Each vertex of $B_i$ has one $P$-end and each ignored $P$-edge inside $B_i$ uses two, so $\#(\text{$P$-ports of } B_i) \equiv |B_i| \equiv q_i \pmod{2}$; hence $\mu_{i,P}$ exists. Every $K$-vertex has all three incident edges non-ignored, so its three slots have degree~$1$. Two ends of a $P$-path are distinct $P$-slots, hence lie on distinct vertices of $\Gamma$, so $\Gamma$ is loopless. For the component bound, define $\varphi : V(\Gamma) \to V(G)$ as the identity on $K$ and mapping every gadget vertex of $B_i$ to a chosen vertex of $B_i$. Along any path of color $P' \neq P$ defining an edge of $\Gamma - M_P$, consecutive tokens are joined either by a non-ignored $P'$-edge (in $\widehat{G}_P$ by~(i)) or by a $\mu_{i,P'}$-pair inside one block $B_i$ (in one component of $\widehat{G}_P$ by~(ii)). Thus both endpoints of every edge of $\Gamma - M_P$ map into one component of $\widehat{G}_P$, and every component of $\widehat{G}_P$ meets $K$ or some $B_i$, hence meets $\varphi(V(\Gamma))$. Lemma~\ref{lem:gt-comp} gives $k(\widehat{G}_P) \le k(\Gamma - M_P)$.
+\end{proof}
+
+\begin{lemma}[Connectivity by $2$-Switches]\label{lem:gt-2switch}
+Because $G$ is connected, the matchings $\mu = \{\mu_{i,P}\}$ in Lemma~\ref{lem:gt-gadget} can be chosen so that $\Gamma$ is connected.
+\end{lemma}
+
+\begin{proof}
+Choose $\mu$ lexicographically minimizing $(k(\Gamma),\, \#\text{discarded cycles})$.
+\begin{enumerate}[leftmargin=*,label=(\arabic*)]
+  \item \emph{No discarded cycle uses a $\mu_{i,P}$-pair.} If a cycle contains $\{\alpha, \beta\} \in \mu_{i,P}$, pick any pair $\{\alpha', \beta'\} \in \mu_{i,P}$ on a path (for example, the pair containing a $P$-slot of gadget~$i$) and re-pair as $\{\alpha, \alpha'\}, \{\beta, \beta'\}$. The path absorbs the cycle without changing $\Gamma$, strictly reducing the number of discarded cycles.
+  \item \emph{For each $(i, P)$, all paths using $\mu_{i,P}$ lie in one component of $\Gamma$.} Otherwise, pairs $\{\alpha_1, \beta_1\}, \{\alpha_2, \beta_2\} \in \mu_{i,P}$ lie on $P$-paths defining edges $a_1 b_1 \subseteq C_1$ and $a_2 b_2 \subseteq C_2$ in distinct components $C_1 \neq C_2$ of $\Gamma$. Re-pairing as $\{\alpha_1, \alpha_2\}, \{\beta_1, \beta_2\}$ replaces $a_1 b_1, a_2 b_2$ by $a_1 a_2, b_1 b_2$ (no loops since $C_1 \neq C_2$, and no discarded cycles created). By Lemma~\ref{lem:gt-euler-parity}(ii), neither $a_1 b_1$ nor $a_2 b_2$ is a bridge, so $C_1 - a_1 b_1$ and $C_2 - a_2 b_2$ stay connected and merge into one component, strictly lowering $k(\Gamma)$.
+  \item \emph{All of gadget~$i$ and all paths through $\mu_{i,\cdot}$ lie in one component $C(i)$.} Each gadget vertex of $B_i$ carries slots of all three colors, each matched in $\mu_{i,P}$; by~(2), all three colors join into a single component $C(i)$ (and if $q_i = 2$, both gadget vertices share $\mu_{i,P}$).
+  \item \emph{$\Gamma$ is connected.} Any non-ignored edge between $x \in K$ and $B_i$ lies on a path through $\mu_{i,\cdot}$, putting $x \in C(i)$; any non-ignored edge between $B_i$ and $B_j$ forces $C(i) = C(j)$; and $K$--$K$ edges are edges of $\Gamma$. Since contracting each block leaves $G$ connected and every edge of $G/\text{blocks}$ is non-ignored, $\Gamma$ has a single component. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.92,
+  knode/.style={circle,draw=blue!65!black,fill=blue!10,inner sep=2pt,font=\scriptsize},
+  gnode/.style={rectangle,rounded corners=2pt,draw=teal!65!black,fill=teal!10,inner sep=3pt,font=\scriptsize},
+  pnode/.style={circle,draw=black!65,fill=white,inner sep=1.2pt}]
+  \draw[rounded corners=8pt,dashed,draw=black!55,fill=black!3] (-1.5,-1.1) rectangle (1.5,1.1);
+  \node[font=\scriptsize,black!75] at (0,1.35) {Block $B_i \subseteq V(G)$ ($|B_i|$ odd)};
+  \node[pnode] (p1) at (-0.8,0.5) {};
+  \node[pnode] (p2) at (-0.8,-0.5) {};
+  \node[pnode] (p3) at (0.8,0.5) {};
+  \node[pnode] (p4) at (0.8,-0.5) {};
+  \node[pnode] (p5) at (0,0) {};
+  \draw[black!35,dotted,thick] (p1)--(p5)--(p2) (p3)--(p5)--(p4);
+  \node[knode] (k1) at (-2.4,0.6) {$x_1$};
+  \node[knode] (k2) at (-2.4,-0.6) {$x_2$};
+  \node[knode] (k3) at (2.4,0.6) {$x_3$};
+  \node[knode] (k4) at (2.4,-0.6) {$x_4$};
+  \draw[thick,red!70!black] (k1)--(p1);
+  \draw[thick,red!70!black] (k3)--(p3);
+  \draw[thick,blue!70!black] (k2)--(p2);
+  \draw[thick,teal!70!black] (k4)--(p4);
+  \draw[thick,red!70!black] (p1)--(p2);
+  \node[font=\scriptsize] at (0,-1.45) {Ignored edges (dotted), ports of color $P$};
+
+  \draw[-{Stealth[length=2.4mm]},thick] (3.0,0) -- (4.4,0) node[midway,above,font=\scriptsize] {Gadget $q_i = 1$} node[midway,below,font=\scriptsize] {$+$ $2$-switches};
+
+  \node[gnode] (g) at (7.0,0) {$g_i$};
+  \node[knode] (rk1) at (5.2,0.6) {$x_1$};
+  \node[knode] (rk2) at (5.2,-0.6) {$x_2$};
+  \node[knode] (rk3) at (8.8,0.6) {$x_3$};
+  \node[knode] (rk4) at (8.8,-0.6) {$x_4$};
+  \draw[thick,red!70!black] (rk1) to[bend left=22] (rk3);
+  \draw[thick,blue!70!black] (rk2) -- (g);
+  \draw[thick,teal!70!black] (rk4) -- (g);
+  \draw[thick,red!70!black] (g) to[out=90,in=135] (7.6,0.9) to[out=-45,in=45] (rk3);
+  \node[font=\scriptsize] at (7.0,-1.45) {Connected loopless cubic $\Gamma$ ($3$-edge-colored)};
+\end{tikzpicture}
+\caption{Gadget-Tait construction (Lemmas~\ref{lem:gt-gadget}--\ref{lem:gt-2switch}): replacing each block $B_i$ by $q_i \in \{1,2\}$ gadget vertices matched by parity preserves proper $3$-edge-coloring and upper-bounds $k(\widehat{G}_P) \le k(\Gamma - M_P)$.}
+\label{fig:gadget-tait}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:gadget-tait} ($\emptyset \neq R \neq V(G)$)]
+Construct two auxiliary cubic graphs $\Gamma^U$ and $\Gamma^D$ by applying Lemmas~\ref{lem:gt-gadget}, \ref{lem:gt-2switch}, and~\ref{lem:gt-euler-parity}(i) twice:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{$U$-side:} Let $\mathrm{Ign}_U$ be the set of edges with both ends in $O \cup W$ and support $0$ (i.e., edges inside $O \cup W$ that are not $\varepsilon(w)$ for either endpoint). Call the connected components of $(O \cup W, \mathrm{Ign}_U)$ the \emph{$U$-holes}, and take them as the blocks with $K_U = R$. For $\widehat{G}_P = G - U_P$, condition~(i) holds since $U_P \subseteq M_P$, and condition~(ii) holds since $\mathrm{Ign}_U$-edges have support~$0$ and never lie in $U_P$. Writing $q_j^U \in \{1,2\}$ for the gadget size of $U$-hole~$j$, we obtain
+  \begin{equation}\label{eq:gt-u}
+    \sum_P k(G - U_P) \;\le\; \frac{|R| + \sum_j q_j^U}{2} + 2.
+  \end{equation}
+  \item \textbf{$D$-side:} Let $\Xi$ be the set of all edges of $G$ having at least one endpoint in $O \cup W$ and support $\le 1$. Call the connected components of $(V(G), \Xi)$ that meet $O \cup W$ the \emph{regions}, and set $N = R \cap (\text{union of regions})$. Take the regions as blocks, $K_D = R \setminus N$, and $\mathrm{Ign}_D$ as all edges with both ends in a single region. For $\widehat{G}_P = G - D_P$, condition~(i) holds since $D_P \subseteq M_P$, and condition~(ii) holds since $\Xi$-edges have support $\le 1$ and never lie in $D_P$. Writing $q_S^D \in \{1,2\}$ for the gadget size of region~$S$, we obtain
+  \begin{equation}\label{eq:gt-d}
+    \sum_P k(G - D_P) \;\le\; \frac{|R| - |N| + \sum_S q_S^D}{2} + 2.
+  \end{equation}
+\end{itemize}
+Substituting~\eqref{eq:gt-u} and~\eqref{eq:gt-d} into~\eqref{eq:excess} yields
+\begin{equation}\label{eq:gt-asm}
+  \ex(H) \;\le\; 2|D| - 3|R| - 3|N| - 6|W| + 3\sum_j q_j^U + 3\sum_S q_S^D - 12.
+\end{equation}
+Partition the edges of $D$ into three types: (i) both ends in $R$, (ii) $e = rw$ with $r \in R$, $w \in W$, and $\varepsilon(w) = e$, and (iii) $e = ww'$ with $\varepsilon(w) = \varepsilon(w') = e$. Since $G$ is cubic, $2|E(G[R])| = 3|R| - |\delta_G(R)|$, so
+\[2|D| - 3|R| \;=\; -|\delta_G(R)| + 2\#\text{(ii)} + 2\#\text{(iii)}.\]
+Rewrite $-3|N|$ as $-1$ per edge-end incident to a vertex of $N$, and $-6|W|$ as $-6$ on the unique edge $\varepsilon(w)$ of each $w \in W$. Every edge of $G$ then receives a total charge as listed in Table~\ref{tab:gt-charge}; every $w \in W$, every $\delta_G(R)$-edge, and every $N$-end is counted exactly once.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Edge-by-edge charging in the Gadget-Tait assembly~\eqref{eq:gt-asm}.}
+\label{tab:gt-charge}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Edge type & Description & Total charge \\
+\midrule
+$(\alpha)$ & $rx$ ($r \in R$, $x \in O \cup W$), $s(rx) = 1$ (hence $rx \in \Xi$, $r \in N$) & $-1\;(\delta R) - 1\;(N\text{-end}) = -2$ \\
+$(\beta)$ & Type (ii): $e = rw$, $\varepsilon(w) = e$ & $-1 + 2 - 6 - \mathbf{1}[r \in N] \le -5$ \\
+$(\gamma)$ & Both ends in $R$ & $-1$ per $N$-end \\
+$(\delta)$ & $e = wz$ ($z \in O \cup W$), $\varepsilon(w) = e$, $s(e) = 1$ & $-6$ ($w$'s share) \\
+$(\varepsilon)$ & Type (iii): $e = ww'$, $\varepsilon(w) = \varepsilon(w') = e$ & $2 - 12 = -10$ \\
+$\mathrm{Ign}_U$ & Support-$0$ edges inside $O \cup W$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Now distribute these nonpositive charges to the ports of $U$-holes and regions:
+\begin{itemize}[leftmargin=*]
+  \item \emph{$U$-hole ports.} Since $\mathrm{Ign}_U$ consists precisely of support-$0$ edges inside $O \cup W$, the ports of $U$-holes are exactly the $(O \cup W)$-ends of edges of types $(\alpha), (\beta), (\delta), (\varepsilon)$ (one port for $(\alpha), (\beta)$; two ports for $(\delta), (\varepsilon)$). Give $-2$ to each $U$-hole port. The nonpositive remainders are: $0$ on $(\alpha)$; $-3$ on $(\beta)$ assigned to $\mathrm{region}(w)$ (plus $-\mathbf{1}[r \in N]$ assigned to $\mathrm{region}(r)$); $-2$ on $(\delta)$ inside the common region; and $-3$ to each endpoint's region on $(\varepsilon)$.
+  \item \emph{Region boundary ports.} Every boundary edge $e \in \delta_G(S)$ of a region $S$ does not lie in $\Xi$, so it is of type $(\gamma)$ (an $N$-end in $S$ carrying $-1$), $(\beta)$ (carrying $-3$ at $w \in S$, or $-1$ at $r \in N \cap S$), or $(\varepsilon)$ (carrying $-3$ at its end in $S$). Thus every boundary edge of $S$ delivers at least $-1$ to $S$ (discarding any internal remainders, which are $\le 0$).
+\end{itemize}
+Writing $b_S = |\delta_G(S)|$ and $s_j$ for the number of ports of $U$-hole $j$ (note $s_j \ge |\delta_G(\text{hole } j)|$), inequality~\eqref{eq:gt-asm} becomes
+\begin{equation}\label{eq:gt-star}
+  \ex(H) \;\le\; \sum_S \bigl(3 q_S^D - b_S\bigr) + \sum_j \bigl(3 q_j^U - 2 s_j\bigr) - 12.
+\end{equation}
+Because $G = T^*$ is $3$-edge-connected and $R \neq \emptyset$, every $U$-hole is nonempty and proper, so $s_j \ge 3$ and $s_j \equiv |\text{hole } j| \pmod{2}$ (Lemma~\ref{lem:gt-euler-parity}(ii)):
+\begin{itemize}[leftmargin=*]
+  \item odd $U$-hole: $q_j^U = 1$, $s_j \ge 3 \implies 3 q_j^U - 2 s_j \le -3$;
+  \item even $U$-hole: $q_j^U = 2$, $s_j \ge 4 \implies 3 q_j^U - 2 s_j \le -2$.
+\end{itemize}
+Because $\mathrm{Ign}_U \subseteq \Xi$, every region $S$ contains at least one $U$-hole. If $S \neq V(G)$, then $b_S \ge 3$ and $b_S \equiv |S| \pmod{2}$:
+\begin{itemize}[leftmargin=*]
+  \item odd region $S$: $q_S^D = 1$, $b_S \ge 3 \implies 3 q_S^D - b_S \le 0$;
+  \item even region $S$: $q_S^D = 2$, $b_S \ge 4 \implies 3 q_S^D - b_S \le 2$, which is completely paid by the $\le -2$ contribution of any $U$-hole inside $S$.
+\end{itemize}
+Hence every proper region together with its contained $U$-holes contributes at most $0$ to~\eqref{eq:gt-star}, giving $\ex(H) \le -12$. Finally, if a single region equals $V(G)$, then $|V(G)| = v$ is even ($q^D = 2$, $b = 0$) and it contains at least one $U$-hole ($\le -2$), giving $\ex(H) \le 6 - 2 - 12 = -8$. Restoring any pendant $Y$-edges strictly increases $|E(H)|$ while leaving $\mathbb{E}[\cyc]$ unchanged, so~\eqref{eq:b2-sharp} holds for every $H$ with nonempty support pattern.
+\end{proof}
+
+\subsection{Irreducibility, Unconditional Consequences, and Exact Verification}\label{subsec:gt-corollaries}
+
+Before stating our support corollary on general irreducible quadrangulations, we establish the greedy saturation and simplicity properties of irreducible cores. Given a simple plane quadrangulation $Q = (X \sqcup Y, E)$ with face-diagonal graph $M$ on $X$ and a triangulation $T$ of $M$, call $H \subseteq Q$ \emph{$T$-saturated} if for every $y \in Y$, $N_H(y)$ has size $\le 1$, is a $T$-edge inside $f_y$, or is the vertex set of a $T$-triangulated polygon inside $f_y$ (when $|N_H(y)| = 4$, a \emph{full quad} $x_1 x_2 x_3 x_4$ with $T$-diagonal $d = x_1 x_3$ and \emph{anti-diagonal pair} $d' = \{x_2, x_4\}$).
+
+\begin{lemma}[Greedy $T$-Saturation and Irreducibility]\label{lem:irred}
+Let $Q = (X \sqcup Y, E)$ be a simple plane quadrangulation with face-diagonal graph $M$ on $X$.
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item For any weight vector $w \in \mathbb{R}_{\ge 0}^{E(Q)}$, constructing a triangulation $T(w)$ of $M$ inside each face $f_y$ by greedily scanning chords $x_i x_j$ in decreasing order of $\min(w(y x_i), w(y x_j))$ and keeping non-crossing chords makes every level set $H_\lambda = \{e : w_e \ge \lambda\}$ $T(w)$-saturated.
+  \item If $Q$ is \emph{irreducible} (minimum degree $3$ and every $4$-cycle facial), then for any non-consecutive corners $x, x'$ of a face $f_y$, no other face $f_{y'}$ contains both $x$ and $x'$, and $xx' \in E(T)$ for a triangulation $T$ of $M$ only if $xx'$ is a chord of $f_y$. Consequently, $M$ and every triangulation $T$ of $M$ are simple, two used full quads never share an anti-diagonal pair, and no anti-diagonal pair is $T$-adjacent.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), inside $f_y$ let $S = N_{H_\lambda}(y)$. A chord has score $\ge \lambda$ iff both endpoints lie in $S$, so all chords inside $S$ are scanned first; the kept subset forms a maximal non-crossing chord set on the $S$-polygon (including all boundary sides of the $S$-polygon, which cross no chord inside $S$), and no later chord can enter its interior without crossing a kept side. For (ii), if $x, x' \in f_y \cap f_{y'}$ with $y' \neq y$, then $x y x' y'$ is a $4$-cycle of $Q$, hence facial, making $x, x'$ consecutive on $f_y$. If $M$ had parallel edges on $\{x, x'\}$, then $x, x'$ would have three common neighbors $y_1, y_2, y_3$ whose pairwise $4$-cycles are all facial, forcing $Q = K_{2,3}$ and contradicting $\delta(Q) \ge 3$. Simplicity of $T$ and anti-diagonal exclusivity follow immediately.
+\end{proof}
+
+\begin{corollary}[All-Cost $4/3$ on Triangulation Medials and Nested Digon Expansions]\label{cor:tri-medial}
+Let $T$ be any simple plane triangulation ($n \ge 4$) and let $(c_X, c_Y)$ be \emph{any} pair of proper $4$-colorings of $T$ and $T^*$. Then under the fixed $18$-partition law $\mu_{\mathrm{face}}(c_X, c_Y)$, every $H \subseteq Q(T)$ satisfies $\mathbb{E}[\cyc(H \cap F_s)] \le \frac{1}{12}|E(H)| - \frac{1}{6}$ whenever $H$ has a nonempty support pattern. Consequently, every planar half-integral point $x$ supported on $M(T)$ or on any nested digon expansion of $M(T)$ admits a convex combination of tours dominated by $\frac{4}{3}x$ (in particular, all-cost Metric TSP integrality gap at most $\frac{4}{3}$).
+\end{corollary}
+
+\begin{proof}
+Combine Theorem~\ref{thm:gadget-tait} with Proposition~\ref{prop:excess-derivation}, Lemma~\ref{lem:sigma-duality}, and Theorem~\ref{thm:deg2-elim}.
+\end{proof}
+
+Note that on $M(T) = L(T^*)$, the dual $T^*$ is simple, $3$-edge-connected, and cubic, so cubic line-graph methods already yield a better bound on bare $M(T)$ without 4CT; Corollary~\ref{cor:tri-medial}'s distinct power is that the \emph{same} fixed $18$-partition face law handles arbitrary nested digon expansions with arbitrary weights, and yields Corollary~\ref{cor:s} below.
+
+\begin{corollary}[One-Shore-Cubic Adaptive Cores and Corollary~S]\label{cor:s}
+\leavevmode\par\nobreak\noindent\vspace{-\baselineskip}
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item On every one-shore-cubic core $Q(T)$, the adaptive greedy pair-graph law $M + \mathrm{greedy}_w$ satisfies $\mathbb{E}[\mathrm{credit}_w] \ge \frac{1}{3}w(E)$ for every weight vector $w \ge 0$.
+  \item (\textbf{Corollary~S.}) Let $Q = (X \sqcup Y, E)$ be any irreducible simple plane quadrangulation (minimum degree $3$, every $4$-cycle facial) and let $w \in \mathbb{R}_{\ge 0}^{E(Q)}$ be any weight vector whose support has $\deg_{\supp(w)}(y) \le 3$ for every $y \in Y$ (with $X$-degree completely unbounded). Then $\mathbb{E}[\mathrm{credit}_w] \ge \frac{1}{3}w(E(Q))$ under the law obtained by triangulating each face $f_y$ of $M$ to contain the triangle (or edge) on $N_{\supp(w)}(y)$ and taking any proper $4$-colorings $c_X$ of $T$ and $c_Y$ of $M^*$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For (i), $M = T$ is maximal planar, so $M + \mathrm{greedy}_w$ adds no edges on $X$ and any proper coloring pair on $(G_X, G_Y)$ is a proper pair on $(T, T^*)$; Corollary~\ref{cor:tri-medial} applies. For (ii), Lemma~\ref{lem:irred}(ii) guarantees that $T$ is simple. Map each used $y \in Y$ to a facial triangle $t_y$ of $T$ inside $f_y$ containing $N_{\supp(w)}(y)$, assigning $t_y$ color $c_Y(y)$. Two such triangles adjacent in $T^*$ lie in distinct faces of $M$ sharing an $M$-edge, so they receive distinct colors; since $\Delta(T^*) = 3 < 4$, the coloring extends greedily to a proper $4$-coloring of $T^*$. Every level set $H_\lambda$ maps isomorphically into $Q(T)$ with identical $H_\lambda \cap F_s$ across all $18$ states, so Theorem~\ref{thm:gadget-tait}, Proposition~\ref{prop:excess-derivation}, and Lemma~\ref{lem:sigma-duality} conclude the proof.
+\end{proof}
+
+\paragraph{Exact Computational Verification.}
+Every step of Theorem~\ref{thm:gadget-tait} was independently verified in exact integer arithmetic across: (a) an exhaustive enumeration of all $119{,}156{,}875$ support patterns over all simple triangulations and proper $4$-colorings through $n_X \le 7$, confirming the exact sharp maxima $-6$ ($R = \emptyset$), $-9$ ($\emptyset \neq R \neq V$), and the exact Theorem~G identity~\eqref{eq:thm-g} on $19/19$ full supports; (b) an exact MILP over all $1{,}555$ simple triangulations and $6{,}973$ colorings up to $S_4$ through $n_X \le 11$ confirming $\max_{R \neq \emptyset} \ex(H) = -9$; (c) $44{,}376$ step-by-step adversarial stress cases (plus $1{,}600$ large triangulations $n_X \in [80, 250]$ and $5{,}313$ low-genus Eulerian triangulations up to $n_X = 40$), with $0$ failures; and (d) $708$ sampled irreducible cores ($n \in [12, 22]$) for Corollary~S ($0$ failures, minimum fixed-law $\beta = 17/38$).
+
+\subsection{Beyond Degree 3: Correlated-Bit Laws (\texorpdfstring{$\mathrm{CB}_4$}{CB4}) and Structural Barriers}\label{subsec:cb4}
+
+Why does Theorem~\ref{thm:gadget-tait} stop precisely at one-shore-cubic cores? Weight-independent face laws fail on general irreducible cores with $Y$-degree $\ge 4$: ring-filled honeycomb quadrangulations ($35, 50, 59$ vertices) drive $\beta_{\mathrm{fixed}}$ down to $7/22, 5/16, 11/38 \to 1/6$ (while remaining $\ge 7/54$ unconditionally by girth-$6$ Euler counting). Thus any extension to $Y$-degree $\ge 4$ must adapt the triangulation $T = T(w)$ to the weights $w$.
+
+Given an irreducible core $Q$, a triangulation $T$ of $M$, proper $4$-colorings $c_X$ of $T$ and $c_Y$ of $M^*$, the \emph{correlated-bit law} $\mathrm{CB}(T)$ is $\mu_{\mathrm{face}}(c_X, c_Y)$ on $Q$: each $y \in Y$ keeps a single $Y$-bit even when its face $f_y$ is subdivided into multiple triangles of $T$. For any $H \subseteq Q$, write $\ex_{\mathrm{true}}(H) := 2\sum_{s=1}^{18} \cyc(H \cap F_s) - 3|E(H)|$.
+
+\begin{conjecture}[Correlated-Bit Conjecture $\mathrm{CB}$ / $\mathrm{CB}_4$]\label{conj:cb}
+For every irreducible core $Q$, every triangulation $T$ of $M$, every proper $c_X$ on $T$ and $c_Y$ on $M^*$, and every $T$-saturated $H \subseteq Q$, $\ex_{\mathrm{true}}(H) \le 0$ (with $\mathrm{CB}_4$ restricting to $|N_H(y)| \le 4$).
+\end{conjecture}
+
+By Lemma~\ref{lem:irred}(i) and~\eqref{eq:layercake}, $\mathrm{CB}$ implies $\mathbb{E}[\mathrm{credit}_w] \ge \frac{1}{3}w(E)$ under $\mathrm{CB}(T(w))$ for every $w \ge 0$, and $\mathrm{CB}_4$ extends Corollary~S to all supports of $Y$-degree $\le 4$ (unbounded $X$-degree). We summarize the sharp structural boundary around $\mathrm{CB}_4$; the arguments below are presented as proof sketches summarizing the exact calculations in the verified scripts of Appendix~\ref{app:scripts}.
+
+\begin{theorem}[One-Quad Theorem, Necessity of Irreducibility, and $B_2$ Barrier]\label{thm:cb-boundary}
+\leavevmode\par\nobreak\noindent\vspace{-\baselineskip}
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item \textbf{One-Quad Theorem:} Let $T$ be any simple plane triangulation ($n_X \ge 4$), let $T'$ be obtained from $T$ by deleting a set of non-incident twin edges, and let $c_X$ be proper on $T$ and $c_Y$ proper on adjacent used faces of $T'$. Every $T$-compatible $H$ using at most one full quad satisfies $\ex_{\mathrm{true}}(H) \le 0$.
+  \item \textbf{Necessity of Irreducibility:} Without irreducibility, $\mathrm{CB}_4$ fails linearly even when $T$ is a simple triangulation: on the odd-$t$ double-hub necklace $N_t = Q(K_{2,t})$ ($t \ge 5$ odd, degree-$2$ rim), every proper $(c_X, c_Y)$ satisfies $\ex_{\mathrm{true}}(N_t) = 8t - 36 > 0$; on the minimum-degree-$3$ reducible double wheel with $k \ge 4$ full quads sharing an anti-diagonal pair $\{a,b\}$ of the same $X$-color and same $Y$-color, $\ex_{\mathrm{true}}(H) = 6k - 18 > 0$.
+  \item \textbf{$B_2$ Supermodularity Barrier:} On the irreducible checkerboard cores $Q = R(R(K))$ ($K$ a $3$-connected plane quadrangulation with $F$ faces, $V_0 \mapsto 0$, $V_2 \mapsto 2$, $F(K) \mapsto 1$, $T$-diagonals $= E(K)$), the natural correlated $B_2$ functional satisfies $\ex_{B_2'}(Q) = 4|E(K)| = |E(Q)| > 0$ (and even the unrelaxed $\sigma$-supermodularity sum $\sum_{P,R}[\cyc(J_0 \cup J_1) + \cyc(J_0 \cap J_1)]$ exceeds $0$ by $+14$ to $+32$ for $K = 8\dots 14$), whereas the true excess is strictly negative (exact maxima over all proper $c_Y$: $-12$ at $K=8$, $-44$ at $K=10$, $-44$ at $K=12$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+For (i), replace the lone full quad $y^*$ by its two $T$-triangles $t_1, t_2$ sharing diagonal $d$ and carrying $y^*$'s bit, forming $H' \subseteq Q(T)$ with $|E(H')| = |E(H)| + 2$ and $t_1, t_2 \in R$. Under non-diagonal pairings, star and fan have identical cycle rank; under $P_d$, the fan gains $+1$ cycle on $d$'s polarity (doubled $d$) and loses at most $1$ on the anti-diagonal polarity, so $\mathbb{E}[\cyc(H)] \le \mathbb{E}[\cyc(H')]$ by $\sigma$-symmetry. Since $t_1, t_2$ share color $c_Y(y^*)$, edge $d$ is doubled with probability $\frac{1}{6}$ rather than $\frac{1}{18}$, adding $+4$ to $\ex_{B_2}(H')$. Meanwhile, if a single region equals $V(G)$ in Theorem~\ref{thm:gadget-tait}, then $t_1, t_2 \in N$ and the internal $(\gamma)$-edge $t_1 t_2$ supplies $-2$ unused $N$-end charge in~\eqref{eq:gt-star}, sharpening $\ex_{B_2}(H') \le -10$. Hence $\ex_{\mathrm{true}}(H) \le \ex_{B_2}(H') + 4 + 6 \le 0$.
+
+For (ii), on $N_t$ ($t$ odd), properness of $c_X$ on the bipyramid forces $c_X(a) = c_X(b)$; in any state with $k \in [1, t-1]$ quads on the hubs' side $\alpha$, the hub edges form $K_{2,k}$ ($k-1$ cycles) and each rim vertex on $\alpha$ between two $\alpha$-quads adds $1$ cycle (probability $\frac{1}{3}\cdot\frac{1}{3}\cdot\frac{1}{2} = \frac{1}{18}$), giving $\mathbb{E}[\cyc] = \frac{t}{2} - 1 + \frac{t}{18} = \frac{5t}{9} - 1$ and $\ex_{\mathrm{true}} = 8t - 36$. For $k$ disjoint-diagonal quads sharing $\{a,b\}$ with $c_X(a) = c_X(b)$ and common $Y$-color, $K_{2,k}$ appears with probability $\frac{1}{2}$ (yielding $\frac{k-1}{2}$ cycles) and a forest otherwise, so $\ex_{\mathrm{true}} = 18(k-1) - 12k = 6k - 18$.
+
+For (iii), on $Q = R(R(K))$ every quad is ADJ with $P_d = \{02|13\}$, so $U'_{P_d} = K \cup K^*$ ($\cyc = |E(K)|$), $D'_{P_d} = \emptyset$, and each of $\{01|23\}$, $\{03|12\}$ gives the connected bipartite graph $B_0$ or $B_2$ on $V_i \cup F(K)$ with $|E(K)|$ edges; summing via Euler's formula gives $\sum_P(\cyc U'_P + \cyc D'_P) = 2|E(K)|$ and $\ex_{B_2'}(Q) = 4|E(K)| + 12|E(K)| - 12|E(K)| = 4|E(K)| = |E(Q)|$.
+\end{proof}
+
+Rewriting $\mathrm{CB}$ symmetrically over all $36$ bicolour pairs further shows why partial-average strategies are blocked:
+
+\begin{theorem}[36-Term Bicolour Identity and Coordinate Sub-Average Barrier]\label{thm:bicolour-barrier}
+For every $H \subseteq Q$ and every law $\mathrm{CB}(T)$, write $X_B = c_X^{-1}(B)$ and $Y_A = c_Y^{-1}(A)$ for $2$-element color pairs $B, A \in \binom{\{0,1,2,3\}}{2}$, and $H_{BA} = H[X_B \cup Y_A]$.
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item \textbf{36-Term Bicolour Identity:}
+  \begin{gather*}
+    \sum_{s \in \{1,\dots,18\}} \cyc(H \cap F_s) \;=\; \sum_{B \in \binom{[4]}{2}} \sum_{A \in \binom{[4]}{2}} \cyc(H_{BA}), \\
+    \ex_{\mathrm{true}}(H) \le 0 \;\iff\; \sum_{B, A}\bigl(6\,\cyc(H_{BA}) - |E(H_{BA})|\bigr) \le 0.
+  \end{gather*}
+  \item \textbf{Planar Complementarity and ALT Fan Identity:} For a fixed $X$-pairing $P = \{B, B'\}$ and $Y', Y'' \subseteq Y$ such that no $y \in Y' \cap Y''$ is a full quad with $P_d(y) = P$, the trace multigraphs $\Gamma_B(Y')$ and $\Gamma_{B'}(Y'')$ embed without crossing and satisfy $\cyc(\Gamma_B(Y')) \le k(\Gamma_{B'}(Y'')) - 1 + \sum_e (\mathrm{mult}_e - 1)$. Moreover, if all full quads of $H$ are ALT ($c_2 \neq c_4$), replacing each full quad by the split-dependent triangulation fan $T_b$ gives $\ex_{\mathrm{true}}(H) = \ex^{T_\bullet}(H_\bullet) - 6q$.
+  \item \textbf{Kleetope Coordinate Sub-Average Barrier:} Let $K$ be any $3$-connected plane quadrangulation ($V = F + 2$ vertices, $F$ faces, bipartition $V_0 \sqcup V_2$), let $T$ be the Kleetope of $K$ (adding a center $z_f$ in every face $f$), and take $Q = Q(T)$ (every $Y$-vertex a triangle, so Theorem~\ref{thm:gadget-tait} applies) with $c_X(V_0) = 0$, $c_X(V_2) = 2$, $c_X(z_f) = 1$, and $c_Y$ the proper $2$-coloring of the bipartite dual $T^*$ in $\{0,1\}$. Then the true excess is $\ex_{\mathrm{true}}(Q) = -4F - 10 \le -12$, yet every partial average normalized to have mean $\ex_{\mathrm{true}}$ fails linearly in $F$:
+  \begin{align*}
+    \ex_P &= 6F - 30 \;\;(P = \{02|13\}), & \ex_R &= 12F - 6 \;\;(R = \{01|23\}), \\
+    \ex_b &= 36F - 12|V_0| \;\;(A_0 = \{0,1\}), & \ex_{P,R} &= 18F - 18, \\
+    \ex_\sigma &= 4F - 4|V_0| - 8, & \ex_{P,\sigma} &= 24F - 36,
+  \end{align*}
+  and the single-row sums in (i) satisfy $w_{\{0,2\}} = 18F - 30$ and $w^{\{0,1\}} = 12F - 6$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+For (i), $F_s \cap H = H[X_{B_0} \cup Y_{A_0}] \sqcup H[X_{B_0^c} \cup Y_{A_0^c}]$ is a vertex-disjoint union, so $\cyc(H \cap F_s) = \cyc(H_{B_0 A_0}) + \cyc(H_{B_0^c A_0^c})$. As $s = (P, R, \sigma)$ varies over all $18$ states, $(B_0, A_0)$ bijects onto $\{B \ni 0\} \times \binom{[4]}{2}$ while $(B_0^c, A_0^c)$ bijects onto $\{B \not\ni 0\} \times \binom{[4]}{2}$; every edge of $H$ lies in $3 \times 3 = 9$ of the $36$ subgraphs $H_{BA}$, giving $\sum_{B,A} |E(H_{BA})| = 9|E(H)|$ and the equivalence. For (ii), every cell of the simple support of $\Gamma_B(Y')$ is a union of triangles of the flipped triangulation $T''$, each carrying a corner in $X_{B'}$ disjoint from $\Gamma_B(Y')$, so the number of non-digon faces is at most $k(\Gamma_{B'}(Y''))$; for an ALT quad, $d'$ is properly colored and the fan doubles the chosen diagonal exclusively under $P = P_d(y)$, subtracting $1$ from $\cyc$. For (iii), only three trace graphs are nonempty: $K$ ($B = \{0,2\}$, $\cyc = F-1$), $\mathrm{Kl}_0$ ($B = \{0,1\}$, $\cyc = F - |V_0| + 1$), and $\mathrm{Kl}_2$ ($B = \{1,2\}$, $\cyc = F - |V_2| + 1$). Each edge lies in two adjacent triangles of colors $0$ and $1$, so $\Gamma_G(Y_{01}) = 2G$ ($\cyc = |E(G)| + \cyc(G)$), $\Gamma_G(Y_{23}) = \emptyset$, and $\Gamma_G(Y_A) = G$ for the remaining four pairs $A$. Direct summation using $|E(Q)| = 12F$ and $V = F+2$ yields all displayed formulas (independently verified in exact arithmetic via \code{gp43\_w21b\_opus\_kleetope.py}).
+\end{proof}
+
+Across all exhaustive C++ checks on irreducible cores $n \in [15, 18]$ ($2{,}962$ laws on $Y$-degree $\le 4$, plus $1{,}695$ wider laws) and adversarial annealing through $n = 24$, $\mathrm{CB}_4$ has $0$ violations (every nonempty support achieves $\ex_{\mathrm{true}} \le -6$, and $\le -12$ with a full quad). Theorem~\ref{thm:bicolour-barrier}(iii) shows that any future proof of $\mathrm{CB}_4$ must couple all $36$ bicolour terms globally rather than bounding any coordinate sub-average by $0$.
+
+\section{Series-Parallel Medials, the Closing Law, and Both-Axes Marked Parity}\label{sec:sp}
+
+We now establish our second main theorem: an unconditional, zero-doubling $\CPC(1/3)$ and simultaneous Both-Axes Marked Parity ($\BMP$) theorem for every $2$-connected plane series-parallel (SP) medial $M(\Gamma)$, whose algebraic chain-closure core is kernel-verified in Lean~4.37.0.
+
+\subsection{Planar 4-Port Open Tours, Exact Coupling, and the Uniform Rails/Ends Frame}\label{subsec:sp-frame}
+Let $X$ be a $2$-terminal plane piece (equivalently, a $4$-port disk of $G = M(\Gamma)$ bounded by a $4$-cycle $(e_1, r_1, e_2, r_2)$ of the radial graph $Q$, whose four boundary edges are the four ports). By Proposition~\ref{prop:duality}(i), a valid internal tour configuration of $X$ is a $2$-coloring of $V(Q_X)$ whose monochromatic subgraph is a forest. Up to global color swap, the boundary coloring together with monochromatic connectivity inside $X$ falls into exactly $9$ states, partitioned into six $2$-port states ($s_{12}, s_{23}, s_{34}, s_{14}, s_{13}, s_{24}$) and three non-crossing $4$-port states ($J$: single spanning component; $P_1 = (12\mid 34)$ and $P_2 = (14\mid 23)$: two vertex-disjoint spanning components).
+
+When two $4$-port disks $X_1, X_2$ are glued along their four boundary ports, a pair of boundary states $(s_1, s_2)$ glues to a single connected global tour if and only if $s_1$ and $s_2$ agree on the active ports and do not pair $(P_1, P_1)$ or $(P_2, P_2)$ (which would create two disjoint cycles).
+
+\begin{lemma}[Exact $2$-Inequality $9$-State Planar $4$-Port Gluing]\label{lem:four-port-coupling}
+Two rational probability distributions $\mu_1, \mu_2$ on the $9$ boundary states that agree on all six $2$-port states (hence share total $4$-port mass $S_4 = \mu_1(J) + \mu_1(P_1) + \mu_1(P_2)$) admit a compatible coupling $\pi$ if and only if
+\[\mu_1(P_1) + \mu_2(P_1) \;\le\; S_4 \qquad\text{and}\qquad \mu_1(P_2) + \mu_2(P_2) \;\le\; S_4.\]
+In particular, any external law $\mu_{\mathrm{ext}}$ couples compatibly with its $\Delta_7$-projection $\mu_{\mathrm{in}}$ (which collapses $P_1, P_2$ into $J$), preserving all six $2$-port masses and all four port marginals identically.
+\end{lemma}
+
+\begin{proof}
+Both directions and the $\Delta_7$-projection are formalized in \code{TSP.Wave17.explicit\_\allowbreak four\_port\_coupling} and \code{delta7\_universal\_\allowbreak vertex\_replacement}: necessity follows by summing the $P_1$ and $P_2$ rows of $\pi$, and sufficiency is witnessed by placing $\min(\mu_1(P_1), \mu_2(P_2))$ on $(P_1, P_2)$, $\min(\mu_1(P_2), \mu_2(P_1))$ on $(P_2, P_1)$, routing the remaining $P_1, P_2$ mass to $J$, and placing the residual mass on $(J, J)$.
+\end{proof}
+
+To compose SP pieces cleanly without binary-tree rotation bookkeeping, flatten the SP expression tree so that every non-edge block is a $k$-ary chain $X = C_1 \cdots C_k$ ($k \ge 2$), where each child $C_i$ is either a single edge or a block of the opposite root type (parallel under series, series under parallel). Define the \emph{uniform rails/ends frame} of $X$:
+\begin{itemize}[leftmargin=*]
+  \item The \emph{rails} $(r_1, r_2)$ are the two boundary $Q$-vertices shared by every child $C_i$: the two outer faces $(a, b)$ for a series root, and the two terminals $(s, t)$ for a parallel root.
+  \item The \emph{ends} are the other two boundary $Q$-vertices $e_1 = x_0$ and $e_2 = x_k$, with interior vertices $x_1, \dots, x_{k-1}$ between consecutive children (interior vertices for series; interior faces for parallel).
+  \item Each child $C_i$ has rails $(x_{i-1}, x_i)$ and ends $(r_1, r_2)$: the $90^\circ$ frame swap is built directly into descending one level.
+\end{itemize}
+Table~\ref{tab:uniform-states} lists the $9$ uniform boundary states and their exact bijections (\code{TSP.Wave20.toSeriesFrame}, \code{toParallelFrame}) with \code{TSP.Wave17.BoundaryState}.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{The $9$ uniform boundary states in the rotation-free rails/ends frame (colors up to swap; $c$ denotes the common rail color when $r_1 = r_2$).}
+\label{tab:uniform-states}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Uniform state & Boundary coloring / internal mono join & Series frame & Parallel frame \\
+\midrule
+$\Eq_1$ & $r_1 \neq r_2$, $e_1 = e_2 = r_1$ & $s_{34}$ & $s_{23}$ \\
+$\Eq_2$ & $r_1 \neq r_2$, $e_1 = e_2 = r_2$ & $s_{12}$ & $s_{14}$ \\
+$\Deq$ & $r_1 \neq r_2$, $e_1 = r_1$, $e_2 = r_2$ & $s_{24}$ & $s_{24}$ \\
+$\Dx$ & $r_1 \neq r_2$, $e_1 = r_2$, $e_2 = r_1$ & $s_{13}$ & $s_{13}$ \\
+$h_1$ & $r_1 = r_2 = c$, $e_1 = c \neq e_2$ & $s_{23}$ & $s_{34}$ \\
+$h_2$ & $r_1 = r_2 = c$, $e_2 = c \neq e_1$ & $s_{14}$ & $s_{12}$ \\
+$J$ & $r_1 = r_2 \neq e_1 = e_2$, no boundary join & $J$ & $J$ \\
+$\RJ$ & $r_1 = r_2 \neq e_1 = e_2$, rails joined inside & $P_1$ & $P_2$ \\
+$\EJ$ & $r_1 = r_2 \neq e_1 = e_2$, ends joined inside & $P_2$ & $P_1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We say a block $X$ \emph{realizes} a boundary law $\mu$ if there exists a distribution over valid forest $2$-colorings of $Q_X$ with boundary law $\mu$ such that every \emph{internal} corner (edge of $Q_X$ other than the four boundary ports) is monochromatic with probability $\ge \frac{1}{3}$ (equivalently, dual edge load $\le \frac{2}{3}$). The four \emph{port monochromatic probabilities} of $\mu$ are
+\begin{align*}
+  p_{e_1 r_1}(\mu) &= \mu(\Eq_1) + \mu(\Deq) + \mu(h_1), & p_{e_1 r_2}(\mu) &= \mu(\Eq_2) + \mu(\Dx) + \mu(h_1), \\
+  p_{e_2 r_1}(\mu) &= \mu(\Eq_1) + \mu(\Dx) + \mu(h_2), & p_{e_2 r_2}(\mu) &= \mu(\Eq_2) + \mu(\Deq) + \mu(h_2),
+\end{align*}
+which equal $1 - m_i(\mu)$ in both frames (\code{seriesFrame\_portMonos}, \code{parallelFrame\_portMonos}). Write $\Eq = \Eq_1 + \Eq_2$, $D = \Deq + \Dx$, $h = h_1 + h_2$, and $\RD = \Eq + D = \Pr[r_1 \neq r_2]$.
+
+\subsection{The 5-Vertex Simplex \texorpdfstring{$G_p$}{Gp} and the Closing Law}\label{subsec:gp-polytope}
+Define the $4$-dimensional polytope $G_p$ (\code{TSP.Wave20.InGp}) and the \emph{Closing Law} $\nu$ (\code{nuClosing}) in the uniform frame by
+\begin{align*}
+  G_p &\;=\; \Bigl\{\mu \ge 0 : \sum_s \mu(s) = 1,\; \mu(J) = \mu(\EJ) = 0,\; \Eq = h,\; \Eq + D = \tfrac{2}{3},\; \text{port monos } \ge \tfrac{1}{3}\Bigr\}, \\
+  \nu &\;=\; \tfrac{1}{3}\bigl(\mathbf{1}_{\Eq_1} + \mathbf{1}_{\Eq_2} + \mathbf{1}_{\RJ}\bigr).
+\end{align*}
+
+\begin{lemma}[Exact 5-Vertex Simplex Characterization]\label{lem:gp-simplex}
+The polytope $G_p$ is the convex hull of exactly five extreme laws (formalized as \code{TSP.Wave20.inGp\_iff\_convexHull\_fiveVertices}):
+\[V_{\mathrm{sym}} = \tfrac{1}{3}(\Deq + \Dx + \RJ),\]
+and the four uniform $3$-state laws $U_0, U_1, U_2, U_3$ supported on the three $2$-port states that make a given port monochromatic:
+\begin{align*}
+  U_0 &= \tfrac{1}{3}(\Eq_1 + \Deq + h_1), & U_1 &= \tfrac{1}{3}(\Eq_2 + \Dx + h_1), \\
+  U_2 &= \tfrac{1}{3}(\Eq_1 + \Dx + h_2), & U_3 &= \tfrac{1}{3}(\Eq_2 + \Deq + h_2).
+\end{align*}
+Every $\mu \in G_p$ satisfies $\mu(\RJ) = \frac{1}{3} - h$, $\mu(\Deq) \ge \mu(\RJ)$, $\mu(\Dx) \ge \mu(\RJ)$, and both-axes crossing equality $\Pr[r_1 \neq r_2] = \Pr[e_1 \neq e_2] = \frac{2}{3}$.
+\end{lemma}
+
+\begin{proof}
+For $\mu \in G_p$, $1 = \Eq + D + h + \RJ = \frac{2}{3} + h + \RJ$, so $\RJ = \frac{1}{3} - h$, and $\Pr[e_1 \neq e_2] = D + h = D + \Eq = \frac{2}{3}$. Adding the port inequalities $p_{e_1 r_1} \ge \frac{1}{3}$ and $p_{e_2 r_2} \ge \frac{1}{3}$ gives $\Eq + 2\Deq + h = 2h + 2\Deq \ge \frac{2}{3}$, hence $\Deq \ge \frac{1}{3} - h = \RJ$; symmetrically $\Dx \ge \RJ$. The explicit nonnegative barycentric weights $w_0 = 3\mu(\RJ)$ on $V_{\mathrm{sym}}$ and $w_p = \frac{3}{2}(p_p(\mu) - \frac{1}{3})$ on $U_p$ ($p \in \{0,1,2,3\}$) sum to $1$ and reproduce $\mu$ coordinate by coordinate.
+\end{proof}
+
+\subsection{Complete Proof of the SP Closing Law and Both-Axes Marked Parity}\label{subsec:sp-proof}
+
+\begin{theorem}[Series-Parallel Medials Closing Law]\label{thm:sp-closing}
+Every non-edge $2$-terminal plane series-parallel block $X$ realizes every law $\mu \in G_p \cup \{\nu\}$ in its own root frame.
+\end{theorem}
+
+\begin{corollary}[All-Cost Zero-Doubling $\CPC(1/3)$ and Both-Axes Marked Parity]\label{cor:sp-cpc-bmp}
+Let $\Gamma$ be any $2$-connected plane series-parallel multigraph ($|E(\Gamma)| \ge 2$). Then its medial graph $M(\Gamma)$ satisfies $\CPC(1/3)$ (hence all-cost zero-doubling Metric TSP integrality gap at most $\frac{4}{3}$). Moreover, closing $\Gamma = e_0 \parallel X$ with any law $\mu \in G_p$ yields a single tour distribution achieving simultaneously:
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item every edge of $M(\Gamma)$ is used with probability at most $\frac{2}{3}$;
+  \item every vertex $v_e$ of $M(\Gamma)$ (including the closing edge $e_0$) is crossed along \emph{both} its primal and dual axes with probability identically $\frac{2}{3}$ ($c_H(v_e) = c_V(v_e) = \frac{2}{3}$).
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}[Proof of Corollary~\ref{cor:sp-cpc-bmp} from Theorem~\ref{thm:sp-closing}]
+If $|E(\Gamma)| = 2$ ($\Gamma$ is a digon), $M(\Gamma)$ is a doubled $2$-cycle and trivial. Otherwise pick an outer-face edge $e_0$ and write $\Gamma = e_0 \parallel X$ where $X$ is a non-edge SP block. The four ports of $X$ are the four edges incident to $v_{e_0}$ in $M(\Gamma)$, and every valid state of $X$ closes across the single vertex $v_{e_0}$ to a valid tour of $M(\Gamma)$. Choosing any $\mu \in G_p$ at the root gives all four port monos $\ge \frac{1}{3}$ (so every edge at $v_{e_0}$ has load $\le \frac{2}{3}$), every internal edge load $\le \frac{2}{3}$ by Theorem~\ref{thm:sp-closing}, and both-axes crossing $\Pr[r_1 \neq r_2] = \Pr[e_1 \neq e_2] = \frac{2}{3}$ at $e_0$ and at every leaf edge inductively.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sp-closing}]
+Induct on $|E(X)|$. Flatten the root as a chain $X = C_1 \cdots C_k$ ($k \ge 2$), where each non-edge child $C_i$ realizes all of $G_p$ in its own frame by induction, and each single-edge child realizes every law on the $7$ non-joined states ($\Eq_1, \Eq_2, \Deq, \Dx, h_1, h_2, J$) since it has no internal corners. Fix $\mu \in G_p \cup \{\nu\}$ and any nonnegative connector weights $w_1, \dots, w_{k-1} \ge 0$ with $\sum_{j=1}^{k-1} w_j = \mu(\RJ)$ (e.g., uniform $w_j = \mu(\RJ)/(k-1)$). Set
+\[P(0) = \mu(h_1), \qquad P(k) = \mu(h_2), \qquad P(j) = w_j \;\;(1 \le j \le k-1),\]
+so $\sum_{j=0}^k P(j) = \mu(h_1) + \mu(h_2) + \mu(\RJ) = \frac{1}{3}$.
+
+Normalize rail $r_1$ to color $1$. We construct a distribution over two families of chain boundary colorings $(r_1, r_2, x_0, \dots, x_k)$:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Outcome $\RD$ (rails differ, total mass $\frac{2}{3}$):} Set $r_2 = 0$ and assign bits $y_0, \dots, y_k \in \{0,1\}$ to $x_0, \dots, x_k$. The parent state is $\Eq_1, \Eq_2, \Deq, \Dx$ for $(y_0, y_k) = 11, 00, 10, 01$ respectively. Child $C_i$ (rails $(x_{i-1}, x_i)$, ends $(r_1, r_2)$) receives state $\Deq, \Dx, h_1, h_2$ according as $(y_{i-1}, y_i) = 10, 01, 11, 00$.
+  \item \textbf{Outcome $\RR$ (rails equal, total mass $\frac{1}{3}$):} Set $r_2 = 1$, choose a unique index $\pi \in \{0, \dots, k\}$ with probability $P(\pi)$, and set $x_\pi = 1$ and $x_j = 0$ for all $j \neq \pi$. The parent state is $h_1$ if $\pi = 0$ (mass $\mu(h_1)$), $h_2$ if $\pi = k$ (mass $\mu(h_2)$), and $\RJ$ if $1 \le \pi \le k-1$ (mass $w_\pi$; $x_\pi$ is the \emph{connector}). Child $C_i$ receives state $\Eq_1$ if $\pi = i-1$, $\Eq_2$ if $\pi = i$, and $\RJ$ (or $J$ if $C_i$ is a single edge) otherwise.
+\end{itemize}
+
+\emph{Step 1 (Validity).} Gluing the children's forests along $\{r_1, r_2, x_0, \dots, x_k\}$ forms a forest with the claimed parent boundary state if and only if the auxiliary graph $H_{\mathrm{aux}}$ on $\{r_1, r_2, x_0, \dots, x_k\}$---having one edge per monochromatic interior corner $(x_j, r_\beta)$ ($1 \le j \le k-1$) and one edge $x_{i-1}x_i$ per $\RJ$ child---is a forest with the same boundary connectivity.
+\begin{itemize}[leftmargin=*]
+  \item In $\RD$, every child is in a $2$-port state (no internal join edges), and each interior $x_j$ has a unique monochromatic corner to the rail of color $y_j$; thus $H_{\mathrm{aux}}$ is two disjoint stars centered at $r_1$ and $r_2$.
+  \item In $\RR$ with $1 \le \pi \le k-1$, $H_{\mathrm{aux}}$ is the $2$-edge path $r_1$--$x_\pi$--$r_2$ together with two vertex-disjoint paths of $\RJ$ children on $\{x_0, \dots, x_{\pi-1}\}$ and $\{x_{\pi+1}, \dots, x_k\}$ (children $C_\pi, C_{\pi+1}$ are in $\Eq_2, \Eq_1$ with no joins). Hence $H_{\mathrm{aux}}$ is a forest joining $r_1 \sim r_2$ and nothing else (parent state $\RJ$).
+  \item In $\RR$ with $\pi \in \{0, k\}$, no interior corner is monochromatic and $H_{\mathrm{aux}}$ is a single path of $\RJ$ children ending at the opposite-colored end, valid for parent state $h_1$ or $h_2$.
+\end{itemize}
+In particular, the forbidden $\EJ$ state never arises.
+
+\emph{Step 2 (Loads and Child Marginals).} Reading directly off the outcomes:
+\begin{itemize}[leftmargin=*]
+  \item Interior corner $(x_j, r_1)$ is monochromatic with probability $\Pr[\RD,\, y_j = 1] + w_j$, and $(x_j, r_2)$ with probability $\Pr[\RD,\, y_j = 0] + w_j$.
+  \item Child $C_i$ has $\Eq_1(i) = P(i-1)$, $\Eq_2(i) = P(i)$, $\RJ(i) = \frac{1}{3} - P(i-1) - P(i) \ge 0$, and $(\Deq, \Dx, h_1, h_2)_i = \Pr[\RD,\, (y_{i-1}, y_i) = (10, 01, 11, 00)]$.
+  \item Child $C_i$'s four port monos equal the parent's monochromatic probabilities at the four corners incident to $x_{i-1}$ and $x_i$.
+\end{itemize}
+Therefore, every child law belongs to $G_p$ and every interior corner is monochromatic with probability $\ge \frac{1}{3}$ as soon as:
+\begin{enumerate}[leftmargin=*,label=(\alph*)]
+  \item $\Pr[\RD,\, y_{i-1} = y_i] = P(i-1) + P(i) =: q_i$ for every $1 \le i \le k$ (which forces $h(i) = \Eq(i)$ and hence $\Eq(i) + D(i) = \frac{2}{3}$); and
+  \item $\Pr[\RD,\, y_j = 1] = \frac{1}{3}$ for every $1 \le j \le k-1$ (which makes every interior corner monochromatic with probability $\frac{1}{3} + w_j \ge \frac{1}{3}$, while end ports inherit $\ge \frac{1}{3}$ from $\mu \in G_p \cup \{\nu\}$).
+\end{enumerate}
+
+\emph{Step 3 (Phase Lemma: Recipes A and B).} Define the alternating phase bits $s_i := y_i \oplus (i \bmod 2)$, so $y_{i-1} = y_i \iff s_{i-1} \neq s_i$. Let $m_{ab} = \Pr[\RD,\, s_0 = a,\, s_k = b]$, $S_0 = m_{11} + m_{10}$, $S_k = m_{11} + m_{01}$, and $M_{\neq} = m_{10} + m_{01}$. Note $\sum_{i=1}^k q_i = \frac{2}{3} - h$ (with $h = 0$ for $\nu$), and the four port inequalities of $\mu$ rewrite identically as
+\[|S_0 - \tfrac{1}{3}| \;\le\; \mu(h_1), \qquad |S_k - \tfrac{1}{3}| \;\le\; \mu(h_2).\]
+Condition (b) is equivalent to $S(j) := \Pr[\RD,\, s_j = 1] = \frac{1}{3}$ for all $1 \le j \le k-1$. We exhibit an explicit nonnegative distribution over phase sequences $s \in \{0,1\}^{k+1}$ satisfying (a), (b), and the prescribed endpoint masses $m_{ab}$ in all cases:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Recipe A (Single Change), when $M_{\neq} = \sum_{i=1}^k q_i$} (covers $\mu \in G_p$ with $k$ even, where $M_{\neq} = D = \frac{2}{3} - h$, and $\mu = \nu$ with $k$ odd, where $M_{\neq} = \frac{2}{3}$):
+  Assign mass $m_{11}$ to the constant $1$-sequence and $m_{00}$ to the constant $0$-sequence. For each step $n \in \{1, \dots, k\}$, assign mass $a_n = (q_n - \delta_n)/2$ to the single $1 \to 0$ step at position $n$ and $b_n = (q_n + \delta_n)/2$ to the single $0 \to 1$ step at position $n$, where $\delta_1 = \frac{1}{3} - S_0$, $\delta_k = S_k - \frac{1}{3}$, and $\delta_n = 0$ for $1 < n < k$. Then $a_n, b_n \ge 0$ because $|\delta_1| \le \mu(h_1) \le q_1$ and $|\delta_k| \le \mu(h_2) \le q_k$; step~$n$ changes with mass $a_n + b_n = q_n$; $\sum a_n = \frac{1}{2}(M_{\neq} + S_0 - S_k) = m_{10}$ and $\sum b_n = m_{01}$; and for every $1 \le j \le k-1$, $S(j) = S_0 + b_1 - a_1 = S_0 + \delta_1 = \frac{1}{3}$.
+
+  \item \textbf{Recipe B (Blips), when $M_{\neq} = h$} (covers $\mu \in G_p$ with $k$ odd, where $M_{\neq} = \Eq = h$, and $\mu = \nu$ with $k$ even, where $M_{\neq} = 0$):
+  Set $u_1 = (\mu(h_1) + S_0 - \frac{1}{3})/2$ and $u_2 = (\mu(h_2) + \frac{1}{3} - S_k)/2$; the port bounds give $0 \le u_1 \le \mu(h_1)$ and $0 \le u_2 \le \mu(h_2)$. Put:
+  \begin{enumerate}[leftmargin=*,label=(\roman*)]
+    \item single change at step $1$: mass $u_1$ for $1 \to 0$ and $\mu(h_1) - u_1$ for $0 \to 1$;
+    \item single change at step $k$: mass $u_2$ for $1 \to 0$ and $\mu(h_2) - u_2$ for $0 \to 1$;
+    \item constant $1$-sequence with mass $m_{11} - \frac{1}{2}\mu(\RJ)$ and constant $0$-sequence with mass $m_{00} - \frac{1}{2}\mu(\RJ)$ (both nonnegative by Lemma~\ref{lem:gp-simplex}: $m_{11} = \Deq \ge \RJ$, $m_{00} = \Dx \ge \RJ$ for $G_p$, and $m_{11} = m_{00} = \frac{1}{3} = \RJ$ for $\nu$);
+    \item for each interior $j \in \{1, \dots, k-1\}$, a \emph{blip} (only $s_j$ flipped) of mass $\frac{1}{2}w_j$ on base~$1$ and $\frac{1}{2}w_j$ on base~$0$.
+  \end{enumerate}
+  Each step $i$ changes with total mass $P(i-1) + P(i) = q_i$ (step~$1$ gets $\mu(h_1) + w_1$, interior step~$i$ gets $w_{i-1} + w_i$, step~$k$ gets $w_{k-1} + \mu(h_2)$); the endpoint masses match $m_{ab}$ exactly; and for every $1 \le j \le k-1$, $S(j) = S_0 + (\mu(h_1) - u_1) - u_1 = \frac{1}{3}$ (since the symmetric blips leave $S(j)$ unchanged).
+\end{itemize}
+Finally, sampling each child's internal coloring independently conditioned on its boundary state realizes $\mu$ on $X$ with all internal corners monochromatic with probability $\ge \frac{1}{3}$.
+\end{proof}
+
+Independent exact Python verification checked all $25{,}740$ chain instances ($k = 2\dots 40$), $14{,}868$ exact tree-LP memberships, all $2{,}320$ closed SP medials up to $7$ edges in $X$ ($48{,}904$ explicit tours), and exact both-axes Marked Parity on $622$ random and alternating trees up to $1{,}296$ edges with $0$ failures.
+
+\begin{remark}[Simple-Subgraph $2$-ECSS Fixed Point on SP Medials]\label{rem:2ecss}
+Carr and Ravi~\cite{CR1998} proved in full generality that on every $4$-regular $4$-edge-connected graph (planar or not), the everywhere-$\frac{2}{3}$ vector dominates a convex combination of $2$-edge-connected spanning \emph{multigraphs}. On series-parallel medials, our Lean~4 module \code{TSP.Wave20SPClosingAnd2ECSS} formalizes a sharper \emph{zero-doubling} (simple-subgraph) algebraic remark: in the $15$-state planar $4$-port $2$-ECSS operad ($67$ valid transitions per axis, verified via \texttt{decide +kernel}), the single $D_4$-invariant $6$-state law $\mu^* = \frac{1}{6}(s_{13} + s_{24} + t_{123} + t_{124} + t_{134} + t_{234})$ is an exact fixed point of both horizontal and vertical composition with every port and seam load identically $\frac{2}{3}$ (\code{sp2ECSS\_muStar\_realizable}), yielding a $6$-line inductive proof that the everywhere-$\frac{2}{3}$ vector decomposes into simple $2$-ECSS subgraphs on every SP medial.
+\end{remark}
+
+\section{Concrete \texttt{SimpleGraph} Formalization: Digon Chains and All Antiprism Strips}\label{sec:antiprism}
+
+Beyond algebraic boundary-state closures, two concrete infinite families of planar $4$-port blocks---length-$L$ digon chains $D_L$ ($L \ge 1$) and antiprism strips $A_k - v$ ($k \ge 3$, the medial leaves of wheels $W_k$)---are formalized directly at the finite-graph level in Lean~4.37.0 without taking any graph-theoretic axioms on faith.
+
+\subsection{Exact Digon-Chain Polytope and Strict Nesting}
+For every $L \ge 1$, define the concrete digon chain $D_L$ on $L + 1$ vertices $\{v_0, \dots, v_L\}$ with $2L$ parallel internal edges $\mathrm{Fin}\,L \times \mathrm{Bool}$ (ports $e_1, e_4$ at $v_0$; $e_2, e_3$ at $v_L$). A subset $T$ of internal edges is a valid open tour for state $s$ (\code{IsValidDigonTour}) if every vertex has total degree (internal plus active ports) in $\{2, 4\}$ and the reachability components match $s$ exactly.
+
+\begin{theorem}[Exact Digon-Chain Polytope and Strict Nesting]\label{thm:digon-chain}
+For every $L \ge 1$, every $\beta \in [0, \frac{1}{2}]$, and every boundary-state probability law $\mu$:
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item (\code{TSP.Wave17.digon\_chain\_exact\_polytope}) $\mu \in P_{D_L}^{\mathrm{open}}(\beta)$ (realizable by a rational distribution of valid open tours of $D_L$ with every internal edge load $\le 1 - \beta$) if and only if
+  \[\mu(P_1) = 0 \qquad\text{and}\qquad \mu(s_{14}) + \mu(s_{23}) + \mu(J) + \left(1 - \frac{2}{L}\right)\mu(P_2) \;\le\; 1 - 2\beta.\]
+  \item (\code{digon\_chain\_universal\_stretching}, \code{digon\_chain\_strict\_nesting}) Every law with $\mu(P_1) = 0$ and crossing mass $\mu(s_{12}) + \mu(s_{13}) + \mu(s_{24}) + \mu(s_{34}) \ge \frac{2}{3}$ belongs to $P_{D_L}^{\mathrm{open}}(1/3)$ for every $L \ge 1$, whereas for every $L \ge 1$ there is an explicit rational law with all port marginals $\frac{2}{3}$ lying in $P_{D_L}^{\mathrm{open}}(1/3) \setminus P_{D_{L+1}}^{\mathrm{open}}(1/3)$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Infinite Full-Simplex Antiprism Theorem (\texorpdfstring{$P_{A_k - v}^{\mathrm{open}}(1/3) = \Delta_9$}{P(A\_k - v) = Delta\_9})}
+For every $k \ge 3$, let $A_k = C_{2k}(1,2) = M(W_k)$ be the $k$-antiprism graph, and let $A_k - v$ be the concrete $4$-port strip on $2k - 1$ vertices $\mathrm{StripVertex}\,k := \mathrm{Fin}(k-1) \oplus \mathrm{Fin}\,k$ (top vertices $u_1, \dots, u_{k-1}$ and bottom vertices $w_0, \dots, w_{k-1}$), with $4k - 4$ edges in five families (top rail, bottom rail, bottom wrap $w_0 w_{k-1}$, left diagonals $u_{i+1} w_i$, right diagonals $u_{i+1} w_{i+1}$) and clockwise port vertices $(e_1, e_2, e_3, e_4) = (u_1, u_{k-1}, w_{k-1}, w_0)$. In \code{TSP.Wave17AntiprismFullSimplex}, $A_k - v$ is defined as a concrete Mathlib \texttt{SimpleGraph (StripVertex k)} with a faithful graph-level validity predicate \code{IsValidOpenTour} checking subgraph inclusion, degree in $\{2, 4\}$ at every vertex, and exact \texttt{EdgeReach} connected-component partitions for all $9$ states.
+
+\begin{theorem}[Infinite Full-Simplex Antiprism Theorem]\label{thm:antiprism}
+For every $k \ge 3$:
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item (\code{antiprism\_P1\_half}, \code{antiprism\_J\_exact\_half}) State $P_1$ is realized by $2$ edge-disjoint valid open tours of $A_k - v$ with every internal edge load $\le \frac{1}{2}$, and state $J$ is realized by $4$ valid open tours with every internal edge load identically $\frac{1}{2}$.
+  \item (\code{antiprism\_full\_simplex}, \code{antiprism\_full\_simplex\_convex}) Every pure state $s \in \mathrm{BoundaryState}$ is realized by at most $4$ valid open tours of $A_k - v$ with every internal edge load $\le \frac{2}{3}$. Consequently, for every boundary-state probability law $\mu \in \Delta_9$, there exists a finite rational open-tour distribution on $A_k - v$ matching $\mu$ identically with every internal edge load $\le \frac{2}{3}$; that is, $P_{A_k - v}^{\mathrm{open}}(1/3) = \Delta_9$ for all $k \ge 3$.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:antiprism} proves at the concrete \texttt{SimpleGraph} level that every single antiprism leaf $A_k - v$ ($k \ge 3$) is universally replaceable for any external boundary law at load $\le \frac{2}{3}$---in stark contrast to digon chains $D_L$, which lose boundary volume strictly as $L$ grows (Theorem~\ref{thm:digon-chain}(ii)).
+
+\section{Lean~4.37.0 Formalization Scope, Declaration Counts, and CI}\label{sec:lean}
+
+All nine planar Lean~4 modules in \code{lean/metric-tsp/TSP/} are wired into the root library \code{lean/metric-tsp/TSP.lean}, audited in \code{lean/metric-tsp/Audit.lean}, and built in continuous integration (\code{.github/\allowbreak workflows/\allowbreak verify.yml}) under Lean~4.37.0 with \texttt{module} headers on line~$1$, zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and strictly the three standard axioms \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}.
+
+To report formalization size transparently without inflating counts by compiler-generated auxiliary constants (eliminators, equation lemmas, and typeclass projections), Table~\ref{tab:lean-map} gives \emph{hand-written top-level declaration counts} (theorems, lemmas, definitions, types, and instances) counted directly from the \texttt{.lean} source files: \textbf{$246$ hand-written declarations} ($122$ theorems/lemmas, $120$ definitions/types, $4$ instances; $3{,}881$ lines) across the $8$ core planar modules, plus \textbf{$145$ hand-written declarations} ($112$ theorems/lemmas, $31$ definitions/types, $2$ instances; $4{,}307$ lines) in the concrete \texttt{SimpleGraph} antiprism module \code{TSP.Wave17AntiprismFullSimplex}, totaling \textbf{$391$ hand-written declarations} ($8{,}188$ lines).
+
+Table~\ref{tab:lean-map} also states the exact paper-versus-Lean boundary:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Concrete finite-graph formalizations in Lean~4:} \code{TSP.Wave17AntiprismFullSimplex} (concrete \texttt{SimpleGraph} $A_k - v$ for all $k \ge 3$) and the digon-chain section of \code{TSP.Wave17PlanarFourPortGluing} (concrete $D_L$ for all $L \ge 1$) formalize vertices, edges, degrees, reachability, and edge loads directly from Mathlib primitives.
+  \item \textbf{Algebraic closure and coupling in Lean~4, graph duality and tree gluing on paper:} \code{TSP.Wave20SPClosingAnd2ECSS} formally verifies the $9$-state uniform-frame bijections, the exact $5$-vertex simplex characterization of $G_p$, Recipes~A and~B for all $k \ge 2$ and arbitrary connector weights, the chain-closure marginal identities, and the $15$-state $2$-ECSS fixed point; the identification of planar medials $M(\Gamma) = Q^*$ with $4$-port disks, $\sigma$-symmetry, and global recursive tree gluing (Proposition~\ref{prop:duality}, Theorem~\ref{thm:sp-closing} Step~1, and Corollary~\ref{cor:sp-cpc-bmp}) are proved on paper.
+  \item \textbf{Paper-only theorems:} The Gadget-Tait theorem (Section~\ref{sec:gadgettait}) and the typed SPQR / wheel theorems of the companion paper~\cite{Kurz2026B} are proved analytically and checked by deterministic exact arithmetic, and are not yet formalized in Lean~4.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\caption{Exact theorem-to-Lean~4 map and hand-written declaration counts for all $9$ planar modules in \code{lean/metric-tsp/TSP/} ($391$ hand-written declarations total; Lean~4.37.0, strictly standard axioms).}
+\label{tab:lean-map}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.5cm} >{\raggedright\arraybackslash}p{5.0cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+Module (Lines / Hand-Written Decls) & Headline Declarations Audited in \code{Audit.lean} & Exact Formalization Boundary \\
+\midrule
+\code{TSP.Flip} ($142$ / $13$) & \code{flip\_lemma}, \code{Medial.tour}, \code{CPC.bound} & Self-contained given abstract \code{Medial} duality \\
+\code{TSP.Quadrangulation} ($100$ / $10$) & \code{Quad.fourThirds}, \code{regularFourThirds} & Takes \code{BoxTheorem} (forest polytope) as hypothesis \\
+\code{TSP.Triangulation} ($150$ / $18$) & \code{Tri.fourThirds}, \code{Tri.sevenSixths} & Takes $4$-coloring (4CT) / \code{ForestTheorem} as hypothesis \\
+\code{TSP.BergeFaces} ($96$ / $10$) & \code{MixedFaces.fourThirds}, \code{MixedFaces.cpc} & Self-contained given mixed-face pairing \\
+\code{TSP.FaceOrder} ($94$ / $8$) & \code{Tetra.fourThirds}, \code{FaceOrder.fourThirds} & Self-contained given \code{FaceOrder} / 4CT coloring \\
+\code{TSP.Planar43} ($346$ / $36$) & \code{attachTetra}, \code{ExitOrder.fourThirds}, \code{Paths.obstruction} & Leaf-peeling, exit-order soundness, $4L-2$ limit in Lean; certificate existence on paper~\cite{Kurz2026B} \\
+\code{TSP.Wave17Planar\allowbreak FourPortGluing} ($1{,}131$ / $64$) & \code{explicit\_four\_port\_coupling}, \code{delta7\_universal\_vertex\_replacement}, \code{digon\_chain\_exact\_polytope}, \code{digon\_chain\_strict\_nesting} & Self-contained exact rational proofs (both $\leftrightarrow$ directions) on $9$-state laws and concrete $D_L$ \\
+\code{TSP.Wave17Antiprism\allowbreak FullSimplex} ($4{,}307$ / $145$) & \code{antiprism\_P1\_half}, \code{antiprism\_J\_exact\_half}, \code{antiprism\_full\_simplex}, \code{antiprism\_full\_simplex\_convex} & Concrete Mathlib \texttt{SimpleGraph} $A_k - v$ ($\forall k \ge 3$); faithful degree/reachability/load proofs \\
+\code{TSP.Wave20SPClosing\allowbreak And2ECSS} ($1{,}822$ / $87$) & \code{seriesFrame\_portMonos}, \code{inGp\_iff\_convexHull\_fiveVertices}, \code{recipeA\_valid}, \code{recipeB\_valid}, \code{sp\_closing\_law\_chain\_closure}, \code{sp2ECSS\_muStar\_realizable} & Exact $9$-state $G_p$ simplex, all-$k \ge 2$ Recipes~A/B, chain closure, and $15$-state $2$-ECSS fixed point in Lean; medial duality \& tree gluing on paper \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+\section{Conclusions and Open Problems}\label{sec:conclusions}
+
+We have established unconditional zero-doubling $\frac{4}{3}$ integrality-gap theorems on two broad planar half-integral classes---all triangulation medials, nested digon expansions, and $Y$-degree-$\le 3$ irreducible-core supports via the Gadget-Tait theorem $B_2(H) \le \frac{1}{12} - \frac{1}{6|E(H)|}$ (Section~\ref{sec:gadgettait}), and all $2$-connected plane series-parallel medials with simultaneous Both-Axes Marked Parity via the SP Closing Law (Section~\ref{sec:sp})---alongside concrete Lean~4.37.0 formalizations of $4$-port gluing, exact digon-chain polytopes, and the full-simplex antiprism theorem for all $k \ge 3$ (Sections~\ref{sec:antiprism}--\ref{sec:lean}). In the companion paper~\cite{Kurz2026B}, we lift the SP Closing Law through arbitrary SPQR trees via a typed $G_\theta$ interface, proving zero-doubling $\CPC(1/3)$ for all $\le 14$-edge R-node skeletons, $156/158$ at $15$ edges, and every wheel $W_k$ ($k \ge 3$). Two open problems stand directly at the frontier of the methods developed here:
+\begin{enumerate}[leftmargin=*,label=(\arabic*)]
+  \item \textbf{Global $36$-term proof of $\mathrm{CB}_4$:} Proving Conjecture~\ref{conj:cb} ($\mathrm{CB}_4$) on irreducible cores of $Y$-degree $\le 4$ by coupling all $36$ bicolour terms of Theorem~\ref{thm:bicolour-barrier}(i) globally, bypassing the coordinate sub-average barrier of Theorem~\ref{thm:bicolour-barrier}(iii).
+  \item \textbf{Formalizing planar duality and Gadget-Tait in Lean~4:} Bridging the paper-only medial-radial duality and SP tree-gluing steps into Mathlib combinatorial maps, and formalizing the compact cubic-multigraph Gadget-Tait proof of Theorem~\ref{thm:gadget-tait}.
+\end{enumerate}
+
+\appendix
+\section{Deterministic Reproducibility Script Inventory}\label{app:scripts}
+
+All computational receipts in this paper use exact integer or rational arithmetic (Python \texttt{fractions}, GMP/\texttt{pycddlib}, \texttt{python-flint}, or C++ exact enumeration). Python dependencies are documented in \nolinkurl{verify/requirements.txt} inside \nolinkurl{papers/06a-planar-43-gadget-tait-sp/} at \url{https://github.com/jameskurz-filecoin/math}. Every script filename in Table~\ref{tab:scripts} has been verified verbatim against \nolinkurl{papers/06a-planar-43-gadget-tait-sp/verify/}.
+
+\begin{table}[!ht]
+\centering
+\footnotesize
+\caption{Exact deterministic verification scripts (\nolinkurl{verify/}) corresponding to the computational receipts in Sections~\ref{sec:gadgettait}--\ref{sec:sp}.}
+\label{tab:scripts}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{4.1cm}@{}}
+\toprule
+Section / Result & Exact Script Filename(s) in \code{scripts/} & Scope Verified \\
+\midrule
+\S\ref{subsec:gadget-tait-proof}--\ref{subsec:gt-corollaries} (Gadget-Tait, Cor.~S) & \code{gp43\_w14\_opus\_b2\_proof\_check.py}, \code{gp43\_w14\_opus\_b2\_proof\_stress.py}, \code{gp43\_w14\_opus\_b2\_proof\_stress\_big.py}, \code{gp43\_w14\_opus\_b2\_milp\_y3.py}, \code{gp43\_w14\_opus\_b2\_onesided\_check.py}, \code{gp43\_w16\_opus\_corr\_audit14.py} & $119{,}156{,}875$ patterns ($n_X \le 7$), MILP ($n_X \le 11$), $44{,}376$ stress + large/Eulerian, $708$ Cor.~S cores \\
+\S\ref{subsec:cb4} ($\mathrm{CB}_4$, bicolour, Kleetope) & \code{gp43\_w16\_opus\_corr\_exhaust.py}, \code{gp43\_w16\_opus\_corr\_families.py}, \code{gp43\_w16\_opus\_corr\_b2prime.py}, \code{gp43\_w21b\_opus\_kleetope.py}, \code{gp43\_w21b\_opus\_checker\_exact.py} & $2{,}962$ exhaustive laws ($n \le 18$), $n \le 24$ SA, Kleetope barrier, exact $K \le 12$ \\
+\S\ref{sec:sp} (SP Closing Law, $\BMP$) & \code{gp43\_w18\_opus\_spcl\_chain\_verify.py}, \code{gp43\_w18\_opus\_spcl\_family\_census.py}, \code{gp43\_w18\_opus\_spcl\_global.py}, \code{gp43\_w18\_opus\_spcl\_global\_big.py} & $25{,}740$ chains ($k \le 40$), $14{,}868$ tree-LP checks, $2{,}320$ closed SP medials, $622$ trees ($\le 1{,}296$ edges) \\
+\S\ref{sec:lean} (Lean~4 audit) & \code{verify\_round14\_halfint.py} (with \code{lean/Audit.lean}) & Source hygiene (\code{--audit}) and standard-axiom receipts (\code{--receipts Audit.lean}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Acknowledgments and AI-Assisted Research Disclosure}
+All Lean~4 proofs and exact verifiers are archived at \url{https://github.com/jameskurz-filecoin/math} (under \nolinkurl{papers/06a-planar-43-gadget-tait-sp/} and \nolinkurl{lean/metric-tsp/}). Proof discovery, exact arithmetic verification, adversarial self-auditing, and Lean~4 formalization were carried out using AI-assisted mathematical research workflows under the author's direction, with every formal theorem checked by the Lean~4.37.0 kernel and every computational claim verified by deterministic exact arithmetic.
+
+\begin{thebibliography}{19}
+
+\bibitem{BC2011} S.~Boyd and R.~Carr, \emph{Finding low cost TSP and 2-matching solutions using certain half-integer subtour vertices}, Discrete Optim.\ 8 (2011), 525--539.
+
+\bibitem{BS2021} S.~C.~Boyd and A.~Seb\H{o}, \emph{The salesman's improved tours for fundamental classes}, Math.\ Program.\ Ser.~A 186 (2021), 289--307 (arXiv:1705.02385).
+
+\bibitem{CR1998} R.~Carr and R.~Ravi, \emph{A new bound for the 2-edge connected subgraph problem}, in Proc.\ 6th Int.\ Conf.\ Integer Programming and Combinatorial Optimization (IPCO 1998), LNCS~1412, Springer, 1998, pp.~112--125.
+
+\bibitem{CV2004} R.~D.~Carr and S.~S.~Vempala, \emph{On the Held--Karp relaxation for the asymmetric and symmetric traveling salesman problems}, Math.\ Program.\ Ser.~A 100 (2004), 569--587.
+
+\bibitem{CHP2026} W.~Cook, S.~Hougardy, and M.~Petrich, \emph{Extending exact integrality gap computations for the metric TSP}, arXiv:2603.12995 (2026).
+
+\bibitem{GLLMNS2024} A.~Gupta, E.~Lee, J.~Li, M.~Mucha, A.~Newman, and S.~Sarkar, \emph{Matroid-based TSP rounding for half-integral solutions}, Math.\ Program.\ 206 (2024), 541--576.
+
+\bibitem{HN2023} A.~Haddadan and A.~Newman, \emph{Towards improving Christofides algorithm on fundamental classes by gluing convex combinations of tours}, Math.\ Program.\ 198 (2023), 595--620 (arXiv:1907.02120; prel.\ version ESA 2019).
+
+\bibitem{HNR2021} A.~Haddadan, A.~Newman, and R.~Ravi, \emph{Shorter tours and longer detours: uniform covers and a bit beyond}, Math.\ Program.\ 185 (2021), 245--273 (arXiv:1707.05387).
+
+\bibitem{JKW2025} B.~Jin, N.~Klein, and D.~P.~Williamson, \emph{A $\frac{4}{3}$-approximation algorithm for half-integral cycle cut instances of the TSP}, Math.\ Program.\ Ser.~B 210 (2025), 511--538.
+
+\bibitem{JKW2026} B.~Jin, N.~Klein, and D.~P.~Williamson, \emph{Maximum entropy is a $\frac{10}{7}$-approximation algorithm for the TSP on half-integral cycle cut instances}, Oper.\ Res.\ Lett.\ 69 (2026), arXiv:2607.01536.
+
+\bibitem{KKO2020} A.~R.~Karlin, N.~Klein, and S.~Oveis Gharan, \emph{An improved approximation algorithm for TSP in the half-integral case}, Proc.\ 52nd ACM Symp.\ Theory of Computing (STOC 2020), 28--39.
+
+\bibitem{KT2025} N.~Klein and M.~Taziki, \emph{Dual charging for half-integral TSP}, APPROX/RANDOM 2025, LIPIcs~353, Art.~21, 21:1--21:22 (arXiv:2507.17999).
+
+\bibitem{Kurz2026B} J.~Kurz, \emph{Typed SPQR closure, all wheels, and interface boundaries for zero-doubling $4/3$ planar half-integral metric TSP}, companion manuscript, December 2026, \url{https://github.com/jameskurz-filecoin/math}.
+
+\bibitem{MS2016} T.~M\"omke and O.~Svensson, \emph{Removing and adding edges for the traveling salesman problem}, J.\ ACM 63 (2016), no.~1, Art.~2, 1--28.
+
+\bibitem{RSST1997} N.~Robertson, D.~Sanders, P.~Seymour, and R.~Thomas, \emph{The four-colour theorem}, J.\ Combin.\ Theory Ser.~B 70 (1997), 2--44.
+
+\bibitem{SWvZ2014} F.~Schalekamp, D.~P.~Williamson, and A.~van Zuylen, \emph{$2$-matchings, the fractional subtour LP, and the subtour LP for TSP}, SIAM J.\ Discrete Math.\ 28 (2014), 1007--1025.
+
+\bibitem{VVBM2025} T.~Villa, E.~Vercesi, J.~Barta, and M.~Mastrolilli, \emph{The integrality gap of the traveling salesman problem is $4/3$ if the LP solution has at most $n+6$ non-zero components}, arXiv:2507.07003 (2025).
+
+\bibitem{WuPengTSP1} P.~Wu and Q.~Peng, \emph{Improved approximation algorithms for half-integral metric TSP}, Zenodo, DOI~10.5281/zenodo.25062180 (December 11, 2026).
+
+\bibitem{WuPengTSP2} P.~Wu and Q.~Peng, \emph{Half-integral metric TSP on claw-free supports, mixed cut hierarchies, and cubic prisms}, Zenodo, DOI~10.5281/zenodo.25060020 (December 11, 2026).
+
+\end{thebibliography}
+
+\end{document}
