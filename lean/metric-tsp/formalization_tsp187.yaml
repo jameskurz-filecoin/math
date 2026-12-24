@@ -1,0 +1,191 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Half-Integral Metric TSP on Degree-Cut Graphs and Cubic Line Graphs (187/128, 7/6, 17/15, and 39-City Obstruction)"
+  description: >-
+    Four machine-checked Lean 4 theorems for half-integral Held-Karp points of
+    Metric TSP on degree-cut 4-regular graphs and cubic line graphs: (1)
+    Graph.degreeCut187 proves that every degree-cut 4-regular graph on n >= 5
+    vertices has integrality gap at most 187/128 = 1.4609375 for all nonnegative
+    edge costs, conditional on the explicit PolytopeFacts interface (Edmonds'
+    matching polytope theorem, max-entropy spanning-tree transfer matrix, and
+    Edmonds-Johnson T-join dominant); (2) Graph.Cubic.sevenSixths proves the
+    zero-doubling weighted integrality-gap bound 7/6 on the line graph of every
+    3-edge-connected cubic graph (conditional on Edmonds and Cographic); (3)
+    Graph.Cubic.seventeenFifteenths improves this bound to 17/15 for cyclically
+    5-edge-connected cubic graphs; and (4) Diamonds.metricPrices unconditionally
+    constructs an explicit 39-city positive metric on a bridgeless cubic line
+    graph with OPT/LP >= 391/327 > 7/6, proving the sharp connectivity jump
+    from kappa' = 2 to kappa' = 3. All four theorems are proved in Lean 4 using
+    only standard axioms [propext, Classical.choice, Quot.sound] and zero sorry.
+    All classical polyhedral hypotheses are explicitly packaged as structure
+    parameters in the theorem statements rather than asserted as global axioms.
+  authors:
+    - James Kurz
+  responsible_maintainers:
+    - James Kurz
+  license: MIT
+
+classification:
+  arxiv:
+    - math.CO
+    - cs.DS
+  msc2020:
+    - 90C27
+    - 05C45
+    - 05C70
+
+sources:
+  - title: "Half-Integral Metric TSP on Degree-Cut Graphs and Line Graphs: Formalized Integrality Gaps, Universal 7/6 Bounds for 3-Connected Line Graphs, and Modular 4/3 Gluing"
+    authors:
+      - James Kurz
+    id: "10.5281/zenodo.25614980"
+    type: paper
+    location: "https://doi.org/10.5281/zenodo.25614980 (Concept DOI 10.5281/zenodo.25614979; manuscript pinned in repository at papers/07-degree-cut-and-line-graph-tsp/paper.pdf)"
+    relationship: formalizes
+    author_endorsement: participated
+    note: >-
+      Preprint by James Kurz (ORCID 0009-0005-1784-7675). The Lean 4 theorems
+      formalize the four headline graph-level bounds and explicit 39-city
+      counterexample; the arbitrary-degree 3-connected line-graph 7/6 Graphic
+      TSP / 2-ECSS theorem and modular 4/3 gluing results are proved on paper
+      with deterministic verification scripts in
+      papers/07-degree-cut-and-line-graph-tsp/.
+  - title: "Dual charging for half-integral TSP"
+    authors:
+      - Nathan Klein
+      - MohammadReza Taziki
+    id: "arXiv:2507.17999"
+    type: paper
+    location: "APPROX/RANDOM 2025, LIPIcs 353, Art. 21"
+    relationship: background
+    note: "Peer-reviewed 1.49776 bound for general half-integral TSP and 1.4671 (even n) / 1.4671 + O(1/n) (odd n) bound for degree-cut half-integral TSP."
+  - title: "An improved approximation algorithm for TSP in the half-integral case"
+    authors:
+      - Anna R. Karlin
+      - Nathan Klein
+      - Shayan Oveis Gharan
+    id: "10.1145/3357713.3384274"
+    type: paper
+    location: "STOC 2020, 28–39"
+    relationship: background
+    note: "Foundational max-entropy / strongly Rayleigh spanning-tree analysis breaking 3/2 for half-integral Metric TSP."
+  - title: "Matching, Euler tours and the Chinese postman"
+    authors:
+      - Jack Edmonds
+      - Ellis L. Johnson
+    id: "10.1007/BF01580113"
+    type: paper
+    location: "Math. Programming 5 (1973), 88–124"
+    relationship: background
+    note: "Classical Edmonds matching polytope and T-join dominant polyhedral characterizations packaged as explicit theorem hypotheses in PolytopeFacts."
+  - title: "Improved approximation algorithms for half-integral metric TSP"
+    authors:
+      - P. Wu
+      - Q. Peng
+    id: "10.5281/zenodo.25062180"
+    type: paper
+    location: "Zenodo preprint (Dec 11, 2026); companion Zenodo 25060020"
+    relationship: background
+    note: "Independent unrefereed preprints claiming 143/96 general, 5841/4000 essentially 6-EC, and 7/6 on claw-free essentially 6-EC / cubic line graphs."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Complete Lean 4 proofs of the four compared theorems with zero sorry and
+    strictly standard axioms. Classical polyhedral theorems (Edmonds matching
+    polytope, max-entropy spanning-tree transfer matrix, Edmonds-Johnson T-join
+    dominant, and cographic removable-edge decomposition) are passed explicitly
+    as hypotheses (`PolytopeFacts`, `Edmonds`, `Cographic`) to theorems (1)-(3).
+    Theorem (4) (`Diamonds.metricPrices`) is completely unconditional. The
+    companion manuscript's arbitrary-degree 3-connected line-graph 7/6 Graphic
+    TSP / simple 2-ECSS theorem and modular 4/3 gluing theorems are proved on
+    paper outside Lean.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  main_results:
+    - declaration: PalomarTsp187.Graph.degreeCut187
+      file: lean/metric-tsp/PalomarTsp187Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/metric-tsp/comparator_tsp187.json
+      literature_dependencies:
+        - "Edmonds matching polytope, max-entropy spanning-tree transfer matrix, and Edmonds-Johnson T-join dominant (packaged explicitly as Graph.PolytopeFacts hypothesis)"
+    - declaration: PalomarTsp187.Graph.Cubic.sevenSixths
+      file: lean/metric-tsp/PalomarTsp187Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/metric-tsp/comparator_tsp187.json
+      literature_dependencies:
+        - "Edmonds matching polytope and cographic removable-edge decomposition (packaged explicitly as Graph.Edmonds and Graph.Cographic hypotheses)"
+    - declaration: PalomarTsp187.Graph.Cubic.seventeenFifteenths
+      file: lean/metric-tsp/PalomarTsp187Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/metric-tsp/comparator_tsp187.json
+      literature_dependencies:
+        - "Edmonds matching polytope and cographic removable-edge decomposition (packaged explicitly as Graph.Edmonds and Graph.Cographic hypotheses)"
+    - declaration: PalomarTsp187.Diamonds.metricPrices
+      file: lean/metric-tsp/PalomarTsp187Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/metric-tsp/comparator_tsp187.json
+      literature_dependencies: []
+
+alignment:
+  - informal_claim: "Every degree-cut 4-regular graph on n >= 5 vertices satisfies Gap <= 187/128 for all nonnegative costs"
+    declaration: PalomarTsp187.Graph.degreeCut187
+    module: PalomarTsp187Challenge
+    status: proved
+    note: "Proved explicitly modulo Graph.PolytopeFacts (matching polytope, max-entropy transfer matrix, T-join dominant)."
+  - informal_claim: "Weighted line graphs of simple 3-edge-connected cubic graphs satisfy zero-doubling Gap <= 7/6"
+    declaration: PalomarTsp187.Graph.Cubic.sevenSixths
+    module: PalomarTsp187Challenge
+    status: proved
+    note: "Proved explicitly modulo Graph.Edmonds and Graph.Cographic."
+  - informal_claim: "Weighted line graphs of cyclically 5-edge-connected cubic graphs satisfy zero-doubling Gap <= 17/15"
+    declaration: PalomarTsp187.Graph.Cubic.seventeenFifteenths
+    module: PalomarTsp187Challenge
+    status: proved
+    note: "Proved explicitly modulo Graph.Edmonds and Graph.Cographic."
+  - informal_claim: "An explicit 39-city positive metric on a bridgeless cubic line graph has OPT/LP >= 391/327 > 7/6"
+    declaration: PalomarTsp187.Diamonds.metricPrices
+    module: PalomarTsp187Challenge
+    status: proved
+    note: "Completely unconditional Lean 4 proof."
+  - informal_claim: "Every simple graph G (|E(G)| >= 4) with 3-connected line graph L(G) admits a Graphic TSP tour and simple 2-ECSS of size <= (7/6)|V(L(G))|"
+    declaration: ""
+    module: ""
+    status: not-formalized
+    note: "Proved on paper in Paper 07 (papers/07-degree-cut-and-line-graph-tsp/paper.pdf); not part of this Lean formalization."
+
+automation:
+  methods:
+    - method: agent
+      models:
+        - Claude Opus
+        - Grok
+        - Gemini
+      tool_setup: >-
+        Human-directed iterative proof discovery, Lean 4 formalization, refactoring,
+        and adversarial auditing orchestrated by James Kurz across multiple frontier
+        coding/reasoning agents with local Lean 4 kernel verification and GitHub
+        Actions CI.
+      notes: >-
+        James Kurz directed the research program, selected problem formulations and
+        verification boundaries, reviewed the definitions and main statements, and
+        takes full responsibility for the repository and companion manuscript.
+
+review:
+  status: self-assessed
+  notes: >-
+    Verified mechanically by the Lean 4 kernel (v4.37.0, zero sorry, standard axioms
+    only) and subjected to author-directed independent adversarial checks on
+    definitions, statement alignment, and scope boundaries. Not externally
+    peer-reviewed.

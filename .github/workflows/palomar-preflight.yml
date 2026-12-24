@@ -35,7 +35,7 @@ jobs:
       request_id: preflightss1
       mode: full
       execution_profile: palomar-standard-v1
-      options: '{"project_path":"lean/integer-domination","comparator_config_path":"lean/integer-domination/comparator_starswap.json","authorization_relationship":"I am a responsible author or maintainer"}'
+      options: '{"project_path":"lean/integer-domination","formalization_metadata_path":"lean/integer-domination/formalization_starswap.yaml","comparator_config_path":"lean/integer-domination/comparator_starswap.json","authorization_relationship":"I am a responsible author or maintainer"}'
 
   preflight-tsp187:
     uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@da3848c7ad9afbcc0b500209447885d2578bd38a
@@ -43,10 +43,10 @@ jobs:
       repository: ${{ github.repository }}
       commit: ${{ github.sha }}
       pipeline_commit: da3848c7ad9afbcc0b500209447885d2578bd38a
-      request_id: preflighttsp1
+      request_id: preflightsp1
       mode: full
       execution_profile: palomar-standard-v1
-      options: '{"project_path":"lean/metric-tsp","comparator_config_path":"lean/metric-tsp/comparator_tsp187.json","authorization_relationship":"I am a responsible author or maintainer"}'
+      options: '{"project_path":"lean/metric-tsp","formalization_metadata_path":"lean/metric-tsp/formalization_tsp187.yaml","comparator_config_path":"lean/metric-tsp/comparator_tsp187.json","authorization_relationship":"I am a responsible author or maintainer"}'
 
   preflight-antiprism:
     uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@da3848c7ad9afbcc0b500209447885d2578bd38a
@@ -54,7 +54,7 @@ jobs:
       repository: ${{ github.repository }}
       commit: ${{ github.sha }}
       pipeline_commit: da3848c7ad9afbcc0b500209447885d2578bd38a
-      request_id: preflightant1
+      request_id: preflightan1
       mode: full
       execution_profile: palomar-standard-v1
-      options: '{"project_path":"lean/metric-tsp","comparator_config_path":"lean/metric-tsp/comparator_antiprism.json","authorization_relationship":"I am a responsible author or maintainer"}'
+      options: '{"project_path":"lean/metric-tsp","formalization_metadata_path":"lean/metric-tsp/formalization_antiprism.yaml","comparator_config_path":"lean/metric-tsp/comparator_antiprism.json","authorization_relationship":"I am a responsible author or maintainer"}'

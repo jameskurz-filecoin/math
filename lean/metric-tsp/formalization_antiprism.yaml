@@ -1,0 +1,200 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Concrete Antiprism Full-Simplex & Series-Parallel Closing Law for Zero-Doubling 4/3 Planar Metric TSP"
+  description: >-
+    Six machine-checked Lean 4 theorems for the zero-doubling 4/3 planar
+    half-integral Metric TSP program: (1)-(4) four unconditional graph-level
+    theorems directly on concrete Mathlib SimpleGraphs representing the
+    infinite family of opened antiprism strips A_k - v for every integer
+    k >= 3 (antiprism_P1_half, antiprism_J_exact_half, antiprism_full_simplex,
+    antiprism_full_simplex_convex), proving that every probability law over the
+    9 four-port boundary states is realized as a convex combination of valid
+    zero-doubling open tours on A_k - v with every interior edge load at most
+    2/3 (and <= 1/2 for P1 and = 1/2 for J); and (5)-(6) the algebraic core of
+    the Series-Parallel Medials Closing Law (inGp_iff_convexHull_fiveVertices,
+    sp_closing_law_chain_closure), characterizing the 5-vertex simplex G_p and
+    proving exact all-k chain closure for every k >= 2. All six theorems are
+    proved in Lean 4 using only standard axioms [propext, Classical.choice,
+    Quot.sound] and zero sorry. Note on scope: theorems (1)-(4) are concrete
+    SimpleGraph theorems with no external hypotheses; for (5)-(6), the Lean
+    formalization verifies the finite-state algebra and all-k chain laws, while
+    the bridge from plane series-parallel medial graphs to state laws (medial-
+    radial duality and tree gluing) and the Gadget-Tait theorem (B_2 <= 1/12)
+    are proved on paper in companion Paper 06A.
+  authors:
+    - James Kurz
+  responsible_maintainers:
+    - James Kurz
+  license: MIT
+
+classification:
+  arxiv:
+    - math.CO
+    - cs.DM
+  msc2020:
+    - 05C45
+    - 05C10
+    - 90C27
+
+sources:
+  - title: "Zero-Doubling 4/3 Planar Half-Integral Metric TSP: Gadget-Tait (B_2 <= 1/12) and the Series-Parallel Closing Law"
+    authors:
+      - James Kurz
+    id: "10.5281/zenodo.25614833"
+    type: paper
+    location: "https://doi.org/10.5281/zenodo.25614833 (Concept DOI 10.5281/zenodo.25614832; manuscript pinned in repository at papers/06a-planar-43-gadget-tait-sp/paper.pdf)"
+    relationship: formalizes
+    author_endorsement: participated
+    note: >-
+      Preprint by James Kurz (ORCID 0009-0005-1784-7675). The Lean 4 modules
+      prove the concrete infinite-family SimpleGraph antiprism full-simplex
+      theorems (all k >= 3) and the algebraic 5-vertex G_p characterization and
+      all-k chain closure of the Series-Parallel Closing Law. The graph-to-state
+      medial-duality bridge and Gadget-Tait theorem are proved on paper in the
+      companion manuscript.
+  - title: "On the Held-Karp relaxation for the asymmetric and symmetric TSP"
+    authors:
+      - Robert D. Carr
+      - Santosh Vempala
+    id: "10.1007/s00493-004-0010-2"
+    type: paper
+    location: "Combinatorica 24 (2004), 229–249"
+    relationship: background
+    note: "Shows that the 4/3 bound for uniform half-integral points is equivalent to convex combinations of tours on 4-regular 4-edge-connected multigraphs."
+  - title: "A new bound for the 2-edge connected subgraph problem"
+    authors:
+      - Robert D. Carr
+      - R. Ravi
+    id: "10.1007/3-540-69346-7_9"
+    type: paper
+    location: "IPCO 1998, LNCS 1412, 112–125"
+    relationship: background
+    note: "Establishes the 4/3 uniform-cover decomposition into 2-edge-connected subgraphs for 4-regular 4-edge-connected graphs."
+  - title: "Removing and adding edges for the traveling salesman problem"
+    authors:
+      - Tobias Mömke
+      - Ola Svensson
+    id: "10.1145/2851500"
+    type: paper
+    location: "J. ACM 63(1) (2016), Art. 1"
+    relationship: background
+    note: "Classical 4/3 bound for subcubic and half-integral graphic TSP."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Complete Lean 4 proofs of the six compared theorems with zero sorry and
+    strictly standard axioms. The four antiprism theorems operate directly on
+    concrete Mathlib SimpleGraphs for all k >= 3 with no external hypotheses.
+    The two Series-Parallel Closing Law theorems formalize the exact algebraic
+    state polytope G_p and all-k chain-closure coupling; the planar graph-to-state
+    duality bridge, Gadget-Tait proof, and SPQR wheel theorems are proved on
+    paper (and with exact Python certificates) in Papers 06A and 06B.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  main_results:
+    - declaration: PalomarAntiprism.antiprism_P1_half
+      file: lean/metric-tsp/PalomarAntiprismSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/metric-tsp/comparator_antiprism.json
+      literature_dependencies: []
+    - declaration: PalomarAntiprism.antiprism_J_exact_half
+      file: lean/metric-tsp/PalomarAntiprismSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/metric-tsp/comparator_antiprism.json
+      literature_dependencies: []
+    - declaration: PalomarAntiprism.antiprism_full_simplex
+      file: lean/metric-tsp/PalomarAntiprismSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/metric-tsp/comparator_antiprism.json
+      literature_dependencies: []
+    - declaration: PalomarAntiprism.antiprism_full_simplex_convex
+      file: lean/metric-tsp/PalomarAntiprismSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/metric-tsp/comparator_antiprism.json
+      literature_dependencies: []
+    - declaration: PalomarAntiprism.inGp_iff_convexHull_fiveVertices
+      file: lean/metric-tsp/PalomarAntiprismSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/metric-tsp/comparator_antiprism.json
+      literature_dependencies: []
+    - declaration: PalomarAntiprism.sp_closing_law_chain_closure
+      file: lean/metric-tsp/PalomarAntiprismSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/metric-tsp/comparator_antiprism.json
+      literature_dependencies: []
+
+alignment:
+  - informal_claim: "On every opened antiprism strip A_k - v (k >= 3), boundary state P1 is realized by 2 valid zero-doubling open tours with interior edge loads <= 1/2"
+    declaration: PalomarAntiprism.antiprism_P1_half
+    module: PalomarAntiprismChallenge
+    status: proved
+    note: "Concrete Mathlib SimpleGraph theorem for all k >= 3."
+  - informal_claim: "On every opened antiprism strip A_k - v (k >= 3), boundary state J is realized by 4 valid zero-doubling open tours with every interior edge load equal to 1/2"
+    declaration: PalomarAntiprism.antiprism_J_exact_half
+    module: PalomarAntiprismChallenge
+    status: proved
+    note: "Concrete Mathlib SimpleGraph theorem for all k >= 3."
+  - informal_claim: "On every opened antiprism strip A_k - v (k >= 3), every one of the 9 boundary states is realized with all interior edge loads <= 2/3"
+    declaration: PalomarAntiprism.antiprism_full_simplex
+    module: PalomarAntiprismChallenge
+    status: proved
+    note: "Concrete Mathlib SimpleGraph theorem for all k >= 3."
+  - informal_claim: "P_{A_k - v}^{open}(1/3) = Delta_9: every probability law on the 9 boundary states is realized on A_k - v with interior edge loads <= 2/3 for all k >= 3"
+    declaration: PalomarAntiprism.antiprism_full_simplex_convex
+    module: PalomarAntiprismChallenge
+    status: proved
+    note: "Concrete Mathlib SimpleGraph theorem for all k >= 3."
+  - informal_claim: "The uniform-state invariant polytope G_p equals the convex hull of its 5 explicit extreme vertices"
+    declaration: PalomarAntiprism.inGp_iff_convexHull_fiveVertices
+    module: PalomarAntiprismChallenge
+    status: proved
+    note: "Algebraic state-polytope theorem over UniformState."
+  - informal_claim: "For every chain length k >= 2 and every parent law mu in G_p union {nu_closing}, an explicit joint distribution Omega preserves child laws in G_p and balances interior angle monochromicity"
+    declaration: PalomarAntiprism.sp_closing_law_chain_closure
+    module: PalomarAntiprismChallenge
+    status: proved
+    note: "Algebraic chain-closure core of the Series-Parallel Closing Law; the graph-to-state duality bridge is proved on paper in Paper 06A."
+  - informal_claim: "Gadget-Tait (B_2 <= 1/12) and medial-duality gluing bridge for plane series-parallel medials"
+    declaration: ""
+    module: ""
+    status: not-formalized
+    note: "Proved on paper in Paper 06A (papers/06a-planar-43-gadget-tait-sp/paper.pdf); not formalized as SimpleGraph theorems in this package."
+
+automation:
+  methods:
+    - method: agent
+      models:
+        - Claude Opus
+        - Grok
+        - Gemini
+      tool_setup: >-
+        Human-directed iterative proof discovery, Lean 4 formalization, refactoring,
+        and adversarial auditing orchestrated by James Kurz across multiple frontier
+        coding/reasoning agents with local Lean 4 kernel verification and GitHub
+        Actions CI.
+      notes: >-
+        James Kurz directed the research program, selected problem formulations and
+        verification boundaries, reviewed the definitions and main statements, and
+        takes full responsibility for the repository and companion manuscript.
+
+review:
+  status: self-assessed
+  notes: >-
+    Verified mechanically by the Lean 4 kernel (v4.37.0, zero sorry, standard axioms
+    only) and subjected to author-directed independent adversarial checks on
+    definitions, statement alignment, and scope boundaries. Not externally
+    peer-reviewed.

@@ -1,0 +1,217 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Star-Swap Potentials, Roman Vizing, and k-Rainbow Domination in Cartesian Products"
+  description: >-
+    Six machine-checked Lean 4 theorems over Mathlib's SimpleGraph.boxProd
+    establishing the by-hand Star-Swap Potential method for domination-like
+    invariants on Cartesian products of finite simple graphs. Using the
+    domination-deficit functional tau_k(G) = min_D (k|D| + |V(G) \ N_G[D]|),
+    which interpolates between classical domination (tau_1 = gamma) and Roman
+    domination (tau_2 = gamma_R): (1) tauK_star_swap_hand proves
+    tau_k(G) * tau_k(H) <= (3k - 1)|D| + |V(G box H) \ N[D]| for all integers
+    k >= 1 and all vertex subsets D; (2) roman_vizing_two_fifths proves
+    2 * gamma_R(G) * gamma_R(H) <= 5 * gamma_R(G box H); (3)
+    rainbow_vizing_four_minus_two_div_k proves the first O(1) k-rainbow
+    Vizing-type bound k * gamma_{rk}(G) * gamma_{rk}(H) <= (4k - 2) *
+    gamma_{rk}(G box H) for all k >= 1; (4) rainbow_vizing_ge_one_of_four_le
+    proves exact constant 1 for cross-product k-rainbow domination
+    gamma(G) * gamma(H) <= gamma_{rk}(G box H) for all k >= 4; (5)
+    gamma_box_box_ge_of_four_le proves the 3-factor bound
+    gamma(G) * gamma(H) <= gamma((G box H) box K) whenever |V(K)| >= 4; and
+    (6) vizing_of_tau3_robust proves Vizing's conjecture whenever
+    8 * gamma(G) * gamma(H) <= tau_3(G) * tau_3(H). All six theorems are proved
+    end-to-end in Lean 4 using only standard axioms [propext, Classical.choice,
+    Quot.sound] and zero external hypotheses. (The companion manuscript's
+    sharper certificate-assisted bounds — including exact 1/2 Roman Vizing,
+    5/6 mixed Roman, 51/20 real-k Star-Swap, and 5323/2000 2-rainbow — are
+    verified outside Lean via exact rational Python scripts and are outside
+    this Lean formalization.)
+  authors:
+    - James Kurz
+  responsible_maintainers:
+    - James Kurz
+  license: MIT
+
+classification:
+  arxiv:
+    - math.CO
+  msc2020:
+    - 05C69
+    - 05C76
+
+sources:
+  - title: "Star-Swap Potentials, Roman Vizing at 1/2, and O(1) / Exact-1 (k >= 4) k-Rainbow Domination in Cartesian Products"
+    authors:
+      - James Kurz
+    id: "10.5281/zenodo.25614726"
+    type: paper
+    location: "https://doi.org/10.5281/zenodo.25614726 (Concept DOI 10.5281/zenodo.25614725; manuscript pinned in repository at papers/05-star-swap-roman-rainbow/paper.pdf)"
+    relationship: formalizes
+    author_endorsement: participated
+    note: >-
+      Preprint by James Kurz (ORCID 0009-0005-1784-7675). The Lean 4
+      formalization proves the six core by-hand theorems over Mathlib
+      SimpleGraph.boxProd; the sharper computer-assisted bounds (Roman 1/2,
+      mixed Roman 5/6, real-k 51/20, 2-rainbow 5323/2000) are proved outside
+      Lean using deterministic exact rational Python certificates in
+      papers/05-star-swap-roman-rainbow/verify/.
+  - title: "Some unsolved problems in graph theory"
+    authors:
+      - Vadim G. Vizing
+    id: "Uspekhi Mat. Nauk 23 (1968), no. 6, 117–134"
+    type: paper
+    relationship: background
+    note: "Original formulation of Vizing's conjecture for domination in Cartesian products."
+  - title: "An inequality related to Vizing's conjecture"
+    authors:
+      - W. Edwin Clark
+      - Stephen Suen
+    id: "Electron. J. Combin. 7 (2000), Note 4"
+    type: paper
+    relationship: background
+    note: "Classical double-counting 1/2 bound for Vizing's conjecture."
+  - title: "Roman domination in Cartesian product graphs and strong product graphs"
+    authors:
+      - Ismael G. Yero
+      - Juan A. Rodríguez-Velázquez
+    id: "Appl. Anal. Discrete Math. 7 (2013), 262–274"
+    type: paper
+    relationship: background
+    note: "Prior 1/3 universal Roman Vizing bound improved by roman_vizing_two_fifths (2/5 in Lean; 1/2 in manuscript)."
+  - title: "Some improved inequalities related to Vizing's conjecture"
+    authors:
+      - Li-Dan Pei
+      - Xiang-Feng Pan
+      - Fu-Tao Hu
+    id: "10.1016/j.ipl.2018.03.003"
+    type: paper
+    location: "Inform. Process. Lett. 135 (2018), 85–91"
+    relationship: background
+    note: "Prior proof of gamma(G box H) >= (1/4) gamma_R(G) gamma_R(H) and Vizing's conjecture for pairs of Roman graphs."
+  - title: "Some results on Vizing's conjecture and related problems"
+    authors:
+      - Michał Pilipczuk
+      - Marcin Pilipczuk
+      - Riste Škrekovski
+    id: "Discrete Appl. Math. 160 (2012), no. 16–17, 2484–2490"
+    type: paper
+    relationship: background
+    note: "Prior cross-product rainbow domination bound gamma_{rk}(G box H) >= (k/(k+1)) gamma(G) gamma(H), upgraded to exact 1 for k >= 4 by rainbow_vizing_ge_one_of_four_le."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Complete end-to-end Lean 4 formalization of the six compared by-hand
+    Star-Swap, Roman, and k-rainbow theorems over Mathlib's SimpleGraph.boxProd
+    with zero sorry and zero non-standard axioms. The companion manuscript's
+    certificate-assisted bounds (Roman 1/2, mixed Roman 5/6, real-k 51/20,
+    2-rainbow 5323/2000) and digraph extensions are outside this Comparator
+    target list.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  main_results:
+    - declaration: PalomarStarSwap.tauK_star_swap_hand
+      file: lean/integer-domination/PalomarStarSwapSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/integer-domination/comparator_starswap.json
+      literature_dependencies: []
+    - declaration: PalomarStarSwap.roman_vizing_two_fifths
+      file: lean/integer-domination/PalomarStarSwapSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/integer-domination/comparator_starswap.json
+      literature_dependencies: []
+    - declaration: PalomarStarSwap.rainbow_vizing_four_minus_two_div_k
+      file: lean/integer-domination/PalomarStarSwapSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/integer-domination/comparator_starswap.json
+      literature_dependencies: []
+    - declaration: PalomarStarSwap.rainbow_vizing_ge_one_of_four_le
+      file: lean/integer-domination/PalomarStarSwapSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/integer-domination/comparator_starswap.json
+      literature_dependencies: []
+    - declaration: PalomarStarSwap.gamma_box_box_ge_of_four_le
+      file: lean/integer-domination/PalomarStarSwapSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/integer-domination/comparator_starswap.json
+      literature_dependencies: []
+    - declaration: PalomarStarSwap.vizing_of_tau3_robust
+      file: lean/integer-domination/PalomarStarSwapSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/integer-domination/comparator_starswap.json
+      literature_dependencies: []
+
+alignment:
+  - informal_claim: "tau_k(G) * tau_k(H) <= (3k - 1)|D| + |V(G box H) \\ N[D]| for all finite simple graphs G, H, integer k >= 1, and D subset V(G box H)"
+    declaration: PalomarStarSwap.tauK_star_swap_hand
+    module: PalomarStarSwapChallenge
+    status: proved
+    note: "Exact match over Mathlib SimpleGraph.boxProd for integer k >= 1 (the manuscript's real-k generalization is proved on paper)."
+  - informal_claim: "gamma_R(G box H) >= (2/5) * gamma_R(G) * gamma_R(H) for all finite simple graphs G, H"
+    declaration: PalomarStarSwap.roman_vizing_two_fifths
+    module: PalomarStarSwapChallenge
+    status: proved
+    note: "Exact by-hand 2/5 Roman Vizing bound over SimpleGraph.boxProd."
+  - informal_claim: "gamma_{rk}(G) * gamma_{rk}(H) <= (4 - 2/k) * gamma_{rk}(G box H) for all finite simple graphs G, H and integer k >= 1"
+    declaration: PalomarStarSwap.rainbow_vizing_four_minus_two_div_k
+    module: PalomarStarSwapChallenge
+    status: proved
+    note: "Exact cleared-denominator form k * gamma_{rk}(G) * gamma_{rk}(H) <= (4k - 2) * gamma_{rk}(G box H)."
+  - informal_claim: "gamma_{rk}(G box H) >= gamma(G) * gamma(H) for all finite simple graphs G, H and k >= 4"
+    declaration: PalomarStarSwap.rainbow_vizing_ge_one_of_four_le
+    module: PalomarStarSwapChallenge
+    status: proved
+    note: "Exact match."
+  - informal_claim: "gamma((G box H) box K) >= gamma(G) * gamma(H) for all finite simple graphs G, H, K with |V(K)| >= 4"
+    declaration: PalomarStarSwap.gamma_box_box_ge_of_four_le
+    module: PalomarStarSwapChallenge
+    status: proved
+    note: "Exact match."
+  - informal_claim: "gamma(G box H) >= gamma(G) * gamma(H) whenever tau_3(G) * tau_3(H) >= 8 * gamma(G) * gamma(H)"
+    declaration: PalomarStarSwap.vizing_of_tau3_robust
+    module: PalomarStarSwapChallenge
+    status: proved
+    note: "Exact match."
+  - informal_claim: "gamma_R(G box H) >= (1/2) * gamma_R(G) * gamma_R(H) and gamma_R(G box H) >= (5/6) * gamma_R(G) * gamma(H)"
+    declaration: ""
+    module: ""
+    status: not-formalized
+    note: "Proved in the companion manuscript via Two-Draw Star-Swap and exact rational Python interval certificates (papers/05-star-swap-roman-rainbow/verify/); not part of this Lean formalization."
+
+automation:
+  methods:
+    - method: agent
+      models:
+        - Claude Opus
+        - Grok
+        - Gemini
+      tool_setup: >-
+        Human-directed iterative proof discovery, Lean 4 formalization, refactoring,
+        and adversarial auditing orchestrated by James Kurz across multiple frontier
+        coding/reasoning agents with local Lean 4 kernel verification and GitHub
+        Actions CI.
+      notes: >-
+        James Kurz directed the research program, selected problem formulations and
+        verification boundaries, reviewed the definitions and main statements, and
+        takes full responsibility for the repository and companion manuscript.
+
+review:
+  status: self-assessed
+  notes: >-
+    Verified mechanically by the Lean 4 kernel (v4.37.0, zero sorry, standard axioms
+    only) and subjected to author-directed independent adversarial checks on
+    definitions, statement alignment, and scope boundaries. Not externally
+    peer-reviewed.
