@@ -133,7 +133,7 @@ abbrev Corner (H : Graph V E) := (v : V) × {e // e ∈ H.starAt v}
 
 theorem Cubic.endpoints {H : Graph V E} (C : H.Cubic) (l : Corner H) :
     ∃ x y, x ≠ y ∧ (H.starAt l.1).erase l.2.val = {x, y} :=
-  card_eq_two.mp (by rw [card_erase_of_mem l.2.property, C.three])
+  card_eq_two.mp ((card_erase_of_mem l.2.property).trans (congrArg (· - 1) (C.three l.1)))
 
 def Cubic.line {H : Graph V E} (C : H.Cubic) : Graph E (Corner H) where
   a l := (C.endpoints l).choose
@@ -168,8 +168,8 @@ def pairs : Fin 26 → Fin 13 × Fin 13 :=
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 4000000 in
 theorem graph_loopless :
-    ∀ e : E, (e.1, (pairs e.2).1) ≠ (if e.2.val < 24 then e.1 else e.1 + 1, (pairs e.2).2) := by
-  decide +kernel
+    ∀ e : E, (e.1, (pairs e.2).1) ≠ (if e.2.val < 24 then e.1 else e.1 + 1, (pairs e.2).2) :=
+  of_decide_eq_true rfl
 
 def graph : Graph V E where
   a e := (e.1, (pairs e.2).1)

@@ -166,6 +166,7 @@ papers:
     title: "Star-Swap Potentials, Roman Vizing at 1/2, and O(1) / Exact-1 (k >= 4) k-Rainbow Domination in Cartesian Products"
     zenodo_concept_doi: 10.5281/zenodo.25614725
     zenodo_version_doi: 10.5281/zenodo.25614726
+    hexagon_id: "hexagon:2612.07386"
     lean_package: lean/integer-domination
     theorems:
       - name: Vizing.star_swap_ineq
@@ -225,6 +226,7 @@ papers:
     title: "Zero-Doubling 4/3 Planar Half-Integral Metric TSP: Gadget-Tait (B_2 <= 1/12) and the Series-Parallel Closing Law"
     zenodo_concept_doi: 10.5281/zenodo.25614832
     zenodo_version_doi: 10.5281/zenodo.25614833
+    hexagon_id: "hexagon:2612.07387"
     lean_package: lean/metric-tsp
     theorems:
       - name: TSP.Wave17.antiprism_full_simplex_convex
@@ -267,6 +269,7 @@ papers:
     title: "Typed SPQR Closure, All Wheels, and Interface Boundaries for Zero-Doubling 4/3 Planar Half-Integral Metric TSP"
     zenodo_concept_doi: 10.5281/zenodo.25614932
     zenodo_version_doi: 10.5281/zenodo.25614933
+    hexagon_id: "hexagon:2612.07389"
     lean_package: lean/metric-tsp
     theorems:
       - name: Theorem D / D' (SPQR-to-4-cut reduction) and Typed G_theta Z-Test
@@ -289,6 +292,7 @@ papers:
     title: "Half-Integral Metric TSP on Degree-Cut Graphs and Line Graphs: Formalized Integrality Gaps, Universal 7/6 Bounds for 3-Connected Line Graphs, and Modular 4/3 Gluing"
     zenodo_concept_doi: 10.5281/zenodo.25614979
     zenodo_version_doi: 10.5281/zenodo.25614980
+    hexagon_id: "hexagon:2612.07400"
     lean_package: lean/metric-tsp
     theorems:
       - name: TSP.Graph.degreeCut187

@@ -63,11 +63,31 @@ def antiprismAdj (k : ℕ) : StripVertex k → StripVertex k → Prop
 instance (k : ℕ) : DecidableRel (antiprismAdj k) := fun u v => by
   cases u <;> cases v <;> unfold antiprismAdj <;> infer_instance
 
-theorem antiprismAdj_symm (k : ℕ) : Std.Symm (antiprismAdj k) := ⟨fun u v h => by
-  cases u <;> cases v <;> simp only [antiprismAdj] at h ⊢ <;> omega⟩
+theorem antiprismAdj_symm (k : ℕ) : Std.Symm (antiprismAdj k) :=
+  ⟨fun u => Sum.casesOn u
+    (fun _ v => Sum.casesOn v
+      (fun _ h => Or.elim h Or.inr Or.inl)
+      (fun _ h => h))
+    (fun _ v => Sum.casesOn v
+      (fun _ h => h)
+      (fun _ h => Or.elim h (fun h1 => Or.inr (Or.inl h1))
+        (fun h2 => Or.elim h2 Or.inl
+          (fun h3 => Or.elim h3
+            (fun h4 => Or.inr (Or.inr (Or.inr ⟨h4.2, h4.1⟩)))
+            (fun h4 => Or.inr (Or.inr (Or.inl ⟨h4.2, h4.1⟩)))))))⟩
 
-theorem antiprismAdj_loopless (k : ℕ) (hk : 3 ≤ k) : Std.Irrefl (antiprismAdj k) := ⟨fun u h => by
-  cases u <;> simp only [antiprismAdj] at h <;> omega⟩
+theorem antiprismAdj_loopless (k : ℕ) (hk : 3 ≤ k) : Std.Irrefl (antiprismAdj k) :=
+  ⟨fun u => Sum.casesOn u
+    (fun i h => Or.elim h
+      (Nat.ne_of_gt (Nat.lt_succ_self i.val))
+      (Nat.ne_of_gt (Nat.lt_succ_self i.val)))
+    (fun j h => Or.elim h
+      (Nat.ne_of_gt (Nat.lt_succ_self j.val))
+      (fun h2 => Or.elim h2
+        (Nat.ne_of_gt (Nat.lt_succ_self j.val))
+        (fun h3 => Or.elim h3
+          (fun h4 => Nat.ne_of_lt (Nat.sub_pos_of_lt (Nat.lt_of_lt_of_le (Nat.lt_succ_self 1) (Nat.le_trans (Nat.le_succ 2) hk))) (h4.1.symm.trans h4.2))
+          (fun h4 => Nat.ne_of_lt (Nat.sub_pos_of_lt (Nat.lt_of_lt_of_le (Nat.lt_succ_self 1) (Nat.le_trans (Nat.le_succ 2) hk))) (h4.2.symm.trans h4.1)))))⟩
 
 def antiprismStrip (k : ℕ) (hk : 3 ≤ k) : SimpleGraph (StripVertex k) where
   Adj := antiprismAdj k
@@ -77,10 +97,14 @@ def antiprismStrip (k : ℕ) (hk : 3 ≤ k) : SimpleGraph (StripVertex k) where
 instance (k : ℕ) (hk : 3 ≤ k) : DecidableRel (antiprismStrip k hk).Adj :=
   inferInstanceAs (DecidableRel (antiprismAdj k))
 
-theorem strip_lt_top0 {k : ℕ} (hk : 3 ≤ k) : 0 < k - 1 := by omega
-theorem strip_lt_top1 {k : ℕ} (hk : 3 ≤ k) : k - 2 < k - 1 := by omega
-theorem strip_lt_bot1 {k : ℕ} (hk : 3 ≤ k) : k - 1 < k := by omega
-theorem strip_lt_bot0 {k : ℕ} (hk : 3 ≤ k) : 0 < k := by omega
+theorem strip_lt_top0 {k : ℕ} (hk : 3 ≤ k) : 0 < k - 1 :=
+  Nat.sub_pos_of_lt (Nat.lt_of_lt_of_le (Nat.lt_succ_self 1) (Nat.le_trans (Nat.le_succ 2) hk))
+theorem strip_lt_top1 {k : ℕ} (hk : 3 ≤ k) : k - 2 < k - 1 :=
+  Nat.sub_lt_sub_left (Nat.lt_of_lt_of_le (Nat.lt_succ_self 1) (Nat.le_trans (Nat.le_succ 2) hk)) (Nat.lt_succ_self 1)
+theorem strip_lt_bot1 {k : ℕ} (hk : 3 ≤ k) : k - 1 < k :=
+  Nat.sub_lt (Nat.lt_of_lt_of_le (Nat.zero_lt_succ 2) hk) Nat.zero_lt_one
+theorem strip_lt_bot0 {k : ℕ} (hk : 3 ≤ k) : 0 < k :=
+  Nat.lt_of_lt_of_le (Nat.zero_lt_succ 2) hk
 
 def stripPortVertex (k : ℕ) (hk : 3 ≤ k) (p : Fin 4) : StripVertex k :=
   match p.val with
@@ -300,7 +324,8 @@ def outcomeChildState {k : ℕ} (i : Fin k) : ChainOutcome k → UniformState
     else if p = i.succ then .Eq2
     else .RJ
 
-theorem outcomeInteriorMono_lt {k : ℕ} (j : Fin (k - 1)) : j.val + 1 < k + 1 := by omega
+theorem outcomeInteriorMono_lt {k : ℕ} (j : Fin (k - 1)) : j.val + 1 < k + 1 :=
+  Nat.succ_lt_succ (Nat.lt_of_lt_of_le j.isLt (Nat.sub_le k 1))
 
 def outcomeInteriorMono {k : ℕ} (j : Fin (k - 1)) (r : Bool) : ChainOutcome k → Bool
   | .RD y => decide (y ⟨j.val + 1, outcomeInteriorMono_lt j⟩ = r)
