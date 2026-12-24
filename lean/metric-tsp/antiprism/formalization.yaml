@@ -54,13 +54,13 @@ sources:
       all-k chain closure of the Series-Parallel Closing Law. The graph-to-state
       medial-duality bridge and Gadget-Tait theorem are proved on paper in the
       companion manuscript.
-  - title: "On the Held-Karp relaxation for the asymmetric and symmetric TSP"
+  - title: "On the Held-Karp relaxation for the asymmetric and symmetric traveling salesman problems"
     authors:
       - Robert D. Carr
       - Santosh Vempala
-    id: "10.1007/s00493-004-0010-2"
+    id: "10.1007/s10107-004-0506-y"
     type: paper
-    location: "Combinatorica 24 (2004), 229–249"
+    location: "Mathematical Programming, Series A 100(3) (2004), 569–587"
     relationship: background
     note: "Shows that the 4/3 bound for uniform half-integral points is equivalent to convex combinations of tours on 4-regular 4-edge-connected multigraphs."
   - title: "A new bound for the 2-edge connected subgraph problem"
@@ -76,9 +76,9 @@ sources:
     authors:
       - Tobias Mömke
       - Ola Svensson
-    id: "10.1145/2851500"
+    id: "10.1145/2739008"
     type: paper
-    location: "J. ACM 63(1) (2016), Art. 1"
+    location: "J. ACM 63(1) (2016), Art. 2, 1–28"
     relationship: background
     note: "Classical 4/3 bound for subcubic and half-integral graphic TSP."
 
