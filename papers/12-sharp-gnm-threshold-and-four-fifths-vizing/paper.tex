@@ -1,0 +1,1574 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{placeins}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{question}[theorem]{Question}
+
+\newcommand{\Boxprod}{\mathbin{\square}}
+\newcommand{\gdom}{\gamma}
+\newcommand{\CFR}{\mathrm{CFR}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Exp}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\CB}{\mathrm{CB}}
+\newcommand{\inj}{\operatorname{inj}}
+\newcommand{\homg}{\operatorname{hom}}
+\newcommand{\calA}{\mathcal{A}}
+\newcommand{\calB}{\mathcal{B}}
+\newcommand{\calD}{\mathcal{D}}
+\newcommand{\calE}{\mathcal{E}}
+\newcommand{\calF}{\mathcal{F}}
+\newcommand{\calG}{\mathcal{G}}
+\newcommand{\calH}{\mathcal{H}}
+\newcommand{\calJ}{\mathcal{J}}
+\newcommand{\calL}{\mathcal{L}}
+\newcommand{\calO}{\mathcal{O}}
+\newcommand{\calP}{\mathcal{P}}
+\newcommand{\calR}{\mathcal{R}}
+\newcommand{\calT}{\mathcal{T}}
+\newcommand{\calW}{\mathcal{W}}
+\newcommand{\PrD}{\Prob_D}
+\newcommand{\ExpD}{\Exp_D}
+\newcommand{\bfA}{\mathbf{A}}
+\newcommand{\bfB}{\mathbf{B}}
+\newcommand{\dbar}{\bar{d}}
+\newcommand{\dhat}{\hat{d}}
+\newcommand{\zhat}{\hat{z}}
+\newcommand{\fhat}{\hat{f}}
+\newcommand{\ghat}{\hat{g}}
+\newcommand{\shat}{\hat{s}}
+\newcommand{\xhat}{\hat{x}}
+\newcommand{\Vhat}{\hat{V}}
+\newcommand{\bhat}{\hat{\beta}}
+\newcommand{\that}{\hat{\theta}}
+\newcommand{\wbar}{\bar{\omega}}
+\newcommand{\wt}{\tilde{\omega}}
+\newcommand{\what}{\hat{\omega}}
+\newcommand{\Ghat}{\widehat{G}}
+\newcommand{\Xtil}{\widetilde{X}}
+
+\title{\textbf{The Sharp $G(n,m)$ Domination Concentration Threshold at $m = n^{5/4}$ and Exact Vizing's Conjecture Down to $n^{-4/5+\varepsilon}$}}
+
+\author{James Kurz\thanks{Independent Researcher. Email: \texttt{james.kurz@gmail.com}. ORCID: \href{https://orcid.org/0009-0005-1784-7675}{0009-0005-1784-7675}. Verification scripts and the companion Lean~4.37.0 formalization are archived at \url{https://github.com/jameskurz-filecoin/math} (\nolinkurl{papers/12-sharp-gnm-threshold-and-four-fifths-vizing/} and \nolinkurl{lean/degseq-vizing/}).}}
+
+\date{December 2026}
+
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Bohman, Warnke, and Zhu~(2024) established two-point concentration of the domination number $\gdom(G(n,p))$ down to $p \ge (\ln n)^3 n^{-2/3}$, where Chen~(2026) proved Vizing's conjecture $\gdom(G \Boxprod H) \ge \gdom(G)\gdom(H)$ for every finite graph~$G$. Companion work showed that fixing the edge count~$m$ extends both results to $m \ge n^{5/4}(\ln n)^3$, paralleling Bohman and Hofstad~(2024) for $\alpha(G(n,m))$, while regular graphs concentrate down to $n^\varepsilon$. We prove that $m = n^{5/4}$ is the sharp concentration threshold for $\gdom(G(n,m))$ up to $(\ln n)^{3/2}$: for $n^{6/5+\varepsilon} \le m \le n^{5/4}(\ln n)^{3/2}/\tau(n)$ ($\tau \to \infty$), $\gdom(G(n,m))$ fails to concentrate on any interval of length $o(\sqrt{R_2(m)}/(\ln n)^2)$, driven by degree-variance fluctuations. Conditioning further on the full degree sequence~$D$ restores uniform two-point concentration of $\gdom(G(n,D))$ throughout $n^{-4/5+\varepsilon} \le p \le (\ln n)^3 n^{-3/4}$. Combining this with a degree-moment expansion, a bivariate conditional central limit theorem, edge sprinkling, and single-set cover-free reception proves Vizing's conjecture for $H \sim G(n,p)$ against every finite~$G$ whp for all $n^{-4/5+\varepsilon} \le p \le 1$. Probabilistic theorems are proved on paper; a companion Lean~4.37.0 library ($7{,}541$ lines, $38$ theorems, standard axioms only) machine-checks the structural, concavity, Fourier, unimodal-averaging, reception, and enumeration-domain layers.
+\end{abstract}
+
+% =====================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+% =====================================================================
+
+For a finite simple graph $H$, write $N_H(v)$ and $N_H[v] = N_H(v) \cup \{v\}$ for the open and closed neighborhoods of $v \in V(H)$, and $N_H[T] = \bigcup_{u \in T} N_H[u]$ for $T \subseteq V(H)$. Set $R(T) := V(H) \setminus N_H[T]$ for the set of vertices not dominated by $T$. A subset $T \subseteq V(H)$ is \emph{dominating} if $R(T) = \emptyset$, and $\gdom(H)$ is the minimum size of a dominating set. Vizing's conjecture \cite{Vizing1968,BresarDorbec2012} asserts that for all finite simple graphs $G$ and $H$, the Cartesian product $G \Boxprod H$ satisfies
+\begin{equation}\label{eq:vizing}
+\gdom(G \Boxprod H) \ge \gdom(G)\gdom(H).
+\end{equation}
+Clark and Suen \cite{ClarkSuen2000} proved the universal $\frac{1}{2}$-bound $\gdom(G \Boxprod H) \ge \frac{1}{2}\gdom(G)\gdom(H)$, and Bre\v{s}ar and Rall \cite{BresarRall2009} introduced single-graph fair reception as a sufficient condition implying \eqref{eq:vizing} against every partner graph $G$.
+
+On binomial random graphs $G(n,p)$, two-point concentration of $\gdom(G(n,p))$ was proved for fixed $p$ by Wieland and Godbole \cite{WielandGodbole2001}, extended to $p \gg (\ln n)^2/\sqrt{n}$ by Glebov, Liebenau, and Szab\'o \cite{GLS2015}, and pushed to its sharp threshold $p \ge (\ln n)^3 n^{-2/3}$ by Bohman, Warnke, and Zhu \cite{BWZ2024}, who also showed that two-point concentration breaks down below $n^{-2/3}$ because edge-count fluctuations move $\gdom(G(n,p))$ across many integers. Matching that density barrier, Chen \cite{Chen2026} introduced uniform paired palettes and proved that $H \sim G(n,p)$ satisfies \eqref{eq:vizing} for every finite graph $G$ with high probability (whp, meaning with probability tending to $1$ as $n \to \infty$) whenever $n^{-2/3}(\ln n)^2 \ll p \le 1 - \varepsilon$.
+
+In companion paper \cite{Kurz10}, we conditioned on the edge count $m = |E(H)|$ and established two-point concentration of $\gdom(G(n,m))$ down to $m \ge n^{5/4}(\ln n)^3$ ($p \ge (\ln n)^3 n^{-3/4}$), the domination analogue of Bohman and Hofstad's theorem \cite{BohmanHofstad2024} for the independence number $\alpha(G(n,m))$ above $n^{5/4+\varepsilon}$. Pairing that $G(n,m)$ concentration with single-set cover-free reception ($\CFR$) and edge-count averaging extended exact Vizing's conjecture for $G(n,p)$ down to $p \ge (\ln n)^3 n^{-3/4}$. In a second companion paper \cite{Kurz11}, we proved two-point concentration of $\gdom(G_{n,d})$ for uniform simple $d$-regular graphs across $n^\varepsilon \le d \le n^{1/2-\varepsilon}$, together with exact Vizing's conjecture for $G_{n,d}$ throughout $n^{1/3}(\ln n)^2 \le d \le n^{1/2-\varepsilon}$ and on an explicit pin-free set below $n^{1/3}$.
+
+This left two central questions open:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item Is $m = n^{5/4}$ merely a technical barrier for the plain second-moment method in $G(n,m)$, or does the concentration of $\gdom(G(n,m))$ genuinely break down below $m \asymp n^{5/4}$ (mirroring the open question raised by Bohman and Hofstad \cite{BohmanHofstad2024} for $\alpha(G(n,m))$)?
+\item Can exact Vizing's conjecture \eqref{eq:vizing} for $G(n,p)$ be pushed below the $n^{-3/4}$ degree-variance wall?
+\end{enumerate}
+
+In this paper we resolve both questions. First, we prove that $m = n^{5/4}$ is indeed a sharp phase transition in the concentration of $\gdom(G(n,m))$ (up to a $(\ln n)^{3/2}$ factor): below $n^{5/4}(\ln n)^{3/2}$, fluctuations of the empirical degree variance $S_2 = \sum_v (d_v - \dbar)^2$ spread $\gdom(G(n,m))$ smoothly across $\Omega(\sqrt{R_2(m)}/(\ln n)^2)$ integers, where $\sqrt{R_2(m)} \asymp (\ln(np))^5 / (n^{3/2} p^2) \to \infty$. Second, we prove that conditioning on the entire degree sequence $D = (d_1, \dots, d_n)$ kills every star-level fluctuation (edges, cherries, all $K_{1,r}$, and $2K_2$) and restores uniform two-point concentration of $\gdom(G(n,D))$ across the entire range $n^{-4/5+\varepsilon} \le p \le (\ln n)^3 n^{-3/4}$. Third, combining degree-sequence two-point concentration with an explicit expansion of the first-moment threshold in $(m, S_2, S_3)$ and edge sprinkling pushes exact classical Vizing's conjecture \eqref{eq:vizing} for $G(n,p)$ down a further full rung to $p \ge n^{-4/5+\varepsilon}$.
+
+\subsection{Statements of Main Results}
+
+Fix $\varepsilon \in (0, 1/20)$, and write $L := \ln n$, $N := \binom{n}{2}$, and $\ell_1 := \ln(np)$. For a degree sequence $D = (d_1, \dots, d_n)$ with $\sum_{v=1}^n d_v = 2m$, let $G(n,D)$ denote the uniform simple graph on $V = [n]$ with degree sequence $D$, write $\PrD$ and $\ExpD$ for probability and expectation in $G(n,D)$, and let $X_t$ be the number of dominating $t$-sets. Define
+\[
+\varphi_t(D) := \ln \ExpD X_t, \qquad \omega := \frac{\ln L}{8}, \qquad s(D) := \min\bigl\{t \ge 1 : \varphi_t(D) \ge \omega\bigr\}, \qquad \sigma(D) := s(D) - 1.
+\]
+Similarly, let $s(m)$ be the deterministic threshold for the binomial reference degree law of $G(n,m)$ (Section~\ref{sec:hyps}).
+
+\begin{theorem}[Exact Vizing's conjecture for $G(n,p)$ down to $n^{-4/5+\varepsilon}$]\label{thm:main-vizing}
+For every $\varepsilon > 0$ and every $p = p(n)$ satisfying $n^{-4/5+\varepsilon} \le p \le 1$, with probability tending to $1$ as $n \to \infty$, $H \sim G(n,p)$ satisfies
+\[
+\gdom(G \Boxprod H) \ge \gdom(G)\gdom(H) \qquad \text{for every finite graph } G.
+\]
+\end{theorem}
+
+\begin{theorem}[Sharp concentration threshold for $\gdom(G(n,m))$ at $m = n^{5/4}$]\label{thm:main-gnm-threshold}
+Set $p := m/N$.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item \textup{(\cite[Theorem~1.2]{Kurz10}.)} If $n^{5/4}(\ln n)^3 \le m \le \binom{n}{2}$, then $\gdom(G(n,m))$ is two-point concentrated.
+\item Fix $\varepsilon \in (0, 1/20)$ and let $\tau = \tau(n) \to \infty$ arbitrarily slowly. If
+\[
+n^{6/5+\varepsilon} \le m \le \frac{n^{5/4}(\ln n)^{3/2}}{\tau(n)},
+\]
+then for every set $I$ of $j$ consecutive integers,
+\[
+\Prob\bigl[\gdom(G(n,m)) \in I\bigr] \le \frac{2(j + 2) L^2}{\sqrt{R_2(m)}} + o(1),
+\]
+uniformly in $I$ and $j$, where with $t = s(m)$ and $a = tp$,
+\[
+\sqrt{R_2(m)} = (1 + o(1))\frac{a^3 \ln^2(n/t)}{\sqrt{2}\,n^{3/2} p^2} = \frac{\ell_1^5}{\sqrt{2}\,n^{3/2} p^2}\Bigl(1 - O\Bigl(\frac{\ln \ell_1}{\ell_1}\Bigr)\Bigr) \to \infty.
+\]
+In particular, $\gdom(G(n,m))$ is not concentrated on any interval of length $o(\sqrt{R_2(m)}/L^2)$, and hence on no interval of length $o(\ell_1^{5-o(1)}/(L^2 n^{3/2} p^2))$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Uniform two-point concentration given a typical degree sequence]\label{thm:main-degseq}
+Fix $\varepsilon \in (0, 1/20)$ and let $n^{-4/5+\varepsilon} \le p = p(n) \le L^3 n^{-3/4}$. There exist explicit sets $\calD_p$ of degree sequences (Definition~\ref{def:typical}) with $\Prob[D(G(n,p)) \in \calD_p] \to 1$ such that, uniformly over $D \in \calD_p$,
+\[
+\PrD\bigl[\gdom(G(n,D)) \in \{s(D) - 1,\, s(D)\}\bigr] \to 1 \qquad \text{as } n \to \infty.
+\]
+The same holds uniformly over $D \in \calD_m$ for $G(n,m)$ whenever $p = m/N \in [\frac{1}{2}n^{-4/5+\varepsilon}, 2L^3 n^{-3/4}]$.
+\end{theorem}
+
+Table~\ref{tab:comparison} places Theorems~\ref{thm:main-vizing}--\ref{thm:main-degseq} in the hierarchy of random-graph domination concentration and Vizing theorems. Fixing no global graph statistics yields the edge-count threshold $p = n^{-2/3}$ \cite{BWZ2024,Chen2026}; fixing the edge count $m$ advances to the empirical degree-variance threshold $p = n^{-3/4}$ ($m = n^{5/4}$) \cite{Kurz10}; fixing the entire degree sequence $D$ advances to the $4$-vertex path / degree-assortativity scale $p = n^{-4/5}$ (Theorem~\ref{thm:main-degseq}), which simultaneously proves breakdown of $G(n,m)$ concentration at $m = n^{5/4}$ (Theorem~\ref{thm:main-gnm-threshold}(b)) and exact Vizing's conjecture for $G(n,p)$ down to $n^{-4/5+\varepsilon}$ (Theorem~\ref{thm:main-vizing}).
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Work / Result} & \textbf{Model \& Range} & \textbf{Conclusion} & \textbf{Barrier / Engine} \\
+\midrule
+Wieland--Godbole \cite{WielandGodbole2001} & $G(n,p)$, fixed $p$ & 2-pt conc.\ of $\gdom$ & 2nd moment \\
+Glebov--Liebenau--Szab\'o \cite{GLS2015} & $G(n,p)$, $p \gg L^2/\sqrt{n}$ & 2-pt conc.\ of $\gdom$ & 2nd moment \\
+Bohman--Warnke--Zhu \cite{BWZ2024} & $G(n,p)$, $p \ge L^3 n^{-2/3}$ & 2-pt; anti-conc.\ below & Edge-count wall $n^{-2/3}$ \\
+Bohman--Hofstad \cite{BohmanHofstad2024} & $G(n,m)$, $m > n^{5/4+\varepsilon}$ & 2-pt conc.\ of $\alpha$ & Tilt / 2nd moment \\
+Chen \cite{Chen2026} & $G(n,p)$, $n^{-2/3} L^2 \ll p \le 1-\varepsilon$ & Exact Vizing ($\forall G$) & 2-set paired palettes \\
+Kurz \cite{Kurz10} & $G(n,m), G(n,p)$, $p \ge L^3 n^{-3/4}$ & 2-pt ($G(n,m)$); Vizing & Real tilt + 1-set $\CFR$ \\
+Kurz \cite{Kurz11} & $G_{n,d}$, $n^\varepsilon \le d \le n^{1/2-\varepsilon}$ & 2-pt conc.; Vizing & Strat.\ conc.\ + 10-piece $S(c)$ \\
+\midrule
+\textbf{Theorem~\ref{thm:main-degseq}} & $G(n,D)$, $n^{-4/5+\varepsilon} \le p \le L^3 n^{-3/4}$ & \textbf{Uniform 2-pt conc.} & Unequal-block Lem.~7-H + CB \\
+\textbf{Theorem~\ref{thm:main-gnm-threshold}(b)} & $G(n,m)$, $n^{6/5+\varepsilon} \le m \le n^{5/4} L^{3/2}/\tau$ & \textbf{Anti-conc.\ ($m=n^{5/4}$)} & Hyp.~S + Bivariate CLT \\
+\textbf{Theorem~\ref{thm:main-vizing}} & $G(n,p)$, $n^{-4/5+\varepsilon} \le p \le 1$ & \textbf{Exact Vizing ($\forall G$)} & Sprinkle Lem.~A$'$ + Thm.~$\mathrm{E}_0$ \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of prior random-graph domination concentration and Vizing results with Theorems~\ref{thm:main-vizing}--\ref{thm:main-degseq}. Here $L = \ln n$.}
+\label{tab:comparison}
+\end{table}
+
+\subsection{Overview of Methods and Proof Roadmap}
+
+Passing from $d$-regular graphs \cite{Kurz11} to typical heterogeneous degree sequences $D \in \calD_p$ introduces four fundamental new phenomena, each requiring a dedicated engine:
+
+\begin{enumerate}[nosep]
+\item \emph{Large-deviation size biasing of dominating sets.} In a heterogeneous graph $G(n,D)$, vertices of slightly higher degree are exponentially preferred by dominating sets. Under the size-biased law $\pi_D(T) \propto \PrD[A_T]$, the total degree $D_T = \sum_{u \in T} d_u$ sits $\zhat\sqrt{an}(1+o(1))$ standard deviations above its uniform mean $t\dbar$ (at $n = 10^{100}, p = n^{-0.76}$, over $10^{30}$ standard deviations). Consequently, the mean overlap $\mu^* = \sum_v p_v^2 = \mu(1 + \that^2\sigma^2(1+o(1)))$ of two independent size-biased dominating sets sits far into the upper tail of the uniform hypergeometric overlap law centered at $\mu = t^2/n$. We resolve this by replacing the uniform law with a \emph{conditional Bernoulli} ($\CB$) product reference law $P_{\CB}(T) \propto \prod_{u \in T} e^{\that d_u + r(d_u)}$ (Section~\ref{sec:first-moment}), proved negatively associated via Joag-Dev--Proschan \cite{JoagDevProschan1983}, and controlling the block-sum perturbation via an \emph{affine reference profile} $p_v^{\mathrm{lin}}(x)$ whose second derivative vanishes identically across the full feasible range of $D_T$ (Lemma~\ref{lem:F}). Crucially, the second-moment penalty is \emph{quadratic} in the size-bias defect $\Delta_3 = D_I/D_{T_1} - D_{T_2}/M$, costing only $O(a^3\zhat^5 n) = O(\ell_1^{13}/(n^4 p^5)) \to 0$ across $p \ge n^{-4/5+\varepsilon}$ (Section~\ref{sec:sizebias}).
+
+\item \emph{Unequal-block stratified concavity (Lemma~\ref{lem:7H}).} In the regular pairing model \cite{Kurz11}, every vertex block has equal size $d$ and identical miss-weight $\omega$, so the four-stratum tangent-line bound depends only on $\sum_j s_j (f_j - f)^2$. When block sizes $d_v$ vary, optimizing the stratum hit probabilities yields $g_j = f_j / (1 + \wt_j)$, where $\wt_j = s_j^{-1}\sum_v c_{vj}\omega_v$ is the $\omega$-average of stratum~$j$. The first-order terms in both $f_j - f$ and $\wt_j - \wbar$ cancel identically, and the exact $2 \times 2$ Hessian yields $h_{ff} \le 4\omega_{\max}$, $h_{f\omega} \in (0, 2]$, and $h_{\omega\omega} \le 0$. Only one genuinely new term survives: the cross term $2\sum_j s_j |f_j - f|\,|\wt_j - \wbar|$, which is a \emph{covariance} rather than a mean and stays $o(1)$ on typical configurations once three linear cut/internal statistics are included in the good-pattern definition and the sharp $(1 - \rho_2)$-cancellation is used for stratum~$\beta_2$ (Sections~\ref{sec:stratified} and~\ref{sec:second-moment}).
+
+\item \emph{Ten-piece heterogeneous simplicity cancellation (Lemma~\ref{lem:10H}).} On $n^{-4/5+\varepsilon} \le p \le L^3 n^{-3/4}$ we have $\dbar \le 3 n^{1/4} L^3 \ll n^{1/3}$, so McKay--Wormald \cite{McKayWormald1991} and Greenhill--McKay--Wang \cite{GreenhillMcKayWang2006} cover all ten pieces of the $(I, \bfA, \bfB, O)$ partition, including the sparse cut $I\text{--}O$ whenever $D_I \ge \frac{1}{2}\mu\dbar$. Writing every large piece as an exact algebraic identity separating single-set numerators from overlap cross terms forces the unbounded single-set weights $W(D, T_1) W(D, T_2)$ to cancel identically with zero heterogeneity error. The surviving overlap slope is $\Gamma_1 = -\frac{1}{2}a\that\sigma^2 - 2a^2(1+o(1))$, giving total pair simplicity error $\Omega = \Gamma_0 + \Gamma_1 g + (\text{fluctuations}) = O(a^2(\zhat + \dbar^{-1/2} + L^{-4}))(1 + |x|) \to 0$.
+
+\item \emph{Degree-moment expansion (Hypothesis~S), bivariate conditional CLT (Lemma~C), and sprinkling.} Evaluating $\varphi_t(D)$ via the $\CB$ saddle reveals that $\ln W(D)$ is invariant to $S_2$ at leading order, so $\varphi_t(D) = \Phi_t(m) + \kappa_2(t)(S_2 - s_2(m)) + \kappa_3(t)(S_3 - s_3(m)) + o(1)$ uniformly on typical sequences, with $\kappa_2(t) = \frac{1}{2}(\rho\that^2 - \zhat\bhat^2)(1+o(1)) = (1+o(1))(t\zhat^2 - t^2\zhat/n)/(2n)$ and $|\kappa_3(S_3 - s_3)| = o(1)$ (Section~\ref{sec:hyps}). A self-contained bivariate conditional CLT via Fourier inversion and Liebenau--Wormald's asymptotic quite equivalence \cite{LiebenauWormald2023} proves that $(S_2, S_3)$ is uniformly Gaussian over strips in $G(n,m)$ (Section~\ref{sec:lemmaC}), establishing Theorem~\ref{thm:main-gnm-threshold}(b). Finally, sprinkling $G(n,p_0) = G_1 \cup G_2$ with $\eta = 1/L$ produces a strictly monotone per-step drift $\kappa_m(t)(1+o(1))$ along the edge-addition trajectory (dominated step by step over the $S_2$ and $S_3$ increments), enabling unimodal averaging outside the pin window $P_L$ and discharging the pin-free $\CFR$ criterion Theorem~$\mathrm{E}_0$ to prove Theorem~\ref{thm:main-vizing} (Section~\ref{sec:theorems}).
+\end{enumerate}
+
+The paper is organized in strict logical order with zero forward references: Section~\ref{sec:structural} establishes the exact block factorization, Walsh star-annihilation, regular tree-homomorphism identity, typical degree sequences, and enumeration setup; Section~\ref{sec:first-moment} proves the first moment, Lemma~\ref{lem:F}, Proposition~\ref{prop:first-moment}, and~(D1); Section~\ref{sec:hyps} proves Hypothesis~S; Section~\ref{sec:stratified} proves the unequal-block stratified inequality Lemma~\ref{lem:7H}; Section~\ref{sec:sizebias} analyzes the size-biased overlap law; Section~\ref{sec:second-moment} completes the second moment~(D2) and pinned-pair bound~(D3); Section~\ref{sec:lemmaC} proves the bivariate conditional CLT Lemma~\ref{lem:C}; Section~\ref{sec:theorems} proves Theorems~\ref{thm:main-degseq}, \ref{thm:main-gnm-threshold}, and~\ref{thm:main-vizing}; and Section~\ref{sec:verify} presents the complete Lean~4.37.0 verification inventory, numerical receipts, open boundaries, and a labelled heuristic remark linking the $n^{-4/5}$ barrier to degree assortativity.
+
+% =====================================================================
+\section{Structural Foundations, Typical Sequences, and Enumeration}
+\label{sec:structural}
+% =====================================================================
+
+\subsection{Exact Factorization, Walsh Annihilation, and Regular Tree Counts}
+
+We begin with three exact finite graph-theoretic results explaining why conditioning on the degree sequence removes the $n^{-3/4}$ barrier while preserving exact independence across partition pieces. All three propositions are machine-checked from first principles over Mathlib's \texttt{SimpleGraph} in our companion Lean~4.37.0 library (Section~\ref{sec:verify}).
+
+\begin{proposition}[Exact block factorization of $G(n,D)$]\label{prop:factorization}
+Let $D = (d_v)_{v \in V}$ be a degree sequence and $V = V_1 \sqcup \dots \sqcup V_k$ a partition. For a simple graph $H$ with degree sequence $D$, let $c_{v,j} := |N_H(v) \cap V_j|$ denote its class-degree matrix. Then:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item Conditional on $c = (c_{v,j})$, the induced subgraphs $H[V_i]$ ($1 \le i \le k$) and bipartite graphs $H[V_i, V_j]$ ($1 \le i < j \le k$) are mutually independent: $H[V_i]$ is uniform among simple graphs on $V_i$ with degrees $(c_{v,i})_{v \in V_i}$, and $H[V_i, V_j]$ is uniform among simple bipartite graphs with degrees $(c_{v,j})_{v \in V_i}$ and $(c_{w,i})_{w \in V_j}$.
+\item Writing $g(\cdot)$ and $b(\cdot\,;\,\cdot)$ for counts of simple graphs and simple bipartite graphs with prescribed degrees,
+\[
+\PrD(c) = \frac{\prod_{i=1}^k g\bigl(c_{\cdot,i}\big|_{V_i}\bigr) \prod_{1 \le i < j \le k} b\bigl(c_{\cdot,j}\big|_{V_i}\,;\, c_{\cdot,i}\big|_{V_j}\bigr)}{g(D)}.
+\]
+\item Let $\calP$ be the configuration (pairing) model with degree sequence $D$, set $S := \calP(\textup{simple})$, and let $S(c) := \calP(\textup{simple} \mid c)$. Then $S(c) = \prod_i S_i(c) \prod_{i<j} S_{ij}(c)$, each factor being the simplicity probability of an independent uniform pairing on one piece, and for every $c$-measurable event $F$,
+\begin{equation}\label{eq:pairing-transfer}
+\PrD(F) = \frac{\Exp_{\calP}[\mathbf{1}_F \, S(c)]}{S}.
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (a) and (b), the map $H \mapsto \bigl((H[V_i])_i,\,(H[V_i, V_j])_{i<j}\bigr)$ is a bijection between simple graphs on $V$ with degree sequence $D$ and class-degree matrix $c$, and the Cartesian product of the sets of simple graphs and simple bipartite graphs with the indicated piece degree sequences: edges in distinct pieces join disjoint sets of unordered vertex pairs, so global simplicity is equivalent to simplicity of every piece. For (c), every simple graph with degree sequence $D$ arises from exactly $\prod_{v \in V} d_v!$ pairings, so $G(n,D)$ equals $\calP$ conditioned on simplicity, yielding $\PrD(F) = \calP(F \cap \text{simple})/S = \Exp_{\calP}[\mathbf{1}_F S(c)]/S$. Given the sets of half-edges matched across each pair of classes, the uniform pairing splits into independent uniform pairings on the pieces, and by symmetry the simplicity probability of each piece depends only on its degree sequence.
+\end{proof}
+
+For a single $t$-set $T \subseteq V$, the partition $(T, U)$ with $U = V \setminus T$ makes $A_T = \{c_{w,T} \ge 1 \text{ for all } w \in U\}$ measurable in $c$ ($3$ pieces). For a pair $(T_1, T_2)$ with $I = T_1 \cap T_2$, $\bfA = T_1 \setminus I$, $\bfB = T_2 \setminus I$, and $O = V \setminus (T_1 \cup T_2)$, the partition $(I, \bfA, \bfB, O)$ makes $A_{T_1} \cap A_{T_2}$ measurable in $c$ ($10$ pieces).
+
+Next, in $G(n,p)$ ($0 < p < 1$), define the orthonormal edge Walsh characters $\chi_e(H) := \sqrt{(1-p)/p}$ if $e \in E(H)$ and $-\sqrt{p/(1-p)}$ if $e \notin E(H)$, and for a finite graph $S$ set $\Psi_S := \sum_{S' \cong S} \prod_{e \in E(S')} \chi_e$.
+
+\begin{proposition}[Walsh annihilation of stars and $2K_2$; $P_4$ witness]\label{prop:walsh}
+Let $\calF_D := \sigma(D)$ be the $\sigma$-algebra generated by the degree sequence $D = (d_v)_{v \in V}$ in $G(n,p)$ ($0 < p < 1$).
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item The symmetric Walsh sums $\Psi_{K_2}$, $\Psi_{K_{1,r}}$ for every $r \ge 2$, and $\Psi_{2K_2}$ are $\calF_D$-measurable. Consequently, for every symmetric $X \in L^2(G(n,p))$, the conditional fluctuation $X - \Exp[X \mid \calF_D]$ has zero Walsh projection on the levels $K_2$, $K_{1,r}$ ($r \ge 2$), and $2K_2$.
+\item In contrast, $\Psi_{P_4}$ is not $\calF_D$-measurable. Specifically, if two graphs $H_1, H_2$ on $V$ have identical degree sequences, then
+\[
+\Psi_{P_4}(H_1) - \Psi_{P_4}(H_2) = \frac{1}{2}\Bigl(\sqrt{\frac{1-p}{p}} + \sqrt{\frac{p}{1-p}}\Bigr)^3 \bigl(\inj(P_4, H_1) - \inj(P_4, H_2)\bigr).
+\]
+On $n = 6$ vertices, the $2$-regular graphs $C_6$ and $2C_3$ share the same degree sequence $(2,2,2,2,2,2)$ while $\inj(P_4, C_6) = 12 \ne 0 = \inj(P_4, 2C_3)$, so $\Psi_{P_4}(C_6) \ne \Psi_{P_4}(2C_3)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Write $b := \sqrt{(1-p)/p}$ and $a := -\sqrt{p/(1-p)}$. At any vertex $v$ of degree $d_v$, the multiset $\{\chi_{vw} : w \ne v\}$ consists of $d_v$ copies of $b$ and $n - 1 - d_v$ copies of $a$, so its $r$-th elementary symmetric polynomial equals the Krawtchouk sum
+\[
+e_r(\chi_{v\cdot}) = \sum_{j=0}^{r} \binom{d_v}{j}\binom{n - 1 - d_v}{r - j} b^j a^{r-j},
+\]
+a deterministic function of $d_v$. Summing over $v$ shows that $\Psi_{K_{1,r}} = \sum_v e_r(\chi_{v\cdot})$ is $\calF_D$-measurable, as is $\Psi_{K_2} = \frac{1}{2}\sum_v e_1(\chi_{v\cdot})$. Moreover, expanding $\Psi_{K_2}^2$ by whether two distinct unordered pairs share a vertex or are disjoint gives the exact identity
+\[
+\Psi_{K_2}^2 = \sum_e \chi_e^2 + 2\Psi_{P_3} + 2\Psi_{2K_2}.
+\]
+Since $\sum_e \chi_e^2 = m b^2 + (N - m)a^2$ depends only on $m = \frac{1}{2}\sum_v d_v$, it follows that $\Psi_{2K_2}$ is $\calF_D$-measurable. For any symmetric $X \in L^2(G(n,p))$, its projection onto the span of $\{\chi_{S'} : S' \cong S\}$ is $\frac{\langle X, \Psi_S \rangle}{\|\Psi_S\|^2}\Psi_S$, so $X - \Exp[X \mid \calF_D]$ is orthogonal to every $\calF_D$-measurable $\Psi_S$.
+
+(b) Write $\chi_e = (b - a)\mathbf{1}_{e \in E(H)} + a$ and expand $\prod_{i=1}^3 \chi_{e_i}$ over all $3$-edge paths $(v_1, v_2, v_3, v_4)$ (dividing by $2$ for path reversal). The top term is $\frac{1}{2}(b-a)^3 \inj(P_4, H)$. Every lower term counts sub-configurations of at most $2$ edges inside a $4$-vertex path frame, namely $0$ edges (constant), $1$ edge (linear in $m$), an adjacent pair (linear in the cherry count $\sum_v \binom{d_v}{2}$), or the two end edges (linear in the disjoint-edge-pair count $\binom{m}{2} - \sum_v \binom{d_v}{2}$). All lower terms depend only on $D$ and therefore cancel in $\Psi_{P_4}(H_1) - \Psi_{P_4}(H_2)$. Evaluating on $C_6$ and $2C_3$ yields $\inj(P_4, C_6) = 12$ and $\inj(P_4, 2C_3) = 0$, while $b - a = (p(1-p))^{-1/2} > 0$, proving $\Psi_{P_4}(C_6) \ne \Psi_{P_4}(2C_3)$.
+\end{proof}
+
+In regular graphs, every tree count collapses even further into cycle counts, explaining why $G_{n,d}$ exhibits no $n^{-4/5}$ $P_4$-barrier \cite{Kurz11}.
+
+\begin{proposition}[Regular tree-homomorphism and $P_4$/$C_3$ identity]\label{prop:regular-trees}
+Let $G$ be a finite simple $d$-regular graph on $n$ vertices.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item For every finite tree $F$ on $v \ge 1$ vertices, the number of graph homomorphisms from $F$ to $G$ satisfies $\homg(F, G) = n d^{v-1}$.
+\item By M\"obius inversion over the partition lattice of $V(F)$, the injective homomorphism count $\inj(F, G)$ equals a polynomial in $(n, d)$ plus an integer linear combination of $\inj(F', G)$ over connected simple graphs $F'$ having at least one cycle and fewer than $v$ vertices.
+\item In particular, for the $4$-vertex path $P_4$ and triangle $C_3$,
+\[
+\inj(P_4, G) + \inj(C_3, G) = n d (d - 1)^2.
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Induct on $v$: for $v = 1$ there are $n$ choices, and deleting a leaf $x$ attached to $y$ in $F$ gives exactly $d$ valid images for $x$ in $N_G(\phi(y))$ for each homomorphism $\phi$ of $F - x$.
+
+(b) Partitioning homomorphisms by their kernel partition $\pi$ of $V(F)$ (which must place no edge of $F$ inside a block, because $G$ is loopless) gives $\homg(F, G) = \sum_\pi \inj(\mathrm{simp}(F/\pi), G)$, where $\mathrm{simp}$ collapses parallel edges (valid because $G$ is simple). Every nontrivial $\pi$ yields a connected simple quotient on strictly fewer than $v$ vertices; applying induction whenever $\mathrm{simp}(F/\pi)$ is a tree yields (b).
+
+(c) For an ordered $4$-tuple $(a, b, c, w)$ with $ab, bc, cw \in E(G)$ and $a \ne c$, $b \ne w$: choose $b \in V$ ($n$ ways), $c \in N_G(b)$ ($d$ ways), $a \in N_G(b) \setminus \{c\}$ ($d - 1$ ways), and $w \in N_G(c) \setminus \{b\}$ ($d - 1$ ways). Either $w \ne a$ (giving $\inj(P_4, G)$) or $w = a$ (giving $\inj(C_3, G)$), so $\inj(P_4, G) + \inj(C_3, G) = nd(d-1)^2$.
+\end{proof}
+
+\subsection{Ranges, Typical Degree Sequences, and Sprinkle Stability}
+
+Fix $\varepsilon \in (0, 1/20)$ and let $L := \ln n$, $J := L^2$, $\ell_1 := \ln(np)$, and
+\[
+\calP' := \Bigl[\tfrac{1}{2} n^{-4/5+\varepsilon},\; 2 L^3 n^{-3/4}\Bigr].
+\]
+For $p = m/N \in \calP'$ and a degree sequence $D = (d_1, \dots, d_n)$ with $\sum_{v=1}^n d_v = 2m$, write:
+\begin{gather*}
+M := 2m, \qquad \dbar := \frac{M}{n} = (n - 1)p, \qquad \delta_v := d_v - \dbar, \qquad S_k := \sum_{v=1}^n \delta_v^k, \\
+\sigma^2 := (n - 1)p(1 - p), \qquad s_k(m) := n\,\Exp\bigl[(X - \dbar)^k\bigr] \quad (X \sim \Bin(n - 1, p)), \\
+M_2 := \sum_{v=1}^n d_v(d_v - 1), \qquad \dhat := 1 + \frac{M_2}{M} = \dbar + \frac{S_2}{n\dbar} + O\Bigl(\frac{1}{n}\Bigr),
+\end{gather*}
+so that $s_2(m) = n\sigma^2$. On $\calP'$, for all sufficiently large $n$,
+\begin{equation}\label{eq:scales}
+\frac{n^{1/5+\varepsilon}}{3} \le \dbar \le 3 n^{1/4} L^3, \qquad \dbar^2 L^C \le 9 n^{1/2} L^{C+6}, \qquad \dbar^5 \ge \frac{n^{1+5\varepsilon}}{300}.
+\end{equation}
+Throughout, $c, C > 0$ denote positive constants depending only on $\varepsilon$, which may change from line to line.
+
+\begin{definition}[Typical degree sequences]\label{def:typical}
+Set $\Delta_0 := 2\sqrt{\dbar L}$. Let $\calD_m$ be the set of degree sequences $D$ with $\sum_{v=1}^n d_v = 2m$ satisfying
+\begin{enumerate}[label=\textup{(T\arabic*)},nosep]
+\item $|\delta_v| \le \Delta_0$ for every $v \in V$;
+\item $|S_k - s_k(m)| \le n^{\varepsilon/4} \sqrt{n}\, \sigma^k$ for every integer $2 \le k \le 9$.
+\end{enumerate}
+Let $\calD_m^{(2)}$ denote the relaxed set replacing $\Delta_0$ by $2\Delta_0$ in \textup{(T1)} and $n^{\varepsilon/4}$ by $2 n^{\varepsilon/4}$ in \textup{(T2)}. For $p \in [n^{-4/5+\varepsilon}, L^3 n^{-3/4}]$, put
+\[
+\calD_p := \bigcup_{|m - pN| \le n\sqrt{p}\,L} \calD_m.
+\]
+\end{definition}
+
+To transfer concentration of degree moments between $G(n,m)$ and independent binomial degrees conditioned on their sum, we invoke Liebenau and Wormald's asymptotic quite equivalence theorem \cite[Proposition~1.1(i)]{LiebenauWormald2023}: if $\min\{m, N - m\} = \omega(\ln n)$ and $p = m/N$, then the degree sequence $D(G(n,m))$ and the conditioned i.i.d.\ binomial vector $\calB_p(n) \mid \{\sum_{v=1}^n X_v = 2m\}$ (where $X_v \sim \Bin(n-1, p)$ independently) are \emph{asymptotically quite equivalent} (a.q.e.), meaning that for any sequence of events $H_n$ with probability $n^{-O(1)}$ in either model, $\Prob_{G(n,m)}(H_n) \sim \Prob_{\calB_p(n)}(H_n \mid \sum X_v = 2m)$.
+
+\begin{lemma}[Typicality, Lemma~T]\label{lem:T}
+Uniformly for $p = m/N \in \calP'$, $\Prob[D(G(n,m)) \notin \calD_m] = O(n^{-0.9})$. Consequently, $\Prob[D(G(n,p)) \notin \calD_p] \to 0$.
+\end{lemma}
+
+\begin{proof}
+For (T1), in $G(n,m)$ each vertex degree $d_v$ is hypergeometric with mean $\dbar$. By Hoeffding's convex domination theorem \cite[Theorem~4]{Hoeffding1963}, its tail probabilities are bounded above by the corresponding $\Bin(n-1, p)$ tails, so Bernstein's inequality gives
+\[
+\Prob\bigl[|\delta_v| > \Delta_0\bigr] \le 2\exp\Bigl(-\frac{\Delta_0^2}{2(\dbar + \Delta_0/3)}\Bigr) \le 2 n^{-1.9}.
+\]
+A union bound over $v \in V$ yields $O(n^{-0.9})$.
+
+For (T2), let $X_1, \dots, X_n$ be i.i.d.\ $\Bin(n-1, p)$ variables. Truncate each variable at $|X_v - \dbar| \le \sqrt{\dbar}\,L$ and set $Y_v := (X_v - \dbar)^k \mathbf{1}_{|X_v - \dbar| \le \sqrt{\dbar}\,L}$. Chernoff's bound shows that no variable is truncated except with probability at most $2n e^{-L^2/3}$, and the truncation bias satisfies
+\[
+\bigl|n\Exp[Y_v] - s_k(m)\bigr| \le 2 n^{k+1} e^{-L^2/3} = o(y)
+\]
+for $y := \frac{1}{2} n^{\varepsilon/4}\sqrt{n}\,\sigma^k$ (for $2 \le k \le 9$). Because $|Y_v| \le (\sqrt{\dbar}\,L)^k$ and $\Var(Y_v) \le C_k \sigma^{2k}$, we have $y^2/(n C_k \sigma^{2k}) = n^{\varepsilon/2}/(4 C_k)$ and $y(\sqrt{\dbar}\,L)^k / (n\sigma^{2k}) = O(n^{\varepsilon/4} L^k/\sqrt{n}) \to 0$, so Bernstein's inequality gives $\Prob[|\sum_v Y_v - n\Exp Y_v| > y] \le 2\exp(-c n^{\varepsilon/2})$. Now $\sum_{v=1}^n X_v \sim \Bin(n(n-1), p)$ has integer mean $2m$, so $\Prob[\sum X_v = 2m] \ge (3n\sqrt{p})^{-1}$. Conditioning on $\{\sum X_v = 2m\}$, (T2) fails in $\calB_p(n) \mid \{\sum X_v = 2m\}$ with probability at most $n^{O(1)} e^{-c n^{\varepsilon/2}} = n^{-\omega(1)}$. Since $\min\{m, N - m\} = \omega(\ln n)$ on $\calP'$ (machine-checked in \texttt{lw23\_aqe\_hyp}), Liebenau--Wormald \cite[Proposition~1.1(i)]{LiebenauWormald2023} implies that (T2) fails in $G(n,m)$ with probability $n^{-\omega(1)}$ as well (for if it stayed at least $n^{-C}$ along a subsequence, a.q.e.\ would force the same order in the conditioned binomial model).
+
+Finally, in $G(n,p)$, Bernstein's inequality for $|E(G(n,p))| \sim \Bin(N, p)$ gives $\Prob[|M_e - pN| > n\sqrt{p}\,L] \le 2 e^{-(1-o(1))L^2} \to 0$, and every $m$ in this window satisfies $m/N = p(1 + O(L/(n\sqrt{p}))) \in \calP'$. Integrating over $m$ yields $\Prob[D(G(n,p)) \notin \calD_p] = O(n^{-0.9}) \to 0$.
+\end{proof}
+
+\begin{lemma}[Sprinkle stability, Lemma~T$'$]\label{lem:Tprime}
+Let $p_0 \in [n^{-4/5+\varepsilon}, L^3 n^{-3/4}]$ and $\eta := 1/L$. Decompose $G(n,p_0) = G_1 \cup G_2$ with $G_1 \sim G(n,p_1)$ independent of $G_2 \sim G(n, \eta p_0)$, where $(1 - p_1)(1 - \eta p_0) = 1 - p_0$. Let $m_1 := |E(G_1)|$, reveal a uniform ordering $\pi$ of the non-edges of $G_1$, let $m_2 := |E(G_2) \setminus E(G_1)| \sim \Bin(N - m_1, \eta p_0)$ (independent of $(G_1, \pi)$), and let $D(j)$ denote the degree sequence after adding the first $j$ edges of $\pi$ to $G_1$. Set
+\[
+J_c := \bigl\{j \in \mathbb{Z}_{\ge 0} : |j - \Exp m_2| \le L\sqrt{\Var m_2}\bigr\}.
+\]
+Then whp over $(G_1, \pi)$, $D(j) \in \calD_{m_1 + j}^{(2)}$ simultaneously for every $j \in J_c$.
+\end{lemma}
+
+\begin{proof}
+Let $j_0 := \min J_c$. Conditional on $m_1$, $G_1 \cup \{\text{first } j_0 \text{ edges of } \pi\}$ is distributed as $G(n, m_1 + j_0)$, and whp $(m_1 + j_0)/N \in \calP'$; hence $D(j_0) \in \calD_{m_1 + j_0}$ with probability $1 - O(n^{-0.9})$ by Lemma~\ref{lem:T}. The window $J_c$ has width $W_c := |J_c| \le 2 L n\sqrt{\eta p_0} \le 2 L n\sqrt{p_0}$. Conditional on $(G_1, \text{first } j_0 \text{ edges})$, the next $W_c$ edges of $\pi$ are a uniform $W_c$-subset of at least $N/2$ non-edges; the expected number incident to any given vertex is at most $4 W_c/n \le 8 L\sqrt{p_0} \ll 1$, so by a union bound over $v \in V$ the probability that any vertex receives more than $L$ edges across $J_c$ is at most $n (8 L \sqrt{p_0})^L / L! \to 0$.
+
+On this event, moving from $j_0$ to any $j \in J_c$ shifts $\dbar$ by $c_j := 2(j - j_0)/n \le 4 L\sqrt{p_0}$ and changes at most $2 W_c$ vertex degrees, each by at most $L$. Hence $|\delta_v(j)| \le \Delta_0 + L + c_j \le 2\Delta_0$, establishing (T1) for $\calD_{m_1+j}^{(2)}$. For $2 \le k \le 9$, $S_k$ changes across $J_c$ by at most
+\[
+k c_j \cdot O(n\sigma^{k-1}) + 2 W_c \cdot k (3\Delta_0)^{k-1}(L + 1).
+\]
+Dividing by the slack $n^{\varepsilon/4}\sqrt{n}\,\sigma^k$ bounds both terms by $L^{O(1)} n^{-\varepsilon/4}\sqrt{np_0/\dbar} = L^{O(1)} n^{-\varepsilon/4} \to 0$. Similarly, the binomial reference moments $s_k(m_1 + j) - s_k(m_1 + j_0)$ change by a relative factor $O(W_c/m_1)$, which must beat the \emph{relative} slack $n^{\varepsilon/4}/\sqrt{n}$: indeed,
+\[
+\frac{\sqrt{n}\,W_c}{m_1} \le \frac{4L}{\sqrt{n p_0}} \le 4 L n^{-1/10} \ll n^{\varepsilon/4}.
+\]
+Thus (T2) holds for $\calD_{m_1+j}^{(2)}$ simultaneously for every $j \in J_c$.
+\end{proof}
+
+From now on, unless stated otherwise, every estimate is proved uniformly for $D \in \calD_m^{(2)}$ and $p = m/N \in \calP'$. We also fix the size window
+\[
+\calW := \bigl\{t \in \mathbb{Z}_{\ge 1} : |t - s(m)| \le n^{1/4}\bigr\}.
+\]
+For $t \in \calW$, set $\rho := t/n$, $a := \rho\dbar$, and $\Lambda_t := \ln \binom{n}{t}$. Writing $\fhat$ for the central one-stratum saddle of Section~\ref{sec:first-moment}, put $\bhat := -\ln(1 - \fhat)$, $\zhat_v := (1 - \fhat)^{d_v}$, and $\zhat := (1 - \fhat)^{\dbar}$. We will prove in Section~\ref{sec:first-moment} that
+\begin{equation}\label{eq:threshold-scales}
+\begin{gathered}
+a = \ln\dbar - 2\ln\ln\dbar + O(1), \qquad n\zhat = (1 + o(1))\Lambda_t, \\
+\zhat = (1 + o(1))\frac{a\ln(n/t)}{\dbar} \asymp \frac{\ell_1^2}{\dbar}, \qquad \bhat = (1 + o(1))\rho.
+\end{gathered}
+\end{equation}
+Since $|\delta_v| \le 2\Delta_0 = 4\sqrt{\dbar L}$ and $\bhat\Delta_0 = O(\ell_1\sqrt{L/\dbar}) = O(n^{-1/10})$, every vertex satisfies the \emph{uniform near-regularity} estimate
+\begin{equation}\label{eq:near-reg}
+\frac{\zhat_v}{\zhat} = e^{-\bhat\delta_v} = 1 + O\Bigl(\ell_1\sqrt{\frac{L}{\dbar}}\Bigr) = 1 + O(n^{-1/10}).
+\tag{S}
+\end{equation}
+
+\subsection{Enumeration Theorems, Heterogeneous Bulk Simplicity, and Regular Transfers}
+
+We quote the two classical sparse enumeration theorems used throughout. For a degree sequence $\mathbf{k}$, set $M_r := \sum_i [k_i]_r$ where $[x]_r := x(x-1)\cdots(x-r+1)$ and $M := M_1$. For a bipartite degree pair $(\mathbf{s}, \mathbf{t})$ with $S := \sum_i s_i = \sum_j t_j$, set $S_r := \sum_i [s_i]_r$ and $T_r := \sum_j [t_j]_r$.
+
+\begin{theorem}[McKay--Wormald {\cite[Theorem~5.2]{McKayWormald1991}}, \textup{(MW)}]\label{thm:MW}
+If $1 \le k_{\max} = o(M^{1/3})$, then uniformly as $M \to \infty$,
+\[
+\Prob[\textup{simple}] = \exp\biggl(-\frac{M_2}{2M} - \frac{M_2^2}{4M^2} - \frac{M_2^2 M_3}{2M^4} + \frac{M_2^4}{4M^5} + \frac{M_3^2}{6M^3} + O\Bigl(\frac{k_{\max}^3}{M}\Bigr)\biggr).
+\]
+\end{theorem}
+
+\begin{theorem}[Greenhill--McKay--Wang {\cite[Theorem~1.3]{GreenhillMcKayWang2006}}, \textup{(GMW)}]\label{thm:GMW}
+If $S \to \infty$ and $1 \le s_{\max} t_{\max} = o(S^{2/3})$, then
+\begin{align*}
+\Prob[\textup{simple}] = \exp\biggl(&-\frac{S_2 T_2}{2S^2} - \frac{S_2 T_2}{2S^3} + \frac{S_3 T_3}{3S^3} - \frac{S_2 T_2(S_2 + T_2)}{4S^4} \\
+&- \frac{S_2^2 T_3 + S_3 T_2^2}{2S^4} + \frac{S_2^2 T_2^2}{2S^5} + O\Bigl(\frac{s_{\max}^3 t_{\max}^3}{S^2}\Bigr)\biggr).
+\end{align*}
+\end{theorem}
+
+On our range \eqref{eq:scales}, $d_{\max} \le \dbar + 2\Delta_0 \le 2\dbar = o(M^{1/3})$ (ratio $O(n^{-1/6}L^2)$), so Theorem~\ref{thm:MW} applies to the whole graph and bulk pieces $U\text{--}U$ and $O\text{--}O$ with remainder $O(\dbar^2/n) = O(n^{-1/2}L^6)$ (and to small pieces $T\text{--}T, \bfA\text{--}\bfA, \bfB\text{--}\bfB$ with $k_{\max} \le J = L^2$ and $M_{\mathrm{small}} = \Omega(n^{3/4}/L)$, ratio $O(n^{-1/4}L^{7/3})$). For Theorem~\ref{thm:GMW} on the cut pieces:
+\begin{itemize}[nosep]
+\item \emph{Large cuts $T\text{--}U$, $\bfA\text{--}O$, $\bfB\text{--}O$:} $s_{\max} \le 2\dbar$, $t_{\max} \le J = L^2$, $S = \Theta(an)$, so $s_{\max} t_{\max}/S^{2/3} = O(n^{-5/12}L^{13/3}) \to 0$ and all terms beyond $-S_2 T_2/(2S^2)$ are $O(\dbar^2 J^2/n) = O(n^{-1/2}L^{10}) \to 0$.
+\item \emph{Overlap cut $I\text{--}O$ (on $D_I \ge \frac{1}{2}\mu\dbar = \Theta(n\ell_1^2/\dbar)$):} Here $E_{IO} = (1+o(1))D_I \ge c n/\dbar$, so $s_{\max} t_{\max}/E_{IO}^{2/3} = O(\dbar^{5/3} L^2 / n^{2/3}) = O(n^{-1/4} L^{17/3}) \to 0$, and the GMW remainder is $O(\dbar^3 J^3 / E_{IO}^2) = O(\dbar^5 L^{O(1)}/n^2) \to 0$. Furthermore, reducing Theorem~\ref{thm:GMW} to its single leading term drops higher-order terms ($S_3 T_3/(3S^3)$, $S_2 T_2(S_2 + T_2)/(4S^4)$, etc.) of total size
+\[
+O\Bigl(\frac{s_{\max}^2 t_{\max}^2}{E_{IO}}\Bigr) = O\Bigl(\frac{\dbar^3 L^4}{n}\Bigr) = O(n^{-1/4} L^{13}) \to 0
+\]
+(which requires $\dbar \ll n^{1/3} L^{-C}$ and holds with polynomial slack on \eqref{eq:scales}). For smaller overlaps $D_I < \frac{1}{2}\mu\dbar$ we only use the trivial bound $\ln S_{IO} \le 0$.
+\item \emph{Small cut $\bfA\text{--}\bfB$:} Here $s_{\max}, t_{\max} \le J$ and $E_{AB} \ge t/2 = \Omega(n/\dbar)$, giving $J^2/E_{AB}^{2/3} = O(n^{-1/2} L^{16/3}) \to 0$ and higher terms $O(J^4/E_{AB}) = O(n^{-3/4}L^{10}) \to 0$.
+\end{itemize}
+All seven asymptotic domain hypotheses above (plus Liebenau--Wormald's a.q.e.\ hypothesis) are machine-verified over \texttt{Filter.atTop} in \texttt{DegSeqVizing/EnumHypotheses.lean} (Section~\ref{sec:verify}). In particular, every cut piece covered by Theorem~\ref{thm:GMW} obeys the one-term form
+\begin{equation}\label{eq:gmw-one-term}
+\ln \Prob[\textup{simple}] = -\frac{S_2 T_2}{2S^2} + o(1).
+\end{equation}
+
+\begin{lemma}[Simplicity of the bulk piece, Lemma~1-H]\label{lem:1H}
+Let $V = P \sqcup O$ with $|P| \le n/10$, and let $C_w := |N(w) \cap P|$ (counting half-edges) for $w \in O$. Set $k' := \sum_{w \in O} C_w$, $B_1 := \sum_{w \in O} C_w d_w$, $B_2 := \sum_{w \in O} C_w(C_w + 1)$, $M^O := \sum_{w \in O} d_w - k'$, and
+\[
+Y := \frac{2 B_1 - B_2 - (\dhat - 1)k' + \sum_{v \in P} d_v(d_v - \dhat)}{M^O}.
+\]
+Then uniformly over all class-degree matrices $c$:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item $\ln\bigl(S_O(c)/S\bigr) = \frac{\dhat}{2}Y - \frac{Y^2}{4} + O\bigl((1 + |Y|)\dbar^2/n + \dbar^3|P|/n^2\bigr)$, and $|Y| \le C\dbar|P|/n$;
+\item $\PrD[F] \le C \exp(C\dbar^2|P|/n)\,\calP(F)$ for every partition refining $(P, O)$ with $O$ a single class and every $c$-measurable event $F$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The induced degrees on $O$ are $g_w := d_w - C_w$. Write $\lambda := M_2/(2M)$ for the whole graph and $\lambda_O := M_2^O/(2 M^O)$ for $O$. In Theorem~\ref{thm:MW}, the cubic $E_3$-terms are $-\frac{\dbar^3}{12n}(1+o(1))$ for both $V$ and $O$ and differ by $O(\dbar^3|P|/n^2 + \dbar^2/n)$. The main terms give $\ln(S_O/S) = (\lambda - \lambda_O)(1 + \lambda + \lambda_O) + O(\dbar^2/n + \dbar^3|P|/n^2)$. Expanding $M_2^O = \sum_O g_w(g_w - 1) = \sum_O d_w(d_w - 1) - 2B_1 + B_2$ and using the exact identity $\sum_{v \in V} d_v(d_v - \dhat) = M_2 - (\dhat - 1)M = 0$ yields
+\[
+\sum_{w \in O} d_w(d_w - 1) - (\dhat - 1)\sum_{w \in O} d_w = -\sum_{v \in P} d_v(d_v - \dhat),
+\]
+which gives $2(\lambda - \lambda_O) = (\dhat - 1) - M_2^O/M^O = Y$ identically. Substituting $\lambda_O = \lambda - Y/2$ and $1 + 2\lambda = \dhat$ gives the exact algebraic identity $(\lambda - \lambda_O)(1 + \lambda + \lambda_O) = \frac{\dhat}{2}Y - \frac{Y^2}{4}$. Since $k' \le 2\dbar|P|$ and every numerator term is $O(\dbar(|P|\dbar + k'))$, we have $|Y| \le C\dbar|P|/n$. Part (b) follows from Proposition~\ref{prop:factorization}(c), $S(c) \le S_O(c)$, and $\frac{\dhat}{2}|Y| \le C\dbar^2|P|/n$.
+\end{proof}
+
+Compared with the regular case \cite[Lemma~2.3]{Kurz11}, $Y$ acquires two heterogeneous terms: the degree-weighted cut $B_1 - \dbar k' = \sum_O C_w \delta_w$ and the removed-degree sum $\sum_{v \in P} d_v(d_v - \dhat)$. Both enter $Y$ divided by $M^O \asymp n\dbar$, so they contribute only $O(\dbar/n)$ per unit.
+
+\paragraph{Single-vertex transfers from the regular engine.}
+By uniform near-regularity \eqref{eq:near-reg}, every single-vertex estimate from \cite{Kurz11} transfers verbatim to $D \in \calD_m^{(2)}$ with $d$ replaced by $d_v \in [\dbar - 2\Delta_0, \dbar + 2\Delta_0]$ and factors $1 + O(n^{-1/10})$:
+\begin{itemize}[nosep]
+\item \emph{Lemma~2-H (prescribed edges):} $\PrD[F \subseteq E(G)] \le (C\dbar/n)^{|F|}$ for any edge set $F$ of size $o(n\dbar)$, by the switching proof of \cite[Lemma~2.4]{Kurz11} with $d_{\max} \le 2\dbar$.
+\item \emph{Lemma~3-H (domination-preserving switchings):} $\PrD[c_w = j \mid A_T] \le (1+o(1))\frac{a}{j}\PrD[c_w = j-1 \mid A_T]$ for $2 \le j \le J$, since the heterogeneous switching ratio is $\frac{d_w D_T}{j n \dbar}(1+o(1)) = (1+o(1))a/j$.
+\item \emph{Lemma~4-H (degree-$1$ vertices):} $\frac{1}{2}n a\zhat \le N_1 \le 2 n a\zhat$ except with probability $e^{-c n a\zhat}$, as $\sum_{w \in U} a_w e^{-a_w} = (1+o(1))n a\zhat$ where $a_w := \fhat d_w$.
+\item \emph{Lemma~5-H (near-domination switching):} $\PrD[|R(T)| = b] \le (7 n \zhat)^b \PrD[A_T]/b! + e^{-cn}$ for $1 \le b \le L$, absorbing $(1+o(1))$ factors into the constant~$7$.
+\item \emph{Lemma~6-H (private neighbors):} For $A \subseteq T$ with $|A| \le t/L^{3/2}$, let $m_A$ count degree-$1$ vertices of $U$ matched into $A$. In the bipartite exposure proof of \cite[Lemma~4.3]{Kurz11}, the left degrees are $s_u = d_u - y_u \le 2\dbar$, $\Exp_0 r_u \le 3\dbar\zhat$, and $\sum_{u \in T} s_u r_u = \dbar N_1 + \sum_T \delta_u r_u - \sum_T y_u r_u$. The new heterogeneous term perturbs the tilt $f(r)$ by at most $2\beta\sum_T |\delta_u| r_u \le 4\beta\Delta_0 N_1 = O(J\Delta_0\zhat) = O(L^{4.5}/\sqrt{\dbar}) \to 0$ deterministically for every $r$, leaving Jensen's step unchanged and yielding $m_A \ge |A|\dbar\zhat/4$ except with probability $2\exp(-|A|\dbar\zhat/16)(1+o(1))$.
+\item \emph{Lemma~8 (marked pairs):} Depends only on total half-edges $M$ and marks $D_{T_2}$, not on block sizes \cite[Lemma~3.4]{Kurz11}, so it holds verbatim with $td$ replaced by $D_{T_2}$.
+\end{itemize}
+
+% =====================================================================
+\section{First Moment, Affine Profile, and Near-Domination (D1)}
+\label{sec:first-moment}
+% =====================================================================
+
+Fix $D \in \calD_m^{(2)}$ and $t \in \calW$. For a $t$-set $T \subseteq V$, set $U := V \setminus T$, $D_T := \sum_{u \in T} d_u$, $M_U := M - D_T$, $e := e(T)$, and $k := D_T - 2e$. Under $\calP$, conditional on $e$, the $k$ half-edges of $U$ matched into $T$ form a uniform $k$-subset of the $M_U$ half-edges of $U$.
+
+\subsection{One-Stratum Hitting for Unequal Blocks and \texorpdfstring{$K$}{K}-Good Patterns}
+
+Consider $N_U$ blocks of sizes $(d_w)_{w \in U}$ with total size $M_U = \sum_{w \in U} d_w$, and let $F_1(k)$ be the probability that a uniform $k$-subset hits every block. Set $f := k/M_U$ and let $f^* \in (0, f)$ be the unique solution to
+\begin{equation}\label{eq:fstar-def}
+\sum_{w \in U} \frac{d_w f^*}{1 - (1 - f^*)^{d_w}} = k, \qquad \text{equivalently } f = f^*(1 + \wbar),
+\end{equation}
+where $z_w := (1 - f^*)^{d_w}$, $\omega_w := z_w/(1 - z_w)$, and $\wbar := M_U^{-1}\sum_{w \in U} d_w \omega_w$. Put
+\[
+\Ghat_T(k) := \sum_{w \in U} \ln(1 - z_w) + M_U \KL(f \,\|\, f^*),
+\]
+where $\KL(x \,\|\, y) := x\ln(x/y) + (1-x)\ln((1-x)/(1-y))$.
+
+\begin{lemma}[One-stratum hitting for unequal blocks]\label{lem:51H}
+If $a/2 \le f\dbar \le 2a$, then
+\begin{gather*}
+F_1(k) = \bigl(1 + O(1/a) + o(1)\bigr) e^{\Ghat_T(k)}, \\
+\Ghat_T'(k) = \ln\frac{f(1-f^*)}{f^*(1-f)} = \wbar\bigl(1 + O(\zhat + \rho)\bigr), \qquad |\Ghat_T''(k)| \le \frac{4\wbar}{n}.
+\end{gather*}
+\end{lemma}
+
+\begin{proof}
+Let $\pi_{f^*}$ hit each half-edge independently with probability $f^*$. Then
+\[
+F_1(k) = \pi_{f^*}(\text{all hit})\,\frac{\pi_{f^*}(\text{total} = k \mid \text{all hit})}{\Prob[\Bin(M_U, f^*) = k]}.
+\]
+By \eqref{eq:fstar-def}, $\Exp_{\pi_{f^*}}[\text{total} \mid \text{all hit}] = k$. Revealing the first hit in each block (each position stochastically dominated by $\mathrm{Geom}(f^*)$ regardless of unequal block sizes $d_w$) gives the exact variance and local limit ratio $1 + O(1/a) + o(1)$ exactly as in \cite[Lemma~3.2]{Kurz11}. Differentiating $\Ghat_T(k) = \min_g[\sum_w \ln(1 - (1-g)^{d_w}) + M_U \KL(k/M_U \,\|\, g)]$ by the envelope theorem yields $\Ghat_T'(k) = \ln\frac{f(1-f^*)}{f^*(1-f)} = \wbar(1 + O(\zhat + \rho))$ and $\Ghat_T''(k) = -(1+o(1))\wbar/n$.
+\end{proof}
+
+For $K \subseteq U$ with $|K| \le 1$, let $Q_K^*(D, T) := \upsilon_K e^{\Ghat_{T, K}(k_0)} \tau_0^{-e_0} \Exp_{\calP}[\tau_0^{e(T)}]$ be the pairing-model single-set weight defined as in \cite[Section~5]{Kurz11}, where $\Ghat_{T, K}$ is the one-stratum exponent on blocks $U \setminus K$, $\upsilon_\emptyset := 1$, $\upsilon_{\{w\}} := \Prob[\text{block } w \text{ missed}]$, and $(k_0, e_0, \tau_0)$ is the pairing saddle for $T$ ($\tau_0 = e^{-2\theta_0}$, $\theta_0 = \Ghat_{T,K}'(k_0)$). Note that $\Exp_{\calP}[\tau^{e(T)}]$ depends on $T$ only through $(M, D_T)$, so $Q_K^*(D, T)$ depends on $T$ only through $D_T$ and the block sizes of $U \setminus K$.
+
+\begin{definition}[$K$-good patterns]\label{def:Kgood}
+Let $\hat{p}_w := p_w(\xhat)$ and $\what_w := \zhat_w/(1 - \zhat_w)$ be the central conditional-Bernoulli inclusion probabilities and miss-weights fixed in Proposition~\ref{prop:first-moment} below. A class-degree pattern $c$ for a $t$-set $T$ with $R(T) = K$ ($|K| \le 1$) is \emph{$K$-good} if it satisfies:
+\begin{enumerate}[label=\textup{(g\arabic*)},nosep]
+\item $|e - e_0| \le L^2 \sqrt{e_0}$ and $c_w \le J$ for all $w \in U$, $y_u \le J$ for all $u \in T$;
+\item the cut-degree count $N_1$ lies in $[\frac{1}{2}n a\zhat, 2 n a\zhat]$;
+\item each of the block statistics $N_j$ ($j \le J$), $T_2 := \sum_{w \in U} c_w(c_w - 1)$, and $\sum_{w \in U} c_w \delta_w$ lies within $L^C \sqrt{n}$ times its natural per-block scale of its conditional mean under $\pi_{f^*}(\cdot \mid \text{all hit})$; and additionally the two linear statistics
+\begin{equation}\label{eq:g3-R1}
+\begin{gathered}
+\sum_{w \in U} c_w \hat{p}_w \quad \text{(within $L^C a\zhat\sqrt{t}$ of its mean)}, \\
+\sum_{w \in U} c_w \what_w \quad \text{(within $L^C \zhat\sqrt{a^3 n/\dbar}$ of its mean)}
+\end{gathered}
+\end{equation}
+satisfy these concentration bounds;
+\item the internal degree moment $\sum_{u \in T} y_u(y_u - 1)$ lies within $L^5\sqrt{e_0}$ of its conditional mean given $e$, and additionally the linear internal statistic
+\begin{equation}\label{eq:g4-R1}
+\sum_{u \in T} y_u \delta_u \quad \text{lies within } L^5\sqrt{a t \dbar} \text{ of its conditional mean } \frac{2e}{D_T}\sum_{u \in T} d_u \delta_u;
+\end{equation}
+\item $T \in \calT_D$, where $\calT_D$ is the degree-typical family defined in \eqref{eq:TD-def} below.
+\end{enumerate}
+\end{definition}
+
+Including the three linear statistics in \eqref{eq:g3-R1}--\eqref{eq:g4-R1} is essential for the heterogeneous second moment: without them, crude Taylor remainders on $\Exp\delta_b$ and $\Exp\delta_i$ would inflate the Range~A-H cross terms to $L^{O(1)} n/\dbar^4$ and $L^{O(1)} n/\dbar^{9/2}$ (both diverging at $\dbar = n^{1/5+\varepsilon}$).
+
+\begin{lemma}[Single-set simplicity weight and typicality, \textup{(R1b-H)}]\label{lem:R1bH}
+There exists a deterministic weight $W(D, T)$ such that $S(c)/S = (1 + o(1))W(D, T)$ uniformly over all $K$-good patterns of any $t$-set $T$. Moreover:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item $\PrD[R(T) = K] = (1 + o(1))W(D, T) Q_K^*(D, T)$ for every $T \in \calT_D$;
+\item $\PrD[\textup{(g1)--(g4) fail} \mid R(T) = K] \le e^{-cL^2}$;
+\item $\PrD[R(T) = K] \le e^{CL^2} W(D, T) Q_K^*(D, T)$ for every $t$-set $T$.
+\end{enumerate}
+Here $W(D, T)$ is the value at the central statistics of
+\begin{equation}\label{eq:lnW}
+\ln\frac{S(c)}{S} = \frac{\dhat}{2}Y - \frac{Y^2}{4} - \frac{1}{2}\Bigl(\frac{\sum_{u \in T} s_u(s_u - 1)}{k}\Bigr)\Bigl(\frac{T_2}{k}\Bigr) - \lambda_T - \lambda_T^2 + o(1),
+\end{equation}
+where $s_u := d_u - y_u$, $T_2 := \sum_{w \in U} c_w(c_w - 1)$, $\lambda_T := \sum_{u \in T} y_u(y_u - 1)/(4e)$, and $Y$ is the quantity of Lemma~\ref{lem:1H} for $P = T$.
+\end{lemma}
+
+\begin{proof}
+Follow the proof of \cite[Proposition~5.1]{Kurz11}, substituting Lemma~\ref{lem:51H} for the one-stratum hitting formula and Lemma~\ref{lem:1H}(a) for the bulk simplicity ratio. Theorem~\ref{thm:MW} evaluates $S_T$ and $S_U/S$, while \eqref{eq:gmw-one-term} evaluates the cut $S_{TU}$. Compared with the regular case, $Y$ contains the additional terms $B_1 - \dbar k = \sum_{w \in U} c_w \delta_w$ and $\sum_{u \in T} d_u(d_u - \dhat)$. On a $K$-good pattern, $\sum_{w \in U} c_w \delta_w$ varies by $O(\sqrt{a\dbar n}\,L^C)$, shifting $\frac{\dhat}{2}Y$ by $(\dhat/M^U)\cdot O(\sqrt{a\dbar n}\,L^C) = O(L^C\sqrt{a\dbar/n}) \to 0$.
+
+For the bad-pattern bounds in (b), the statistics in (g1), (g2), and the first part of (g3)--(g4) are bounded as in \cite[Section~5]{Kurz11} (adding Bernstein's inequality for $\sum_U c_w \delta_w$, whose summands are at most $J\Delta_0$ and enter $\ln(S(c)/S)$ with weight $\dhat/M^U \le 2/n$). For the two added statistics in \eqref{eq:g3-R1}, because $\sum_{w \in U} c_w = k$ is fixed by $e$, shifting by a constant leaves the fluctuation unchanged:
+\begin{itemize}[nosep]
+\item $\sum_{w \in U} c_w (\hat{p}_w - \bar{p}_U)$ has $|\hat{p}_w - \bar{p}_U| = O(\rho\that\Delta_0)$ and conditional variance $\sum_{w \in U} O(a\rho^2\that^2\delta_w^2) = O(a^2 \zhat^2 t)$ under $\pi_{f^*}(\cdot \mid \text{all hit})$; Bernstein's inequality gives deviation $> L^C a\zhat\sqrt{t}$ with probability $\le e^{-cL^8}$ (for $C \ge 5$).
+\item $\sum_{w \in U} c_w (\what_w - \wbar)$ has $|\what_w - \wbar| = O(\zhat\bhat\Delta_0)$ and conditional variance $O(a \cdot n\zhat^2\bhat^2\dbar) = O(a^3 \zhat^2 n/\dbar)$; Bernstein gives deviation $> L^C \zhat\sqrt{a^3 n/\dbar}$ with probability $\le e^{-cL^8}$.
+\end{itemize}
+For \eqref{eq:g4-R1}, given $e$, the $2e$ internal half-edges of $T$ are a uniform $2e$-subset of the $D_T$ half-edges of $T$, so $\sum_{u \in T} y_u \delta_u$ is a without-replacement sum of $2e$ values drawn from a population of size $D_T$ bounded by $2\Delta_0$ with mean $D_T^{-1}\sum_T d_u \delta_u$ and variance at most $4\sigma^2$; Serfling's inequality \cite{Serfling1974} bounds deviation $> L^5\sqrt{a t \dbar}$ (as $2e \approx a t$) by $2\exp(-cL^{10})$. Combining with the $e^{CL^2}$ transfer bound from Lemma~\ref{lem:1H}(b) establishes (a)--(c).
+\end{proof}
+
+\paragraph{Constancy of $W(D, T)$ on degree-typical sets.}
+In \eqref{eq:lnW}, $T$ enters $W(D, T)$ through $D_T$ (via $k_0, B_1, e_0$), $\sum_{u \in T} d_u(d_u - \dhat)$, and $\sum_{u \in T} s_u(s_u - 1)$. At the central statistics, $\dhat/(2M^U) \le 1/n$ and $T_2/k_0^2 = (1+o(1))\vartheta_0/k_0 = (1+o(1))/n$, which directly absorbs the cut-term difference $(T_2/k_0^2)|\sum_T d_u^2 - \sum_{T'} d_u^2|$ into the first two terms, giving uniformly for all $t$-sets $T, T'$:
+\begin{equation}\label{eq:W-lip}
+\bigl|\ln W(D, T) - \ln W(D, T')\bigr| \le \frac{C\dbar}{n}|D_T - D_{T'}| + \frac{C}{n}\Bigl|\sum_{u \in T} (\delta_u^2 - \sigma^2) - \sum_{u \in T'} (\delta_u^2 - \sigma^2)\Bigr| + o(1).
+\end{equation}
+
+\subsection{Affine Reference Profile (Lemma~F) and Conditional Bernoulli Sampling}
+
+Let $(\xhat, \ghat)$ be the central saddle pair fixed in Proposition~\ref{prop:first-moment} below, set $\zhat_v := (1 - \ghat)^{d_v}$, $r(d) := -\ln(1 - (1 - \ghat)^d)$, and let $\CB(y)$ denote the conditional-Bernoulli law on $t$-subsets $T \subseteq V$ with $P_{\CB(y)}(T) \propto \prod_{u \in T} y_u$. Define the \emph{degree-typical family}
+\begin{equation}\label{eq:TD-def}
+\calT_D := \left\{T \in \binom{V}{t} :
+\begin{aligned}
+&|D_T - \xhat| \le L^3\sqrt{an}, \quad \Bigl|\sum_{u \in T} \bigl(e^{\that\delta_u} - \bar{e}\bigr)\Bigr| \le L^3\sqrt{t}\,\that\Delta_0, \\
+&\Bigl|\sum_{u \in T}\delta_u^k - \sum_{v \in V} p_v(\xhat)\delta_v^k\Bigr| \le L^3\sqrt{t}\,\sigma^k \quad (2 \le k \le 9)
+\end{aligned}
+\right\},
+\end{equation}
+where $p_v(\xhat) := P_{\CB(y)}(v \in T)$ and $\bar{e} := t^{-1}\sum_{v \in V} p_v(\xhat) e^{\that\delta_v}$. On $\calT_D$, \eqref{eq:W-lip} immediately yields $W(D, T) = W(D)e^{o(1)}$ for a single $T$-independent constant $W(D)$, since $(\dbar/n)L^3\sqrt{an} \to 0$ and $L^3\sqrt{t}\,\dbar/n \to 0$.
+
+For any $t$-set $T$, the total degree $D_T$ lies in $[x_{\min}, x_{\max}]$, where $x_{\min}$ (resp.\ $x_{\max}$) is the sum of the $t$ smallest (resp.\ largest) vertex degrees. A naive reference profile using $\CB_x$ inclusion probabilities $p_v(x)$ across all of $[x_{\min}, x_{\max}]$ suffers a boundary singularity: when $D$ has unequal degree gaps, $\Var_{\CB_x}(D_T) \to 0$ as $x \to x_{\max}$ and $\partial_x^2 \sum_v p_v(x)\ln(1 - (1-g)^{d_v})$ diverges. We eliminate this boundary singularity completely with an \emph{affine reference profile}.
+
+\begin{lemma}[Product form via affine reference profile, Lemma~F]\label{lem:F}
+Given a central conditional-Bernoulli law $\CB_{\xhat}$ with inclusion probabilities $p_v(\xhat)$, mean $\xhat = \Exp_{\CB_{\xhat}}[D_T]$, and variance $V_{\xhat} := \Var_{\CB_{\xhat}}(D_T) > 0$, define for every $x \in \mathbb{R}$ the affine profile
+\begin{equation}\label{eq:p-lin}
+p_v^{\mathrm{lin}}(x) := p_v(\xhat) + \frac{x - \xhat}{V_{\xhat}}\,\Cov_{\CB_{\xhat}}(\mathbf{1}_{v \in T}, D_T),
+\qquad
+\bar{A}^{\mathrm{lin}}(g; x) := \sum_{v \in V} p_v^{\mathrm{lin}}(x)\ln\bigl(1 - (1 - g)^{d_v}\bigr).
+\end{equation}
+Let $A_V(g) := \sum_{v \in V} \ln(1 - (1-g)^{d_v})$, define the reference one-stratum exponent
+\[
+\Ghat_x^{\mathrm{ref}}(k) := \min_{g \in (0, 1)}\Bigl[A_V(g) - \bigl(\bar{A}^{\mathrm{lin}}(g; x) - \bar{A}^{\mathrm{lin}}(\ghat; x)\bigr) + (M - x)\KL\Bigl(\frac{k}{M - x} \,\Big\|\, g\Bigr)\Bigr],
+\]
+and set $q_D(x) := \ln \upsilon_K + \Ghat_x^{\mathrm{ref}}(k_0) - e_0 \ln \tau_0 + \ln \Exp_{\calP_x}[\tau_0^{e}]$, where $\Exp_{\calP_x}$ is over a pairing with $x$ marked half-edges and $(k_0, e_0, \tau_0)$ is the saddle of $\Ghat_x^{\mathrm{ref}}$ (retaining the full Laplace factor $\ln\Exp_{\calP_x}[\tau_0^e] = \max_e[\ln P_x(e) + e\ln\tau_0] + \frac{1}{2}\ln(2\pi V_x) + o(1)$). Then:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item Identically for all $x \in \mathbb{R}$ and $g \in (0,1)$,
+\[
+\sum_{v \in V} p_v^{\mathrm{lin}}(x) = t, \qquad \sum_{v \in V} d_v p_v^{\mathrm{lin}}(x) = x, \qquad \partial_x^2 \bar{A}^{\mathrm{lin}}(g; x) \equiv 0.
+\]
+Consequently $q_D$ is $C^\infty$ on the entire interval $[x_{\min}, x_{\max}]$, with $|q_D''(x)| \le C\zhat/n$ globally and $\that := q_D'(\xhat) = \zhat(1 + O(\zhat + \rho))$.
+\item For every $T \in \calT_D$, $\ln Q_K^*(D, T) = q_D(D_T) + \sum_{u \in T} r(d_u) + o(1)$.
+\item For every $t$-set $T$, $\ln Q_K^*(D, T) \le q_D(D_T) + \sum_{u \in T} r(d_u) + o(1) + B_T$, where
+\begin{align*}
+B_T :={}& \frac{C\rho^2\zhat a}{n}\bigl(|D_T - \xhat| + L^2\sqrt{at}\bigr)\sum_{k=2}^9 \rho^{k-2}\Bigl|\sum_{u \in T} \delta_u^k - \sum_{v \in V} p_v^{\mathrm{lin}}(D_T)\delta_v^k\Bigr| \\
+&+ \frac{L^{O(1)} n}{\dbar^6}\cdot\frac{\rho}{an}\bigl(|D_T - \xhat| + L^2\sqrt{at}\bigr).
+\end{align*}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Since $|T| = t$ deterministically under $\CB_{\xhat}$, we have $\sum_v \mathbf{1}_{v \in T} = t$ and $\sum_v d_v \mathbf{1}_{v \in T} = D_T$, whence $\sum_v p_v(\xhat) = t$, $\sum_v d_v p_v(\xhat) = \xhat$, $\sum_v \Cov(\mathbf{1}_{v \in T}, D_T) = \Cov(t, D_T) = 0$, and $\sum_v d_v \Cov(\mathbf{1}_{v \in T}, D_T) = \Var_{\CB_{\xhat}}(D_T) = V_{\xhat}$ (machine-checked in \texttt{HeteroSimplicity.lean}, Table~\ref{tab:lean}). Substituting these four identities into \eqref{eq:p-lin} gives $\sum_v p_v^{\mathrm{lin}}(x) = t$, $\sum_v d_v p_v^{\mathrm{lin}}(x) = x$, and $\partial_x^2 \bar{A}^{\mathrm{lin}}(g; x) \equiv 0$ identically.
+
+By the envelope theorem, $q_D'(x)$ is the explicit $x$-derivative at fixed $(e, g)$, combining four terms: $\theta_0 = (\Ghat_x^{\mathrm{ref}})'(k_0)$ from the hits; $-2\theta_0\rho(1+o(1))$ from the marked pairs; $-\ln((1-f)/(1-f^*)) = O(\rho\zhat)$ from $M_U = M - x$; and $-\partial_x(\bar{A}^{\mathrm{lin}}(g;x) - \bar{A}^{\mathrm{lin}}(\ghat;x)) = O(|g - \ghat|\zhat) = O(\rho\zhat)$ at $x = \xhat$. Thus $q_D'(\xhat) = \wbar(1 + O(\zhat + \rho)) = \zhat(1 + O(\zhat + \rho))$. For $q_D''(x)$, because $\partial_x^2 \bar{A}^{\mathrm{lin}} \equiv 0$, the only second derivatives come from $|(\Ghat_x^{\mathrm{ref}})''| \le 4\zhat/n$, the marked-pair term $O((1-\tau_0)/M) = O(\zhat/M)$, and the implicit variation of $g$ giving $O(\zhat/n)$, yielding $|q_D''(x)| \le C\zhat/n$ globally on $[x_{\min}, x_{\max}]$.
+
+(ii)--(iii) Write $A_T(g) = -\sum_{u \in T} r(d_u) + (A_T(g) - A_T(\ghat))$ and compare $A_T(g) - A_T(\ghat)$ with $\bar{A}^{\mathrm{lin}}(g; D_T) - \bar{A}^{\mathrm{lin}}(\ghat; D_T)$. Their $g$-derivatives differ by
+\[
+\Delta_T(g) := \sum_{v \in V} \bigl(\mathbf{1}_{v \in T} - p_v^{\mathrm{lin}}(D_T)\bigr)\psi_g(d_v), \qquad \psi_g(d) := \frac{d(1-g)^{d-1}}{1 - (1-g)^d}.
+\]
+By part~(i), $\sum_v (\mathbf{1}_{v \in T} - p_v^{\mathrm{lin}}(D_T)) = 0$ and $\sum_v (\mathbf{1}_{v \in T} - p_v^{\mathrm{lin}}(D_T)) d_v = 0$, so the constant and linear terms of $\psi_g(\dbar + \delta)$ vanish identically. Expanding $d e^{-\gamma\delta}$ with $\gamma = -\ln(1-g) = (1+o(1))\rho$ gives $\delta^k$-coefficient $O(\zhat\rho^{k-1} a)$ for $k \ge 2$ (specifically $\zhat\gamma(\gamma\dbar/2 - 1)(1+o(1))$ for $k = 2$). Moreover, under $\CB_{\xhat}$, $|\Cov(\mathbf{1}_{v \in T}, D_T)| \le C p_v(\xhat)\Delta_0$, so $\sum_v |p_v^{\mathrm{lin}}(D_T)| \le t + \frac{3t\Delta_0}{ct\sigma^2} \cdot C t\Delta_0 \le C t\sqrt{L}$, bounding the $k \ge 10$ Taylor tail by $O(t\sqrt{L}\cdot \zhat\rho^9 a\Delta_0^{10}) = L^{O(1)} n/\dbar^6$. Hence
+\[
+|\Delta_T(g)| \le C\zhat\rho a \sum_{k=2}^9 \rho^{k-2}\Bigl|\sum_{u \in T}\delta_u^k - \sum_{v \in V} p_v^{\mathrm{lin}}(D_T)\delta_v^k\Bigr| + \frac{L^{O(1)}n}{\dbar^6}.
+\]
+Note also that $\sum_v (p_v^{\mathrm{lin}}(D_T) - p_v(\xhat))\delta_v^k = \frac{D_T - \xhat}{V_{\xhat}}\Cov_{\CB_{\xhat}}(D_T, \sum_T \delta_u^k) = (D_T - \xhat)\cdot O(\sigma^{k-1})$ deterministically for all $T$.
+
+On $T \in \calT_D$, the shift from $p_v(\xhat)$ to $p_v^{\mathrm{lin}}(D_T)$ is $O(L^3\sqrt{an}\,\sigma^{k-1}) = O(L^3\sqrt{t}\,\sigma^k)$ (absorbing into a factor $2$ of the $\calT_D$ bound), and the minimizing $g$ moves by at most $C\rho L^3/\sqrt{an}$. Integrating $|\Delta_T|$ over this interval gives total error $O((\rho L^3/\sqrt{an})\cdot \zhat\rho a\cdot L^3\sqrt{t}\sigma^2) = O(\rho^2\zhat a L^6\sqrt{\dbar}) = o(1)$, proving (ii).
+
+For (iii), evaluate the minimum defining $\Ghat_T(k)$ at the reference minimizer $\tilde{g}(x, k)$ of $\Ghat_x^{\mathrm{ref}}(k)$: $\Ghat_T(k) \le \Ghat_x^{\mathrm{ref}}(k) + |\int_{\ghat}^{\tilde{g}(x,k)} \Delta_T(g)\,dg|$, where $|\tilde{g}(x, k) - \ghat| \le C\rho(|x - \xhat| + |k - k_0|)/(an)$. Under the $\tau_0$-tilted law of $e$, $|k - k_0| \le L^2\sqrt{at}$ outside weight $e^{-cL^4}$, and the worst-case $|k - k_0|$ slope is $O(L^{O(1)}/\dbar^3)$ (which times $\sqrt{e_0}$ is $O(L^{O(1)}\sqrt{n}/\dbar^{7/2}) \to 0$). Summing over $e$ gives (iii).
+\end{proof}
+
+\paragraph{Conditional Bernoulli normalizer.}
+For positive weights $(y_v)_{v \in V}$, let $e_t(y)$ be the partition function $\sum_{|T| = t}\prod_{u \in T} y_u$ of $\CB(y)$. Let $\shat > 0$ uniquely solve $\sum_{v \in V} \frac{\shat y_v}{1 + \shat y_v} = t$, and put $p_v := \frac{\shat y_v}{1 + \shat y_v}$ and $\Vhat := \sum_{v \in V} p_v(1 - p_v)$. Because $e_t(y)\shat^t / \prod_v (1 + \shat y_v)$ equals the probability that a sum of independent $\mathrm{Bernoulli}(p_v)$ variables equals its mean $t$ (variance $\Vhat = (1+o(1))t \to \infty$), the local central limit theorem yields
+\begin{equation}\label{eq:CB-norm}
+\ln e_t(y) = \sum_{v \in V} \ln(1 + \shat y_v) - t\ln\shat - \frac{1}{2}\ln(2\pi\Vhat) + o(1), \qquad P_{\CB(y)}(v \in T) = p_v\bigl(1 + O(t^{-1/2})\bigr).
+\end{equation}
+
+\begin{lemma}[Negative association of $\CB(y)$, Lemma~NA]\label{lem:NA}
+The indicator vector $(\mathbf{1}_{v \in T})_{v \in V}$ under $\CB(y)$ is negatively associated. In particular, for any nonnegative weights $c_v \ge 0$ and any $\lambda \in \mathbb{R}$,
+\[
+\Exp_{\CB(y)}\exp\Bigl(\lambda\sum_{v \in T} c_v\Bigr) \le \prod_{v \in V}\bigl(1 - \pi_v + \pi_v e^{\lambda c_v}\bigr) \qquad (\pi_v := P_{\CB(y)}(v \in T)),
+\]
+and $P_{\CB(y)}(I \subseteq T) \le \prod_{v \in I} \pi_v$ for every subset $I \subseteq V$.
+\end{lemma}
+
+\begin{proof}
+Under $\CB(y)$, $(\mathbf{1}_{v \in T})_{v \in V}$ has the distribution of independent $\mathrm{Bernoulli}(p_v)$ variables conditioned on their sum equalling $t$. Every Bernoulli distribution is log-concave ($PF_2$), so Joag-Dev and Proschan \cite[Theorem~2.6]{JoagDevProschan1983} implies negative association. For $\lambda \ge 0$ (resp.\ $\lambda < 0$), the factors $e^{\lambda c_v \mathbf{1}_{v \in T}}$ are coordinatewise nondecreasing (resp.\ nonincreasing), so induction gives the Laplace-transform bound.
+\end{proof}
+
+Consequently, Chernoff and Bernstein bounds hold for every nonnegative linear statistic of $T \sim \CB(y)$ with variance proxy $\sum_v \pi_v c_v^2$; for signed weights, split into positive and negative parts.
+
+\subsection{First Moment, Threshold Location, and Near-Domination (D1)}
+
+\begin{proposition}[Sharp first moment]\label{prop:first-moment}
+There exists a saddle pair $(\xhat, \ghat) \in [t\dbar - t\sigma, t\dbar + t\sigma] \times [\rho/2, 2\rho]$ satisfying $\xhat = \Exp_{\CB(y)}[D_T]$ and $\ghat = \tilde{g}(\xhat, k_0(\xhat))$, where $y_v := e^{\that d_v + r(d_v)}$, $\that := q_D'(\xhat)$, and $r(d) := -\ln(1 - (1-\ghat)^d)$. Uniformly over $D \in \calD_m^{(2)}$ and $t \in \calW$:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item $\ExpD X_t = (1 + o(1)) W(D) e^{q_D(\xhat) - \that\xhat} e_t(y)$, so by \eqref{eq:CB-norm},
+\begin{equation}\label{eq:Psi-def}
+\begin{gathered}
+\varphi_t(D) = \Psi_t(D) + o(1), \\
+\Psi_t(D) := \ln W(D) + q_D(\xhat) - \that\xhat + \sum_{v \in V}\ln(1 + \shat y_v) - t\ln\shat - \frac{1}{2}\ln(2\pi\Vhat);
+\end{gathered}
+\end{equation}
+\item $P_{\CB(y)}(\calT_D) \ge 1 - e^{-L^5}$ and $\sum_{T \notin \calT_D} \PrD[A_T] \le e^{-L^4}\ExpD X_t$;
+\item for every $T \in \calT_D$, $\pi_D(T) := \PrD[A_T]/\ExpD X_t \le (1 + o(1))P_{\CB(y)}(T)$. The same holds with $A_T$ replaced by $\{T \text{ is } \emptyset\text{-good}\}$ and $X_t$ replaced by $\Xtil_t$ (the count of $\emptyset$-good $t$-sets).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Consider the continuous map $\Phi(x, g) := (\Exp_{\CB(e^{q'(x;g)d + r_g(d)})}[D_T],\, \tilde{g}(x))$ on the compact convex box $\mathcal{K} := [t\dbar - t\sigma, t\dbar + t\sigma] \times [\rho/2, 2\rho]$. On $\mathcal{K}$, $V_x = (1+o(1))t\sigma^2$ stays strictly bounded away from~$0$, $\Exp_{\CB}[D_T] - t\dbar = (1+o(1))t\zhat\sigma^2 \ll t\sigma$ (as $\zhat\sigma = O(\ell_1^2/\sqrt{\dbar}) \to 0$), and $\tilde{g}(x) = (1+o(1))\rho \in [\rho/2, 2\rho]$. Thus $\Phi(\mathcal{K}) \subseteq \mathcal{K}$, so Brouwer's fixed-point theorem provides $(\xhat, \ghat) \in \mathcal{K}$.
+
+By Lemma~\ref{lem:F}(i) and Taylor's theorem, $q_D(D_T) = q_D(\xhat) + \that(D_T - \xhat) + R_T$ with $|R_T| \le C\zhat(D_T - \xhat)^2/n$ for every $t$-set $T$. On $\calT_D$, Lemma~\ref{lem:R1bH}(a), \eqref{eq:W-lip}, and Lemma~\ref{lem:F}(ii) give
+\[
+\PrD[A_T] = (1 + o(1)) W(D) e^{q_D(\xhat) - \that\xhat} \Bigl(\prod_{u \in T} y_u\Bigr) e^{R_T + o(1)}.
+\]
+By Lemma~\ref{lem:NA}, $D_T - \xhat$ is sub-gamma under $\CB(y)$ with variance proxy $O(an)$ and scale $2\Delta_0$, and each statistic $\sum_{u \in T} (\delta_u^k - \sum_v p_v(\xhat)\delta_v^k)$ ($2 \le k \le 9$) and $\sum_{u \in T}(e^{\that\delta_u} - \bar{e})$ has sub-gamma tails at its respective scale in \eqref{eq:TD-def}; hence $P_{\CB(y)}(\calT_D^c) \le e^{-cL^6} \le e^{-L^5}$. Furthermore, $\Exp_{\CB(y)}[e^{C\zhat(D_T - \xhat)^2/n}] = 1 + O(\zhat a) + e^{-ct} = 1 + o(1)$ because $\zhat\cdot an/n = \zhat a \to 0$ and the deterministic cap $|D_T - \xhat| \le 3t\Delta_0$ satisfies $C\zhat(3t\Delta_0)^2/n \le O(t\zhat a L) \ll t$. Summing over $T \in \calT_D$ yields $(1+o(1))W(D)e^{q_D(\xhat) - \that\xhat}e_t(y)$.
+
+For $T \notin \calT_D$, Lemma~\ref{lem:R1bH}(c), \eqref{eq:W-lip}, and Lemma~\ref{lem:F}(iii) yield
+\[
+\PrD[A_T] \le e^{CL^2} W(D) e^{q_D(\xhat) - \that\xhat}\Bigl(\prod_{u \in T} y_u\Bigr) \exp\biggl(\frac{C\dbar}{n}|D_T - \xhat| + \frac{C\zhat}{n}(D_T - \xhat)^2 + \frac{C}{n}\Bigl|\sum_{u \in T}(\delta_u^2 - \sigma^2)\Bigr| + B_T\biggr).
+\]
+Replacing $p_v^{\mathrm{lin}}(D_T)$ inside $B_T$ by $p_v(\xhat)$ adds $(D_T - \xhat)O(\sigma^{k-1})$, producing quadratic terms $c_k \sigma^{k-1} X^2$ with $c_k = C(\rho^2\zhat a/n)\rho^{k-2}$ and $c_k\sigma^{k-1} an = L^{O(1)}\dbar^{-(k+3)/2} \to 0$. For the remaining bilinear terms $c_k X Y_k$ (with $X = |D_T - \xhat| + L^2\sqrt{at}$ and $Y_k = |\sum_T \delta_u^k - \sum_v p_v(\xhat)\delta_v^k|$), Young's inequality $c_k X Y_k \le \frac{1}{2}c_k(\lambda_k X^2 + Y_k^2/\lambda_k)$ with $\lambda_k := \sqrt{t\sigma^{2k}/(an)} = \dbar^{(k-1)/2}$ reduces all three sub-gamma conditions (variance, $X$-scale, $Y_k$-scale using $|X| \le 3t\Delta_0$ and $|\delta_v| \le 2\Delta_0$) to $L^{O(1)}\dbar^{-(k+3)/2} \to 0$. Similarly $(\dbar/n)\sqrt{an} \to 0$, $(\dbar/n)\Delta_0 \to 0$, and $\Delta_0^2/n \to 0$. Hence the $\CB(y)$-expectation of the squared exponential factor is $1 + o(1)$, and Cauchy--Schwarz against $P_{\CB(y)}(\calT_D^c)^{1/2} \le e^{-cL^6/2}$ bounds $\sum_{T \notin \calT_D} \PrD[A_T]$ by $e^{CL^2 - cL^6/2}\ExpD X_t \le e^{-L^4}\ExpD X_t$. This proves (a), (b), and (c).
+\end{proof}
+
+\begin{corollary}[Threshold location and \textup{(D1)}]\label{cor:D1}
+Uniformly over $D \in \calD_m^{(2)}$ and $t \in \calW$:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item $\varphi_t(D) = \Lambda_t - n\zhat_t(1 + O(n^{-c})) + o(1)$. In particular, \eqref{eq:threshold-scales} holds and $n\zhat_t = (1 + O(n^{-c}))\Lambda_t$ for $t \in \{s-2, s-1, s\}$.
+\item \textup{(Step bound.)} $\frac{1}{2}\ell_1^2 \le \varphi_t(D) - \varphi_{t-1}(D) \le 2 L^2$.
+\item \textup{(Near-domination \textup{(G2-H)}.)} For every constant $A \ge 1$, whp in $G(n,D)$ every set $T$ with $|T| = \sigma(D) - i$, $i \ge 1$, and $|T| \ge \frac{3}{4}s(D)$ satisfies $|R(T)| > A i$; if moreover $i \ge n/(40\dbar)$, then $|R(T)| > 32 i L^{3/2}$. In particular, $\gdom(G(n,D)) \ge \sigma(D)$ whp.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) Write $\Psi_t(D) = \Lambda_t - \sum_v \zhat_v + G_t$. Every term of $G_t$ is $O(n^{-c}) \cdot n\zhat$: the $T$-side gain is $(1+o(1))t\that^2\sigma^2/2 = O(\zhat a)n\zhat$, the $r$-sum is $(1+o(1))t\zhat = O(\rho)n\zhat$, $\ln W(D) = O(\dbar L^4) = O(L^4\dbar/(n\zhat))n\zhat$, the KL and pairing corrections are $O(a\zhat)n\zhat$, and $\sum_v \zhat_v = n\zhat(1 + O(\rho^2\sigma^2 + \zhat))$. Since $\zhat a, \rho, \ell_1^3/\dbar, \rho^2\sigma^2$ are all $O(n^{-c})$, (a) follows.
+
+(b) Extending $\Psi_t$ smoothly to real $t$ and differentiating by the envelope theorem in $\shat$ gives $\partial_t \Psi_t = -\ln\shat + O(1/t + \rho\zhat + \dbar^2\zhat/n)$. From $\sum_v p_v = t$ and $p_v = \shat y_v(1 + O(\rho))$ we have $-\ln\shat = \ln(n/t) + \that\dbar + O(\that^2\sigma^2 + \rho)$, where $\that\dbar = (1+o(1))\zhat\dbar = (1+o(1))a\ln(n/t)$ and $\partial_t^2\Psi_t = O(\zhat\dbar^2/n + 1/t) = o(1)$. Thus $\varphi_t - \varphi_{t-1} = (1+a)(1+o(1))\ln(n/t) = (1-o(1))\ell_1^2 \in [\frac{1}{2}\ell_1^2, 2L^2]$.
+
+(c) The deterministic extension inequality $(n - t' + 1)X_{t'-1} \le \sum_{|T|=t'} \sum_{u \in T} \mathbf{1}_{A_T, m_{\{u\}} = 0}$ combined with Lemma~6-H (using $d_u \zhat \ge \frac{1}{2}\dbar\zhat \ge c_\varepsilon L^2$) gives $\ExpD X_{t'-1} \le e^{-2 c_1 L^2}\ExpD X_{t'}$ without requiring vertex symmetry. Iterating from $\ExpD X_\sigma < L^{1/8}$ gives $\ExpD X_{\sigma - i} \le e^{-2 c_1 i L^2} L^{1/8}$. Lemma~5-H then yields $|R(T)| > Ai$ (and Lemma~1-H(b) plus Chernoff yields $|R(T)| > 32i L^{3/2}$ for $i \ge n/(40\dbar)$) exactly as in \cite[Proposition~4.4]{Kurz11}. Finally, $\ExpD X_{s-2} \le \frac{s-1}{n-s+2}\ExpD X_{s-1} \to 0$, so $\gdom(G(n,D)) \ge \sigma(D)$ whp.
+\end{proof}
+
+% =====================================================================
+\section{Hypothesis S: Degree-Moment Expansion of \texorpdfstring{$\varphi_t(D)$}{phi\_t(D)}}
+\label{sec:hyps}
+% =====================================================================
+
+In \eqref{eq:Psi-def}, $\Psi_t(D)$ depends on $D$ solely through $n$, $M$, and the empirical degree measure $\nu_D = \sum_{v=1}^n \delta_{d_v}$. Let $\nu_m$ denote $n$ times the distribution of $\Bin(n-1, m/N)$; then $\Psi_t$ extends verbatim to $\nu_m$ by replacing vertex sums $\sum_{v \in V} F(d_v)$ with $n\,\Exp_{\nu_m}[F(X)]$.
+
+\begin{theorem}[Hypothesis~S]\label{thm:hypS}
+For $p = m/N \in \calP'$ and $t \in \calW$, set $\Phi_t(m) := \Psi_t(\nu_m)$,
+\[
+g(d) := \ln\bigl(1 + \shat y(d)\bigr) + \ln\bigl(1 - (1 - \ghat)^d\bigr) = \ln\bigl(1 + \shat e^{\that d} - (1 - \ghat)^d\bigr),
+\]
+where $y(d) = e^{\that d}/(1 - (1-\ghat)^d)$ and all saddle variables $(\shat, \that, \ghat, \hat{e})$ are evaluated at $\nu_m$, and define $\kappa_2(t) := \frac{1}{2} g''(\dbar)$ and $\kappa_3(t) := \frac{1}{6} g'''(\dbar)$. Then uniformly over $D \in \calD_m^{(2)}$ and $t \in \calW$:
+\begin{equation}\label{eq:hypS}
+\varphi_t(D) = \Phi_t(m) + \kappa_2(t)\bigl(S_2 - s_2(m)\bigr) + \kappa_3(t)\bigl(S_3 - s_3(m)\bigr) + o(1).
+\end{equation}
+Moreover:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item \emph{(Two-source $\kappa_2$.)}
+\[
+\kappa_2(t) = \frac{1}{2}\bigl(\rho\that^2 - \zhat\bhat^2\bigr)\Bigl(1 + O\Bigl(\rho + \zhat + \frac{\ell_1^4}{\dbar}\Bigr)\Bigr) = (1 + o(1))\frac{t\zhat^2 - t^2\zhat/n}{2n},
+\]
+where $\frac{1}{2}\rho\that^2$ is the $T$-side cumulant contribution and $-\frac{1}{2}\zhat\bhat^2$ is the $U$-side unequal-block contribution (with ratio $t/(n\zhat) = (1+o(1))/\ln(n/t)$). Replacing $\zhat = \zhat_t$ by $(1-p)^t$ alters $\kappa_2(t)$ by $1 + O(a(\zhat + \rho)) = 1 + o(1)$.
+\item \emph{(Asymptotic vanishing of $S_3$.)} $\kappa_3(t) = O(\rho\zhat^3 + \zhat\rho^3)$ and $|\kappa_3(t)(S_3 - s_3(m))| = o(1)$ uniformly on $\calD_m^{(2)}$, so \eqref{eq:hypS} also holds with $\kappa_3 = 0$.
+\item \emph{(Smoothness in $t$.)} $\kappa_i(t - 1)/\kappa_i(t) = 1 + O(p)$ for $i = 2, 3$.
+\item \emph{(Edge slope.)} $\Phi_t(m + 1) - \Phi_t(m) = \kappa_m(t)(1 + o(1))$, where $\kappa_m(t) = (1 + o(1))\,2t\zhat/n = (1 + o(1))\,2t\Lambda_t/n^2 > 0$. In particular, $\Phi_t(m)$ is strictly increasing in $m$.
+\item \emph{(Sprinkle stability.)} Along the sprinkle of Lemma~\ref{lem:Tprime}, $D(j) \in \calD_{m_1+j}^{(2)}$ simultaneously for all $j \in J_c$ whp.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We expand $\Psi_t(D) - \Psi_t(\nu_m)$ along the segment from $\nu_m$ to $\nu_D$ in five steps.
+
+\emph{Step 1: $\ln W(D)$ and $-\frac{1}{2}\ln(2\pi\Vhat)$ are invariant.}
+In \eqref{eq:lnW}, $D$ enters through $\dhat = \dbar + S_2/(n\dbar) + O(1/n)$ and central cut sums such as $\sum_U c_w d_w \approx \ghat \sum_U d_w^2(1 + \zhat_w)$. Differentiating with respect to $S_2$: $\partial\dhat/\partial S_2 = 1/(n\dbar)$ contributes $O(|Y|/(n\dbar))$; $\partial Y/\partial S_2 = O(t\that/n^2) = O(\rho\zhat/n)$ contributes $(\dhat/2)O(\rho\zhat/n)$; and the cut term contributes $O(t/n^2)$. Over $|S_2 - s_2(m)| \le 2 n^{\varepsilon/4}\sqrt{n}\,\sigma^2$, all three total $O(a\ell_1^2 n^{\varepsilon/4}/\sqrt{n}) \to 0$; higher moments $S_k$ ($k \ge 3$) enter $W$ at relative order $\dbar^{-1}$ and contribute $o(1)$ as well. Thus $\ln W(D) = \ln W(\nu_m) + o(1)$. Likewise, $\Vhat = \sum_v p_v(1 - p_v) = (1+o(1))t$ changes by $|\Delta\Vhat|/\Vhat = O(\rho\zhat^2 n^{\varepsilon/4}\dbar/\sqrt{n}) \to 0$, so $-\frac{1}{2}\ln(2\pi\Vhat)$ varies by $o(1)$ across $\calD_m^{(2)}$.
+
+\emph{Step 2: First-order Taylor expansion in $g(d)$.}
+At fixed saddle variables $\xi = (\shat, \that, \xhat, \ghat, \hat{e})$, the entire remaining $D$-dependence of $\Psi_t(D)$ is $\sum_{v \in V} g(d_v)$ plus terms depending only on $(n, M, t)$. Notice the exact simplification
+\[
+g(\dbar + \delta) = \ln\bigl(1 + \tilde{\rho} e^{\that\delta} - \zhat e^{-\bhat\delta}\bigr), \qquad \tilde{\rho} := \shat e^{\that\dbar} = \frac{t}{n}\Bigl(1 + O\Bigl(\frac{\ell_1^4}{\dbar}\Bigr)\Bigr),
+\]
+which shows in particular that $g$ has no singularity at $d = 0$, where $|g(0)| = |\ln\shat| = O(L^2)$. By the envelope theorem, the first-order variation of $\Psi_t$ is $\sum_{v \in V} g(d_v) - n\,\Exp_{\nu_m}[g(X)]$. Expanding $g$ at $\dbar$ (with $\sum_v \delta_v = 0 = n\Exp_{\nu_m}[X - \dbar]$) gives
+\[
+\sum_{v \in V} g(d_v) - n\,\Exp_{\nu_m}[g(X)] = \sum_{k=2}^9 \frac{g^{(k)}(\dbar)}{k!}\bigl(S_k - s_k(m)\bigr) + R_{\mathrm{rem}},
+\]
+where $|R_{\mathrm{rem}}| \le 2n \sup_{|\delta| \le 2\Delta_0} |g^{(10)}(\dbar + \delta)| \frac{(2\Delta_0)^{10}}{10!} + R_{\mathrm{tail}}$. Differentiating $\ln(1 + \tilde{\rho} e^{\that\delta} - \zhat e^{-\bhat\delta})$ yields for every $k \ge 1$
+\[
+g^{(k)}(\dbar) = \tilde{\rho}\that^k\bigl(1 + O(\rho + \zhat)\bigr) - (-1)^k \zhat\bhat^k\bigl(1 + O(\rho + \zhat)\bigr),
+\]
+and $|g^{(k)}(\dbar + \delta)| \le C_k(\rho\zhat^k + \zhat\rho^k) \le C_k L^k \zhat\rho^k$ on $|\delta| \le 2\Delta_0$ (using $\zhat/\rho = (1+o(1))\ln(n/t) \le L$).
+\begin{itemize}[nosep]
+\item For $k = 2$, $\frac{1}{2}g''(\dbar) = \kappa_2(t)$, giving (i) immediately since $\that = \zhat(1 + O(\zhat + \rho))$ and $\bhat = \rho(1 + O(\zhat + a/\dbar))$.
+\item For $3 \le k \le 9$, on $\calD_m^{(2)}$,
+\[
+\frac{|g^{(k)}(\dbar)|}{k!}\,|S_k - s_k(m)| \le C L^k \zhat\rho^k \cdot n^{\varepsilon/4}\sqrt{n}\,\dbar^{k/2} = \frac{L^{O(1)} n^{\varepsilon/4}\sqrt{n}}{\dbar^{1 + k/2}} \le L^{O(1)} n^{\varepsilon/4 - 5\varepsilon/2} \to 0,
+\]
+because $\dbar^{5/2} \ge n^{1/2 + 5\varepsilon/2}/C$ by \eqref{eq:scales}. This proves (ii) and eliminates $S_4, \dots, S_9$.
+\item The $10$-th order remainder satisfies $n L^{10}\zhat\rho^{10}\Delta_0^{10} = L^{O(1)} n/\dbar^6 \to 0$. On the $\nu_m$ side, the binomial probability of $\{|X - \dbar| > 2\Delta_0\}$ is $n^{-8+o(1)}$, and on that tail $|g(d)| \le O(L^2) + \rho e^{\that|\delta|} + \zhat e^{\bhat|\delta|}$, contributing $R_{\mathrm{tail}} \le n \cdot O(L^2) n^{-8+o(1)} + n\rho\,\Exp[e^{\that|\delta|}\mathbf{1}_{|\delta|>2\Delta_0}] = n^{-7+o(1)} \to 0$.
+\end{itemize}
+
+\emph{Step 3: Second-order saddle movement (non-diagonal $4 \times 4$ Hessian).}
+Let $\delta\Psi(\xi)$ be the first-order perturbation of Step~2 viewed as a function of $\xi = (\ln\shat, \ghat, \that, \xhat)$ ($\hat{e}$ has no explicit $D$-dependence). By Taylor's theorem along the convex segment from $\nu_m$ to $\nu_D$, the saddle adjustment is $\frac{1}{2}(\nabla_\xi \delta\Psi)^\top H^{-1}(\nabla_\xi \delta\Psi)(1+o(1))$, where $H$ is the saddle Hessian (which varies by $1+o(1)$ uniformly along the segment). With $\Delta S := 2 n^{\varepsilon/4}\sqrt{n}\,\sigma^2$:
+\begin{itemize}[nosep]
+\item Eliminating $\ln\shat$ first (where $H_{ss} = \Vhat = \Theta(t)$ and $H_{s\theta} = \sum_v p_v(1-p_v)d_v \approx \tilde{d}\Vhat$, reflecting the near-collinearity of $|T|$ and $D_T$ under independent Bernoulli sampling) cancels $\tilde{d}\,\delta g_s$ from $\delta g_\theta$, leaving $\delta\tilde{g}_\theta = O(\rho\that\Delta S) = O(a\zhat\sqrt{n}\,n^{\varepsilon/4})$ against the conditional variance $V := \Var_{\CB}(D_T) = \Theta(an)$.
+\item Eliminating $\ghat$ (curvature $H_{gg} = \Theta(n\dbar^2/a)$, gradient shift $\delta g_g = O(\zhat\rho a\,\Delta S)$, and coupling $H_{\theta g} \approx -\zhat t\dbar^2$ of relative size $|H_{\theta g}|/\sqrt{V H_{gg}} = O(\zhat a) \to 0$) contributes $O(\zhat^2\rho^2 a^3 n^{\varepsilon/2}) \to 0$.
+\item The remaining $(\that, \xhat)$ Schur complement is
+\[
+M_{\mathrm{Schur}} = \begin{pmatrix} V & -1 + o(1) \\ -1 + o(1) & q_D'' \end{pmatrix},
+\]
+with $q_D'' V = O(\zhat a) \to 0$ and $\det M_{\mathrm{Schur}} = -1 + o(1)$. Hence its inverse quadratic form is bounded by $3\bigl(V(\delta g_x)^2 + |q_D''|(\delta\tilde{g}_\theta)^2\bigr) + o(1)$. Here $\delta g_x = O(\zhat\rho a\,\Delta S/(n\dbar))$ gives $V(\delta g_x)^2 = O(a^3\zhat^2\rho^2 n^{\varepsilon/2}) \to 0$, and the leading term is
+\[
+-\frac{1}{2}q_D''(\delta\tilde{g}_\theta)^2 = O(a^2 \zhat^3 n^{\varepsilon/2}) = O\Bigl(\frac{L^{O(1)} n^{\varepsilon/2}}{\dbar^3}\Bigr) \to 0.
+\]
+\end{itemize}
+(Over $\pm 2$ standard deviations of $S_2$, this exact Schur-complement formula predicts curvature $-8 a^2 \zhat^3$, matching the high-precision numerical solver in Table~\ref{tab:hyps} to within $2.1\%$, the exact $U$-side factor $1 - t/(n\zhat)$.)
+
+\emph{Step 4: Smoothness (iii) and edge slope (iv).}
+For (iii), $\zhat_{t-1}/\zhat_t = e^{\bhat\dbar/t\cdot(1+o(1))} = 1 + O(p)$ and $(t-1)/t = 1 + O(p/a)$. For (iv), by the envelope theorem, $\partial_m \Phi_t(m)$ is the explicit $m$-derivative at fixed saddle, comprising two parts:
+\begin{itemize}[nosep]
+\item \emph{Through $\nu_m$:} the mean $\dbar = 2m/n$ increases by $2/n$, giving $n \cdot (2/n)\Exp_{\nu_m}[g'(X)] = 2(\tilde{\rho}\that + \zhat\bhat)(1+o(1)) = 4\rho\zhat(1+o(1))$, while the shift in $\sigma^2$ adds $O(\kappa_2) = o(\rho\zhat)$.
+\item \emph{Through $M = 2m$:} $M_U = M - x$ grows by $2$, and $\partial_{M_U}[M_U\KL(k/M_U \,\|\, \ghat)] = \ln\frac{1-f}{1-\ghat} = -\ghat\wbar(1+o(1)) = -\rho\zhat(1+o(1))$, contributing $-2\rho\zhat(1+o(1))$. The marked-pair term at $\hat{e} \approx \tau_0 x^2/(2M)$ contributes $O(\zhat\rho^2)$.
+\end{itemize}
+Summing yields $\partial_m\Phi_t(m) = (4\rho\zhat - 2\rho\zhat)(1+o(1)) = (1+o(1))\,2t\zhat/n = (1+o(1))\,2t\Lambda_t/n^2$. Part (v) is Lemma~\ref{lem:Tprime}. Combining Proposition~\ref{prop:first-moment}(a) with Steps~1--3 completes the proof.
+\end{proof}
+
+Notice why $S_2$ alone survives asymptotically on $p \ge n^{-4/5+\varepsilon}$: at one standard deviation, the $k$-th degree-moment term $\frac{1}{k!} g^{(k)}(\dbar)(S_k - s_k)$ scales as $\ell_1^{2k+1}\sqrt{n}/\dbar^{1+k/2}$, so $k = 2$ scales as $\sqrt{n}/\dbar^2$ (crossing $1$ at $\dbar = n^{1/4}$, i.e., $m = n^{5/4}$) while $k = 3$ (the $K_{1,3}$ star level) scales as $\sqrt{n}/\dbar^{5/2}$ (crossing $1$ at $\dbar = n^{1/5}$, i.e., $p = n^{-4/5}$). We retain the $\kappa_3(t)(S_3 - s_3(m))$ term in \eqref{eq:hypS} because polylogarithms make it non-negligible at finite $n$ near $p = n^{-0.8}$ (Table~\ref{tab:hyps}).
+
+% =====================================================================
+\section{Unequal-Block Stratified-Sample Concavity (Lemma~7-H)}
+\label{sec:stratified}
+% =====================================================================
+
+Let $N_U$ blocks have sizes $(d_v)_{v \in U}$ with $M_U = \sum_{v \in U} d_v$, and partition their half-edges into at most four strata of sizes $(s_j)_{j=1}^4$. Block $v$ has $c_{vj}$ half-edges in stratum~$j$, so $\sum_j c_{vj} = d_v$ and $\sum_v c_{vj} = s_j$. Sample a uniform $h_j$-subset of stratum~$j$ independently across $j$, and let $F(h)$ be the probability that every block is hit. Set $f_j := h_j/s_j$, $k := \sum_j h_j$, and $f := k/M_U$. Let $f^*, z_v, \omega_v, \wbar$, and $\Ghat(k)$ be the one-stratum quantities of Section~\ref{sec:first-moment}, and define the \emph{$\omega$-average of stratum~$j$} by
+\[
+\wt_j := \frac{1}{s_j}\sum_{v \in U} c_{vj}\omega_v, \qquad \text{so that } \sum_j s_j \wt_j = \sum_{v \in U} d_v \omega_v = M_U \wbar.
+\]
+
+\begin{lemma}[Stratified-sample inequality for unequal blocks, Lemma~7-H]\label{lem:7H}
+If $f_j \le \frac{1}{2}$ for every stratum~$j$, then with $\omega_{\max} := \max_v \omega_v$,
+\begin{equation}\label{eq:7H}
+F(h) \le \Theta \cdot e^{\Ghat(k)} \exp\biggl(2\omega_{\max}\sum_j s_j (f_j - f)^2 + 2\sum_j s_j |f_j - f|\,|\wt_j - \wbar|\biggr),
+\end{equation}
+where $\Theta \le n^C$ always. Moreover, $\Theta \le 1 + o(1)$ whenever the four-stratum regularity conditions hold: $t \in \{\sigma(D), s(D)\}$; strata $\beta_1, \beta_2$ lie on a block set $\calA$ and strata $\beta_3, \beta_4$ on $\calO = U \setminus \calA$; each block has at most $J$ half-edges in $\beta_1 \cup \beta_3$; all $f_j \in [\rho/2, 2\rho]$; $s_2 \ge |\calA|\dbar/3$, $s_4 \ge |\calO|\dbar/3$, $s_1 \ge |\calA|/2$, $s_3 \ge |\calO|/2$; and $|\calA|, |\calO| \ge n^{1/2}$ with $|\calA|\rho, |\calO|\rho \ge n^c$.
+\end{lemma}
+
+When all blocks have equal size $d$, we have $\wt_j = \wbar$ identically and \eqref{eq:7H} recovers \cite[Lemma~3.3]{Kurz11} with the improved constant $2\omega_{\max}$ (versus $4z^*$). The entire analytic core of Lemma~\ref{lem:7H} (including the exact Hessian bounds and the full block-level exponent inequality) is machine-checked in Lean~4.37.0 in \texttt{DegSeqVizing/StratifiedUnequal.lean} (Section~\ref{sec:verify}).
+
+\begin{proof}
+For any $g_j \in (0, 1)$, let $\pi_g$ hit each half-edge in stratum~$j$ independently with probability $g_j$. Then
+\[
+F(h) = \pi_g(\text{all hit})\exp\Bigl(\sum_j s_j \KL(f_j \,\|\, g_j)\Bigr)\,\Theta, \qquad \Theta := \frac{\pi_g(\text{counts} = h \mid \text{all hit})}{\prod_j \Prob[\Bin(s_j, f_j) = h_j]}.
+\]
+
+\emph{Step 1: Block-by-block tangent line.}
+Under $\pi_g$, block $v$ is missed with probability $z_v e^{\eta_v}$, where $\eta_v := \sum_j c_{vj}\lambda_j$ and $\lambda_j := \ln\frac{1 - g_j}{1 - f^*}$. Because $\eta \mapsto \ln(1 - z_v e^\eta)$ is concave with derivative $-\omega_v$ at $\eta = 0$,
+\[
+\ln \pi_g(\text{all hit}) \le \sum_{v \in U} \ln(1 - z_v) - \sum_{v \in U} \omega_v \eta_v = \sum_{v \in U} \ln(1 - z_v) - \sum_j \lambda_j s_j \wt_j.
+\]
+Crucially, the individual block compositions $c_{vj}$ collapse completely into the stratum averages $\wt_j$, leaving $\ln\pi_g(\text{all hit}) + \sum_j s_j\KL(f_j \,\|\, g_j) \le \sum_v \ln(1 - z_v) + \sum_j s_j [-\wt_j\lambda_j + \KL(f_j \,\|\, g_j)]$.
+
+\emph{Step 2: Optimizing $g_j$ and exact $2 \times 2$ Hessian.}
+Differentiating $-\wt_j \ln\frac{1-g}{1-f^*} + \KL(f_j \,\|\, g)$ with respect to $g$ yields $\frac{\wt_j}{1-g} + \frac{g - f_j}{g(1-g)}$, which vanishes uniquely at $g_j := f_j / (1 + \wt_j)$. Substituting this minimizer yields the exact value $h(f_j, \wt_j)$, where
+\[
+h(f, \omega) := (1 + \omega)\ln(1 + \omega) + (1 - f)\ln(1 - f) - (1 + \omega - f)\ln(1 + \omega - f) + \omega\ln(1 - f^*).
+\]
+At $(f, \wbar)$, the minimizer is $f/(1 + \wbar) = f^*$ by \eqref{eq:fstar-def}, so $\lambda = 0$ and $h(f, \wbar) = \KL(f \,\|\, f^*)$. Hence $\Ghat(k) = \sum_v \ln(1 - z_v) + M_U h(f, \wbar)$, and the excess exponent is at most $\sum_j s_j [h(f_j, \wt_j) - h(f, \wbar)]$.
+
+Because $\sum_j s_j (f_j - f) = 0$ and $\sum_j s_j (\wt_j - \wbar) = 0$, both first-order Taylor terms cancel identically. The partial second derivatives of $h$ on $[0, \frac{1}{2}] \times [0, \omega_{\max}]$ are
+\begin{gather*}
+h_{ff} = \frac{\omega}{(1 - f)(1 + \omega - f)} \le 4\omega_{\max}, \qquad
+h_{f\omega} = \frac{1}{1 + \omega - f} \in (0, 2], \\
+h_{\omega\omega} = -\frac{f}{(1 + \omega)(1 + \omega - f)} \le 0.
+\end{gather*}
+Dropping the nonpositive $h_{\omega\omega}$ term in Taylor's remainder yields
+\[
+\sum_j s_j \bigl[h(f_j, \wt_j) - h(f, \wbar)\bigr] \le 2\omega_{\max}\sum_j s_j (f_j - f)^2 + 2\sum_j s_j |f_j - f|\,|\wt_j - \wbar|.
+\]
+
+\emph{Step 3: The prefactor $\Theta$.}
+Always $\Theta \le \prod_j \Prob[\Bin(s_j, f_j) = h_j]^{-1} \le n^C$. Under the stated four-stratum conditions, reveal the first hit in each block by sweeping through $\beta_2$ (on $\calA$) and $\beta_4$ (on $\calO$) before $\beta_1$ and $\beta_3$, then apply the Fourier Poisson-binomial local bound exactly as in \cite[Lemma~3.3]{Kurz11}; since $g_j/f_j = 1/(1 + \wt_j) = 1 + O(\zhat)$ and both $|\calA|, |\calO| \ge n^{1/2}$ with $|\calA|\rho, |\calO|\rho \ge n^c$, the variance ratios are $1 + o(1)$ and $\Theta \le 1 + o(1)$.
+\end{proof}
+
+\paragraph{Scale of the stratum $\omega$-averages.}
+In Section~\ref{sec:second-moment}, the four strata on $U_2 = \bfA \sqcup O$ (where $\bfA = T_1 \setminus I$) are:
+\begin{itemize}[nosep]
+\item $\beta_1, \beta_2$ on blocks of $\bfA = T_1 \setminus I$ ($\beta_1$: half-edges of $\bfA$ internal to $T_1$; $\beta_2$: half-edges of $\bfA$ matched into $U_1$). Because $T_1 \in \calT_D$ is size-biased with mean degree shift $\that\sigma^2(1+o(1))$, on $K$-good patterns (using \eqref{eq:g4-R1} to control $\sum_T y_u \delta_u$ for $\beta_1$ and $\calT_D$ for $\beta_2$) we have
+\[
+\wt_1 - \wbar = -\zhat\bhat\that\sigma^2(1 + o(1)) + O\Bigl(\frac{\zhat\bhat\Delta_0}{\sqrt{t}}\Bigr) = O(\zhat^2 a), \qquad \wt_2 - \wbar = O(\zhat^2 a),
+\]
+giving $s_1|\wt_1 - \wbar| = O(a^2 \zhat^2 t)$ and $s_2|\wt_2 - \wbar| = O(t\dbar\cdot \zhat^2 a) = O(a^2 \zhat^2 n)$.
+\item $\beta_3, \beta_4$ on blocks of $O$ ($\beta_3$: the $c_w^1$ half-edges of $w \in O$ matched into $T_1$; $\beta_4$: the remaining $d_w - c_w^1$ half-edges). Under domination by $T_1$, $\Exp[c_w^1] = d_w f^1(1 + \omega_w^1)$, so $\wt_3 - \wbar$ is the $d$-weighted covariance $\Cov_d(\omega, \omega^1)(1+o(1)) = O(\zhat^2\rho^2\sigma^2)$ plus the $O(\zhat^2 a\rho)$ shift from excluding $\bfA$ from $O$, plus the fluctuation controlled directly by $\sum_{w \in U} c_w \what_w$ in \eqref{eq:g3-R1}. Hence
+\begin{equation}\label{eq:s3-omega}
+s_3 |\wt_3 - \wbar| = O\biggl(\frac{a^3 \zhat^2 n}{\dbar} + \zhat L^C \sqrt{\frac{a^3 n}{\dbar}}\biggr),
+\end{equation}
+and $s_4(\wt_4 - \wbar) = -\sum_{j=1}^3 s_j(\wt_j - \wbar)$ by conservation of $\sum_j s_j \wt_j = M_U \wbar$.
+\end{itemize}
+
+% =====================================================================
+\section{The Size-Biased Overlap Law}
+\label{sec:sizebias}
+% =====================================================================
+
+Fix $t \in \{\sigma(D), s(D)\}$ and let $\CB = \CB(y)$ be the conditional-Bernoulli law of Proposition~\ref{prop:first-moment}, with $\pi_v := P_{\CB}(v \in T)$, $p_v := \shat y_v/(1 + \shat y_v)$, and $\bar{y} := n^{-1}\sum_{v \in V} y_v$. By \eqref{eq:CB-norm}, $\pi_v = p_v(1 + O(t^{-1/2}))$.
+
+\begin{lemma}[Size-biased single-set law, Lemma~SB]\label{lem:SB}
+Under $\CB$:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item $p_v = \frac{t}{n}\frac{y_v}{\bar{y}}(1 + O(\rho))$ and $y_v/\bar{y} = e^{\that\delta_v}/\Exp_{\nu_D}[e^{\that\delta}]\cdot(1 + O(\zhat)) = 1 + O(\zhat\Delta_0)$; hence $\pi_v = (1 + o(1))t/n$ uniformly in $v$.
+\item The mean vertex degree in $T \sim \CB$ is
+\[
+\frac{\xhat}{t} = \dbar + \that\sigma^2\Bigl(1 + O\Bigl(\that\Delta_0 + \frac{1}{\sqrt{\dbar}}\Bigr)\Bigr) = \dbar + (1 + o(1))\zhat\sigma^2 = \dbar + (1 + o(1))a\ln(n/t).
+\]
+\item $\Var_{\CB}(D_T) = (1 + o(1))t\sigma^2$, and $D_T - \xhat$ is sub-gamma with variance proxy $O(an)$ and scale $2\Delta_0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part (a) follows from $\sum_v p_v = t$ and \eqref{eq:near-reg}. Part (b) follows from $\partial_\theta \ln\Exp_{\nu_D}[e^{\theta\delta}] = \theta\sigma^2 + O(\theta^2 |S_3|/n)$ and (T2). For (c), conditioning independent $\mathrm{Bernoulli}(p_v)$ variables on their sum subtracts the projection onto the size indicator, leaving variance $(1+o(1))t\sigma^2$, while sub-gamma tails follow from Lemma~\ref{lem:NA}.
+\end{proof}
+
+Now fix a $K$-good pattern of $T_1 \in \calT_D$ and draw $T_2 \sim \CB$. Put $I := T_1 \cap T_2$, $\bfA := T_1 \setminus I$, $\bfB := T_2 \setminus I$, and
+\[
+r := |I|, \qquad D_I := \sum_{v \in I} d_v, \qquad D_{\bfB} := \sum_{v \in \bfB} d_v, \qquad i_1 := \sum_{v \in I} y_v, \qquad b_1 := \sum_{v \in \bfB} c_v^1,
+\]
+where $y_v$ and $c_v^1$ are $T_1$'s fixed internal and cut degrees. Because $T_1$ is fixed, $D_{T_1} = \xhat + O(L^3\sqrt{an}) = (1+o(1))t\dbar$ is deterministic, and each of $r, D_I, D_{\bfB}, i_1, b_1$ is a nonnegative linear statistic of $T_2$. Lemma~\ref{lem:NA} therefore supplies Bernstein tails with variance proxies $O(\mu)$, $O(\mu\dbar^2)$, $O(t\dbar^2)$, $O(\mu J^2)$, and $O(t J^2)$ respectively, where $\mu := t^2/n$.
+
+\begin{lemma}[Centers of the size-biased overlap law, Lemma~SB2]\label{lem:SB2}
+Set $\mu^* := \sum_{v \in V} p_v^2$ and define the \emph{size-bias defect}
+\[
+\Delta_3 := \frac{D_I}{D_{T_1}} - \frac{D_{T_2}}{M},
+\]
+which is strictly linear in $T_2$. Uniformly over $K$-good patterns of $T_1 \in \calT_D$, under $T_2 \sim \CB$:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item $\Exp_{\CB}[r] = \mu^*(1 + O(L^3/\sqrt{t}))$, where $\mu^* = \mu\,\frac{\Exp_{\nu_D}[y^2]}{(\Exp_{\nu_D}[y])^2}(1 + O(\rho)) = \mu(1 + \that^2\sigma^2(1 + o(1))) + O(\mu\rho)$;
+\item $\Exp_{\CB}[D_I] = \mu^*(\dbar + 2\that\sigma^2)(1 + o(1))$ and $\Exp_{\CB}[\Delta_3] = \rho\that^2\sigma^2(1 + o(1)) + O(\rho/\sqrt{t})$;
+\item $|\Delta_3 - \Exp_{\CB}[\Delta_3]| \le L^2 \rho/\sqrt{\mu}$ except with probability $e^{-cL^4}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) $\Exp_{\CB}[r] = \sum_{v \in T_1} \pi_v$. By \eqref{eq:TD-def}, $\sum_{v \in T_1} e^{\that\delta_v}$ lies within $L^3\sqrt{t}\,\that\Delta_0$ of its $\CB$-mean, so $\sum_{v \in T_1} \pi_v = \sum_{v \in V} p_v^2 (1 + O(L^3/\sqrt{t}))$. Expanding cumulants under (T2) gives $\Exp[e^{2\that\delta}]/(\Exp[e^{\that\delta}])^2 = e^{\that^2\sigma^2(1+o(1))}$.
+
+(b) Inserting $d_v$ gives $\Exp[d e^{j\that\delta}]/\Exp[e^{j\that\delta}] = \dbar + j\that\sigma^2(1+o(1))$ for $j = 1, 2$. Dividing $\Exp[D_I]$ by $D_{T_1} = t(\dbar + \that\sigma^2)(1+o(1))$ and subtracting $\Exp[D_{T_2}]/M = \rho(1 + \that\sigma^2/\dbar)(1+o(1))$ cancels the leading term $\rho(1 + \that\sigma^2/\dbar)$ and leaves $\rho\that^2\sigma^2(1+o(1)) + O(\rho/\sqrt{t})$. Note that although $(\mu^* - \mu)/\sqrt{\mu} = \sqrt{\mu}\,\that^2\sigma^2(1+o(1)) \asymp \ell_1^5\sqrt{n}/\dbar^2 \gg 1$, the \emph{relative} shift satisfies $(\mu^* - \mu)/\mu = \that^2\sigma^2(1+o(1)) = O(\ell_1^4/\dbar) \ll 1/20$, so $\mu^*$ lies squarely inside $[0.95\mu, 1.05\mu]$.
+
+(c) Apply Lemma~\ref{lem:NA} Bernstein bounds to $D_I$ (variance proxy $O(\mu\dbar^2)$) and $D_{T_2}$ (variance proxy $O(t\dbar^2)$), dividing by $D_{T_1} \asymp t\dbar$ and $M = n\dbar$.
+\end{proof}
+
+\begin{lemma}[Quadratic cost of the size bias, Lemma~SB3]\label{lem:SB3}
+Set $m_1 := 2e^1$, $k^1 := D_{T_1} - 2e^1$, and define the mark fluctuations
+\[
+\delta_i := i_1 - \frac{m_1}{D_{T_1}} D_I, \qquad \delta_b := b_1 - \frac{k^1}{M - D_{T_1}} D_{\bfB}.
+\]
+Define the quadratic penalty $\Pi := C\zhat\bigl(k^1 \Delta_3^2 + \delta_i^2/m_1 + \delta_b^2/k^1\bigr)$ for any fixed constant $C > 0$. Then uniformly over all $K$-good patterns of $T_1 \in \calT_D$:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item The expectations of the mark fluctuations satisfy the sharp bounds
+\begin{equation}\label{eq:E-deltab-deltai}
+\frac{|\Exp_{\CB}[\delta_b]|}{k^1} = O\Bigl(a\zhat^2\rho + \frac{L^C\zhat}{\sqrt{t}} + \frac{1}{\sqrt{t}}\Bigr), \qquad
+\frac{|\Exp_{\CB}[\delta_i]|}{m_1} = O\Bigl(\frac{\zhat L^5}{\sqrt{n}} + a\zhat^2 L\Bigr);
+\end{equation}
+\item The exponential moment of $\Pi$ satisfies
+\[
+\Exp_{\CB}\bigl[e^{\Pi}\,\mathbf{1}_{|\Delta_3| \le \rho/10}\bigr] = \exp\bigl(O(a^3\zhat^5 n + \zhat a)\bigr) = \exp\biggl(O\Bigl(\frac{\ell_1^{13}}{n^4 p^5} + \frac{\ell_1^3}{\dbar}\Bigr)\biggr) = 1 + o(1).
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Write $\pi_w = \hat{p}_w(1 + O(t^{-1/2}))$ and set $\kappa_b := k^1/(M - D_{T_1})$ and $\kappa_i := m_1/D_{T_1}$.
+\begin{itemize}[nosep]
+\item For $\delta_b$: $\Exp_{\CB}[\delta_b] = \sum_{w \in U_1} \pi_w (c_w^1 - \kappa_b d_w) = \sum_{w \in U_1} \hat{p}_w (c_w^1 - \kappa_b d_w) + O(k^1/\sqrt{t})$. Because $\sum_{w \in U_1} c_w^1 \hat{p}_w$ is controlled directly by \eqref{eq:g3-R1} in~(g3) to within $L^C a\zhat\sqrt{t}$ of its conditional mean $\sum_{w \in U_1} \hat{p}_w d_w f^*(1 + \omega_w)$, and $\sum_{w \in U_1} \hat{p}_w d_w (\kappa_b - f^*(1 + \omega_w)) = \sum_{w \in U_1} \hat{p}_w d_w f^*(\wbar - \omega_w) = O(t\dbar\cdot \rho\cdot \zhat\bhat\that\sigma^2) = O(a^2 \zhat^2 t)$ (as $\hat{p}_w \propto e^{\that\delta_w}$ and $\omega_w - \wbar \approx -\zhat\bhat\delta_w$), we obtain
+\[
+\bigl|\Exp_{\CB}[\delta_b]\bigr| = O\Bigl(a^2\zhat^2 t + L^C a\zhat\sqrt{t} + \frac{k^1}{\sqrt{t}}\Bigr),
+\]
+and dividing by $k^1 = \Theta(an)$ yields the first bound in \eqref{eq:E-deltab-deltai}. Notice that controlling $\sum_{U_1} c_w^1 \hat{p}_w$ directly eliminates the $O(\rho\that^2\Delta_0^2)$ Taylor remainder that would otherwise contribute $O(a^2\zhat^2 L n)$ to $|\Exp_{\CB}[\delta_b]|$.
+\item For $\delta_i$: because $\sum_{u \in T_1} (y_u - \kappa_i d_u) = 0$ identically, expanding $\pi_u = \bar{\rho}_1(1 + \that(\delta_u - \bar{\delta}_1) + O(\that^2\Delta_0^2))$ gives
+\[
+\Exp_{\CB}[\delta_i] = \bar{\rho}_1\that\sum_{u \in T_1} (y_u - \kappa_i d_u)\delta_u + O\bigl(\rho\that^2\Delta_0^2 \cdot m_1\bigr).
+\]
+By \eqref{eq:g4-R1} in~(g4), $\bigl|\sum_{u \in T_1} (y_u - \kappa_i d_u)\delta_u\bigr| \le L^5\sqrt{a t \dbar}$, contributing $O(\rho\zhat L^5\sqrt{a t \dbar})$ and, upon dividing by $m_1 = \Theta(at)$, $O(\zhat L^5/\sqrt{n})$. The second term divided by $m_1$ is $O(\rho\that^2\Delta_0^2) = O(a\zhat^2 L)$, proving the second bound in \eqref{eq:E-deltab-deltai}.
+\end{itemize}
+
+(b) Decompose each variable into its mean and fluctuation:
+\begin{itemize}[nosep]
+\item \emph{$\Delta_3$:} By Lemma~\ref{lem:SB2}(b), $C\zhat k^1(\Exp_{\CB}\Delta_3)^2 \le C\zhat\cdot 2an\cdot \rho^2\that^4\sigma^4 = O(a^3\zhat^5 n)$. By Lemma~\ref{lem:SB2}(c) and Bernstein, $\Delta_3 - \Exp_{\CB}\Delta_3$ is sub-Gaussian with variance proxy $O(\rho^2/\mu)$, yielding
+\[
+\Exp_{\CB}\bigl[e^{2C\zhat k^1(\Delta_3 - \Exp\Delta_3)^2}\bigr] = 1 + O\Bigl(\frac{\zhat k^1\rho^2}{\mu}\Bigr) = 1 + O(\zhat a).
+\]
+\item \emph{$\delta_i$ and $\delta_b$:} Splitting into positive and negative parts, Lemma~\ref{lem:NA} gives sub-gamma tails with variance proxies $O(\mu J^2)$ and $O(t J^2)$ and scales $O(J + a)$, giving fluctuation exponential moments $1 + O(\zhat J^2(\rho + 1/a)) = 1 + o(1)$. By \eqref{eq:E-deltab-deltai}, the mean terms satisfy
+\begin{gather*}
+\frac{\zhat(\Exp\delta_b)^2}{k^1} = O\bigl(a^3\zhat^5\mu + L^{2C}\zhat^3 a\rho + \zhat a\rho\bigr) = o\bigl(a^3\zhat^5 n + \zhat a\bigr), \\
+\frac{\zhat(\Exp\delta_i)^2}{m_1} = O\bigl(a^3\zhat^5 L^2 t + \zhat^3 L^{10} a\rho\bigr) = o(1).
+\end{gather*}
+\end{itemize}
+Applying Cauchy--Schwarz to combine the three factors yields $\exp(O(a^3\zhat^5 n + \zhat a))$. Finally, by \eqref{eq:threshold-scales} and \eqref{eq:scales}, $a^3\zhat^5 n = (1+o(1))a^3(a\ln(n/t))^5 n/\dbar^5 \le \ell_1^{13}/(n^4 p^5) \le \ell_1^{13} n^{-5\varepsilon} \to 0$.
+\end{proof}
+
+Notice that $a^3\zhat^5 n \asymp \ell_1^{13}/(n^4 p^5)$ is precisely the $P_4$ scaling rung $1/(n^4 p^5)$ predicted by Proposition~\ref{prop:walsh}, reappearing here as the exact quadratic cost of the size-biased overlap defect $\Delta_3$.
+
+% =====================================================================
+\section{The Second Moment (D2) and Pinned Pairs (D3)}
+\label{sec:second-moment}
+% =====================================================================
+
+Fix $t \in \{\sigma(D), s(D)\}$ and $K \subseteq V$ with $|K| \le 1$. Call a $t$-set $T$ \emph{$K$-good} if it satisfies (g1)--(g5) of Definition~\ref{def:Kgood} (with $R(T) = K$), and let $\Xtil_t$ count $\emptyset$-good $t$-sets. By Proposition~\ref{prop:first-moment}(b) and Lemma~\ref{lem:R1bH}(b), $\ExpD \Xtil_t = (1 + o(1))\ExpD X_t$. For a pair $(T_1, T_2)$ with $T_1 = I \sqcup \bfA$, $T_2 = I \sqcup \bfB$, $O = V \setminus (T_1 \cup T_2)$, $r = |I|$, and $u = t - r$, we partition overlaps into the three ranges of \cite{Kurz11}:
+\begin{itemize}[nosep]
+\item \emph{Range~A-H:} $r \le r_A := t/L^{12}$;
+\item \emph{Range~BC-H:} $r_A < r \le t - t/L^{3/2}$;
+\item \emph{Range~D-H:} $1 \le u \le t/L^{3/2}$.
+\end{itemize}
+
+\subsection{Pairing-Model Pointwise Pair Bound (Proposition~A-H)}
+
+\begin{proposition}[Pairing-model bound, pointwise in $T_2$, Proposition~A-H]\label{prop:AH}
+Fix a $K$-good pattern of $T_1 \in \calT_D$ and a $t$-set $T_2$ with $K \cap T_2 = \emptyset$ and $|\Delta_3| \le \rho/10$. Then
+\[
+\calP(T_2 \text{ is } K\text{-good} \mid \text{pattern of } T_1) \le \Theta'' \cdot Q_K^*(D, T_2) \exp(\Pi + \Lambda_\times + o(1)),
+\]
+where $\Pi$ is as in Lemma~\ref{lem:SB3}, $\Theta'' \le 1 + o(1)$ except on an event of $\CB$-probability $e^{-n^c}$ (where $\Theta'' \le n^C$), and the stratified cross term satisfies
+\begin{align}
+\Lambda_\times \le\; &K_\times\Bigl(|\Delta_3| + \frac{|\delta_i|}{m_1} + \sum_{j=1}^4 \frac{|e_j - \bar{e}_j|}{s_j} + \frac{1}{an}\Bigr) \nonumber\\
+&+ C a^2 \zhat^2 n \Bigl(\rho|\Delta_3| + \frac{|\delta_b|}{k^1} + \frac{|e_{IB} - \bar{e}_{IB}|}{s_2} + \frac{1}{s_2} + \frac{\zhat\rho|\delta_i|}{k^1}\Bigr), \label{eq:72H}
+\end{align}
+with $K_\times := C\bigl(a^3\zhat^2 n/\dbar + \zhat L^C \sqrt{a^3 n/\dbar}\bigr)$. For any $T_2$ with $r \le r_A$ not satisfying $|\Delta_3| \le \rho/10$, the bound holds with an extra factor $n^C$, with $\Pi$ replaced by $\Pi + C\zhat a r^2/\mu + CL^4(1 + r/\mu)$, and with $\Lambda_\times \le L^{O(1)}\dbar^{-3/2}(r + \mu) + C a^2 \zhat^2 n |\delta_b|/k^1$.
+\end{proposition}
+
+\begin{proof}
+Run Steps~1--4 of \cite[Proposition~6.1]{Kurz11} pointwise in $T_2$ (without averaging over uniform $T_2$):
+\begin{itemize}[nosep]
+\item \emph{Step~1 (marks):} The marks of $T_2$ in the four $T_1$-strata $\alpha_1, \dots, \alpha_4$ are $i_1$, $D_I - i_1$, $b_1$, and $D_{\bfB} - b_1$, with global fraction $\rho_m := D_{T_2}/M$. Direct algebra yields
+\begin{gather*}
+\rho_2 - \rho_m = \Delta_3 + O\Bigl(\frac{\delta_i}{k^1}\Bigr), \qquad \rho_1 - \rho_m = \Delta_3 + \frac{\delta_i}{m_1} + O\Bigl(\frac{\rho}{L^8}\Bigr), \\
+\rho_3 - \rho_m,\, \rho_4 - \rho_m = -\frac{D_{T_1}}{M - D_{T_1}}\Delta_3 + O\Bigl(\frac{\delta_b}{k^1}\Bigr),
+\end{gather*}
+so $\Delta := \sum_{j=1}^4 |\alpha_j|(\rho_j - \rho_m)^2 \le C(k^1\Delta_3^2 + \delta_i^2/m_1 + \delta_b^2/k^1 + 1)$.
+\item \emph{Steps~2--3 (hits via Lemma~\ref{lem:7H}):} Apply Lemma~\ref{lem:7H} on $U_2 = \bfA \sqcup O$. Its quadratic term is $2\omega_{\max}\sum_j s_j (f_j - f)^2 \le C\zhat(\Delta + \Xi)$ exactly as in \cite[Proposition~6.1, Step~3]{Kurz11}. Its cross term is $\Lambda_\times = 2\sum_{j=1}^4 s_j |f_j - f|\,|\wt_j - \wbar|$.
+\begin{itemize}[nosep]
+\item For strata $j \in \{1, 3, 4\}$, we have $s_1|\wt_1 - \wbar| = O(a^2\zhat^2 t) \le K_\times$ and $s_3|\wt_3 - \wbar| \le K_\times$ by \eqref{eq:s3-omega} (and $s_4|\wt_4 - \wbar| \le \sum_{j=1}^3 s_j|\wt_j - \wbar|$, with $|f_4 - f| = O(\rho|\Delta_3| + |\delta_b|/k^1 + |e_4 - \bar{e}_4|/s_4 + 1/s_4)$). Combining with $|f_j - f| \le C(|\rho_p - \rho_m| + |\rho_q - \rho_m| + |e_j - \bar{e}_j|/s_j + 1/s_j)$ for $j \in \{1, 3\}$ gives the $K_\times$-bracket of \eqref{eq:72H}.
+\item For stratum~$\beta_2$ (where $s_2|\wt_2 - \wbar| = O(a^2 \zhat^2 n)$ is larger by a factor $\dbar/a$), a crude bound attaching $|\rho_2 - \rho_m| \approx |\Delta_3|$ at full weight would diverge as $n/\dbar^4$. Instead, use the exact algebraic $(1 - \rho_2)$-cancellation identity for the $\beta_2$ hit fraction (from pairing $T_1 \leftrightarrow U_1$ half-edges with $\tau_0$-tilted internal pairs $e_{IB}$):
+\[
+f_2 = \rho_3 + (1 - \tau_0)\frac{(\rho_2 - \bar{\varpi})(\rho_3 - \bar{\varpi})}{1 - \rho_2} - \frac{e_{IB} - \bar{e}_{IB}}{s_2} + O\Bigl(\frac{1}{s_2}\Bigr),
+\]
+where $\bar{\varpi} = \rho_m(1 + O(\zhat))$ and $1 - \tau_0 = O(\zhat)$. Because the factor $1 - \rho_2$ cancels between numerator and denominator of the unmarked-to-marked ratio in $\alpha_2 \leftrightarrow \alpha_3$, $\rho_2 - \rho_m = \Delta_3 + O(\delta_i/k^1)$ enters $f_2 - f$ only multiplied by $(1 - \tau_0)(\rho_3 - \bar{\varpi}) = O(\zhat\rho)$. Meanwhile $\rho_3 - f$ contributes $O(\rho|\Delta_3| + |\delta_b|/k^1)$. Thus
+\[
+|f_2 - f| \le C\Bigl(\rho|\Delta_3| + \frac{|\delta_b|}{k^1} + \frac{|e_{IB} - \bar{e}_{IB}|}{s_2} + \frac{1}{s_2} + \frac{\zhat\rho|\delta_i|}{k^1}\Bigr),
+\]
+yielding the second bracket of \eqref{eq:72H} (and likewise for the $s_2$-part inside $s_4(\wt_4 - \wbar)$).
+\end{itemize}
+\item \emph{Step~4 (marked pairs):} Lemma~8 gives $\Exp[\tau_0^{e^2}] \le \Theta'\Exp_{\calP}[\tau_0^{e(T_2)}]e^{C(1-\tau_0)\Delta}$ with $T_2$'s own total degree $D_{T_2}$, recovering $Q_K^*(D, T_2)$.
+\end{itemize}
+For general $T_2$ with $r \le r_A$ outside $|\Delta_3| \le \rho/10$, we use $\Theta'' \le n^C$ and the deterministic bounds $s_j|\wt_j - \wbar| \le C a^2\zhat^2 n$, $|f_j - f| \le C(r/t + |\delta_b|/k^1 + L^2/\sqrt{s_j})$, and $a^2\zhat^2 n \cdot (r + \mu)/t = O(a^2 \zhat^2 \dbar (r+\mu)/\ell_1) = O(L^{O(1)}\dbar^{-3/2}(r + \mu))$ (since $\zhat = O(\ell_1^2/\dbar)$ and $\dbar \ge n^{1/5+\varepsilon}/3$).
+\end{proof}
+
+\subsection{Ten-Piece Heterogeneous Simplicity Cancellation (Lemma~10-H)}
+
+\begin{lemma}[Simplicity weights of a pair, Lemma~10-H]\label{lem:10H}
+Let $T_1, T_2$ be $K$-good with $r \le r_A$, and put $x := \Delta_3/\rho_m$, so $1 + x = \xi/\rho_m$ where $\xi := D_I/D_{T_1}$. Then $S(c)/S \le W(D, T_1) W(D, T_2) e^\Omega$, where:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item $\Omega \le C_0 L^4(1 + r/\mu)$ always;
+\item on an event $\calG\text{-H}$, whenever $|x| \le 1/10$, we have $\Omega \le \varepsilon_n(1 + |x|)$ with $\varepsilon_n = O(a^2(\zhat + \dbar^{-1/2} + L^{-4})) \to 0$;
+\item the sum over $T_2$ of $\calP(T_1, T_2 \text{ good, not }\calG\text{-H})$ is at most $e^{-L^9}(Q_K^*)^2 e^\Pi$ in the averaged sense of \cite[Lemma~6.3]{Kurz11}.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Compare the ten pieces of $(I, \bfA, \bfB, O)$ against the three pieces of $(T_1, U_1)$ and $(T_2, U_2)$. By Section~\ref{sec:structural}, Theorem~\ref{thm:MW} and the one-term GMW formula \eqref{eq:gmw-one-term} apply to every large piece, including $I\text{--}O$ whenever $|x| \le 1/10$ (since then $D_I \ge \frac{1}{2}\mu\dbar$); for $|x| > 1/10$, use $\ln S_{IO} \le 0$. The small pieces inside $I, \bfA, \bfB$ and cuts $I\text{--}\bfA, I\text{--}\bfB$ have all degrees at most $J$ and contribute at most $O(r J^2 L/t) = o(1)$ (or $\le 0$), exactly as in \cite[Lemma~6.3]{Kurz11}. It remains to compare the four large pieces $O\text{--}O, \bfA\text{--}O, \bfB\text{--}O, I\text{--}O$ with $U_1, U_2, T_1\text{--}U_1, T_2\text{--}U_2$.
+
+\emph{Step 1: Exact algebraic identities.}
+For a cut $X \to Y$, write $R_{X \to Y} := \sum_{v \in X} c_{v,Y}(c_{v,Y} - 1)/E_{XY}$ (left ratio) and $\vartheta_{Y \leftarrow X} := \sum_{w \in Y} c_{w,X}(c_{w,X} - 1)/E_{XY}$ (right ratio), so \eqref{eq:gmw-one-term} gives $-\frac{1}{2}R\vartheta + o(1)$. For $T_i$ write $k_i, R_i, \vartheta_i$ for its cut to $U_i$. With $c^1 = c_{\bfA} + c_I$ on $O$, $D_1 := \sum_O c_{\bfA} c_I$, $D_2 := \sum_O c_I c_{\bfB}$, $D_3 := \sum_O c_I(c_I - 1)$, $D_4 := \sum_O c_{\bfA} c_{\bfB}$, $P_{\bfB} := \sum_{\bfB} c^1(c^1 - 1)$, $P_{\bfA} := \sum_{\bfA} c^2(c^2 - 1)$, and $Q_{\bfA} := \sum_{\bfA} c_{\bfB}(2 c_{U_1} - c_{\bfB} - 1)$, we have the exact identities
+\begin{gather*}
+E_{\bfA O} = k_1 - E_{IO} - E_{I\bfB} - E_{\bfA\bfB}, \qquad
+\sum_{w \in O} c_{\bfA}(c_{\bfA} - 1) = \vartheta_1 k_1 - P_{\bfB} - 2D_1 - D_3, \\
+\sum_{v \in \bfA} c_{v,O}(c_{v,O} - 1) = R_1 k_1 - R_I^{(1)}(E_{IO} + E_{I\bfB}) - Q_{\bfA},
+\end{gather*}
+and symmetrically for $\bfB\text{--}O$. For $O\text{--}O$, Lemma~\ref{lem:1H} with $P = T_1 \cup T_2$ and $C_w = c_w^1 + c_w^2 - c_{I,w}$ yields the exact identities (machine-checked in \texttt{lemma10H\_step1\_identities}):
+\begin{equation}\label{eq:step1-OO}
+N_O = N_1 + N_2 - N_\times, \qquad M^{U_1} - M^O = D_{\bfB} + k_2 - E_{T_2 \to \bfA} - E_{T_1 \to \bfB} - E_{IO},
+\end{equation}
+where $N_i, M^{U_i}$ are the numerator and denominator of $Y_i$ in \eqref{eq:lnW}, and
+\begin{align*}
+N_\times :={}& \Bigl[2\sum_O c_I d_w - (\dhat - 1)E_{IO} - \sum_O c_I(c_I + 1)\Bigr] \\
+&+ \Bigl[2\sum_{\bfB} c^1 d_w - (\dhat - 1)E_{T_1\to\bfB} - \sum_{\bfB} c^1(c^1 + 1)\Bigr] \\
+&+ \Bigl[2\sum_{\bfA} c^2 d_w - (\dhat - 1)E_{T_2\to\bfA} - \sum_{\bfA} c^2(c^2 + 1)\Bigr] + 2D_4 + \sum_{v \in I} d_v(d_v - \dhat).
+\end{align*}
+Because $N_1, N_2$ and the single-set cut sums appear as exact zeroth-order terms, $\ln W(D, T_1) + \ln W(D, T_2)$ cancels \emph{identically} with zero heterogeneity error.
+
+\emph{Step 2: First-order expansion in the overlap share $g$.}
+Set $g := E_{IO}/k_1 = \xi(1 + O(J/\dbar)) = \rho(1 + x)(1 + o(1))$. Expanding the four large pieces to first order in $g$ and the $O(\rho)$ overlap-free cross terms leaves second-order remainder $O(R_1\vartheta_1(g + \rho)^2) = O(a^3/\dbar) \to 0$ on $|x| \le 1/10$. On $\calG\text{-H}$, hypergeometric thinning of $c^1$ gives $D_1 = g(1 - g)\vartheta_1 k_1$ and $D_3 = g^2 \vartheta_1 k_1$ up to fluctuations. Crucially, for $D_2 = \sum_O c_I c_{\bfB}$ under $\pi_g(\cdot \mid \text{all hit})$ on $O$,
+\[
+\frac{\Exp[c_I c_{\bfB} \mid c^1, \text{hit}]}{\Exp[c_I \mid c^1, \text{hit}]} = (d_w - c_w^1)\, g_4, \qquad g_4 := \frac{\rho_m}{1 + \wbar} = \rho\bigl(1 + o(\zhat)\bigr)
+\]
+(the $(1 - z_w)^{-1}$ hit-conditioning factors cancel in the ratio $D_2/E_{IO}$, while the $\bfB$-hit probability $g_4$ carries the saddle factor $(1 + \wbar)^{-1}$, which cancels the size-bias shift $\rho_m = \rho(1 + \that\sigma^2/\dbar)(1+o(\zhat)) = \rho(1 + \wbar)(1+o(\zhat))$). Thus $D_2 = g k_1 g_4 \dhat_{(I)}(1 + O(a/\dbar))$, where $\dhat_{(I)} := E_{IO}^{-1}\sum_O c_I d_w$ is the degree-weighted mean of $I$'s $O$-neighbors. Also $\sum_O c_I(c_I + 1) = D_3 + 2 E_{IO}$, which produces $2\dhat_{(I)} - \dhat - 1$ inside $N_\times$. Assembling the $g$-linear coefficient of $\Omega = \Gamma_0 + \Gamma_1 g + (\text{fluctuations}) + O(a^3/\dbar)$ yields
+\begin{align}
+\Gamma_1 =\; &\frac{1}{2}\vartheta_1\bigl(R_I^{(1)} - R_I^{(O)}\bigr) + \frac{k_1}{k_2}\Bigl[\vartheta_2\Bigl(\frac{1}{2}R_I^{(2)} - R_2\Bigr) + R_2 g_4 \dhat_{(I)}\Bigr] \nonumber\\
+&- \frac{\dhat}{2 M^O}\bigl(2\dhat_{(I)} - \dhat - 1\bigr)k_1 - \frac{\dhat}{2 M^O g}\sum_{v \in I} d_v(d_v - \dhat). \label{eq:73H}
+\end{align}
+Here the first term combines $\bfA\text{--}O$ and $I\text{--}O$ (whose $\pm\frac{1}{2}\vartheta_1 R_I$ terms cancel), the bracket is $\bfB\text{--}O$, and the final two terms come from $O\text{--}O$ (including the removed-degree sum $\sum_{v \in I} d_v(d_v - \dhat)$ explicitly).
+
+\emph{Step 3: Exact cancellation and exact leading overlap constant.}
+For regular degrees ($R_1 = R_2 = R_I = d - 1 + O(J)$, $\dhat_{(I)} = \dhat = d$, $g_4 = \rho$, $k_1 = k_2 = (1+o(1))an$, $\vartheta_i = (1+o(1))a$, $\sum_I d(d - \dhat) = 0$), \eqref{eq:73H} cancels to $0 + (-\frac{1}{2}ad + ad) - \frac{1}{2}ad + O(a^2) = O(a^2)$, and the overlap-free cross constant $\Gamma_0$ cancels as $a^2(\frac{3}{2} - 1 - 1 + 1 - \frac{1}{2}) + O(a^3/d) = O(a^3/d)$ \cite[Lemma~6.3]{Kurz11}.
+
+For heterogeneous degrees on $\calG\text{-H}$, substituting the $\CB$ central values
+\begin{gather*}
+R_1, R_2 = \dbar + \that\sigma^2 + O(\sigma^2/\dbar), \qquad R_I^{(1)}, R_I^{(2)}, R_I^{(O)} = \dbar + 2\that\sigma^2 + O(\sigma^2/\dbar), \\
+\dhat_{(I)} = \dhat + O(1) = \dbar + O(1), \qquad \vartheta_2 = \frac{\rho_m(\dhat - 1)}{1 + \wbar}(1 + o(\zhat)) = a(1 + o(\zhat)), \\
+g_4 = \rho(1 + o(\zhat)), \qquad \frac{k_1}{M^O} = \rho\Bigl(1 + \frac{\that\sigma^2}{\dbar} + O(\rho)\Bigr), \qquad \frac{\dhat}{2 M^O g}\sum_{v \in I} d_v(d_v - \dhat) = a\that\sigma^2(1 + o(1))
+\end{gather*}
+cancels every $O(a\dbar)$ term identically and leaves (verified in Lean in \texttt{HeteroSimplicity.lean}):
+\begin{equation}\label{eq:Gamma1-exact}
+\Gamma_1 = \Bigl(0 + (1 - 1) + 1 - \frac{1}{2} - 1\Bigr) a\that\sigma^2 - 2a^2\bigl(1 + o(1)\bigr) = -\frac{1}{2}a\that\sigma^2 - 2a^2\bigl(1 + o(1)\bigr) = O(a\zhat\dbar).
+\end{equation}
+Multiplying by $g = \rho(1 + x)(1 + o(1))$ yields $\Gamma_1 g = O(a^2\zhat)(1 + |x|) \to 0$. Similarly, each $O(a^2)$ term in $\Gamma_0$ shifts by relative order $O(\zhat + \dbar^{-1/2})$, so $\Gamma_0 = O(a^2(\zhat + \dbar^{-1/2}))$. Fluctuations on $\calG\text{-H}$ (defined as in \cite{Kurz11} plus $L^2$-standard-deviation concentration of $R_I, \dhat_{(I)}, \sum_I \delta_v, \sum_I(\delta_v^2 - \sigma^2), \sum_O c_I\delta_w$, verified via Lemma~\ref{lem:NA} Bernstein bounds under $\CB$ and independent-block Bernstein bounds under $\pi_g(\cdot \mid \text{all hit})$) add $O(a^2 L^{-4})(1 + |x|)$. Together, $\Omega \le \varepsilon_n(1 + |x|)$ on $\calG\text{-H}$ with $\varepsilon_n = O(a^2(\zhat + \dbar^{-1/2} + L^{-4})) \to 0$. The crude bound $\Omega \le C_0 L^4(1 + r/\mu)$ follows from Lemma~\ref{lem:1H} since heterogeneous terms enter at $O(\dbar/n)$ per unit of an $O(r\dbar L^2)$ statistic.
+\end{proof}
+
+High-precision \texttt{mpmath} evaluation of the exact ten-piece $\Omega(x)$ at $n = 10^{100}$ and $n = 10^{300}$ confirms \eqref{eq:Gamma1-exact} directly: at $n = 10^{300}$, $(d\Omega/dg)/(-\frac{1}{2}a\that\sigma^2) \in [1.0248, 1.0298]$ with remainder $(d\Omega/dg + \frac{1}{2}a\that\sigma^2)/a^2 = -2.004$, and $|\Omega(x)| \le 1.6 \times 10^{-52}$ on $|x| \le 0.1$ (Section~\ref{sec:verify}).
+
+\subsection{Ranges~A-H, BC-H, D-H, and Completion of Lemma~D}
+
+\begin{proposition}[Range~A-H]\label{prop:rangeAH}
+For $t \in \{\sigma(D), s(D)\}$ and $|K| \le 1$,
+\[
+\sum_{r \le r_A} \sum_{|T_1 \cap T_2| = r} \PrD\bigl[T_1, T_2 \text{ both } K\text{-good}\bigr] \le C_K\bigl(\ExpD \#\{K\text{-good } t\text{-sets}\}\bigr)^2,
+\]
+with $C_\emptyset = 1 + o(1)$ and $C_K = O(1)$ for $|K| = 1$.
+\end{proposition}
+
+\begin{proof}
+Fix a $K$-good pattern of $T_1$. By Proposition~\ref{prop:factorization}(c), Proposition~\ref{prop:AH}, Lemma~\ref{lem:10H}, \eqref{eq:W-lip}, and Proposition~\ref{prop:first-moment}(c), the inner sum over $K$-good $T_2$ with $|T_1 \cap T_2| \le r_A$ is at most
+\[
+(1 + o(1)) W(D, T_1) \bigl(\ExpD \#\{K\text{-good}\}\bigr) \, \Exp_{\CB}\bigl[\exp(\Pi + \Lambda_\times + \Omega)\,\mathbf{1}_{r \le r_A}\bigr].
+\]
+Split the $\CB$-expectation into three sub-regimes:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item \emph{Central regime: $|r - \mu| \le \mu/20$ and $|\Delta_3| \le \rho/10$.} By \eqref{eq:72H}, Lemma~\ref{lem:SB2}, and Lemma~\ref{lem:SB3}(a), the mean part of $\Lambda_\times$ is bounded by
+\[
+K_\times\Bigl(\Exp|\Delta_3| + \frac{|\Exp\delta_i|}{m_1} + \frac{1}{an}\Bigr) + C a^2\zhat^2 n\Bigl(\rho\Exp|\Delta_3| + \frac{|\Exp\delta_b|}{k^1} + \frac{1}{s_2} + \frac{\zhat\rho|\Exp\delta_i|}{k^1}\Bigr) = L^{O(1)}\Bigl(\frac{n}{\dbar^5} + \frac{\sqrt{n}}{\dbar^{5/2}}\Bigr) \to 0.
+\]
+Here every single term stays $o(1)$ on \eqref{eq:scales} thanks to \eqref{eq:E-deltab-deltai} and the $(1 - \rho_2)$-cancellation in \eqref{eq:72H}: specifically, $a^2\zhat^2 n \cdot a\zhat^2\rho = O(a^3\zhat^4\rho n) = L^{O(1)} n/\dbar^5$, $a^2\zhat^2 n \cdot L^C\zhat/\sqrt{t} = L^{O(1)}\sqrt{n}/\dbar^{5/2}$, and $K_\times |\Exp\delta_i|/m_1 = L^{O(1)}(n/\dbar^5 + \sqrt{n}/\dbar^{5/2})$. The centered fluctuations of $\Delta_3, \delta_i, \delta_b, e_j, e_{IB}$ are sub-gamma under $\CB$ with coefficients $o(1)$ times their inverse standard deviations (e.g., $a^2\zhat^2 n \cdot \sqrt{t J^2}/k^1 = L^{O(1)}\sqrt{n}/\dbar^{5/2} \to 0$), so their exponential moments are $1 + o(1)$. Combining with Lemma~\ref{lem:SB3}(b) and Lemma~\ref{lem:10H} ($\calG\text{-H}$ gives $1 + o(1)$; its complement gives $e^{3 C_0 L^4 - L^9} \to 0$) bounds this regime by $1 + o(1)$ (or $O(1)$ for $|K| = 1$).
+\item \emph{Moderate-overlap tail: $r \le 2\mu$, outside regime~(i).} By Lemma~\ref{lem:NA} Bernstein bounds for $r$ (variance proxy $\mu^* = (1+o(1))\mu$) and $D_I$ (variance proxy $O(\mu\dbar^2)$), this event has $\CB$-probability at most $6 e^{-c\mu}$ with $\mu = \Theta(n\ell_1^2/\dbar^2) \ge c n^{1/2} L^{-4} \gg L^4$. Deterministically on $r \le 2\mu$, $|\Delta_3| \le 8\rho$ so $C\zhat k^1\Delta_3^2 + C\zhat a r^2/\mu = O(\zhat a\mu) = o(\mu)$, $|\delta_i| \le O(\mu J)$, and the $\delta_b$ factor has exponential moment $1 + o(1)$ by \eqref{eq:E-deltab-deltai}. By Cauchy--Schwarz, $n^C e^{C' L^4 + o(\mu)} e^{-c\mu/2} \to 0$.
+\item \emph{Upper tail: $2\mu < r \le r_A$.} By Lemma~\ref{lem:NA}, Chernoff yields $P_{\CB}(r \ge r') \le \exp(-\mu^* h(r'/\mu^*))$ where $h(y) := y\ln y - y + 1$ satisfies $h(y) \ge 0.38$ for $y \ge 2$ and $h(y) \ge y$ for $y \ge e^2$. Deterministically at overlap $r'$, $|\Delta_3| = (1+o(1))r'/t \implies C\zhat k^1\Delta_3^2 + C\zhat a r'^2/\mu \le r'\cdot O(\zhat\dbar/L^{12}) = o(r')$, $|\delta_i| \le 2 r' J \implies C\zhat\delta_i^2/m_1 \le r'\cdot O(\zhat J^2/(a L^{12})) = o(r')$, and the relaxed $\Lambda_\times$ bound $L^{O(1)}\dbar^{-3/2}(r' + \mu) = o(r')$. Separating the $\delta_b$ exponential moment by Cauchy--Schwarz against $P_{\CB}(r \ge r')^{1/2}$ beats $n^C \exp(CL^4(1 + r'/\mu) + o(r'))$ cleanly, contributing $o(1)$.
+\end{enumerate}
+Summing over all $K$-good patterns of $T_1$ yields
+\[
+\sum W(D, T_1)\calP(T_1 \text{ good pattern}) = (1 + o(1))\PrD[T_1 \text{ good}],
+\]
+proving the proposition.
+\end{proof}
+
+\begin{proposition}[Ranges~BC-H and D-H]\label{prop:rangeBCDH}
+For $t \in \{\sigma(D), s(D)\}$ and $|K| \le 1$:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item \emph{(Range~BC-H.)} $\sum_{r_A < r \le t - t/L^{3/2}} \sum_{|T_1 \cap T_2| = r} \PrD[T_1, T_2 \text{ both } K\text{-good}] \le e^{-n^c}(\ExpD X_t)^2$.
+\item \emph{(Range~D-H.)} $\sum_{1 \le u \le t/L^{3/2}} \sum_{|T_1 \cap T_2| = t - u} \PrD[T_1, T_2 \text{ both } K\text{-good}] \le e^{-cL^2}\ExpD \#\{K\text{-good } T\}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Run \cite[Proposition~6.5]{Kurz11} per pair, normalized by $\PrD[A_{T_1}]\PrD[A_{T_2}]$. By \eqref{eq:near-reg}, every block miss probability carries a factor $1 + O(n^{-1/10})$, and $T_2 \in \calT_D$ gives $(1 - f_{T_2})^{d_w} = \zhat_w(1 + O(\zhat a + L^3/\sqrt{an}))$, replacing $\eta$ in the per-pair ratio $\exp(\Lambda_t(e^{-av} + 2\eta) + C\dbar L^4)$ by $\eta + o(1)$ (and $(1 - p_3)^{c_w^1} = (1 - x)^{c_w^1}(1 - O(L^4 n^{-1/10}))$ for $v = 1 - x \ge L^{-3/2}$, where $p_3$ is the $\beta_3$-hit probability of \cite[Proposition~6.5]{Kurz11}). By Proposition~\ref{prop:first-moment}(c) and Lemma~\ref{lem:NA}, the size-biased overlap weight satisfies $\sum_{T_2} \pi_D(T_2)\mathbf{1}_{|T_1 \cap T_2| = r} \le (1+o(1))\binom{t}{r}((1+o(1))t/n)^r$, shifting $Y = \ln(n/t)$ by $o(1)$ and leaving the rest of \cite[Proposition~6.5]{Kurz11} unchanged.
+
+(b) Run \cite[Proposition~6.6]{Kurz11} verbatim using Lemmas~2-H and~6-H: the argument bounds the $n^{2u}$ choices of $(\bfA, \bfB)$ via private neighbors and does not use the overlap law.
+\end{proof}
+
+Combining Propositions~\ref{prop:rangeAH} and~\ref{prop:rangeBCDH} (plus the diagonal $r = t$) for $K = \emptyset$, and computing the pinned-set expectation for $|K| = 1$, completes \emph{Lemma~D}:
+
+\begin{theorem}[Second moment \textup{(D2)} and pinned sets \textup{(D3)}]\label{thm:D2D3}
+Uniformly over $D \in \calD_m^{(2)}$ and $p = m/N \in \calP'$:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item \textup{(D2)} For $t \in \{\sigma(D), s(D)\}$, $\ExpD[\Xtil_t^2] \le (1 + o(1))(\ExpD \Xtil_t)^2 + (1 + o(1))\ExpD \Xtil_t$.
+\item \textup{(D3)} Let $\calB$ be the family of $\sigma(D)$-sets missing exactly one vertex, and set $\lambda(D) := \sum_{w \in V} \what_w$ at the central saddle for $t = \sigma(D)$. Then $\lambda(D) = (1 + o(1))n\zhat_\sigma = (1 + o(1))\Lambda_\sigma$, and
+\[
+\ExpD |\calB| \le (1 + o(1))\lambda(D)\ExpD X_\sigma = (1 + o(1))\lambda(D) e^{\varphi_\sigma(D)}.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part (a) sums Propositions~\ref{prop:rangeAH} and~\ref{prop:rangeBCDH} with $K = \emptyset$ plus the diagonal $\ExpD \Xtil_t$. For (b), write $\ExpD|\calB| = \sum_{|T| = \sigma} \sum_{w \notin T} \PrD[R(T) = \{w\}]$. For $T \in \calT_D$, Lemma~\ref{lem:R1bH}(a) with $K = \{w\}$ gives $\PrD[R(T) = \{w\}] = (1 + o(1))W(D, T)Q_{\{w\}}^*(D, T)$. Removing block $w$ and requiring it to be avoided multiplies $Q_\emptyset^*(D, T)$ by $\upsilon_{\{w\}} e^{-\ln(1 - \zhat_w)}(1 + o(1)) = \what_w(1 + o(1))$ (as $k_0$ moves by $O(\dbar)$ and $W$ by $O(\dbar^2/n)$). Summing over $w \notin T$ gives $(1 + o(1))\lambda(D)\PrD[A_T]$ (since $\sum_{u \in T}\what_u = O(t\zhat) = o(\lambda(D))$). For $T \notin \calT_D$, Lemma~5-H gives $\sum_{w \notin T}\PrD[R(T) = \{w\}] \le 8 n\zhat\,\PrD[A_T] + e^{-cn}$, which by Proposition~\ref{prop:first-moment}(b) contributes at most $e^{-L^4}\cdot 8 n\zhat\,\ExpD X_\sigma + \binom{n}{\sigma} e^{-cn} = o(\lambda(D)\ExpD X_\sigma)$ (since $\ExpD X_\sigma \ge e^{-2L^2} \gg \binom{n}{\sigma}e^{-cn}$ by Corollary~\ref{cor:D1}(b)). Finally $\lambda(D) = (1 + o(1))n\zhat_\sigma = (1 + o(1))\Lambda_\sigma$ by \eqref{eq:near-reg} and Corollary~\ref{cor:D1}(a).
+\end{proof}
+
+% =====================================================================
+\section{Bivariate Conditional Central Limit Theorem (Lemma~C)}
+\label{sec:lemmaC}
+% =====================================================================
+
+To deduce anti-concentration of $\gdom(G(n,m))$ from Hypothesis~S, we establish a self-contained bivariate conditional central limit theorem for $(S_2, S_3)$ in $G(n,m)$, uniform over all linear strips. Every exact algebraic, Fourier-inversion, binomial-moment, and characteristic-function domination step below is machine-checked in Lean~4.37.0 in \texttt{DegSeqVizing/BivariateCLT.lean} (Section~\ref{sec:verify}).
+
+Let $n^{-1+\varepsilon} \le p = m/N \le \frac{1}{2}$, and let $X \sim \Bin(n - 1, p)$, so $\Exp[X] = \dbar = 2m/n$ exactly and $\sigma^2 := \Var(X) = (n - 1)p(1 - p) \ge n^\varepsilon/3$. Set $Z := X - \dbar$ with central moments $\mu_k := \Exp[Z^k]$ ($\mu_2 = \sigma^2$, $\mu_3 = \sigma^2(1 - 2p)$, $\mu_4 = 3\sigma^4 + \sigma^2(1 - 6p(1-p))$), put $\beta_2 := \mu_3/\sigma^2$ and $\beta_3 := \mu_4/\sigma^2$, and define the orthogonalized vector
+\[
+V = (V_2, V_3) := \bigl(Z^2 - \sigma^2 - \beta_2 Z,\; Z^3 - \mu_3 - \beta_3 Z\bigr),
+\]
+so that $\Exp[V] = 0$ and $\Exp[V Z] = 0$ identically. From the binomial cumulants, $\Sigma := \Cov(V)$ has entries
+\begin{gather*}
+v_2 := \mu_4 - \sigma^4 - \frac{\mu_3^2}{\sigma^2} = 2\sigma^4\Bigl(1 - \frac{1}{n - 1}\Bigr), \qquad
+v_3 := \mu_6 - \mu_3^2 - \frac{\mu_4^2}{\sigma^2} = 6\sigma^6\bigl(1 + O(\sigma^{-2})\bigr), \\
+c_{23} := \mu_5 - \mu_3\sigma^2 - \beta_3\mu_3 = O(\sigma^4),
+\end{gather*}
+so the correlation $\varrho_n := c_{23}/\sqrt{v_2 v_3} = O(\sigma^{-1}) \to 0$. Set $W := (V_2/\sqrt{v_2}, V_3/\sqrt{v_3})$, so $\Cov(W) = R_n := \begin{pmatrix} 1 & \varrho_n \\ \varrho_n & 1 \end{pmatrix}$.
+
+\begin{lemma}[Bivariate conditional CLT, Lemma~C]\label{lem:C}
+Let $D = D(G(n,m))$ with $n^{-1+\varepsilon} \le p = m/N \le \frac{1}{2}$, set $Y_2 := S_2 - n\sigma^2$ and $Y_3 := S_3 - n\mu_3$, and write $\xi_n := (Y_2/\sqrt{n v_2},\, Y_3/\sqrt{n v_3})$. Then
+\[
+\sup_{\alpha \in S^1,\; J \subseteq \mathbb{R}\text{ interval}} \Bigl|\Prob\bigl[\langle \alpha, \xi_n \rangle \in J\bigr] - \Prob\bigl[\mathcal{N}(0, \langle \alpha, R_n \alpha \rangle) \in J\bigr]\Bigr| \to 0 \qquad \text{as } n \to \infty.
+\]
+In particular, $\xi_n \xrightarrow{d} \mathcal{N}(0, I_2)$ uniformly over all strips, the centerings $(n\sigma^2, n\mu_3)$ agree with $(\Exp_m S_2, \Exp_m S_3)$ up to $O(\sigma^k) = o(\sqrt{n}\,\sigma^k)$, and $\sqrt{n v_2} = (1 + O(\sigma^{-2}))\sqrt{2n}\,\sigma^2$.
+\end{lemma}
+
+\begin{proof}
+We proceed in nine elementary steps.
+
+\emph{Step~0 (Conditioned binomial model).} Let $X_1, \dots, X_n$ be i.i.d.\ $\Bin(n-1, p)$ variables, with $Z_v := X_v - \dbar$, $V_v := V(Z_v)$, and $W_v := W(Z_v)$. On the event $\{\sum_{v=1}^n Z_v = 0\}$ (equivalently $\{\sum_{v=1}^n X_v = 2m\}$), we have $\sum_{v=1}^n \beta_k Z_v = 0$ and hence $(Y_2, Y_3) = \sum_{v=1}^n V_v$ identically.
+
+\emph{Step~1 (Exact finite Fourier inversion).} Because $\sum_{v=1}^n Z_v = \sum_{v=1}^n X_v - 2m \in \mathbb{Z}$, orthogonality of $e^{ik\theta}$ on $[-\pi, \pi]$ gives, for every bounded $F$, $\Exp[F\mathbf{1}_{\sum Z_v = 0}] = \frac{1}{2\pi}\int_{-\pi}^{\pi} \Exp[F e^{i\theta\sum Z_v}]\,d\theta$. Writing $\psi(u, \theta) := \Exp\exp(i\langle u, W \rangle + i\theta Z)$, we obtain
+\[
+\Exp\bigl[e^{i\langle u, \sum W_v \rangle/\sqrt{n}}\,\mathbf{1}_{\sum Z_v = 0}\bigr] = \frac{1}{2\pi}\int_{-\pi}^{\pi} \psi\Bigl(\frac{u}{\sqrt{n}}, \theta\Bigr)^n d\theta, \qquad \Prob\Bigl[\sum Z_v = 0\Bigr] = \frac{1}{2\pi}\int_{-\pi}^{\pi} \psi(0, \theta)^n d\theta.
+\]
+
+\emph{Step~2 (Uniform moments).} Since $\sigma \ge 1$, the binomial central moments obey $\Exp|Z|^k \le C_k \sigma^k$, whence $\Exp|W|^3 \le C$, $\Exp|W|^2 \le C$, $\Exp[|W| Z^2]/\sigma^2 \le C$, and $\Exp|Z/\sigma|^3 \le C$ uniformly in $n$.
+
+\emph{Step~3 (Local expansion).} Fix $U_0 > 0$, $|u| \le U_0$, and $\varphi \in \mathbb{R}$, and set $\theta := \varphi/(\sigma\sqrt{n})$ and $\zeta := (\langle u, W \rangle + \varphi Z/\sigma)/\sqrt{n}$. Since $\Exp[W Z] = 0$, we have $\Exp[\zeta] = 0$, $\Exp[\zeta^2] = (\langle u, R_n u \rangle + \varphi^2)/n$, and $\Exp|\zeta|^3 \le C(|u|^3 + |\varphi|^3)/n^{3/2}$. By $|e^{ix} - 1 - ix + x^2/2| \le |x|^3/6$,
+\[
+\psi\Bigl(\frac{u}{\sqrt{n}}, \frac{\varphi}{\sigma\sqrt{n}}\Bigr) = 1 - \frac{\langle u, R_n u \rangle + \varphi^2}{2n} + O\Bigl(\frac{(|u| + |\varphi|)^3}{n^{3/2}}\Bigr),
+\]
+so for each fixed $\varphi$, $\psi(u/\sqrt{n}, \varphi/(\sigma\sqrt{n}))^n \to \exp(-(\langle u, R_n u \rangle + \varphi^2)/2)$ uniformly in $|u| \le U_0$.
+
+\emph{Step~4 (Domination on $|\theta| \le 1/\sigma$).} Put $u' := u/\sqrt{n}$ and expand $e^{i\langle u', W \rangle} = 1 + i\langle u', W \rangle + r$ with $|r| \le |\langle u', W \rangle|^2/2$. Because $\Exp[W] = 0$ and $\Exp[W Z] = 0$, we have $\Exp[\langle u', W \rangle e^{i\theta Z}] = \Exp[\langle u', W \rangle (e^{i\theta Z} - 1 - i\theta Z)]$, yielding
+\[
+|\psi(u', \theta)| \le |\Exp e^{i\theta Z}| + \frac{1}{2}|u'|\theta^2 \Exp[|W| Z^2] + \frac{1}{2}|u'|^2 \Exp|W|^2.
+\]
+Now $|\Exp e^{i\theta Z}| = |1 - p + p e^{i\theta}|^{n-1} = (1 - 2p(1-p)(1 - \cos\theta))^{(n-1)/2} \le \exp(-\sigma^2(1 - \cos\theta)) \le \exp(-2\sigma^2\theta^2/\pi^2)$ for all $|\theta| \le \pi$. For $\theta = \varphi/(\sigma\sqrt{n})$ with $|\varphi| \le \sqrt{n}$, we have $2\varphi^2/(\pi^2 n) \le 1$; using $e^{-x} \le 1 - x/2$ on $[0, 1]$ gives
+\[
+|\psi(u', \theta)| \le 1 - \frac{\varphi^2}{\pi^2 n} + \frac{C U_0 \varphi^2}{n^{3/2}} + \frac{C U_0^2}{n} \le 1 - \frac{\varphi^2}{2\pi^2 n} + \frac{C U_0^2}{n}
+\]
+for all $n \ge n_0(U_0)$, and hence $|\psi(u', \theta)|^n \le \exp(-\varphi^2/(2\pi^2) + C U_0^2)$, an integrable majorant in $\varphi$.
+
+\emph{Step~5 (Outer range $1/\sigma \le |\theta| \le \pi$).} Here $|\psi(u', \theta)| \le |\Exp e^{i\theta Z}| + \Exp|e^{i\langle u', W \rangle} - 1| \le e^{-2/\pi^2} + C U_0/\sqrt{n} \le 1 - c$ for large $n$, so the outer integral is at most $2\pi(1 - c)^n$.
+
+\emph{Step~6 (Assembly).} Substituting $\theta = \varphi/(\sigma\sqrt{n})$ and combining dominated convergence (Steps~3--4) with Step~5 gives
+\[
+\frac{\sigma\sqrt{n}}{2\pi}\int_{-\pi}^{\pi} \psi\Bigl(\frac{u}{\sqrt{n}}, \theta\Bigr)^n d\theta = \frac{1}{2\pi}\int_{|\varphi| \le \sqrt{n}} \psi^n\,d\varphi + O\bigl(\sigma\sqrt{n}(1 - c)^n\bigr) = \frac{1}{\sqrt{2\pi}} e^{-\langle u, R_n u \rangle/2} + o(1),
+\]
+uniformly in $|u| \le U_0$. Taking $u = 0$ gives $\sigma\sqrt{n}\,\Prob[\sum Z_v = 0] \to (2\pi)^{-1/2}$, and dividing yields
+\[
+\Exp\bigl[e^{i\langle u, \sum W_v \rangle/\sqrt{n}} \;\big|\; \sum Z_v = 0\bigr] = e^{-\langle u, R_n u \rangle/2} + o(1) \qquad \text{uniformly in } |u| \le U_0.
+\]
+
+\emph{Step~7 (Uniformity over strips).} For any sequence $\alpha_n \in S^1$, set $G_n := \langle \alpha_n, \sum W_v/\sqrt{n}\rangle$ given $\sum Z_v = 0$ and $\tau_n^2 := \langle \alpha_n, R_n \alpha_n \rangle = 1 + O(\varrho_n)$. Taking $u = s\alpha_n$ in Step~6 shows $\Exp[e^{is G_n}] - e^{-s^2\tau_n^2/2} \to 0$ for every $s \in \mathbb{R}$. By L\'evy's continuity theorem, $G_n/\tau_n \xrightarrow{d} \mathcal{N}(0, 1)$, and by P\'olya's theorem (convergence in distribution to a continuous CDF is uniform), $\sup_J |\Prob[G_n \in J] - \Prob[\mathcal{N}(0, \tau_n^2) \in J]| \to 0$. A subsequence argument rules out any nonzero limit of $\sup_{\alpha, J}$, establishing the claim in the conditioned binomial model.
+
+\emph{Step~8 (Transfer to $G(n,m)$).} Because $m \ge n^{1+\varepsilon}/2$ and $N - m \ge N/2$, we have $\min\{m, N - m\} = \omega(\ln n)$, so Liebenau--Wormald \cite[Proposition~1.1(i)]{LiebenauWormald2023} implies that $D(G(n,m))$ and $\calB_p(n) \mid \{\sum X_v = 2m\}$ are a.q.e. If $|\Prob_{G(n,m)}(H_n) - \Prob_{\calB_p(n)}(H_n \mid \sum X_v = 2m)| \ge \delta > 0$ along a subsequence for $H_n = \{\langle \alpha_n, \xi_n \rangle \in J_n\}$, then along that subsequence $\max(\Prob_G(H_n), \Prob_B(H_n)) \ge \delta = n^{-O(1)}$, forcing $\Prob_G(H_n) \sim \Prob_B(H_n)$ by a.q.e., a contradiction.
+
+\emph{Step~9 (Hypergeometric centering).} In $G(n,m)$, each $d_v$ is $\mathrm{Hyp}(N, n - 1, m)$, whose exact central moments satisfy $\mu_{2,\mathrm{hyp}} = \sigma^2\frac{N - (n-1)}{N - 1}$ and $\mu_{3,\mathrm{hyp}} = \mu_3\frac{(N - (n-1))(N - 2(n-1))}{(N - 1)(N - 2)}$. Thus $|\Exp_m S_2 - n\sigma^2| = O(\sigma^2) = o(\sqrt{n v_2})$ and $|\Exp_m S_3 - n\mu_3| = O(\sigma^3) = o(\sqrt{n v_3})$.
+\end{proof}
+
+% =====================================================================
+\section{Proofs of Main Theorems~\ref{thm:main-degseq}, \ref{thm:main-gnm-threshold}, and~\ref{thm:main-vizing}}
+\label{sec:theorems}
+% =====================================================================
+
+\subsection{Proof of Theorem~\ref{thm:main-degseq}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-degseq}]
+Let $D \in \calD_m^{(2)}$ with $p = m/N \in \calP'$. By Corollary~\ref{cor:D1}(c), $\gdom(G(n,D)) \ge \sigma(D) = s(D) - 1$ whp uniformly in $D$. For the upper bound, at $t = s(D)$ we have $\ExpD \Xtil_s = (1 + o(1))\ExpD X_s \ge (1 - o(1))L^{1/8} \to \infty$, so Theorem~\ref{thm:D2D3}(a) and Chebyshev's inequality give
+\[
+\PrD[\Xtil_s = 0] \le \frac{\ExpD[\Xtil_s^2]}{(\ExpD \Xtil_s)^2} - 1 \le o(1) + \frac{1 + o(1)}{\ExpD \Xtil_s} \to 0,
+\]
+uniformly over $D \in \calD_m^{(2)}$. Thus $\gdom(G(n,D)) \le s(D)$ whp, proving $\PrD[\gdom(G(n,D)) \in \{s(D) - 1, s(D)\}] \to 1$ uniformly over $\calD_m^{(2)}$ (and hence over $\calD_p$, with $\Prob[D(G(n,p)) \in \calD_p] \to 1$ by Lemma~\ref{lem:T}).
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:main-gnm-threshold}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-gnm-threshold}]
+Part~(a) is \cite[Theorem~1.2]{Kurz10}. For Part~(b), assume $n^{6/5+\varepsilon} \le m \le n^{5/4} L^{3/2}/\tau(n)$, so $p = m/N \in [2 n^{-4/5+\varepsilon}, L^3 n^{-3/4}] \subset \calP'$. Let $I$ be any set of $j \ge 1$ consecutive integers.
+
+\emph{Step~1 (Reduction to $s(D)$ inside $\calW$).} By Lemma~\ref{lem:T}, $D = D(G(n,m)) \in \calD_m$ with probability $1 - o(1)$. Conditional on $D$, $G(n,m)$ is distributed as $G(n,D)$, so Theorem~\ref{thm:main-degseq} implies $\gdom(G(n,m)) \in \{s(D) - 1, s(D)\}$ with probability $1 - o(1)$. Hence $\Prob[\gdom(G(n,m)) \in I] \le \Prob[s(D) \in I',\, D \in \calD_m] + o(1)$, where $I' := I \cup (I + 1) = [a_0, b_0]$ has $b_0 - a_0 = j$. By Theorem~\ref{thm:hypS} and Corollary~\ref{cor:D1}(b), every $D \in \calD_m$ satisfies $|s(D) - s(m)| \le |\kappa_2(S_2 - s_2)|/(\ell_1^2/2) + O(1) \le L^{O(1)} n^{1/10} \ll \frac{1}{2} n^{1/4}$, so $s(D) \in \calW_0 := [s(m) - \frac{1}{2}n^{1/4},\, s(m) + \frac{1}{2}n^{1/4}] \subset \calW$. Replacing $[a_0, b_0]$ by $[a, b] := [a_0, b_0] \cap \calW_0$ (if empty, the probability is $0$) ensures $[a - 1, b] \subseteq \calW$ and $0 \le b - a \le j$.
+
+\emph{Step~2 (Strip condition and direction drift).} Set $R_2 := \kappa_2(b)^2 n v_2$ and $Y_2 := S_2 - n\sigma^2$. If $j > \sqrt{R_2}/L^2$, the claimed upper bound exceeds $1$ and holds trivially, so assume $j \le \sqrt{R_2}/L^2$. If $s(D) \in [a, b]$ and $D \in \calD_m$, then $\varphi_b(D) \ge \omega > \varphi_{a-1}(D)$. By Theorem~\ref{thm:hypS} (with $\kappa_3(S_3 - s_3) = o(1)$), there is a deterministic sequence $\delta_n \to 0$ such that
+\[
+\kappa_2(b) Y_2 \ge \omega - \Phi_b(m) - \delta_n \qquad \text{and} \qquad \kappa_2(a - 1) Y_2 < \omega - \Phi_{a-1}(m) + \delta_n.
+\]
+Choose $\tau_1 = \tau_1(n) \to \infty$ slowly enough that $\tau_1 p R_2 / L^2 \to 0$, which is possible because $p R_2 = O(\ell_1^{10}/(n^3 p^3)) \le n^{-3/5+o(1)}$ on $\calP'$. By Lemma~\ref{lem:C}, $|Y_2| \le \tau_1 \sqrt{n v_2}$ with probability $1 - o(1)$. On this event, Theorem~\ref{thm:hypS}(iii) gives
+\[
+\bigl|\kappa_2(a - 1) - \kappa_2(b)\bigr|\,|Y_2| \le O\bigl((j + 1)p\bigr)\kappa_2(b)\cdot \tau_1\sqrt{n v_2} = O\Bigl(\frac{\tau_1 p R_2}{L^2}\Bigr) \to 0.
+\]
+Hence $\kappa_2(b) Y_2$ lies inside an interval $J_0$ of length $\Phi_b(m) - \Phi_{a-1}(m) + o(1)$.
+
+\emph{Step~3 (Step length and Gaussian strip bound).} Pick any $D' \in \calD_m$ with $|Y_2(D')| \le \tau_1 \sqrt{n v_2}$. By Theorem~\ref{thm:hypS} at $D'$ and Corollary~\ref{cor:D1}(b),
+\[
+\Phi_b(m) - \Phi_{a-1}(m) = \varphi_b(D') - \varphi_{a-1}(D') - \bigl(\kappa_2(b) - \kappa_2(a-1)\bigr)Y_2(D') + o(1) \le 2(j + 1)L^2 + o(1).
+\]
+Applying Lemma~\ref{lem:C} to the first coordinate of $\xi_n$ (strip in direction $\alpha = (1, 0)$) yields
+\[
+\Prob\bigl[\kappa_2(b) Y_2 \in J_0\bigr] \le \frac{2(j + 1)L^2 + 1}{\sqrt{2\pi R_2}} + o(1) \le \frac{2(j + 2)L^2}{\sqrt{R_2}} + o(1),
+\]
+uniformly in $I$ and $j$. Finally, by Theorem~\ref{thm:hypS}(i) and \eqref{eq:threshold-scales},
+\[
+\sqrt{R_2} = (1 + o(1))\frac{t\zhat^2}{2n}\cdot \sqrt{2n}\,\sigma^2 = (1 + o(1))\frac{a^3 \ln^2(n/t)}{\sqrt{2}\,n^{3/2} p^2} = \frac{\ell_1^5}{\sqrt{2}\,n^{3/2} p^2}\Bigl(1 - O\Bigl(\frac{\ln\ell_1}{\ell_1}\Bigr)\Bigr),
+\]
+which satisfies $\sqrt{R_2}/L^2 \to \infty$ whenever $m \le n^{5/4} L^{3/2}/\tau(n)$.
+\end{proof}
+
+\subsection{Sprinkling (Lemma~\texorpdfstring{A$'$}{A'}) and Proof of Theorem~\ref{thm:main-vizing}}
+
+To prove exact Vizing's conjecture \eqref{eq:vizing} for $H \sim G(n,p_0)$ when $n^{-4/5+\varepsilon} \le p_0 \le L^3 n^{-3/4}$, we invoke the deterministic pin-free single-set cover-free reception ($\CFR$) theorem from \cite[Theorem~4.2]{Kurz10} (also machine-checked directly in \nolinkurl{DegSeqVizing/TheoremE0.lean}, \nolinkurl{vizing_of_theorem_E0}). Recall for $H$ on $n$ vertices with $\gdom = \gdom(H)$ and $b := \Delta(H) + 2$ the quantities
+\[
+k(T) := \bigl|\{v \in N_H(T) \setminus T : N_H[v] \subseteq N_H[T]\}\bigr|, \qquad
+m(T) := \sum_{v \in N_H(T) \setminus T}\bigl(|N_H(v) \cap T| - 1\bigr).
+\]
+
+\begin{theorem}[Pin-free single-set $\CFR$ criterion, Theorem~$\mathrm{E}_0$ {\cite[Theorem~4.2]{Kurz10}}]\label{thm:E0}
+Let $H$ be a finite simple graph on $n$ vertices with $\gdom = \gdom(H) \ge 2$, $b = \Delta(H) + 2$, and $\rho' \in (0, 1/40]$. Suppose:
+\begin{enumerate}[label=\textup{(A\arabic*)},nosep]
+\setcounter{enumi}{1}
+\item $\gdom b \ge 80n$;
+\setcounter{enumi}{3}
+\item $|N_H[x] \cup N_H[y]| \ge 1.2 b$ for all distinct $x, y \in V(H)$;
+\item \emph{(No pins)} $|R(T)| \ge 2$ whenever $|T| = \gdom - 1$;
+\item $|R(T)| \ge 4(\gdom - |T|)/\rho'$ whenever $2 \le \gdom - |T| \le \gdom/5$;
+\item $|R(T)| \ge 8\gdom/\rho'$ whenever $\gdom/10 < |T| \le 4\gdom/5$;
+\item $|R(T)| \ge (2\gdom/\rho')\ln(8\gdom/\rho')$ whenever $1 \le |T| \le \gdom/10$;
+\item $k(T) \le m(T) + \rho' b|T|/8$ whenever $1 \le |T| \le \gdom/10$.
+\end{enumerate}
+Then $\gdom(G \Boxprod H) \ge \gdom(G)\gdom(H)$ for every finite graph $G$.
+\end{theorem}
+
+To guarantee that $H \sim G(n,p_0)$ avoids the pin window $P_L := \{D : \varphi_{\sigma(D)}(D) > -L\}$ with probability $1 - O(1/L)$, we average over the sprinkle $G(n,p_0) = G_1 \cup G_2$ of Lemma~\ref{lem:Tprime}.
+
+\begin{lemma}[Sprinkling monotonicity, Lemma~A$'$]\label{lem:Aprime}
+Let $p_0 \in [n^{-4/5+\varepsilon}, L^3 n^{-3/4}]$, and let $(G_1, \pi, m_1, m_2, D(j), J_c)$ be the sprinkle decomposition of Lemma~\ref{lem:Tprime} with $\eta = 1/L$. Put $F_t(j) := \varphi_t(D(j))$ and
+\[
+P_L^{\mathrm{spr}} := \bigl\{j \in J_c : \varphi_{\sigma(D(j))}(D(j)) > -L\bigr\}.
+\]
+Then:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item Whp over $(G_1, \pi)$, simultaneously for every $t \in \calW$ and every $j \in J_c$,
+\[
+F_t(j) = A_t(j) + \varepsilon_t(j), \qquad |\varepsilon_t(j)| \le \delta_n \to 0, \qquad A_t(j + 1) - A_t(j) = \kappa_m(t)\bigl(1 + o(1)\bigr) > 0.
+\]
+\item Consequently, $\Prob[D(G(n,p_0)) \in P_L] = O(1/L) + o(1)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) By Lemma~\ref{lem:Tprime}, whp $D(j) \in \calD_{m_1+j}^{(2)}$ for every $j \in J_c$ simultaneously; in particular $|\delta_w(j)| \le 2\Delta_0 = 4\sqrt{\dbar L}$ for every $w \in V$ and every $j \in J_c$. Applying Theorem~\ref{thm:hypS} to each $D(j)$ gives $F_t(j) = A_t(j) + \varepsilon_t(j)$ with uniform $|\varepsilon_t(j)| \le \delta_n \to 0$, where $A_t(j) := \Phi_t(m_1 + j) + \kappa_2(t)(S_2(j) - s_2(m_1 + j)) + \kappa_3(t)(S_3(j) - s_3(m_1 + j))$.
+
+We bound the per-step deterministic increment $A_t(j + 1) - A_t(j)$ for each $j \in J_c$. Adding a single edge $uv$ shifts $\dbar \mapsto \dbar + 2/n$, producing the exact increments:
+\begin{itemize}[nosep]
+\item $\Phi_t(m_1 + j + 1) - \Phi_t(m_1 + j) = \kappa_m(t)(1 + o(1))$ by Theorem~\ref{thm:hypS}(iv);
+\item $\Delta S_2 = 2(\delta_u + \delta_v) + 2 - 4/n$, so $|\Delta(S_2 - s_2)| \le 16\sqrt{\dbar L} + O(1)$. Since $\kappa_2(t) = (1+o(1))\frac{\zhat}{4}\kappa_m(t)$, we have $|\kappa_2(t)\Delta(S_2 - s_2)| = O(\ell_1^2\sqrt{L/\dbar})\kappa_m(t) = O(n^{-1/10} L^{2.5})\kappa_m(t) = o(\kappa_m(t))$;
+\item For $S_3$, shifting all $w \notin \{u, v\}$ by $-2/n$ contributes $-6\sigma^2 + O(\dbar n^{\varepsilon/4 - 1/2})$ and $u, v$ contribute $3(\delta_u^2 + \delta_v^2) + O(\Delta_0)$, so $|\Delta(S_3 - s_3)| = O(\dbar L)$ and $|\kappa_3(t)\Delta(S_3 - s_3)| = O(\ell_1^4 L/\dbar)\kappa_m(t) = O(n^{-1/5} L^5)\kappa_m(t) = o(\kappa_m(t))$.
+\end{itemize}
+Therefore $A_t(j + 1) - A_t(j) = \kappa_m(t)(1 + o(1)) > 0$ at every step $j \in J_c$: although the cumulative change in $\kappa_2 S_2$ over $J_c$ is large, it is strictly dominated step by step by the edge-count drift $\kappa_m(t)$, so $A_t(j)$ increases monotonically with slope $\kappa_m(t)(1 + o(1))$.
+
+(b) Across all of $J_c$ (width $W_c \le 2 L n\sqrt{\eta p_0}$), the threshold $s(D(j))$ shifts by at most $\Delta s = \Theta(\kappa_m W_c/\ell_1^2) = \Theta(\ell_1 L/(n p_0^{3/2})) \le O(L^2 n^{1/5 - 3\varepsilon/2}) \ll n^{1/4}$, so $s(D(j)) \in \calW$ throughout $J_c$. For each $t$, the subset $\{j \in J_c : \sigma(D(j)) = t,\; F_t(j) > -L\}$ is contained in $\{j \in J_c : A_t(j) \in (-L - \delta_n, \omega + \delta_n)\}$, an interval of length at most $L_{\mathrm{int}} := \lceil (L + \omega + 2\delta_n)/(\kappa_m(1 - o(1))) \rceil \le 2L/\kappa_m$. Between consecutive such intervals, Corollary~\ref{cor:D1}(b) gives $F_t(j)$ a drop of at least $\frac{1}{2}\ell_1^2$, forcing a gap of length at least $G_{\mathrm{gap}} := \lfloor (\frac{1}{2}\ell_1^2 - L - \omega - 4\delta_n)/(\kappa_m(1 + o(1))) \rfloor \ge \ell_1^2/(3\kappa_m)$.
+
+Conditional on $(G_1, \pi)$, $m_2 \sim \Bin(N - m_1, \eta p_0)$ is unimodal with maximum point probability $\beta_0 = O((n\sqrt{\eta p_0})^{-1})$. By the exact discrete unimodal interval-gap inequality (machine-checked in \texttt{unimodal\_interval\_gap\_bound}):
+\[
+\Prob\bigl[m_2 \in P_L^{\mathrm{spr}} \mid G_1, \pi\bigr] \le \frac{L_{\mathrm{int}}}{G_{\mathrm{gap}}} + 3\beta_0 L_{\mathrm{int}} \le \frac{6 L}{\ell_1^2} + \frac{6\beta_0 L}{\kappa_m}.
+\]
+Because $\ell_1 \ge L/5$ and $\beta_0/\kappa_m = O(n p_0^{3/2}\sqrt{L}/\ell_1^3) \le O(n^{-1/8} L^2) \to 0$ on $p_0 \le L^3 n^{-3/4}$, we obtain $\Prob[m_2 \in P_L^{\mathrm{spr}} \mid G_1, \pi] = O(1/L) + o(1)$. Since $\Prob[m_2 \notin J_c] = o(1)$, averaging over $(G_1, \pi)$ proves (b).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-vizing}]
+For $L^3 n^{-3/4} \le p_0 \le 1$, Theorem~\ref{thm:main-vizing} is proved unconditionally in \cite[Theorem~1.1]{Kurz10}. Assume now that $n^{-4/5+\varepsilon} \le p_0 \le L^3 n^{-3/4}$.
+
+First record the five Chernoff properties (C1)--(C5) of $H \sim G(n, p_0)$ (adapting \cite[Section~6]{Kurz10} directly to $p_0 \ge n^{-4/5+\varepsilon}$, where $\Lambda := \Lambda_s \le 1.1 L^2/p_0 \le 1.1 n^{4/5-\varepsilon} L^2$ and $s \le 1.1 L/p_0 \le 1.1 n^{4/5-\varepsilon} L$):
+\begin{enumerate}[label=\textup{(C\arabic*)},nosep]
+\item All vertex degrees equal $np_0(1 + O(L/\sqrt{np_0}))$, so $b = \Delta(H) + 2 = (1 + o(1))np_0$ and $\gdom b \ge \sigma(1-o(1))np_0 \ge n\ell_1/2 \ge 80n$;
+\item All codegrees are at most $\lceil 2/\varepsilon \rceil$, so $|N_H[x] \cup N_H[y]| \ge 1.2 b$ for all distinct $x, y \in V$;
+\item Every $T$ with $|T| \le 4\gdom/5$ satisfies $|R(T)| \ge \Lambda n^{0.03}$ (since $(1 - p_0)^{|T|} \ge (0.45\Lambda/n)^{4/5}$, giving $\Exp|R(T)| \ge 0.4\Lambda (n/\Lambda)^{1/5} \ge 0.4\Lambda n^{0.04 - o(1)}$, and Chernoff beats $\binom{n}{\le s} \le e^{5\Lambda}$);
+\item Every $T$ with $|T| \le \gdom/10$ satisfies $|R(T)| \ge n^{0.9}$ (since $\Exp|R(T)| \ge 0.9 n (0.45\Lambda/n)^{1/10} \ge 2 n^{0.9}$ and $e^{-n^{0.9}/4}$ beats $e^{5\Lambda} \le e^{6 n^{4/5-\varepsilon} L^2}$);
+\item Every $T$ with $1 \le |T| \le \gdom/10$ satisfies $k(T) < |T|$ (revealing edges incident to $T$ first, on (C4) we have $p_0 |R(T)| \ge n^{0.1+\varepsilon}$, so each $v \in N_H(T) \setminus T$ is blocked independently with probability $\le e^{-n^{0.1+\varepsilon}}$, giving $\Prob[k(T) \ge |T|] \le (n e^{-n^{0.1+\varepsilon}})^{|T|}$, beating $n^{|T|}$).
+\end{enumerate}
+Each of (C1)--(C5) holds with probability $1 - o(1)$ in $G(n, p_0)$. By Markov's inequality, conditional on $D = D(H)$, (C1)--(C5) hold with probability $1 - o(1)$ for all $D$ outside a set of probability $o(1)$.
+
+By Lemma~\ref{lem:T} and Lemma~\ref{lem:Aprime}(b), with probability $1 - O(1/L) - o(1)$, $D = D(H)$ lies in $\calD_{p_0} \setminus P_L$. Fix any such $D \in \calD_{p_0} \setminus P_L$ (outside the $o(1)$ failure set for (C1)--(C5)), and work in $G(n,D)$:
+\begin{itemize}[nosep]
+\item By Theorem~\ref{thm:main-degseq}, $\gdom(H) \in \{\sigma(D), s(D)\}$ whp.
+\item Since $D \notin P_L$, we have $\varphi_\sigma(D) \le -L$, so Theorem~\ref{thm:D2D3}(b) gives $\ExpD|\calB| \le 2\lambda(D) e^{-L} \le 3 n^{4/5} L^2 / n \to 0$. Thus $\calB = \emptyset$ whp, which together with Corollary~\ref{cor:D1}(c) (for $\gdom = \sigma$) establishes (A5) (no pins).
+\item (A2) and (A4) are (C1) and (C2).
+\item For (A6) with $\rho' = 1/40$, if $2 \le j := \gdom - |T| \le \gdom/5$ and $|T| = \sigma - i$, then $i \ge 1$, $j \le 2i$, and $|T| \ge \frac{3}{4}s$, so Corollary~\ref{cor:D1}(c) with $A = 320$ gives $|R(T)| > 320 i \ge 160 j = 4j/\rho'$.
+\item (A7) requires $|R(T)| \ge 320\gdom$, immediate from (C3) since $\Lambda n^{0.03} \gg 320\gdom$.
+\item (A8) requires $|R(T)| \ge 80\gdom\ln(320\gdom) \le n^{4/5}$, immediate from (C4) ($|R(T)| \ge n^{0.9}$).
+\item (A9) follows from (C5) since $\rho' b|T|/8 \ge |T|$.
+\end{itemize}
+Thus every hypothesis of Theorem~\ref{thm:E0} holds with probability $1 - o(1)$ in $G(n,D)$ (as assembled formally in \texttt{theorem1\_vizing\_of\_sprinkle\_and\_E0}), giving $\gdom(G \Boxprod H) \ge \gdom(G)\gdom(H)$ for every finite graph $G$. Integrating over $D$ yields total failure probability $O(1/L) + o(1) \to 0$.
+\end{proof}
+
+% =====================================================================
+\section{Verification, Numerical Receipts, and Open Problems}
+\label{sec:verify}
+% =====================================================================
+
+\subsection{Lean~4.37.0 Verification Inventory and Literature Dependencies}
+
+To eliminate algebraic, combinatorial, analytic, and logical errors across the architecture of this paper, we built a standalone Lean~4.37.0 + Mathlib formalization in \texttt{lean/degseq-vizing/} totaling \textbf{$7{,}541$ lines} across \textbf{$14$ \texttt{module}-headed files}. Running \texttt{lake build} and \texttt{lake env lean Audit.lean} succeeds with $0$ errors, $0$ warnings, $0$ occurrences of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, or custom \texttt{axiom}, and every single one of the $76$ audited declarations ($38$ headline theorems in \texttt{DegSeqVizing} and their $38$ self-contained wrapper re-exports in \texttt{PalomarDegSeq}) depends strictly on the three standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+
+\paragraph{Verification scope.}
+To separate what is machine-checked from what is proved on paper:
+\begin{itemize}[nosep]
+\item \emph{Machine-checked unconditionally from Mathlib in Lean~4.37.0 ($38$ theorems):} (Layer~1) exact \texttt{SimpleGraph} block factorization (Proposition~\ref{prop:factorization}), Krawtchouk Walsh star-level and $2K_2$ annihilation plus same-degree $P_4$ difference and $C_6$ vs.\ $2C_3$ witnesses on \texttt{Fin 6} (Proposition~\ref{prop:walsh}), regular-graph $\inj(P_4) + \inj(C_3) = |V|d(d-1)^2$, and tree homomorphism count $|V|d^{|W|-1}$ (Proposition~\ref{prop:regular-trees}); (Layer~2) exact Lemma~1-H bulk-reduction identities, exact Lemma~10-H Step~1 ten-piece identities and corrected leading overlap constant $\Gamma_1 = -\frac{1}{2}a\that\sigma^2$, and exact Lemma~F affine reference profile $p_v^{\mathrm{lin}}(x)$ with $\partial_x^2 \bar{A}^{\mathrm{lin}} \equiv 0$; (Layer~3) complete unequal-block stratified-sample concavity (Lemma~\ref{lem:7H}) including exact Hessian bounds and full block-level exponent inequality; (Layer~4) exact finite Fourier inversion on $[-\pi, \pi]$ via \nolinkurl{intervalIntegral}, moment orthogonalization, exact $\Bin(m, p)$ moments through order~$4$ and $v_2 = 2\sigma^4(1 - 1/m)$, and Lemma~C Steps~4--5 characteristic-function domination and triangle bounds; and (Layer~5) exact discrete unimodal interval-gap bound $L_{\mathrm{int}}/G_{\mathrm{gap}} + 3\beta_0 L_{\mathrm{int}}$ (Lemma~A$'$), exact Paley--Zygmund/Chebyshev bound, complete standalone Pin-Free Theorem~$\mathrm{E}_0$, complete \texttt{Filter.atTop} reductions for Theorems~\ref{thm:main-degseq}, \ref{thm:main-gnm-threshold}(b), and~\ref{thm:main-vizing}, and all $7$ enumeration-domain verifications for McKay--Wormald~\cite{McKayWormald1991}, Greenhill--McKay--Wang~\cite{GreenhillMcKayWang2006}, and Liebenau--Wormald~\cite{LiebenauWormald2023}.
+\item \emph{Proved on paper (and cross-checked numerically):} the probabilistic configuration-model switchings, Bernstein/Serfling concentration bounds, saddle-point Laplace asymptotics, L\'evy/P\'olya weak-convergence step, and the five external literature theorems cited below (passed as explicit theorem hypotheses into the \texttt{Filter.atTop} reductions with zero hidden axioms).
+\end{itemize}
+
+Table~\ref{tab:lean} inventories all $38$ headline declarations verbatim against \texttt{Audit.lean}, and Table~\ref{tab:lit-deps} records the five external literature dependencies with their exact textbook hypotheses.
+
+\begin{table}[p]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.0pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}rlll@{}}
+\toprule
+\# & \textbf{Declaration (\texttt{DegSeqVizing.*} / \texttt{PalomarDegSeq.*})} & \textbf{Source File (Lines)} & \textbf{Paper Result} \\
+\midrule
+1 & \texttt{card\_simpleGraphs\_with\_classDeg} & \texttt{BlockFactorization.lean} (320) & Prop.~\ref{prop:factorization}(a) \\
+2 & \texttt{prob\_classDeg\_eq\_prod\_div} & \texttt{BlockFactorization.lean} & Prop.~\ref{prop:factorization}(b) \\
+3 & \texttt{walshEdge\_orthonormal} & \texttt{WalshAndTrees.lean} (1637) & Prop.~\ref{prop:walsh} setup \\
+4 & \texttt{starElemSym\_eq\_krawtchouk} & \texttt{WalshAndTrees.lean} & Prop.~\ref{prop:walsh}(a) \\
+5 & \texttt{psiK2\_sq\_eq} & \texttt{WalshAndTrees.lean} & Prop.~\ref{prop:walsh}(a) \\
+6 & \texttt{walsh\_star\_and\_2K2\_annihilation} & \texttt{WalshAndTrees.lean} & Prop.~\ref{prop:walsh}(a) \\
+7 & \texttt{psiP4\_sub\_eq\_of\_degree\_eq} & \texttt{WalshAndTrees.lean} & Prop.~\ref{prop:walsh}(b) \\
+8 & \texttt{c6\_vs\_2c3\_deg\_and\_P4} & \texttt{WalshAndTrees.lean} & Prop.~\ref{prop:walsh}(b) \\
+9 & \texttt{psiP4\_not\_degMeasurable} & \texttt{WalshAndTrees.lean} & Prop.~\ref{prop:walsh}(b) \\
+10 & \texttt{regular\_injP4\_add\_injC3} & \texttt{WalshAndTrees.lean} & Prop.~\ref{prop:regular-trees}(c) \\
+11 & \texttt{hom\_tree\_regular} & \texttt{WalshAndTrees.lean} & Prop.~\ref{prop:regular-trees}(a) \\
+\midrule
+12 & \texttt{lemma1H\_hetero\_block\_reduction} & \texttt{HeteroSimplicity.lean} (434) & Lemma~\ref{lem:1H}(a) \\
+13 & \texttt{lemma10H\_step1\_identities} & \texttt{HeteroSimplicity.lean} & Lemma~\ref{lem:10H}, \eqref{eq:step1-OO} \\
+14 & \texttt{lemma10H\_R4\_leading\_gamma1} & \texttt{HeteroSimplicity.lean} & Lemma~\ref{lem:10H}, \eqref{eq:Gamma1-exact} \\
+15 & \texttt{cb\_covariance\_moment\_identities} & \texttt{HeteroSimplicity.lean} & Lemma~\ref{lem:F}(i) \\
+16 & \texttt{lemmaF\_affine\_profile} & \texttt{HeteroSimplicity.lean} & Lemma~\ref{lem:F}(i), \eqref{eq:p-lin} \\
+\midrule
+17 & \texttt{lemma7H\_hessian\_bounds} & \texttt{StratifiedUnequal.lean} (575) & Lemma~\ref{lem:7H}, Step~2 \\
+18 & \texttt{lemma7H\_exponent\_bound} & \texttt{StratifiedUnequal.lean} & Lemma~\ref{lem:7H}, Step~2 \\
+19 & \texttt{lemma7H\_full\_unequal\_block} & \texttt{StratifiedUnequal.lean} & Lemma~\ref{lem:7H}, \eqref{eq:7H} \\
+\midrule
+20 & \texttt{finite\_fourier\_inversion} & \texttt{BivariateCLT.lean} (696) & Lemma~\ref{lem:C}, Step~1 \\
+21 & \texttt{orthogonalized\_moments\_zero} & \texttt{BivariateCLT.lean} & Lemma~\ref{lem:C}, $V$ setup \\
+22 & \texttt{binomial\_exact\_moments} & \texttt{BivariateCLT.lean} & Lemma~\ref{lem:C}, exact $v_2$ \\
+23 & \texttt{binomial\_cf\_norm\_le\_exp} & \texttt{BivariateCLT.lean} & Lemma~\ref{lem:C}, Step~4 \\
+24 & \texttt{lemmaC\_step4\_cf\_triangle\_bound} & \texttt{BivariateCLT.lean} & Lemma~\ref{lem:C}, Step~4 \\
+25 & \texttt{lemmaC\_step5\_cf\_outer\_bound} & \texttt{BivariateCLT.lean} & Lemma~\ref{lem:C}, Step~5 \\
+\midrule
+26 & \texttt{unimodal\_interval\_gap\_bound} & \texttt{AsymptoticReductions.lean} (541) & Lemma~\ref{lem:Aprime}(b) \\
+27 & \texttt{second\_moment\_zero\_prob\_le} & \texttt{AsymptoticReductions.lean} & Thm.~\ref{thm:main-degseq} \\
+28 & \texttt{theorem3\_of\_lemmaD} & \texttt{AsymptoticReductions.lean} & Thm.~\ref{thm:main-degseq} \\
+29 & \texttt{theorem2b\_anti\_concentration} & \texttt{AsymptoticReductions.lean} & Thm.~\ref{thm:main-gnm-threshold}(b) \\
+30 & \texttt{vizing\_of\_theorem\_E0} & \texttt{TheoremE0.lean} (679) & Thm.~\ref{thm:E0} \\
+31 & \texttt{theorem1\_vizing\_of\_sprinkle\_and\_E0} & \texttt{AsymptoticReductions.lean} & Thm.~\ref{thm:main-vizing} \\
+32 & \texttt{mw91\_big\_piece\_hyp} & \texttt{EnumHypotheses.lean} (450) & Thm.~\ref{thm:MW} ($V, O\text{--}O$) \\
+33 & \texttt{mw91\_small\_piece\_hyp} & \texttt{EnumHypotheses.lean} & Thm.~\ref{thm:MW} ($T, \bfA, \bfB$) \\
+34 & \texttt{gmw06\_large\_cut\_hyp} & \texttt{EnumHypotheses.lean} & Thm.~\ref{thm:GMW} ($T\text{--}U, \bfA/\bfB\text{--}O$) \\
+35 & \texttt{gmw06\_IO\_cut\_hyp} & \texttt{EnumHypotheses.lean} & Thm.~\ref{thm:GMW} ($I\text{--}O$) \\
+36 & \texttt{gmw06\_IO\_higher\_terms\_zero} & \texttt{EnumHypotheses.lean} & \eqref{eq:gmw-one-term} on $I\text{--}O$ \\
+37 & \texttt{gmw06\_AB\_cut\_hyp} & \texttt{EnumHypotheses.lean} & Thm.~\ref{thm:GMW} ($\bfA\text{--}\bfB$) \\
+38 & \texttt{lw23\_aqe\_hyp} & \texttt{EnumHypotheses.lean} & LW23 a.q.e.\ domain \\
+\bottomrule
+\end{tabular}
+\caption{All $38$ audited headline declarations in \texttt{lean/degseq-vizing/Audit.lean} (Lean~4.37.0, $7{,}541$ lines across $14$ \texttt{module}-headed files, $0$ \texttt{sorry}, strictly \texttt{[propext, Classical.choice, Quot.sound]}). Supporting files: \texttt{DomDefs.lean} ($255$), \texttt{CFR.lean} ($411$), \texttt{DegSeqVizing.lean} ($12$), \texttt{Audit.lean} ($138$), \texttt{PalomarChallenge.lean} ($706$), and \texttt{PalomarSolution.lean} ($687$).}
+\label{tab:lean}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{External Dependency} & \textbf{Reference} & \textbf{Exact Domain Hypothesis} & \textbf{Where Used} \\
+\midrule
+\texttt{MW91\_thm52} & McKay--Wormald \cite[Thm.~5.2]{McKayWormald1991} & $1 \le k_{\max} = o(M^{1/3})$ & Lem.~\ref{lem:1H}, \ref{lem:R1bH}, \ref{lem:10H} \\
+\texttt{GMW06\_thm13} & Greenhill--McKay--Wang \cite[Thm.~1.3]{GreenhillMcKayWang2006} & $1 \le s_{\max} t_{\max} = o(S^{2/3})$ & \eqref{eq:gmw-one-term}, Lem.~\ref{lem:R1bH}, \ref{lem:10H} \\
+\texttt{LW23\_prop11i} & Liebenau--Wormald \cite[Prop.~1.1(i)]{LiebenauWormald2023} & $\min\{m, N - m\} = \omega(\ln n)$ & Lem.~\ref{lem:T}, Lem.~\ref{lem:C} \\
+\texttt{JDP83\_thm26} & Joag-Dev--Proschan \cite[Thm.~2.6]{JoagDevProschan1983} & Indep.\ $PF_2$ conditioned on sum & Lem.~\ref{lem:NA} ($\CB(y)$) \\
+\texttt{Hoeffding63\_thm4} & Hoeffding \cite[Thm.~4]{Hoeffding1963} & $\mathrm{Hyp}(N, n-1, m) \preceq_{\mathrm{cx}} \Bin(n-1, p)$ & Lem.~\ref{lem:T} (T1) \\
+\bottomrule
+\end{tabular}
+\caption{The five external literature theorems invoked by the paper's probabilistic proofs (recorded as background sources in \texttt{formalization.yaml}). The asymptotic domain hypotheses of \texttt{MW91\_thm52}, \texttt{GMW06\_thm13}, and \texttt{LW23\_prop11i} across $n^{-4/5+\varepsilon} \le p \le L^3 n^{-3/4}$ are discharged in Lean~4.37.0 in \texttt{EnumHypotheses.lean}.}
+\label{tab:lit-deps}
+\end{table}
+
+\FloatBarrier
+\subsection{Deterministic Numerical Verification Receipts}
+
+Five standalone Python scripts in \texttt{scripts/}, executed sequentially by \texttt{verify\_all.sh} in the companion directory \nolinkurl{papers/12-sharp-gnm-threshold-and-four-fifths-vizing/}, independently stress-test every numerical identity, finite inequality, high-precision cancellation, and asymptotic exponent in Sections~\ref{sec:structural}--\ref{sec:theorems}:
+
+\begin{enumerate}[nosep]
+\item \emph{High-precision Hypothesis~S and size-biased overlap solver} (\nolinkurl{scripts/check_hyps_and_sizebias.py}). Evaluates the exact exponential-order first moment $\Psi_t(\nu)$ on Gram--Charlier degree laws at $n = 10^{100}$ and $n = 10^{300}$ (working precision $\lfloor\log_{10}(n\dbar)\rfloor + 60$ digits via \texttt{mpmath}), re-optimizing all saddle variables as $S_2, S_3, S_4, m$ are perturbed independently. Representative rows appear in Tables~\ref{tab:hyps} and~\ref{tab:sizebias}: $\kappa_2$ matches $(t\zhat^2 - t^2\zhat/n)/(2n)$ to all $8$ printed digits and $\frac{1}{2}(\rho\that^2 - \zhat\bhat^2)$ to all $10$ digits; $\kappa_m$ matches $2t\zhat/n$ to $6$ digits; and $\ln W(D)$ varies by below $10^{-60}$ per standard deviation of $S_2$.
+\item \emph{Exact 2D-convolution check of Lemma~\ref{lem:7H}} (\nolinkurl{scripts/check_lemma7h_exact.py}). Computes exact hitting probabilities $F(h)$ across $6$ unequal-block configurations ($N = 40$--$80$, block sizes $4$--$30$, positive/negative/zero correlation between $c_v$ and $d_v$) for every split with $f_j \le \frac{1}{2}$: $0$ violations of both the exponent bound (worst margin $-3.1 \times 10^{-3}$) and the full inequality (worst margin $-0.005$).
+\item \emph{Empirical check of Lemma~\ref{lem:C}} (\nolinkurl{scripts/check_lemmaC_clt.py}). Compares $G(n,m)$ and $\calB_p(n) \mid \{\sum X_v = 2m\}$ across $(n, \dbar) \in \{(1000, 10), (2000, 20), (4000, 40), (4000, 12)\}$ ($2{,}000$--$3{,}000$ samples each): standardized means within $0.06$ of $0$, standard deviations within $0.03$ of $1$, Kolmogorov distances to $\mathcal{N}(0, 1)$ at most $0.05$, empirical correlations matching $\varrho_n \in [0.26, 0.48]$ row-by-row within $0.05$, and two-sample KS $p$-values between models in $[0.04, 0.99]$.
+\item \emph{Small-$n$ size-bias enumeration} (\nolinkurl{scripts/check_sizebias_small_n.py}). Enumerates all dominating $t$-sets on double-edge-swap samples of $G(n,D)$ across three configurations with $n \in \{30, 36\}$ ($t \in \{4, 5\}$), confirming qualitatively that size-biased dominating sets have mean degree $0.86$--$2.02$ above $\dbar$ (degree-inclusion correlation $0.930$--$0.975$), size-biased overlap $\sum \pi_v^2$ exceeding $t^2/n$ by $19.7\%$--$26.9\%$, and true pair-law overlap exceeding $t^2/n$ by $39.4\%$--$56.0\%$.
+\item \emph{Six-suite adversarial audit} (\nolinkurl{scripts/check_adversarial_audit.py}). Verifies: (i) exact rational identities of Lemma~\ref{lem:1H} ($60$ irregular partitions, $0$ error) and $5$-term MW error; (ii) exact integer Step~1 identities of Lemma~\ref{lem:10H} ($50$ random partitions, $0$ error) and high-precision \texttt{mpmath} evaluation of the ten-piece $\Omega(x)$ at $n = 10^{100}, 10^{300}$ confirming $\Gamma_1 = -\frac{1}{2}a\that\sigma^2 - 2a^2(1+o(1))$ (ratio $1.025$--$1.030$, remainder $/a^2 = -2.004$, $|\Omega| \le 1.6 \times 10^{-52}$ at $n = 10^{300}$); (iii) the boundary blow-up of $\CB_x$ versus exact zero second derivative of the affine profile $p_v^{\mathrm{lin}}(x)$ in Lemma~\ref{lem:F}, plus the $-8 a^2\zhat^3$ Schur-complement curvature check against Table~\ref{tab:hyps}; (iv) $675$ adversarial unequal-block $4$-stratum configurations plus $594$ exact bimodal 2D-DP tuples for Lemma~\ref{lem:7H} ($0$ violations); (v) exact discrete $\Bin(n-1, p)$ moments, Step~4 CF domination, and hypergeometric finite-population-correction factors for Lemma~\ref{lem:C}; and (vi) all $26$ asymptotic exponents at both endpoints $\dbar = n^{1/5+\varepsilon}$ and $\dbar = n^{1/4} L^3$.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}rrrrrrrrrrr@{}}
+\toprule
+$n$ & $p$ & $a$ & $t/(n\zhat)$ & $\kappa_2$ ratio & $\sqrt{R_2}$ & Curv.\ ($\pm 2\text{sd}$) & $S_3/\text{sd}$ & $S_4/\text{sd}$ & $\kappa_m$ ratio & $|\Delta\ln W|/\text{sd}$ \\
+\midrule
+$10^{100}$ & $n^{-0.70}$ & $60.8$ & $0.0152$ & $1.0000000$ & $0.068$ & $8\times 10^{-59}$ & $2\times 10^{-13}$ & $6\times 10^{-25}$ & $1.00000$ & $4\times 10^{-70}$ \\
+$10^{100}$ & $n^{-0.74}$ & $51.9$ & $0.0176$ & $1.0000000$ & $3.1\times 10^{6}$ & $3\times 10^{-62}$ & $5.5\times 10^{-4}$ & $2\times 10^{-13}$ & $1.00000$ & $2\times 10^{-66}$ \\
+$10^{100}$ & $n^{-0.76}$ & $47.4$ & $0.0191$ & $1.0000000$ & $2.0\times 10^{10}$ & $3\times 10^{-58}$ & $30$ & $7\times 10^{-8}$ & $1.00000$ & $9\times 10^{-65}$ \\
+$10^{100}$ & $n^{-0.78}$ & $43.0$ & $0.0209$ & $1.0000000$ & $1.3\times 10^{14}$ & $1\times 10^{-52}$ & $1.5\times 10^{6}$ & $0.032$ & $1.00000$ & $5\times 10^{-63}$ \\
+$10^{100}$ & $n^{-0.80}$ & $38.6$ & $0.0230$ & $1.0000000$ & $7.5\times 10^{17}$ & $6\times 10^{-47}$ & $7.4\times 10^{10}$ & $1.2\times 10^{4}$ & $1.00000$ & $3\times 10^{-61}$ \\
+\midrule
+$10^{300}$ & $n^{-0.74}$ & $169.3$ & $0.0057$ & $1.0000000$ & $1.1\times 10^{5}$ & $2\times 10^{-58}$ & $2\times 10^{-30}$ & $1\times 10^{-61}$ & $1.00000$ & $2\times 10^{-215}$ \\
+$10^{300}$ & $n^{-0.76}$ & $155.7$ & $0.0062$ & $1.0000000$ & $6.9\times 10^{16}$ & $2\times 10^{-58}$ & $1\times 10^{-15}$ & $3\times 10^{-47}$ & $1.00000$ & $1\times 10^{-209}$ \\
+$10^{300}$ & $n^{-0.78}$ & $142.0$ & $0.0068$ & $1.0000000$ & $4.4\times 10^{28}$ & $2\times 10^{-58}$ & $0.54$ & $1\times 10^{-29}$ & $1.00000$ & $6\times 10^{-204}$ \\
+$10^{300}$ & $n^{-0.79}$ & $135.2$ & $0.0071$ & $1.0000000$ & $3.5\times 10^{34}$ & $8\times 10^{-59}$ & $1.2\times 10^{7}$ & $7\times 10^{-21}$ & $1.00000$ & $5\times 10^{-201}$ \\
+$10^{300}$ & $n^{-0.80}$ & $128.4$ & $0.0074$ & $1.0000000$ & $2.7\times 10^{40}$ & $4\times 10^{-59}$ & $2.7\times 10^{14}$ & $5\times 10^{-12}$ & $1.00000$ & $3\times 10^{-198}$ \\
+\bottomrule
+\end{tabular}
+\caption{High-precision evaluation of Hypothesis~S (Theorem~\ref{thm:hypS}) at $n = 10^{100}$ and $n = 10^{300}$. Columns report the $U$-side share $t/(n\zhat)$, numeric $\partial\Psi/\partial S_2$ divided by $(t\zhat^2 - t^2\zhat/n)/(2n)$, $\sqrt{R_2} = \kappa_2\operatorname{sd}(S_2)$, second-difference curvature $|\Psi(+2\text{sd}) - 2\Psi(0) + \Psi(-2\text{sd})|$, effect per standard deviation of $S_3$ and $S_4$, numeric $\partial\Psi/\partial m$ divided by $2t\zhat/n$, and $S_2$-sensitivity of $\ln W$.}
+\label{tab:hyps}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$n$ & $p$ & $\that\sigma^2$ & $\zhat\sqrt{an}$ & $(\mu^* - \mu)/\sqrt{\mu}$ & $\mu^*/\mu - 1$ & $\zhat k^1 \Delta_3^2$ & $\zhat k^1\Delta_3^2 / (n/\dbar^5)$ \\
+\midrule
+$10^{100}$ & $n^{-0.70}$ & $4010$ & $3\times 10^{24}$ & $0.098$ & $1.6\times 10^{-23}$ & $2.3\times 10^{-27}$ & $2.3\times 10^{23}$ \\
+$10^{100}$ & $n^{-0.74}$ & $2953$ & $2\times 10^{28}$ & $4.5\times 10^{6}$ & $8.7\times 10^{-20}$ & $3.1\times 10^{-8}$ & $3.1\times 10^{22}$ \\
+$10^{100}$ & $n^{-0.76}$ & $2486$ & $2\times 10^{30}$ & $2.9\times 10^{10}$ & $6.2\times 10^{-18}$ & $101$ & $1.0\times 10^{22}$ \\
+$10^{100}$ & $n^{-0.78}$ & $2061$ & $1\times 10^{32}$ & $1.8\times 10^{14}$ & $4.2\times 10^{-16}$ & $3.0\times 10^{11}$ & $3.0\times 10^{21}$ \\
+$10^{100}$ & $n^{-0.80}$ & $1676$ & $1\times 10^{34}$ & $1.1\times 10^{18}$ & $2.8\times 10^{-14}$ & $7.6\times 10^{20}$ & $7.6\times 10^{20}$ \\
+\midrule
+$10^{300}$ & $n^{-0.74}$ & $29707$ & $4\times 10^{77}$ & $1.5\times 10^{5}$ & $8.8\times 10^{-70}$ & $1.1\times 10^{-61}$ & $1.1\times 10^{29}$ \\
+$10^{300}$ & $n^{-0.76}$ & $25175$ & $3\times 10^{83}$ & $9.9\times 10^{16}$ & $6.3\times 10^{-64}$ & $3.8\times 10^{-32}$ & $3.8\times 10^{28}$ \\
+$10^{300}$ & $n^{-0.78}$ & $21021$ & $2\times 10^{89}$ & $6.3\times 10^{28}$ & $4.4\times 10^{-58}$ & $0.012$ & $1.2\times 10^{28}$ \\
+$10^{300}$ & $n^{-0.79}$ & $19085$ & $2\times 10^{92}$ & $4.9\times 10^{34}$ & $3.6\times 10^{-55}$ & $6.3\times 10^{12}$ & $6.3\times 10^{27}$ \\
+$10^{300}$ & $n^{-0.80}$ & $17244$ & $2\times 10^{95}$ & $3.8\times 10^{40}$ & $3.0\times 10^{-52}$ & $3.2\times 10^{27}$ & $3.2\times 10^{27}$ \\
+\bottomrule
+\end{tabular}
+\caption{High-precision evaluation of the size-biased overlap law (Section~\ref{sec:sizebias}): mean degree excess $\that\sigma^2$, standardized $D_T$ shift $\zhat\sqrt{an}$, standardized overlap shift $(\mu^* - \mu)/\sqrt{\mu}$, relative shift $\mu^*/\mu - 1$, mean quadratic penalty $\zhat k^1 \Delta_3^2$ (Lemma~\ref{lem:SB3}), and its ratio to $n/\dbar^5$ (matching $\Theta(\ell_1^{13})$).}
+\label{tab:sizebias}
+\end{table}
+
+\FloatBarrier
+\subsection{Open Boundaries and the Degree-Assortativity Wall}
+
+\begin{remark}[Open boundaries of the present method]\label{rem:boundaries}
+Four natural boundaries remain open:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item \emph{The $p = n^{-4/5}$ threshold.} Four independent error terms meet simultaneously at $\dbar = n^{1/5}$: the size-bias quadratic cost $a^3\zhat^5 n$ (Lemma~\ref{lem:SB3}), the mean cross term $K_\times\Exp|\Delta_3|$ (Proposition~\ref{prop:rangeAH}), the $S_3$ ($K_{1,3}$) term $\kappa_3(S_3 - s_3)$ (Theorem~\ref{thm:hypS}), and the $\bfA$-stratum cross fluctuation $a^2\zhat^2 n|\delta_b|/k^1$ (Proposition~\ref{prop:rangeAH}). By contrast, Lemma~\ref{lem:F} and the second-order saddle Hessian of Theorem~\ref{thm:hypS} stay $o(1)$ down to $n^{-5/6+\varepsilon}$.
+\item \emph{The logarithmic window at $m = n^{5/4}$.} Theorem~\ref{thm:main-gnm-threshold} pins down the concentration transition of $\gdom(G(n,m))$ to the window $m \in [n^{5/4} L^{3/2}/\tau(n),\, n^{5/4} L^3]$ of width $(\ln n)^{3/2}$ (up to $\tau$). Resolving the exact polylogarithmic critical window---and proving a matching upper bound on the spread of $\gdom(G(n,m))$ below $n^{5/4}$ via Theorem~\ref{thm:hypS} and Chebyshev---remains open.
+\item \emph{Finite-$n$ polylogarithms.} All theorems here are asymptotic as $n \to \infty$; as Tables~\ref{tab:hyps} and~\ref{tab:sizebias} show, $\ell_1^{13}$ is large at accessible~$n$ (e.g., $\zhat k^1\Delta_3^2 < 1$ only for $p \ge n^{-0.75}$ at $n = 10^{100}$ and $p \ge n^{-0.78}$ at $n = 10^{300}$).
+\item \emph{The independence number $\alpha(G(n,m))$.} Establishing the analogue of Theorem~\ref{thm:main-gnm-threshold}(b) for $\alpha(G(n,m))$ below Bohman and Hofstad's threshold $m = n^{5/4}$ \cite{BohmanHofstad2024} requires the degree-sequence second moment for extended independent sets and remains an attractive open problem.
+\end{enumerate}
+\end{remark}
+
+\newpage
+\begin{remark}[Heuristic remark: degree assortativity and the $n^{-4/5}$ $P_4$ wall]\label{rem:assortativity}
+The following leading-order calculation is \emph{heuristic} (not proved), and suggests that the $n^{-4/5}$ barrier for $\gdom(G(n,D))$ is intrinsic rather than an artefact of Lemma~\ref{lem:7H}. In Lemma~\ref{lem:7H}, retaining the discarded quadratic concavity term $-\frac{1}{2}\sum_v z_v \eta_v^2$ cancels almost all of the quadratic penalty $2\omega_{\max}\sum_j s_j (f_j - f)^2$, yet the surviving cross term remains of order $a^4 z^4 n/\dbar$ (smaller by roughly $\ln(n/t)$, with the same power of~$n$). Combinatorially, this is a genuine first-moment fluctuation driven by the \emph{degree assortativity} $Q := \sum_{uv \in E} (d_u - \dbar)(d_v - \dbar)$, which continues to fluctuate even when the entire degree sequence $D$ is fixed. One standard deviation of $Q$ shifts $\ln\Exp[X_t]$ by $\sqrt{2}\,a^2 z^2\sqrt{n/\dbar}$, contributing variance $2 a^4 z^4 n/\dbar$. Remarkably, this agrees \emph{constant-for-constant} with the $G(n,p)$ Walsh variance share of the $4$-vertex path $P_4$, namely $\frac{n^4}{2}(2\rho^2 z^2 p^{3/2})^2 = 2 a^4 z^4 n/\dbar$ (with $\rho = a/\dbar$). Thus, below $p = n^{-4/5}$, $\gdom(G(n,D))$ is heuristically expected to spread across many integers driven by $Q$, completing a staircase of thresholds $(n^{-2/3}, n^{-3/4}, n^{-4/5})$ governed respectively by $(m, S_2, Q)$; whereas in $d$-regular graphs $Q \equiv 0$ identically, explaining why $G_{n,d}$ bypasses the $n^{-4/5}$ wall completely \cite{Kurz11}.
+\end{remark}
+
+\FloatBarrier
+\section*{Acknowledgements and Methodological Disclosure}
+
+This research used AI-assisted mathematical exploration, proof checking, Lean~4 formalization, and computational verification. All asymptotic probabilistic theorems (Theorems~\ref{thm:main-vizing}, \ref{thm:main-gnm-threshold}, and~\ref{thm:main-degseq}) are proved on paper, while all $38$ structural, algebraic, unequal-block concavity, Fourier/CLT, unimodal-averaging, deterministic Theorem~$\mathrm{E}_0$, \texttt{Filter.atTop} reduction, and enumeration-domain theorems listed in Table~\ref{tab:lean} are machine-checked in Lean~4.37.0 with standard axioms only in \texttt{lean/degseq-vizing/}, supplemented by the five deterministic Python verification scripts archived in \nolinkurl{papers/12-sharp-gnm-threshold-and-four-fifths-vizing/}.
+
+% =====================================================================
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt plus 0.5pt}
+
+\bibitem{BohmanHofstad2024}
+T.~Bohman and J.~Hofstad,
+Two-point concentration of the independence number of the random graph $G_{n,m}$,
+preprint (2024), \href{https://arxiv.org/abs/2410.05420}{arXiv:2410.05420}.
+
+\bibitem{BWZ2024}
+T.~Bohman, L.~Warnke, and E.~Zhu,
+Two-point concentration of the domination number of random graphs,
+preprint (2024), \href{https://arxiv.org/abs/2401.10486}{arXiv:2401.10486}.
+
+\bibitem{BresarDorbec2012}
+B.~Bre\v{s}ar, P.~Dorbec, W.~Goddard, B.~L.~Hartnell, M.~A.~Henning, S.~Klav\v{z}ar, and D.~F.~Rall,
+Vizing's conjecture: a survey and recent results,
+\emph{J. Graph Theory} \textbf{69} (2012), no.~1, 46--76.
+
+\bibitem{BresarRall2009}
+B.~Bre\v{s}ar and D.~F.~Rall,
+Fair reception and Vizing's conjecture,
+\emph{J. Graph Theory} \textbf{61} (2009), no.~1, 45--54.
+
+\bibitem{Chen2026}
+S.~Chen,
+Uniform paired palettes for Vizing's conjecture: symplectic, Paley, dense strongly regular, and random graphs,
+preprint (December 22, 2026), Hexagon Math \href{https://hexagonmath.org/2612.05891}{2612.05891}; Zenodo \href{https://doi.org/10.5281/zenodo.25517805}{doi:10.5281/zenodo.25517805}.
+
+\bibitem{ClarkSuen2000}
+W.~E.~Clark and S.~Suen,
+An inequality related to Vizing's conjecture,
+\emph{Electron. J. Combin.} \textbf{7} (2000), no.~1, Note~4, 3~pp.
+
+\bibitem{GLS2015}
+R.~Glebov, A.~Liebenau, and T.~Szab\'o,
+On the concentration of the domination number of the random graph,
+\emph{SIAM J. Discrete Math.} \textbf{29} (2015), no.~3, 1186--1206.
+
+\bibitem{GreenhillMcKayWang2006}
+C.~Greenhill, B.~D.~McKay, and X.~Wang,
+Asymptotic enumeration of sparse $0$-$1$ matrices with irregular row and column sums,
+\emph{J. Combin. Theory Ser. A} \textbf{113} (2006), no.~2, 291--324.
+
+\bibitem{Hoeffding1963}
+W.~Hoeffding,
+Probability inequalities for sums of bounded random variables,
+\emph{J. Amer. Statist. Assoc.} \textbf{58} (1963), no.~301, 13--30.
+
+\bibitem{JoagDevProschan1983}
+K.~Joag-Dev and F.~Proschan,
+Negative association of random variables, with applications,
+\emph{Ann. Statist.} \textbf{11} (1983), no.~1, 286--295.
+
+\bibitem{Kurz10}
+J.~Kurz,
+Exact Vizing's conjecture for random graphs down to $(\ln n)^3 n^{-3/4}$ and two-point concentration of $\gdom(G(n,m))$,
+preprint (December 2026), Hexagon Math \href{https://hexagonmath.org/2612.07747}{2612.07747}; Zenodo \href{https://doi.org/10.5281/zenodo.25628014}{doi:10.5281/zenodo.25628014}.
+
+\bibitem{Kurz11}
+J.~Kurz,
+Two-point concentration of the domination number and exact Vizing's conjecture for random regular graphs,
+preprint (December 2026), Hexagon Math \href{https://hexagonmath.org/2612.07749}{2612.07749}; Zenodo \href{https://doi.org/10.5281/zenodo.25628060}{doi:10.5281/zenodo.25628060}.
+
+\bibitem{LiebenauWormald2023}
+A.~Liebenau and N.~C.~Wormald,
+Asymptotic enumeration of graphs by degree sequence, and the degree sequence of a random graph,
+\emph{J. Eur. Math. Soc. (JEMS)} (2023), \href{https://arxiv.org/abs/1702.08373}{arXiv:1702.08373}.
+
+\bibitem{McKayWormald1991}
+B.~D.~McKay and N.~C.~Wormald,
+Asymptotic enumeration by degree sequence of graphs with degrees $o(n^{1/2})$,
+\emph{Combinatorica} \textbf{11} (1991), no.~4, 369--382.
+
+\bibitem{Serfling1974}
+R.~J.~Serfling,
+Probability inequalities for the sum in sampling without replacement,
+\emph{Ann. Statist.} \textbf{2} (1974), no.~1, 39--48.
+
+\bibitem{Vizing1968}
+V.~G.~Vizing,
+Some unsolved problems in graph theory,
+\emph{Russian Math. Surveys} \textbf{23} (1968), no.~6, 125--141.
+
+\bibitem{WielandGodbole2001}
+B.~Wieland and A.~P.~Godbole,
+On the domination number of a random graph,
+\emph{Electron. J. Combin.} \textbf{8} (2001), no.~1, \#R37, 13~pp.
+
+\end{thebibliography}
+
+\end{document}

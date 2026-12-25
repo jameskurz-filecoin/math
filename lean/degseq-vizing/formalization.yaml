@@ -1,0 +1,632 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Degree-Sequence Domination Concentration, Unequal-Block Stratified Concavity, Bivariate Conditional CLT, and Exact Vizing's Conjecture Down to n^{-4/5+epsilon}"
+  description: >-
+    Thirty-eight machine-checked Lean 4.37.0 theorems formalizing the
+    structural, algebraic, analytic concavity, Fourier/CLT, unimodal-averaging,
+    deterministic reception, conditional Filter.atTop reduction, and
+    asymptotic enumeration-domain layers of The Sharp G(n,m) Domination
+    Concentration Threshold at m = n^{5/4} and Exact Vizing's Conjecture Down
+    to n^{-4/5+epsilon} (Paper 12). Over Mathlib's SimpleGraph, Finset,
+    Complex, Real.log, Real.rpow, intervalIntegral, and Filter.atTop, the
+    library proves unconditionally from first principles with zero sorry and
+    strictly standard axioms [propext, Classical.choice, Quot.sound]: (Layer 1)
+    exact SimpleGraph block-and-bipartite factorization (Proposition 2.1),
+    exact Krawtchouk Walsh star-level and 2K_2 annihilation in L^2(G(n,p)) plus
+    exact same-degree P_4 Walsh difference with explicit C_6 vs 2C_3 witnesses
+    on Fin 6 (Proposition 2.2), and regular-graph injP4 + injC3 = |V| d
+    (d - 1)^2 plus exact tree homomorphism count Fintype.card (T ->g G) = |V|
+    d^{|W| - 1} (Proposition 2.3); (Layer 2) exact heterogeneous
+    block-reduction identities (Lemma 1-H), exact four-class ten-piece
+    identities with zero heterogeneity error plus the leading-order algebraic
+    cancellation identity Gamma_1 = -(1/2) a theta_hat sigma^2 (Lemma 10-H),
+    and the affine reference profile p_lin with identically zero second
+    derivative (Lemma F); (Layer 3) complete unequal-block stratified-sample
+    concavity (Lemma 7-H) with exact Hessian bounds; (Layer 4) exact finite
+    Fourier inversion on [-pi, pi] via intervalIntegral, moment
+    orthogonalization, exact Bin(m,p) moments through order 4 and v_2 = 2
+    sigma^4 (1 - 1/m), and Steps 4--5 characteristic-function domination and
+    triangle bounds (Lemma C); and (Layer 5) exact discrete unimodal
+    interval-gap probability bound L_int / G_gap + 3 beta_0 L_int (Lemma A'),
+    exact finite Paley--Zygmund / Chebyshev bound, self-contained deterministic
+    pin-free CFR reception (Theorem E_0), conditional Filter.atTop reductions
+    for Theorems 1.3, 1.2(b), and 1.1 taking the paper-proved probabilistic
+    bounds as explicit theorem hypotheses, and asymptotic domain verification
+    of McKay--Wormald (1991) Thm 5.2, Greenhill--McKay--Wang (2006) Thm 1.3
+    (all cut pieces including I--O and higher-order GMW terms), and
+    Liebenau--Wormald (2023) Prop 1.1(i) on n^{-4/5+epsilon} <= p <= (ln n)^3
+    n^{-3/4}. The companion manuscript's probabilistic configuration-model
+    switchings, Bernstein/Serfling concentration, saddle-point Laplace
+    asymptotics, and Levy/Polya weak-convergence steps that supply the
+    probabilistic inputs to Theorems 1.1--1.3 are proved on paper (invoking
+    MW91 Thm 5.2, GMW06 Thm 1.3, LW23 Prop 1.1(i), Joag-Dev--Proschan 1983
+    Thm 2.6, and Hoeffding 1963 Thm 4) and cross-checked with standalone
+    Python verification scripts in
+    papers/12-sharp-gnm-threshold-and-four-fifths-vizing/scripts/, outside
+    this Lean formalization.
+  authors:
+    - James Kurz
+  responsible_maintainers:
+    - James Kurz
+  license: MIT
+
+classification:
+  arxiv:
+    - math.CO
+    - math.PR
+  msc2020:
+    - 05C69
+    - 05C80
+    - 05C76
+
+sources:
+  - title: "The Sharp G(n,m) Domination Concentration Threshold at m = n^{5/4} and Exact Vizing's Conjecture Down to n^{-4/5+epsilon}"
+    authors:
+      - James Kurz
+    id: "paper-12-degseq-vizing"
+    type: paper
+    location: "Preprint by James Kurz (ORCID 0009-0005-1784-7675), archived at papers/12-sharp-gnm-threshold-and-four-fifths-vizing/paper.pdf; companion Lean 4.37.0 formalization in lean/degseq-vizing/"
+    relationship: formalizes
+    author_endorsement: participated
+    note: >-
+      Preprint by James Kurz (ORCID 0009-0005-1784-7675, independent
+      researcher). This Lean 4.37.0 package formalizes 38 theorems across all
+      five layers (Propositions 2.1--2.3, Lemma 1-H, Lemma 10-H Step 1 &
+      leading-order Gamma_1 cancellation, Lemma F affine profile, Lemma 7-H
+      unequal-block concavity, Lemma C exact Fourier/moment/CF core, Lemma A'
+      unimodal interval-gap averaging, standalone Theorem E_0, conditional
+      Filter.atTop reductions for Theorems 1.1--1.3, and asymptotic domain
+      verification of MW91/GMW06/LW23 hypotheses). All 38 Lean theorems compile
+      with zero sorry and strictly standard axioms [propext, Classical.choice,
+      Quot.sound]. The manuscript's probabilistic switching, saddle-point,
+      and weak-convergence estimates supplying the analytic inputs to the
+      Filter.atTop reductions are proved on paper.
+  - title: "Exact Vizing's Conjecture for Random Graphs Down to (ln n)^3 n^{-3/4} and Two-Point Concentration of gamma(G(n,m))"
+    authors:
+      - James Kurz
+    id: "10.5281/zenodo.25628014"
+    type: paper
+    location: "Zenodo preprint (DOI 10.5281/zenodo.25628014); Hexagon Math hexagon:2612.07747 (https://hexagonmath.org/2612.07747)"
+    relationship: background
+    author_endorsement: participated
+    note: "Companion paper proving two-point concentration of gamma(G(n,m)) down to m >= n^{5/4} (ln n)^3 (Theorem 1.2(a)), exact Vizing's conjecture down to p >= (ln n)^3 n^{-3/4}, and the pin-free CFR criterion Theorem E_0 (also re-proved self-contained in DegSeqVizing/TheoremE0.lean)."
+  - title: "Two-Point Concentration of the Domination Number and Exact Vizing's Conjecture for Random Regular Graphs"
+    authors:
+      - James Kurz
+    id: "10.5281/zenodo.25628060"
+    type: paper
+    location: "Zenodo preprint (DOI 10.5281/zenodo.25628060); Hexagon Math hexagon:2612.07749 (https://hexagonmath.org/2612.07749)"
+    relationship: background
+    author_endorsement: participated
+    note: "Companion paper developing the regular-graph pairing engine, stratified concavity, and ten-piece simplicity cancellation generalized to heterogeneous degree sequences in Paper 12."
+  - title: "Asymptotic enumeration by degree sequence of graphs with degrees o(n^{1/2})"
+    authors:
+      - Brendan D. McKay
+      - Nicholas C. Wormald
+    id: "10.1007/BF01275671"
+    type: paper
+    location: "Combinatorica 11 (1991), no. 4, 369--382 (Theorem 5.2)"
+    relationship: background
+    note: "External sparse degree-sequence enumeration theorem (MW91_thm52) used on paper; domain hypotheses k_max = o(M^{1/3}) for whole V, O--O, T--T, A--A, B--B are machine-verified in DegSeqVizing/EnumHypotheses.lean."
+  - title: "Asymptotic enumeration of sparse 0-1 matrices with irregular row and column sums"
+    authors:
+      - Catherine Greenhill
+      - Brendan D. McKay
+      - Xiaoji Wang
+    id: "10.1016/j.jcta.2005.03.005"
+    type: paper
+    location: "J. Combin. Theory Ser. A 113 (2006), no. 2, 291--324 (Theorem 1.3)"
+    relationship: background
+    note: "External sparse bipartite enumeration theorem (GMW06_thm13) used on paper; domain hypotheses s_max t_max = o(S^{2/3}) across all cut pieces including I--O (plus higher-order GMW terms) are machine-verified in DegSeqVizing/EnumHypotheses.lean."
+  - title: "Asymptotic enumeration of graphs by degree sequence, and the degree sequence of a random graph"
+    authors:
+      - Anita Liebenau
+      - Nicholas C. Wormald
+    id: "arXiv:1702.08373"
+    type: paper
+    location: "J. Eur. Math. Soc. (JEMS) (2023), Proposition 1.1(i)"
+    relationship: background
+    note: "Asymptotic quite equivalence (LW23_prop11i) of D(G(n,m)) and B_p(n) | sum = 2m used on paper; domain hypothesis min{m, N - m} = omega(log n) is machine-verified in DegSeqVizing/EnumHypotheses.lean."
+  - title: "Negative association of random variables with applications"
+    authors:
+      - Kumar Joag-Dev
+      - Frank Proschan
+    id: "10.1214/aos/1176346079"
+    type: paper
+    location: "Ann. Statist. 11 (1983), no. 1, 286--295 (Theorem 2.6)"
+    relationship: background
+    note: "Negative association of log-concave independent variables conditioned on their sum (JDP83_thm26), used on paper for Conditional Bernoulli concentration (Lemma NA)."
+  - title: "Probability inequalities for sums of bounded random variables"
+    authors:
+      - Wassily Hoeffding
+    id: "10.1080/01621459.1963.10500830"
+    type: paper
+    location: "J. Amer. Statist. Assoc. 58 (1963), no. 301, 13--30 (Theorem 4)"
+    relationship: background
+    note: "Convex-order domination of hypergeometric by binomial tails (Hoeffding63_thm4), used on paper for Lemma T (T1)."
+  - title: "Uniform paired palettes for Vizing's conjecture: symplectic, Paley, dense strongly regular, and random graphs"
+    authors:
+      - Shiwei Chen
+    id: "10.5281/zenodo.25517805"
+    type: paper
+    location: "Hexagon Math 2612.05891; Zenodo DOI 10.5281/zenodo.25517805"
+    relationship: background
+    note: "Prior random-graph Vizing result down to n^{-2/3} (ln n)^2 << p <= 1 - epsilon via two-set uniform paired palettes."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Complete end-to-end Lean 4.37.0 formalization of 38 theorems across all
+    five structural, algebraic, concavity, Fourier/CLT, unimodal-averaging,
+    deterministic reception, conditional Filter.atTop reduction, and
+    asymptotic enumeration-domain layers of Paper 12 with zero sorry, zero
+    native_decide, zero custom axioms, and strictly standard Lean axioms
+    [propext, Classical.choice, Quot.sound]. All 38 theorems are proved
+    unconditionally from Mathlib with zero external axioms. The conditional
+    Filter.atTop reductions (theorem3_of_lemmaD, theorem2b_anti_concentration,
+    theorem1_vizing_of_sprinkle_and_E0) take the paper-proved probabilistic
+    moment, Hypothesis S, and strip-uniformity bounds as explicit theorem
+    hypotheses, while EnumHypotheses.lean explicitly discharges the textbook
+    asymptotic domain hypotheses of MW91 Thm 5.2, GMW06 Thm 1.3, and LW23
+    Prop 1.1(i). The probabilistic proofs supplying those inputs are proved on
+    paper and cross-checked with standalone Python scripts outside this Lean
+    formalization.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  main_results:
+    - declaration: PalomarDegSeq.card_simpleGraphs_with_classDeg
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.prob_classDeg_eq_prod_div
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.walshEdge_orthonormal
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.starElemSym_eq_krawtchouk
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.psiK2_sq_eq
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.walsh_star_and_2K2_annihilation
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.psiP4_sub_eq_of_degree_eq
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.c6_vs_2c3_deg_and_P4
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.psiP4_not_degMeasurable
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.regular_injP4_add_injC3
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.hom_tree_regular
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.lemma1H_hetero_block_reduction
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.lemma10H_step1_identities
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.lemma10H_R4_leading_gamma1
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.cb_covariance_moment_identities
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.lemmaF_affine_profile
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.lemma7H_hessian_bounds
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.lemma7H_exponent_bound
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.lemma7H_full_unequal_block
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.finite_fourier_inversion
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.orthogonalized_moments_zero
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.binomial_exact_moments
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.binomial_cf_norm_le_exp
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.lemmaC_step4_cf_triangle_bound
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.lemmaC_step5_cf_outer_bound
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.unimodal_interval_gap_bound
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.second_moment_zero_prob_le
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.theorem3_of_lemmaD
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.theorem2b_anti_concentration
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.vizing_of_theorem_E0
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.theorem1_vizing_of_sprinkle_and_E0
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.mw91_big_piece_hyp
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.mw91_small_piece_hyp
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.gmw06_large_cut_hyp
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.gmw06_IO_cut_hyp
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.gmw06_IO_higher_terms_zero
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.gmw06_AB_cut_hyp
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarDegSeq.lw23_aqe_hyp
+      file: lean/degseq-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/degseq-vizing/comparator_degseq_vizing.json
+      literature_dependencies: []
+
+alignment:
+  - informal_claim: "Exact block-and-bipartite cardinality factorization of simple graphs with prescribed degree sequence D and class-degree matrix c (Proposition 2.1(a))"
+    declaration: PalomarDegSeq.card_simpleGraphs_with_classDeg
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match over Mathlib SimpleGraph V for Paper 12 Proposition 2.1(a)."
+  - informal_claim: "Exact uniform probability factorization P_D(c) = (prod_i g(c_i) * prod_{i<j} b(c_{ij})) / g(D) (Proposition 2.1(b))"
+    declaration: PalomarDegSeq.prob_classDeg_eq_prod_div
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for Paper 12 Proposition 2.1(b); part (c) pairing-model transfer is proved on paper."
+  - informal_claim: "Orthonormality of G(n,p) edge Walsh characters chi_e (Proposition 2.2 setup)"
+    declaration: PalomarDegSeq.walshEdge_orthonormal
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for the edge Walsh basis in Section 2.1."
+  - informal_claim: "Exact Krawtchouk polynomial identity for the r-star elementary symmetric Walsh sum at vertex v (Proposition 2.2(a))"
+    declaration: PalomarDegSeq.starElemSym_eq_krawtchouk
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for the Krawtchouk formula in the proof of Proposition 2.2(a)."
+  - informal_claim: "Exact identity Psi_{K_2}^2 = sum_e chi_e^2 + 2 Psi_{K_{1,2}} + 2 Psi_{2K_2} (Proposition 2.2(a))"
+    declaration: PalomarDegSeq.psiK2_sq_eq
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for the Psi_{K_2}^2 expansion in the proof of Proposition 2.2(a)."
+  - informal_claim: "Exact orthogonality of X - E[X | F_D] to Psi_{K_2}, Psi_{K_{1,r}} (for all r >= 0), and Psi_{2K_2} in L^2(G(n,p)) (Proposition 2.2(a))"
+    declaration: PalomarDegSeq.walsh_star_and_2K2_annihilation
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for Paper 12 Proposition 2.2(a)."
+  - informal_claim: "Exact same-degree P_4 Walsh difference identity Psi_{P_4}(H_1) - Psi_{P_4}(H_2) = (1/2)(b - a)^3 (inj(P_4, H_1) - inj(P_4, H_2)) (Proposition 2.2(b))"
+    declaration: PalomarDegSeq.psiP4_sub_eq_of_degree_eq
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for the general same-degree P_4 difference formula in Proposition 2.2(b)."
+  - informal_claim: "Explicit Fin 6 witnesses C_6 and 2C_3 are 2-regular with inj(P_4, C_6) = 12 and inj(P_4, 2C_3) = 0 (Proposition 2.2(b))"
+    declaration: PalomarDegSeq.c6_vs_2c3_deg_and_P4
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for the C_6 vs 2C_3 witnesses in Proposition 2.2(b)."
+  - informal_claim: "Psi_{P_4} is not F_D-measurable: Psi_{P_4}(C_6) != Psi_{P_4}(2C_3) for all p in (0, 1) (Proposition 2.2(b))"
+    declaration: PalomarDegSeq.psiP4_not_degMeasurable
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for non-measurability of Psi_{P_4} in Proposition 2.2(b)."
+  - informal_claim: "Regular-graph identity inj(P_4, G) + inj(C_3, G) = |V| d (d - 1)^2 (Proposition 2.3(c))"
+    declaration: PalomarDegSeq.regular_injP4_add_injC3
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for Paper 12 Proposition 2.3(c)."
+  - informal_claim: "Exact tree homomorphism count hom(T, G) = |V| d^{|W| - 1} for any finite tree T and d-regular graph G (Proposition 2.3(a))"
+    declaration: PalomarDegSeq.hom_tree_regular
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for Paper 12 Proposition 2.3(a); Mobius inversion (part (b)) is proved on paper."
+  - informal_claim: "Exact heterogeneous block-reduction identities sum d_v(d_v - d_hat) = 0, Y = 2(lambda - lambda_O), and (lambda - lambda_O)(1 + lambda + lambda_O) = (d_hat/2) Y - Y^2 / 4 (Lemma 1-H, Lemma 2.9(a))"
+    declaration: PalomarDegSeq.lemma1H_hetero_block_reduction
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for the deterministic algebraic core of Lemma 2.9(a); asymptotic MW error terms and part (b) probabilistic transfer are proved on paper."
+  - informal_claim: "Exact 4-class finite-sum identities N_O = N_1 + N_2 - N_cross, M^{U_1} - M^O = D_B + k_2 - E_{T_2->A} - E_{T_1->B} - E_{IO}, and A--O right moment decomposition (Lemma 10-H Step 1, eq. (20))"
+    declaration: PalomarDegSeq.lemma10H_step1_identities
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for Step 1 of Lemma 7.2 (Lemma 10-H) eliminating single-set weights with zero heterogeneity error."
+  - informal_claim: "Leading-order algebraic cancellation of O(a d_bar) terms leaving Gamma_1 = -(1/2) a theta_hat sigma^2 upon substituting the CB central statistics into eq. (21) (Lemma 10-H Step 3, eq. (22))"
+    declaration: PalomarDegSeq.lemma10H_R4_leading_gamma1
+    module: PalomarChallenge
+    status: proved
+    note: "Exact algebraic cancellation identity for the leading-order Gamma_1 coefficient in eq. (22); the probabilistic concentration event G-H and higher-order error bounds are proved on paper."
+  - informal_claim: "Exact moment and covariance identities sum p_0 = t, sum d p_0 = x_hat, sum cov = 0, sum d cov = V_hat for any distribution on t-subsets (Lemma F, Lemma 3.4(i))"
+    declaration: PalomarDegSeq.cb_covariance_moment_identities
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for the four covariance moment identities in the proof of Lemma 3.4(i)."
+  - informal_claim: "Affine reference profile p_lin(x) satisfies sum p_lin = t, sum d p_lin = x, constant first derivative of Abar_lin, and identically zero second derivative on R (Lemma F, Lemma 3.4(i))"
+    declaration: PalomarDegSeq.lemmaF_affine_profile
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for the affine profile identities in Lemma 3.4(i); parts (ii)--(iii) and global q_D'' bound are proved on paper."
+  - informal_claim: "Exact 2x2 Hessian bounds h_ff in [0, 4 omega_max], h_{f,omega} in (0, 2], h_{omega,omega} <= 0 on [0, 1/2] x [0, omega_max] (Lemma 7-H, Lemma 5.1 Step 2)"
+    declaration: PalomarDegSeq.lemma7H_hessian_bounds
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for the Hessian bounds in the proof of Lemma 5.1."
+  - informal_claim: "Stratified excess exponent bound sum s_j (h(f_j, omega_tilde_j) - h(f, omega_bar)) <= 2 omega_max sum s_j (f_j - f)^2 + 2 sum s_j |f_j - f| |omega_tilde_j - omega_bar| (Lemma 7-H, Lemma 5.1 Step 2)"
+    declaration: PalomarDegSeq.lemma7H_exponent_bound
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for the Taylor excess bound in Lemma 5.1 Step 2."
+  - informal_claim: "Full unequal-block stratified-sample concavity inequality over Real.log and KL divergence (Lemma 7-H, Lemma 5.1 eq. (16))"
+    declaration: PalomarDegSeq.lemma7H_full_unequal_block
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for the complete block-level analytic exponent bound in Lemma 5.1; the probabilistic prefactor Theta <= 1 + o(1) (Step 3) is proved on paper."
+  - informal_claim: "Exact finite Fourier inversion on [-pi, pi] via intervalIntegral for integer-valued S (Lemma C, Lemma 8.1 Step 1)"
+    declaration: PalomarDegSeq.finite_fourier_inversion
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for Step 1 of Lemma 8.1."
+  - informal_claim: "Exact zero-mean and Z-orthogonality of V_2 and V_3 (Lemma C, Lemma 8.1 setup)"
+    declaration: PalomarDegSeq.orthogonalized_moments_zero
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for E[V] = 0 and E[V Z] = 0 in Section 8."
+  - informal_claim: "Exact closed-form Bin(m, p) central moments through order 4 and orthogonalized variance v_2 = 2 sigma^4 (1 - 1/m) (Lemma C, Section 8)"
+    declaration: PalomarDegSeq.binomial_exact_moments
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for the binomial central moment and v_2 identities in Section 8."
+  - informal_claim: "Binomial characteristic-function domination ||(1 - p + p e^{i theta})^m|| <= exp(-2 sigma^2 theta^2 / pi^2) for |theta| <= pi (Lemma C, Lemma 8.1 Step 4)"
+    declaration: PalomarDegSeq.binomial_cf_norm_le_exp
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for the CF domination bound in Lemma 8.1 Step 4."
+  - informal_claim: "Orthogonalized bivariate CF triangle bound on the inner range (Lemma C, Lemma 8.1 Step 4)"
+    declaration: PalomarDegSeq.lemmaC_step4_cf_triangle_bound
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for the inner CF triangle bound in Lemma 8.1 Step 4."
+  - informal_claim: "Outer-range bivariate CF triangle bound (Lemma C, Lemma 8.1 Step 5)"
+    declaration: PalomarDegSeq.lemmaC_step5_cf_outer_bound
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for the outer CF bound in Lemma 8.1 Step 5; dominated convergence, Levy/Polya strip uniformity, and LW23 transfer (Steps 6--9) are proved on paper."
+  - informal_claim: "Exact discrete unimodal interval-gap probability bound sum_k sum_{m in [a_k, b_k]} p(m) <= L_int / G_gap + 3 beta_0 L_int (Lemma A', Lemma 9.2(b))"
+    declaration: PalomarDegSeq.unimodal_interval_gap_bound
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for the discrete unimodal averaging inequality in Lemma 9.2(b)."
+  - informal_claim: "Exact finite second-moment zero-probability bound Pr[X = 0] <= E[X^2] / (E[X])^2 - 1 (used in Theorem 1.3)"
+    declaration: PalomarDegSeq.second_moment_zero_prob_le
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for the Chebyshev / Paley--Zygmund upper bound step in Section 9.1."
+  - informal_claim: "Conditional Filter.atTop reduction for Theorem 1.3: from (D1) lower tail, diverging E[X_s], and (D2) second-moment bound, concludes uniform two-point concentration over D in Dtyp"
+    declaration: PalomarDegSeq.theorem3_of_lemmaD
+    module: PalomarChallenge
+    status: proved
+    note: "Formalizes the deterministic asymptotic assembly of Theorem 1.3 from the probabilistic moment hypotheses (D1)--(D2) proved on paper in Sections 3 and 7."
+  - informal_claim: "Conditional Filter.atTop reduction for Theorem 1.2(b): from degree-sequence concentration reduction and uniform Gaussian strip bound, concludes anti-concentration 2(j+2)L^2 / sqrt(R_2) + eps"
+    declaration: PalomarDegSeq.theorem2b_anti_concentration
+    module: PalomarChallenge
+    status: proved
+    note: "Formalizes the deterministic asymptotic assembly of Theorem 1.2(b) from the paper-proved Hypothesis S and Lemma C strip estimates."
+  - informal_claim: "Self-contained deterministic pin-free single-set CFR reception criterion Theorem E_0: conditions (A2), (A4)--(A9) imply gamma(G box H) >= gamma(G) gamma(H) for every finite graph G (Theorem 9.1)"
+    declaration: PalomarDegSeq.vizing_of_theorem_E0
+    module: PalomarChallenge
+    status: proved
+    note: "Complete unconditional formalization of Theorem 9.1 (Theorem E_0) over Mathlib SimpleGraph and Cartesian product."
+  - informal_claim: "Conditional Filter.atTop reduction for Theorem 1.1: from sprinkle unimodal pin avoidance and good-graph verification of Theorem E_0 conditions (A2), (A4)--(A9), concludes whp Vizing's conjecture against every finite G"
+    declaration: PalomarDegSeq.theorem1_vizing_of_sprinkle_and_E0
+    module: PalomarChallenge
+    status: proved
+    note: "Formalizes the asymptotic assembly of Theorem 1.1 invoking vizing_of_theorem_E0; the probabilistic verification of (C1)--(C5), (D1)--(D3), and Lemma A' in G(n,p) is proved on paper."
+  - informal_claim: "McKay--Wormald (1991) Thm 5.2 domain hypothesis k_max / (M^O)^{1/3} -> 0 for whole graph V and bulk piece O--O (Section 2.3)"
+    declaration: PalomarDegSeq.mw91_big_piece_hyp
+    module: PalomarChallenge
+    status: proved
+    note: "Exact Filter.atTop verification of the MW91 degree-cap hypothesis on bulk pieces."
+  - informal_claim: "McKay--Wormald (1991) Thm 5.2 domain hypothesis k_max / M_small^{1/3} -> 0 for small pieces T--T, A--A, B--B (Section 2.3)"
+    declaration: PalomarDegSeq.mw91_small_piece_hyp
+    module: PalomarChallenge
+    status: proved
+    note: "Exact Filter.atTop verification of the MW91 degree-cap hypothesis on small pieces."
+  - informal_claim: "Greenhill--McKay--Wang (2006) Thm 1.3 domain hypothesis s_max t_max / S^{2/3} -> 0 for large cuts T--U, A--O, B--O (Section 2.3)"
+    declaration: PalomarDegSeq.gmw06_large_cut_hyp
+    module: PalomarChallenge
+    status: proved
+    note: "Exact Filter.atTop verification of the GMW06 domain hypothesis on large cuts."
+  - informal_claim: "Greenhill--McKay--Wang (2006) Thm 1.3 domain hypothesis s_max t_max / E_{IO}^{2/3} -> 0 for overlap cut I--O on |x| <= 1/10 (Section 2.3)"
+    declaration: PalomarDegSeq.gmw06_IO_cut_hyp
+    module: PalomarChallenge
+    status: proved
+    note: "Exact Filter.atTop verification of the GMW06 domain hypothesis on the I--O overlap cut."
+  - informal_claim: "Higher-order GMW terms dropped in eq. (5) on overlap cut I--O vanish: d_bar^3 L^4 / n -> 0 (Section 2.3)"
+    declaration: PalomarDegSeq.gmw06_IO_higher_terms_zero
+    module: PalomarChallenge
+    status: proved
+    note: "Exact Filter.atTop verification that dropping higher-order GMW terms on I--O incurs o(1) error."
+  - informal_claim: "Greenhill--McKay--Wang (2006) Thm 1.3 domain hypothesis s_max t_max / E_{AB}^{2/3} -> 0 for cross cut A--B (Section 2.3)"
+    declaration: PalomarDegSeq.gmw06_AB_cut_hyp
+    module: PalomarChallenge
+    status: proved
+    note: "Exact Filter.atTop verification of the GMW06 domain hypothesis on the A--B cross cut."
+  - informal_claim: "Liebenau--Wormald (2023) Prop 1.1(i) a.q.e. domain hypothesis min(m, N - m) / ln n -> +infty across p in [n^{-4/5+epsilon}, 1/2] (Section 2.2)"
+    declaration: PalomarDegSeq.lw23_aqe_hyp
+    module: PalomarChallenge
+    status: proved
+    note: "Exact Filter.atTop verification of the LW23 a.q.e. density domain hypothesis."
+  - informal_claim: "Unconditional probabilistic theorems on paper: typicality and sprinkle stability (Lemmas 2.5--2.6), single-set simplicity and first moment (Lemma 3.3, Proposition 3.6, Corollary 3.7), Hypothesis S degree-moment expansion (Theorem 4.1), size-biased overlap law (Lemmas 6.1--6.3), second moment and pinned pairs (Propositions 7.1, 7.3, 7.4, Lemma 7.2 probabilistic event, Theorem 7.5), Lemma C weak-convergence and LW23 transfer (Lemma 8.1 Steps 6--9), sprinkle monotonicity (Lemma 9.2), and unconditional Theorems 1.1--1.3"
+    declaration: ""
+    module: ""
+    status: not-formalized
+    note: "Proved on paper in Paper 12 invoking external literature theorems MW91 Thm 5.2, GMW06 Thm 1.3, LW23 Prop 1.1(i), JDP83 Thm 2.6, and Hoeffding63 Thm 4 (whose asymptotic domain hypotheses are verified in EnumHypotheses.lean) and cross-checked by five deterministic Python scripts in papers/12-sharp-gnm-threshold-and-four-fifths-vizing/scripts/; outside this Lean formalization."
+
+automation:
+  methods:
+    - method: agent
+      models:
+        - Anthropic Claude
+        - Google Gemini
+      tool_setup: >-
+        Human-directed iterative proof discovery, Lean 4 formalization, refactoring,
+        and adversarial auditing orchestrated by James Kurz across frontier
+        coding/reasoning agents with local Lean 4 kernel verification and GitHub
+        Actions CI.
+      notes: >-
+        James Kurz directed the research program, selected problem formulations and
+        verification boundaries, reviewed the definitions and main statements, and
+        takes full responsibility for the repository and companion manuscript.
+
+review:
+  status: self-assessed
+  notes: >-
+    Verified mechanically by the Lean 4 kernel (v4.37.0, zero sorry, zero
+    native_decide, strictly [propext, Classical.choice, Quot.sound]) and
+    subjected to author-directed independent adversarial checks on definitions,
+    statement alignment, and scope boundaries. Not externally peer-reviewed.

@@ -525,3 +525,88 @@ papers:
         statement: "Exact Vizing down to (ln n)^3 n^{-3/4}, two-point concentration of gamma(G(n,m)) for m >= n^{5/4}(ln n)^3, spread/anti-concentration of gamma(G(n,p)), sparse polynomial-error Vizing down to n^{-1+epsilon}, and classical single-set fair reception above n^{-1/2+epsilon}"
         explicit_hypotheses: []
         scope: written_proof_and_deterministic_numerical_verifiers
+
+  - id: 11-random-regular-vizing
+    title: "Two-Point Concentration of the Domination Number and Exact Vizing's Conjecture for Random Regular Graphs"
+    lean_package: lean/random-regular
+    theorems:
+      - name: RandomRegular.domSets_extension_ineq
+        file: lean/random-regular/RandomRegular/DomExtension.lean
+        statement: "Finite SimpleGraph dominating-set extension inequality"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: RandomRegular.stratified_concavity_four_z
+        file: lean/random-regular/RandomRegular/StratifiedConcavity.lean
+        statement: "Stratified-sample concavity inequality at the sharp 4z* constant"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: RandomRegular.marked_pairs_concavity_core
+        file: lean/random-regular/RandomRegular/MarkedPairs.lean
+        statement: "Marked-pair concavity core for random regular pair correlations"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: RandomRegular.bipartite_exposure_avoidance_bound
+        file: lean/random-regular/RandomRegular/BipartiteExposure.lean
+        statement: "Bipartite exposure avoidance bound for sparse simple graphs"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: RandomRegular.ten_piece_simplicity_cancellation
+        file: lean/random-regular/RandomRegular/TenPieceSimplicity.lean
+        statement: "Exact 10-piece simplicity-weight cancellation algebra"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: Asymptotic G_{n,d} two-point concentration and exact Vizing theorems (Theorems 1.1-1.2)
+        file: papers/11-random-regular-vizing/verify_all.sh
+        statement: "Two-point concentration of gamma(G_{n,d}) and exact Vizing across n^epsilon <= d <= n^{1/2-epsilon}"
+        explicit_hypotheses: []
+        scope: written_proof_and_deterministic_numerical_verifiers
+
+  - id: 12-sharp-gnm-threshold-and-four-fifths-vizing
+    title: "The Sharp G(n,m) Domination Concentration Threshold at m = n^{5/4} and Exact Vizing's Conjecture Down to n^{-4/5+epsilon}"
+    lean_package: lean/degseq-vizing
+    theorems:
+      - name: DegSeqVizing.card_simpleGraphs_with_classDeg
+        file: lean/degseq-vizing/DegSeqVizing/BlockFactorization.lean
+        statement: "Proposition 2.1: Exact degree-sequence block factorization over Mathlib SimpleGraph"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: DegSeqVizing.walsh_star_and_2K2_annihilation
+        file: lean/degseq-vizing/DegSeqVizing/WalshAndTrees.lean
+        statement: "Proposition 2.2: Krawtchouk Walsh-spectrum annihilation of stars and 2K_2, plus C_6 vs 2C_3 P_4 witness"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: DegSeqVizing.regular_injP4_add_injC3
+        file: lean/degseq-vizing/DegSeqVizing/WalshAndTrees.lean
+        statement: "Proposition 2.3: Exact regular-graph identity inj(P_4) + inj(C_3) = n*d*(d-1)^2 and tree homomorphism invariance"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: DegSeqVizing.lemma1H_hetero_block_reduction
+        file: lean/degseq-vizing/DegSeqVizing/HeteroSimplicity.lean
+        statement: "Lemma 1-H and Lemma 10-H heterogeneous simplicity-weight reduction and ten-piece leading gamma_1 identity"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: DegSeqVizing.lemmaF_affine_profile
+        file: lean/degseq-vizing/DegSeqVizing/HeteroSimplicity.lean
+        statement: "Lemma F affine reference profile with exact zero second derivative"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: DegSeqVizing.lemma7H_full_unequal_block
+        file: lean/degseq-vizing/DegSeqVizing/StratifiedUnequal.lean
+        statement: "Lemma 7-H: Full unequal-block stratified-sample concavity inequality"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: DegSeqVizing.finite_fourier_inversion
+        file: lean/degseq-vizing/DegSeqVizing/BivariateCLT.lean
+        statement: "Lemma C exact finite intervalIntegral Fourier inversion, orthogonalized moments, and CF bounds"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: DegSeqVizing.theorem1_vizing_of_sprinkle_and_E0
+        file: lean/degseq-vizing/DegSeqVizing/AsymptoticReductions.lean
+        statement: "Filter.atTop reductions for Theorems 1.1-1.3 plus unimodal averaging and all 7 MW91/GMW06/LW23 domain verifications"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: Asymptotic random-graph limit theorems (Theorems 1.1-1.3) and deterministic numerical receipts
+        file: papers/12-sharp-gnm-threshold-and-four-fifths-vizing/verify_all.sh
+        statement: "Exact Vizing down to n^{-4/5+epsilon}, sharp G(n,m) domination threshold at m = n^{5/4}, and uniform two-point concentration of gamma(G(n,D))"
+        explicit_hypotheses: []
+        scope: written_proof_and_deterministic_numerical_verifiers
