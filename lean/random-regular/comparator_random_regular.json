@@ -1,0 +1,27 @@
+{
+  "challenge_module": "PalomarChallenge",
+  "solution_module": "PalomarSolution",
+  "definition_names": [],
+  "theorem_names": [
+    "PalomarRandReg.domSets_extension_ineq",
+    "PalomarRandReg.block_simplicity_algebra",
+    "PalomarRandReg.poisson_binomial_cf_prod_le_exp",
+    "PalomarRandReg.stratified_kl_excess",
+    "PalomarRandReg.log_one_sub_mul_exp_le",
+    "PalomarRandReg.stratified_block_hit_bound",
+    "PalomarRandReg.stratified_concavity_four_z",
+    "PalomarRandReg.marked_pairs_cross_term_bound",
+    "PalomarRandReg.marked_pairs_four_strata_bound",
+    "PalomarRandReg.marked_pairs_concavity_core",
+    "PalomarRandReg.indicator_ge_two_lower_bound",
+    "PalomarRandReg.bipartite_exposure_step_bound",
+    "PalomarRandReg.bipartite_exposure_avoidance_bound",
+    "PalomarRandReg.ten_piece_simplicity_cancellation",
+    "PalomarRandReg.ten_piece_scalar_cancellation"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

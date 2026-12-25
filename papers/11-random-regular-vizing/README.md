@@ -20,9 +20,10 @@ The proof avoids the forbidden configuration-model contiguity transfer ($e^{d^2/
 - `verify_all.sh` — One-command deterministic verification runner (`~31s`, exit code `0`).
 - `scripts/` — Four standalone Python verification scripts checking the finite stratified-sample concavity bound (`4z*`), marked-pair inequalities, bipartite exposure bound, 10-piece simplicity cancellation at $n = 10^{100}, 10^{300}$, and finite-$n$ switching ratios.
 
-## Companion Lean 4 Formalization
+## Lean 4 Formalization
 
-The deterministic single-set cover-free reception engines (`Theorem E_0` and `Lemma E'`) invoked by Theorem 1.2 are machine-checked in Lean 4.37.0 (strictly standard axioms `[propext, Classical.choice, Quot.sound]`, zero `sorry`) in the companion library [`lean/random-vizing/`](../../lean/random-vizing/) introduced with Paper 10.
+- **[`lean/random-regular/`](../../lean/random-regular/):** Standalone Lean 4.37.0 library (34 audited declarations, strictly `[propext, Classical.choice, Quot.sound]`, zero `sorry`) formalizing Paper 11's seven core finite/analytic engines from first principles: Mathlib `SimpleGraph` dominating-set extension (`domSets_extension_ineq`), Lemma 2.1(a) block-reduction algebra (`block_simplicity_algebra`), Lemma 3.1 heterogeneous Poisson-binomial Fourier modulus (`poisson_binomial_cf_prod_le_exp`), Lemma 3.3 stratified-sample concavity at sharp `4z*` (`stratified_concavity_four_z`), Lemma 3.4 marked-pair concavity (`marked_pairs_concavity_core`), Lemma 6.2 bipartite exposure step & avoidance bounds, and Lemma 6.3 indicator & 10-piece simplicity cancellation.
+- **[`lean/random-vizing/`](../../lean/random-vizing/):** Companion Lean 4.37.0 library verifying the deterministic single-set cover-free reception engines (`Theorem E_0` and `Lemma E'`) invoked by Theorem 1.2.
 
 ## Reproducing Locally
 

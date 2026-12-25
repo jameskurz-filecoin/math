@@ -192,6 +192,45 @@ jobs:
               PalomarRandViz.lemma2_outside_bound
               PalomarRandViz.lemma2_inside_factor
               PalomarRandViz.lemma2b_outside_bound
+          - name: random-regular
+            dir: lean/random-regular
+            build_cmd: lake build
+            audit_cmd: lake env lean Audit.lean
+            required_decls: >-
+              RandomRegular.domSets_extension_ineq
+              RandomRegular.domSets_card_mono
+              RandomRegular.block_simplicity_algebra
+              RandomRegular.poisson_binomial_cf_prod_le_exp
+              RandomRegular.poisson_binomial_cf_norm_sq_le_exp
+              RandomRegular.stratified_kl_excess
+              RandomRegular.log_one_sub_mul_exp_le
+              RandomRegular.stratified_block_hit_bound
+              RandomRegular.stratified_concavity_four_z
+              RandomRegular.marked_pairs_cross_term_bound
+              RandomRegular.marked_pairs_four_strata_bound
+              RandomRegular.marked_pairs_kl_excess
+              RandomRegular.marked_pairs_concavity_core
+              RandomRegular.indicator_ge_two_lower_bound
+              RandomRegular.high_deg_count_ge_half_D3_sub_D5
+              RandomRegular.bipartite_exposure_step_bound
+              RandomRegular.bipartite_exposure_avoidance_bound
+              RandomRegular.ten_piece_simplicity_cancellation
+              RandomRegular.ten_piece_scalar_cancellation
+              PalomarRandReg.domSets_extension_ineq
+              PalomarRandReg.block_simplicity_algebra
+              PalomarRandReg.poisson_binomial_cf_prod_le_exp
+              PalomarRandReg.stratified_kl_excess
+              PalomarRandReg.log_one_sub_mul_exp_le
+              PalomarRandReg.stratified_block_hit_bound
+              PalomarRandReg.stratified_concavity_four_z
+              PalomarRandReg.marked_pairs_cross_term_bound
+              PalomarRandReg.marked_pairs_four_strata_bound
+              PalomarRandReg.marked_pairs_concavity_core
+              PalomarRandReg.indicator_ge_two_lower_bound
+              PalomarRandReg.bipartite_exposure_step_bound
+              PalomarRandReg.bipartite_exposure_avoidance_bound
+              PalomarRandReg.ten_piece_simplicity_cancellation
+              PalomarRandReg.ten_piece_scalar_cancellation
     steps:
       - uses: actions/checkout@v4
       - name: Install elan

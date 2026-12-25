@@ -91,3 +91,14 @@ jobs:
       mode: full
       execution_profile: palomar-standard-v1
       options: '{"project_path":"lean/random-vizing","formalization_metadata_path":"lean/random-vizing/formalization.yaml","comparator_config_path":"lean/random-vizing/comparator_random_vizing.json","authorization_relationship":"I am a responsible author or maintainer"}'
+
+  preflight-randreg:
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@da3848c7ad9afbcc0b500209447885d2578bd38a
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: da3848c7ad9afbcc0b500209447885d2578bd38a
+      request_id: preflightrr1
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: '{"project_path":"lean/random-regular","formalization_metadata_path":"lean/random-regular/formalization.yaml","comparator_config_path":"lean/random-regular/comparator_random_regular.json","authorization_relationship":"I am a responsible author or maintainer"}'

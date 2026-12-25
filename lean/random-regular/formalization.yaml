@@ -1,0 +1,364 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Stratified-Sample Concavity, Marked-Pair Concavity, Bipartite Exposure, and Ten-Piece Simplicity Cancellation Cores for Random Regular Graph Domination and Vizing's Conjecture"
+  description: >-
+    Fifteen machine-checked Lean 4.37.0 theorems formalizing the exact finite
+    combinatorial, algebraic, and analytic concavity engines of Two-Point
+    Concentration of the Domination Number and Exact Vizing's Conjecture for
+    Random Regular Graphs (Paper 11). The library proves from first principles
+    over Mathlib's SimpleGraph, Finset, Complex, and Real.log: (1) the exact
+    dominating-set double-counting extension inequality (n - t + 1) X_{t-1} <=
+    t X_t (domSets_extension_ineq, Proposition 2.3(iii)); (2) the exact
+    block-reduction moment identity M_2/M_1 = d - 1 - X, range 0 <= X <= d k'/M_1,
+    and McKay--Wormald quadratic difference (block_simplicity_algebra, Lemma
+    2.1(a)); (3) the heterogeneous Poisson-binomial Fourier modulus product
+    bound (poisson_binomial_cf_prod_le_exp, Lemma 3.1); (4) the crown-jewel
+    stratified-sample concavity inequality at the sharp global constant 4 z*
+    (stratified_kl_excess, log_one_sub_mul_exp_le, stratified_block_hit_bound,
+    and stratified_concavity_four_z, Lemma 3.3), where per-vertex block
+    compositions c_{vj} cancel identically; (5) the marked-pair cross-term
+    cancellation, four-stratum specialization, 5 (kappa - 1)^2 Delta entropy
+    bound, and log pair-weight concavity core (marked_pairs_cross_term_bound,
+    marked_pairs_four_strata_bound, marked_pairs_concavity_core, Lemma 3.4);
+    and (6) the exact degree-indicator lower bound, sequential bipartite
+    exposure degree-moment and collision-avoidance bounds, and exact ten-piece
+    simplicity-weight cancellation matching Table 2 and eq. (6.3)
+    (indicator_ge_two_lower_bound, bipartite_exposure_step_bound,
+    bipartite_exposure_avoidance_bound, ten_piece_simplicity_cancellation,
+    ten_piece_scalar_cancellation, Lemmas 6.2--6.3). All fifteen theorems are
+    proved end-to-end in Lean 4.37.0 with zero sorry and strictly standard
+    axioms [propext, Classical.choice, Quot.sound]. The companion manuscript's
+    asymptotic G_{n,d} limit theorems (Theorems 1.1--1.2) and McKay--Wormald /
+    Greenhill--McKay--Wang enumeration and switching asymptotics are proved on
+    paper (invoking Lean-verified Theorem E_0 and Lemma E' from
+    lean/random-vizing/) and cross-checked by standalone Python scripts in
+    papers/11-random-regular-vizing/scripts/, outside this Lean formalization.
+  authors:
+    - James Kurz
+  responsible_maintainers:
+    - James Kurz
+  license: MIT
+
+classification:
+  arxiv:
+    - math.CO
+    - math.PR
+  msc2020:
+    - 05C69
+    - 05C80
+    - 05C76
+
+sources:
+  - title: "Two-Point Concentration of the Domination Number and Exact Vizing's Conjecture for Random Regular Graphs"
+    authors:
+      - James Kurz
+    id: "10.5281/zenodo.25628060"
+    type: paper
+    location: "Zenodo preprint (DOI 10.5281/zenodo.25628060); Hexagon Math hexagon:2612.07749 (https://hexagonmath.org/2612.07749); pinned at papers/11-random-regular-vizing/paper.pdf"
+    relationship: formalizes
+    author_endorsement: participated
+    note: >-
+      Preprint by James Kurz (ORCID 0009-0005-1784-7675). This Lean 4.37.0
+      package formalizes the exact finite combinatorial, algebraic, and
+      concavity cores: Proposition 2.3(iii) (domSets_extension_ineq), Lemma
+      2.1(a) algebra (block_simplicity_algebra), Lemma 3.1 Fourier modulus
+      product bound (poisson_binomial_cf_prod_le_exp), Lemma 3.3
+      stratified-sample concavity at sharp 4 z* (stratified_kl_excess,
+      log_one_sub_mul_exp_le, stratified_block_hit_bound,
+      stratified_concavity_four_z), Lemma 3.4 marked-pair concavity core
+      (marked_pairs_cross_term_bound, marked_pairs_four_strata_bound,
+      marked_pairs_concavity_core), Lemma 6.2 bipartite exposure step bounds
+      (bipartite_exposure_step_bound, bipartite_exposure_avoidance_bound), and
+      Lemma 6.3 indicator bound and ten-piece simplicity cancellation
+      (indicator_ge_two_lower_bound, ten_piece_simplicity_cancellation,
+      ten_piece_scalar_cancellation). The manuscript's asymptotic G_{n,d} limit
+      theorems (Theorems 1.1--1.2) and McKay--Wormald / Greenhill--McKay--Wang
+      enumeration asymptotics are proved on paper (invoking Lean-verified
+      Theorem E_0 and Lemma E' from lean/random-vizing/) and cross-checked by
+      deterministic Python scripts in papers/11-random-regular-vizing/scripts/.
+  - title: "Exact Vizing's Conjecture for Random Graphs Down to (ln n)^3 n^{-3/4} and Two-Point Concentration of gamma(G(n,m))"
+    authors:
+      - James Kurz
+    id: "10.5281/zenodo.25628014"
+    type: paper
+    location: "Zenodo preprint (DOI 10.5281/zenodo.25628014); Hexagon Math hexagon:2612.07747 (https://hexagonmath.org/2612.07747); companion Lean 4.37.0 formalization in lean/random-vizing/"
+    relationship: background
+    author_endorsement: participated
+    note: "Companion paper proving and machine-checking the deterministic single-set CFR reception criteria (Theorem E_0 and Lemma E') invoked by Paper 11."
+  - title: "Asymptotic enumeration by degree sequence of graphs with degrees o(n^{1/2})"
+    authors:
+      - Brendan D. McKay
+      - Nicholas C. Wormald
+    id: "10.1007/BF01275671"
+    type: paper
+    location: "Combinatorica 11 (1991), no. 4, 369--382"
+    relationship: background
+    note: "Asymptotic enumeration theorem (MW) for sparse graphs with given degree sequence used on paper in Sections 2, 5, and 6."
+  - title: "Asymptotic enumeration of sparse 0-1 matrices with irregular row and column sums"
+    authors:
+      - Catherine Greenhill
+      - Brendan D. McKay
+      - Xiaoji Wang
+    id: "10.1016/j.jcta.2005.03.005"
+    type: paper
+    location: "J. Combin. Theory Ser. A 113 (2006), no. 2, 291--324"
+    relationship: background
+    note: "Asymptotic enumeration theorem (GMW) for sparse bipartite graphs used on paper in Sections 2, 4, 5, and 6."
+  - title: "Two-point concentration of the domination number of random graphs"
+    authors:
+      - Tom Bohman
+      - Lutz Warnke
+      - Emily Zhu
+    id: "arXiv:2401.10486"
+    type: paper
+    location: "arXiv:2401.10486 (2024)"
+    relationship: background
+    note: "Two-point concentration of gamma(G(n,p)) down to p >= (ln n)^3 n^{-2/3}."
+  - title: "Two-point concentration of the independence number of the random graph G_{n,m}"
+    authors:
+      - Tom Bohman
+      - Jakob Hofstad
+    id: "arXiv:2410.05420"
+    type: paper
+    location: "arXiv:2410.05420 (2024)"
+    relationship: background
+    note: "Two-point concentration of alpha(G(n,m)) for m > n^{5/4 + epsilon}."
+  - title: "Uniform paired palettes for Vizing's conjecture: symplectic, Paley, dense strongly regular, and random graphs"
+    authors:
+      - Shiwei Chen
+    id: "10.5281/zenodo.25517805"
+    type: paper
+    location: "Hexagon Math 2612.05891; Zenodo DOI 10.5281/zenodo.25517805"
+    relationship: background
+    note: "Prior random-graph Vizing result down to n^{-2/3} (log n)^2 << p <= 1 - epsilon via two-set uniform paired palettes."
+  - title: "Fair reception and Vizing's conjecture"
+    authors:
+      - Boštjan Brešar
+      - Douglas F. Rall
+    id: "10.1002/jgt.20366"
+    type: paper
+    location: "J. Graph Theory 61 (2009), no. 1, 45--54"
+    relationship: background
+    note: "Classical single-set fair reception framework underlying CFR."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Complete end-to-end Lean 4.37.0 formalization of fifteen finite
+    combinatorial, algebraic, and concavity core theorems of Paper 11 over
+    Mathlib's SimpleGraph, Finset, Complex, and Real.log with zero sorry and
+    strictly standard axioms [propext, Classical.choice, Quot.sound]. All
+    fifteen theorems have zero external axioms or unproven literature
+    hypotheses. The companion manuscript's asymptotic G_{n,d} limit theorems
+    (Theorems 1.1--1.2) and McKay--Wormald / Greenhill--McKay--Wang enumeration
+    and switching asymptotics are proved on paper (invoking Lean-verified
+    Theorem E_0 and Lemma E' from lean/random-vizing/) and cross-checked by
+    standalone Python scripts in papers/11-random-regular-vizing/scripts/,
+    outside this Lean formalization.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  main_results:
+    - declaration: PalomarRandReg.domSets_extension_ineq
+      file: lean/random-regular/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/random-regular/comparator_random_regular.json
+      literature_dependencies: []
+    - declaration: PalomarRandReg.block_simplicity_algebra
+      file: lean/random-regular/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/random-regular/comparator_random_regular.json
+      literature_dependencies: []
+    - declaration: PalomarRandReg.poisson_binomial_cf_prod_le_exp
+      file: lean/random-regular/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/random-regular/comparator_random_regular.json
+      literature_dependencies: []
+    - declaration: PalomarRandReg.stratified_kl_excess
+      file: lean/random-regular/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/random-regular/comparator_random_regular.json
+      literature_dependencies: []
+    - declaration: PalomarRandReg.log_one_sub_mul_exp_le
+      file: lean/random-regular/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/random-regular/comparator_random_regular.json
+      literature_dependencies: []
+    - declaration: PalomarRandReg.stratified_block_hit_bound
+      file: lean/random-regular/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/random-regular/comparator_random_regular.json
+      literature_dependencies: []
+    - declaration: PalomarRandReg.stratified_concavity_four_z
+      file: lean/random-regular/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/random-regular/comparator_random_regular.json
+      literature_dependencies: []
+    - declaration: PalomarRandReg.marked_pairs_cross_term_bound
+      file: lean/random-regular/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/random-regular/comparator_random_regular.json
+      literature_dependencies: []
+    - declaration: PalomarRandReg.marked_pairs_four_strata_bound
+      file: lean/random-regular/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/random-regular/comparator_random_regular.json
+      literature_dependencies: []
+    - declaration: PalomarRandReg.marked_pairs_concavity_core
+      file: lean/random-regular/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/random-regular/comparator_random_regular.json
+      literature_dependencies: []
+    - declaration: PalomarRandReg.indicator_ge_two_lower_bound
+      file: lean/random-regular/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/random-regular/comparator_random_regular.json
+      literature_dependencies: []
+    - declaration: PalomarRandReg.bipartite_exposure_step_bound
+      file: lean/random-regular/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/random-regular/comparator_random_regular.json
+      literature_dependencies: []
+    - declaration: PalomarRandReg.bipartite_exposure_avoidance_bound
+      file: lean/random-regular/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/random-regular/comparator_random_regular.json
+      literature_dependencies: []
+    - declaration: PalomarRandReg.ten_piece_simplicity_cancellation
+      file: lean/random-regular/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/random-regular/comparator_random_regular.json
+      literature_dependencies: []
+    - declaration: PalomarRandReg.ten_piece_scalar_cancellation
+      file: lean/random-regular/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/random-regular/comparator_random_regular.json
+      literature_dependencies: []
+
+alignment:
+  - informal_claim: "Dominating-set extension inequality (Proposition 2.3(iii)): on every finite simple graph on n vertices and every 1 <= t <= n, (n - t + 1) X_{t-1} <= t X_t"
+    declaration: PalomarRandReg.domSets_extension_ineq
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match over Mathlib SimpleGraph V for Paper 11 Proposition 2.3(iii) (used in Proposition 4.5 for (R1a) and gamma >= s - 1)."
+  - informal_claim: "Block-reduction algebraic core (Lemma 2.1(a)): for any finite block O of a d-regular graph with cut counts C_w <= d and M_1 = |O| d - k' > 0, M_2 / M_1 = d - 1 - X, 0 <= X <= d k' / M_1, and (lambda - lambda_O)(1 + lambda + lambda_O) = (d/2) X - X^2 / 4"
+    declaration: PalomarRandReg.block_simplicity_algebra
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for the deterministic algebraic core of Paper 11 Lemma 2.1(a); the asymptotic McKay--Wormald error terms O((1+X)d^2/n + d^3|P|/n^2) and part (b) probabilistic transfer are proved on paper."
+  - informal_claim: "Fourier modulus product bound for arbitrary Poisson-binomials (Lemma 3.1): prod_i |1 - p_i + p_i e^{i phi}|^2 <= exp(-2 (sum_i p_i (1 - p_i)) (1 - cos phi))"
+    declaration: PalomarRandReg.poisson_binomial_cf_prod_le_exp
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for the pointwise characteristic-function modulus inequality inside Paper 11 Lemma 3.1; the Fourier inversion integral and Bessel asymptotic e^{-V} I_0(V) = (1 + O(1/V))/sqrt(2 pi V) are proved on paper."
+  - informal_claim: "Stratified-sample KL-excess bound (Lemma 3.3, part (i)): for v in [0, 1) and f_j, f in [0, 1/2] with weighted mean sum s_j f_j = (sum s_j) f, sum s_j KL(f_j || (1-v)f_j) - (sum s_j) KL(f || (1-v)f) <= 4 v^2 sum s_j (f_j - f)^2"
+    declaration: PalomarRandReg.stratified_kl_excess
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for Paper 11 Lemma 3.3, part (i) (Entropy)."
+  - informal_claim: "Global concavity tangent-line bound (Lemma 3.3, part (ii)): for z* in [0, 1) and z* e^eta < 1, ln(1 - z* e^eta) <= ln(1 - z*) - (z* / (1 - z*)) eta"
+    declaration: PalomarRandReg.log_one_sub_mul_exp_le
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for the tangent-line concavity step in Paper 11 Lemma 3.3, part (ii)."
+  - informal_claim: "Exact block-concavity hit bound eliminating per-vertex counts c_{vj} identically (Lemma 3.3, part (ii)): sum_v ln(1 - prod_j (1 - g_j)^{c_{vj}}) <= |V| ln(1 - z*) - (z*/(1-z*)) sum_j s_j ln((1-g_j)/(1-f*)), with linear residual bounded by 4 z* (1 - z*) sum_j s_j (f_j - f)^2"
+    declaration: PalomarRandReg.stratified_block_hit_bound
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for Paper 11 Lemma 3.3, part (ii) (Hitting probability via tangent-line concavity)."
+  - informal_claim: "Stratified-sample concavity exponent bound at sharp global constant 4 z* (Lemma 3.3, parts (i)+(ii)): sum_v ln(1 - prod_j (1 - g_j)^{c_{vj}}) + sum_j s_j KL(f_j || g_j) <= |V| ln(1 - z*) + |V| d KL(f || f*) + 4 z* sum_j s_j (f_j - f)^2"
+    declaration: PalomarRandReg.stratified_concavity_four_z
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for the combined sharp 4 z* exponent bound of Paper 11 Lemma 3.3; the probabilistic point-probability ratio Theta (part (iii)) is proved on paper."
+  - informal_claim: "Marked-pair cross-term cancellation and AM--GM lower bound (Lemma 3.4): sum_pairs (rho_{j(e)} rho_{j'(e)} - rho^2) >= -(1/2) Delta"
+    declaration: PalomarRandReg.marked_pairs_cross_term_bound
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for the general finite-pair cross-term bound in Paper 11 Lemma 3.4."
+  - informal_claim: "Four-stratum marked-pair specialization (Lemma 3.4): m_1(rho_1^2 - rho^2) + k'(rho_2 rho_3 - rho^2) + m_4(rho_4^2 - rho^2) >= -(1/2) Delta for strata alpha_1--alpha_1, alpha_2--alpha_3, alpha_4--alpha_4"
+    declaration: PalomarRandReg.marked_pairs_four_strata_bound
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for the four-stratum pair decomposition in Paper 11 Lemma 3.4."
+  - informal_claim: "Marked-pair 5 (kappa - 1)^2 Delta entropy bound and log pair-weight concavity bound (Lemma 3.4): for 0 < kappa <= 11/10, rho_j, rho in [0, 1/2], and tau in [0, 1]"
+    declaration: PalomarRandReg.marked_pairs_concavity_core
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for the deterministic entropy and log pair-weight concavity bounds in Paper 11 Lemma 3.4 (explicitly taking kappa <= 11/10 so (1 - y)(1 - kappa y)^2 >= 81/800 >= 1/10); the probabilistic ratio Theta' is proved on paper."
+  - informal_claim: "Exact indicator lower bound for vertices with >= 2 neighbors in I (Lemma 6.3): (1/2) x (x - 1) - (1/2) x (x - 1) (x - 2) <= 1_{x >= 2} for all natural numbers x"
+    declaration: PalomarRandReg.indicator_ge_two_lower_bound
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for the indicator inequality in Paper 11 Lemma 6.3 (line 729; summed form high_deg_count_ge_half_D3_sub_D5 also proved in RandomRegular.SimplicityCancel)."
+  - informal_claim: "Sequential bipartite exposure degree-moment drop bound (Lemma 6.2): removing at most h left half-edges from degrees <= d_max leaves sum d'_v(d'_v - 1) >= S_2 - 2 d_max h"
+    declaration: PalomarRandReg.bipartite_exposure_step_bound
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for the degree-moment drop inequality in Paper 11 Lemma 6.2."
+  - informal_claim: "Sequential bipartite exposure step avoidance bound (Lemma 6.2): 1 - S'_2 / (E'(E' - 1)) <= exp(-(S_2 - 2 d_max h) / E^2)"
+    declaration: PalomarRandReg.bipartite_exposure_avoidance_bound
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for the single-vertex collision-avoidance inequality in Paper 11 Lemma 6.2; multiplying conditional probabilities over the vertex-by-vertex bipartite pairing exposure is proved on paper."
+  - informal_claim: "Structured ten-piece simplicity-weight cancellation (Lemma 6.3, Table 2 & eq. (6.3)): substituting typical Table 2 statistics at overlap r = mu (1 + x) cancels all nine leading a^2 terms in eq. (6.3) identically to 0"
+    declaration: PalomarRandReg.ten_piece_simplicity_cancellation
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for the deterministic Table 2 / eq. (6.3) leading-order cancellation in Paper 11 Lemma 6.3; the probabilistic concentration event G and o(1) error bounds are proved on paper."
+  - informal_claim: "Explicit nine-term scalar cancellation identity (Lemma 6.3, Table 2 right-hand column): (3/2)a^2 - (1/2)a^2(1+x) - a^2(1+x) - a^2 - a^2 + 2a^2(1+x) - (1/2)a^2(1+x) + a^2 - (1/2)a^2 = 0 for all a, x in R"
+    declaration: PalomarRandReg.ten_piece_scalar_cancellation
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for the displayed nine-term sum of Table 2 in Paper 11 Lemma 6.3."
+  - informal_claim: "Asymptotic G_{n,d} limit theorems: two-point concentration of gamma(G_{n,d}) for n^epsilon <= d <= n^{1/2-epsilon} (Theorem 1.1) and exact Vizing's conjecture for G_{n,d} (Theorem 1.2(a),(b)), together with McKay--Wormald / Greenhill--McKay--Wang enumeration asymptotics, switching lemmas (Section 4), sharp first moment (Section 5), second-moment ranges A/BC/D (Section 6), and pinned-pair / structural properties (Section 7)"
+    declaration: ""
+    module: ""
+    status: not-formalized
+    note: "Proved on paper in Paper 11 (invoking Lean-verified deterministic reception criteria Theorem E_0 and Lemma E' from lean/random-vizing/) and cross-checked by deterministic Python scripts in papers/11-random-regular-vizing/scripts/; outside this Lean formalization."
+
+automation:
+  methods:
+    - method: agent
+      models:
+        - Anthropic Claude
+        - Google Gemini
+        - xAI
+      tool_setup: >-
+        Human-directed iterative proof discovery, Lean 4 formalization, refactoring,
+        and adversarial auditing orchestrated by James Kurz across multiple frontier
+        coding/reasoning agents with local Lean 4 kernel verification and GitHub
+        Actions CI.
+      notes: >-
+        James Kurz directed the research program, selected problem formulations and
+        verification boundaries, reviewed the definitions and main statements, and
+        takes full responsibility for the repository and companion manuscript.
+
+review:
+  status: self-assessed
+  notes: >-
+    Verified mechanically by the Lean 4 kernel (v4.37.0, zero sorry, standard axioms
+    only) and subjected to author-directed independent adversarial checks on
+    definitions, statement alignment, and scope boundaries. Not externally
+    peer-reviewed.
