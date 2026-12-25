@@ -470,3 +470,58 @@ papers:
         statement: "2,228 rigorous mpmath.iv interval certificates (610,666 boxes + 25/25 negative control), 94,395 exact rational regular pairs, 309,039,182 F_2^r rows, and exact Fraction barriers"
         explicit_hypotheses: []
         scope: written_proof_and_exact_interval_and_rational_certificates
+
+  - id: 10-random-graph-vizing-three-quarters
+    title: "Exact Vizing's Conjecture for Random Graphs Down to (ln n)^3 n^{-3/4} and Two-Point Concentration of gamma(G(n,m))"
+    lean_package: lean/random-vizing
+    theorems:
+      - name: RandomVizing.vizing_of_theorem_E0
+        file: lean/random-vizing/RandomVizing/TheoremE0.lean
+        statement: "Pin-Free CFR criterion (Theorem E_0): any finite nonempty graph H with gamma(H) >= 2 satisfying (A2) and (A4)-(A9) satisfies gamma(G) * gamma(H) <= gamma(G box H) for every finite graph G"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: RandomVizing.vizing_of_lemma_E_prime
+        file: lean/random-vizing/RandomVizing/LemmaEPrime.lean
+        statement: "Finite deterministic weighted-CFR core (Lemma E') yielding gamma(G) * gamma(H) <= gamma(G box H) for every finite graph G"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: RandomVizing.vizing_of_cfr_real
+        file: lean/random-vizing/RandomVizing/CFR.lean
+        statement: "Real-weighted Coupled Fair Reception yielding gamma(G) * gamma(H) <= gamma(G box H) for every finite graph G"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: RandomVizing.vizing_of_cfr_rat
+        file: lean/random-vizing/RandomVizing/CFR.lean
+        statement: "Rational-weighted Coupled Fair Reception yielding gamma(G) * gamma(H) <= gamma(G box H) for every finite graph G"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: RandomVizing.negAssoc_bernoulli_nonzero
+        file: lean/random-vizing/RandomVizing/NegAssoc.lean
+        statement: "Three-line negative association theorem: independent Bernoulli(p_i) coins conditioned on not all failing are negatively associated"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: RandomVizing.cf_modulus_sq_le_exp
+        file: lean/random-vizing/RandomVizing/NegAssoc.lean
+        statement: "Characteristic-function modulus bound ((1 - p) + p cos phi)^2 + (p sin phi)^2 <= exp(-2 p (1 - p) (1 - cos phi))"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: RandomVizing.lemma2_outside_bound
+        file: lean/random-vizing/RandomVizing/NegAssoc.lean
+        statement: "Sharp pair outside bound 1 - 2z + z q^u <= (1 - z)^2 * exp((z^2 / (1 - z)^2) * (q^{-r} - 1))"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: RandomVizing.lemma2_inside_factor
+        file: lean/random-vizing/RandomVizing/NegAssoc.lean
+        statement: "Unconditional pair inside factor bound 1 - q^r * (1 - p / (1 - z))^u <= (1 - z) * exp(u z^2 p / (q (1 - z)^2))"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: RandomVizing.lemma2b_outside_bound
+        file: lean/random-vizing/RandomVizing/NegAssoc.lean
+        statement: "Near-diagonal pair outside bound 1 - 2z + z q^u <= (1 - z) * (1 - z * (1 - q^u))"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: Asymptotic random-graph limit theorems (Theorems 1.1-1.5) and deterministic numerical receipts
+        file: papers/10-random-graph-vizing-three-quarters/verify_all.sh
+        statement: "Exact Vizing down to (ln n)^3 n^{-3/4}, two-point concentration of gamma(G(n,m)) for m >= n^{5/4}(ln n)^3, spread/anti-concentration of gamma(G(n,p)), sparse polynomial-error Vizing down to n^{-1+epsilon}, and classical single-set fair reception above n^{-1/2+epsilon}"
+        explicit_hypotheses: []
+        scope: written_proof_and_deterministic_numerical_verifiers

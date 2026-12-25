@@ -165,6 +165,33 @@ jobs:
               PalomarDomProd.theorem4_general
               PalomarDomProd.theorem4_regular_ge_27
               PalomarDomProd.vizing_of_lemma_E_prime
+          - name: random-vizing
+            dir: lean/random-vizing
+            build_cmd: lake build
+            audit_cmd: lake env lean Audit.lean
+            required_decls: >-
+              RandomVizing.cfr_two_cover
+              RandomVizing.vizing_of_cfr_real
+              RandomVizing.vizing_of_cfr_rat
+              RandomVizing.sum_prodProb_eq_one
+              RandomVizing.sum_prodProb_disjoint_and_hit
+              RandomVizing.vizing_of_theorem_E0
+              RandomVizing.vizing_of_lemma_E_prime
+              RandomVizing.negAssoc_bernoulli_nonzero
+              RandomVizing.cf_modulus_sq_le_exp
+              RandomVizing.lemma2_outside_bound
+              RandomVizing.lemma2_inside_identity
+              RandomVizing.lemma2_inside_factor
+              RandomVizing.lemma2b_outside_bound
+              PalomarRandViz.vizing_of_theorem_E0
+              PalomarRandViz.vizing_of_lemma_E_prime
+              PalomarRandViz.vizing_of_cfr_real
+              PalomarRandViz.vizing_of_cfr_rat
+              PalomarRandViz.negAssoc_bernoulli_nonzero
+              PalomarRandViz.cf_modulus_sq_le_exp
+              PalomarRandViz.lemma2_outside_bound
+              PalomarRandViz.lemma2_inside_factor
+              PalomarRandViz.lemma2b_outside_bound
     steps:
       - uses: actions/checkout@v4
       - name: Install elan

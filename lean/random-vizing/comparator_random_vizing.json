@@ -1,0 +1,21 @@
+{
+  "challenge_module": "PalomarChallenge",
+  "solution_module": "PalomarSolution",
+  "definition_names": [],
+  "theorem_names": [
+    "PalomarRandViz.vizing_of_theorem_E0",
+    "PalomarRandViz.vizing_of_lemma_E_prime",
+    "PalomarRandViz.vizing_of_cfr_real",
+    "PalomarRandViz.vizing_of_cfr_rat",
+    "PalomarRandViz.negAssoc_bernoulli_nonzero",
+    "PalomarRandViz.cf_modulus_sq_le_exp",
+    "PalomarRandViz.lemma2_outside_bound",
+    "PalomarRandViz.lemma2_inside_factor",
+    "PalomarRandViz.lemma2b_outside_bound"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

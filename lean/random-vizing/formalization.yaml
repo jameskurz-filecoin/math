@@ -1,0 +1,259 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Pin-Free and Pinned Coupled Fair Reception Criteria, Negative Association of Nonzero Bernoulli Coins, and Analytic Pair Cores for Random-Graph Vizing"
+  description: >-
+    Nine machine-checked Lean 4.37.0 theorems over Mathlib's SimpleGraph.boxProd
+    and finite Bernoulli product spaces formalizing the deterministic single-set
+    reception criteria and finite probabilistic/algebraic cores of Exact
+    Vizing's Conjecture for Random Graphs Down to (ln n)^3 n^{-3/4} and
+    Two-Point Concentration of gamma(G(n,m)). The library formalizes: (1) the
+    complete Pin-Free Coupled Fair Reception criterion Theorem E_0
+    (vizing_of_theorem_E0) using an exact finite Bernoulli(kappa) product
+    measure on Finset W mixed with uniform singletons; (2) the probability-free
+    pinned weighted-CFR core Lemma E' (vizing_of_lemma_E_prime); (3) real- and
+    rational-weighted Coupled Fair Reception (vizing_of_cfr_real,
+    vizing_of_cfr_rat); (4) the three-line negative association theorem for
+    independent Bernoulli coins conditioned on not all failing
+    (negAssoc_bernoulli_nonzero); and (5) the finite analytic inequalities
+    powering real-tilt transfer and unconditional sharp pair bounds
+    (cf_modulus_sq_le_exp, lemma2_outside_bound, lemma2_inside_factor,
+    lemma2b_outside_bound). All nine theorems are proved end-to-end in Lean
+    4.37.0 with zero sorry and strictly standard axioms [propext,
+    Classical.choice, Quot.sound]. The companion manuscript's asymptotic
+    probabilistic limit theorems (Theorems 1.1--1.5) are proved on paper and
+    cross-checked by deterministic Python scripts in
+    papers/10-random-graph-vizing-three-quarters/scripts/, outside this Lean
+    formalization.
+  authors:
+    - James Kurz
+  responsible_maintainers:
+    - James Kurz
+  license: MIT
+
+classification:
+  arxiv:
+    - math.CO
+    - math.PR
+  msc2020:
+    - 05C69
+    - 05C80
+    - 05C76
+
+sources:
+  - title: "Exact Vizing's Conjecture for Random Graphs Down to (ln n)^3 n^{-3/4} and Two-Point Concentration of gamma(G(n,m))"
+    authors:
+      - James Kurz
+    type: paper
+    location: "papers/10-random-graph-vizing-three-quarters/paper.pdf"
+    relationship: formalizes
+    author_endorsement: participated
+    note: >-
+      Preprint by James Kurz (ORCID 0009-0005-1784-7675). This Lean 4.37.0
+      package formalizes nine deterministic and finite-space headline theorems:
+      vizing_of_theorem_E0 (Theorem 4.2), vizing_of_lemma_E_prime (Remark 4.4),
+      vizing_of_cfr_real and vizing_of_cfr_rat (Proposition 4.1),
+      negAssoc_bernoulli_nonzero (Lemma 2.3), cf_modulus_sq_le_exp
+      (Lemma 2.1(a)), lemma2_outside_bound and lemma2_inside_factor
+      (Lemma 2.3(a)), and lemma2b_outside_bound (Lemma 2.3(b)). The
+      manuscript's asymptotic random-graph limit theorems (Theorems 1.1--1.5)
+      are proved on paper outside Lean and cross-checked by deterministic
+      Python scripts in papers/10-random-graph-vizing-three-quarters/scripts/.
+  - title: "Uniform paired palettes for Vizing's conjecture: symplectic, Paley, dense strongly regular, and random graphs"
+    authors:
+      - Shiwei Chen
+    id: "10.5281/zenodo.25517805"
+    type: paper
+    location: "Hexagon Math 2612.05891; Zenodo DOI 10.5281/zenodo.25517805"
+    relationship: background
+    note: "Prior random-graph Vizing result down to n^{-2/3} (log n)^2 << p <= 1 - epsilon via two-set uniform paired palettes."
+  - title: "Two-point concentration of the domination number of random graphs"
+    authors:
+      - Tom Bohman
+      - Lutz Warnke
+      - Emily Zhu
+    id: "arXiv:2401.10486"
+    type: paper
+    location: "arXiv:2401.10486 (2024)"
+    relationship: background
+    note: "Two-point concentration of gamma(G(n,p)) down to p >= (ln n)^3 n^{-2/3} and open questions on G(n,m) and anti-concentration below n^{-2/3}."
+  - title: "Two-point concentration of the independence number of the random graph G_{n,m}"
+    authors:
+      - Tom Bohman
+      - Jakob Hofstad
+    id: "arXiv:2410.05420"
+    type: paper
+    location: "arXiv:2410.05420 (2024)"
+    relationship: background
+    note: "Two-point concentration of alpha(G(n,m)) for m > n^{5/4 + epsilon}."
+  - title: "Fair reception and Vizing's conjecture"
+    authors:
+      - Boštjan Brešar
+      - Douglas F. Rall
+    id: "10.1002/jgt.20366"
+    type: paper
+    location: "J. Graph Theory 61 (2009), no. 1, 45–54"
+    relationship: background
+    note: "Classical single-set fair reception framework generalized here to weighted Coupled Fair Reception (CFR)."
+  - title: "A slope-four partial-cover invariant for Vizing's conjecture"
+    authors:
+      - James Kurz
+    id: "10.5281/zenodo.25581509"
+    type: paper
+    location: "Zenodo preprint (DOI 10.5281/zenodo.25581509); pinned at papers/03-vizing-slope4-planes-kneser/paper.pdf"
+    relationship: background
+    author_endorsement: participated
+    note: "Companion paper establishing the slope-four partial-cover inequality used in Theorem 1.4."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Complete end-to-end Lean 4.37.0 formalization of nine headline theorems over
+    Mathlib's SimpleGraph.boxProd and finite Bernoulli product spaces with zero
+    sorry and strictly standard axioms [propext, Classical.choice, Quot.sound].
+    All nine theorems have zero external axioms or unproven literature
+    hypotheses. The companion manuscript's asymptotic random-graph limit
+    theorems (Theorems 1.1--1.5) are proved on paper and cross-checked by
+    standalone Python verification scripts in
+    papers/10-random-graph-vizing-three-quarters/scripts/, outside this Lean
+    formalization.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  main_results:
+    - declaration: PalomarRandViz.vizing_of_theorem_E0
+      file: lean/random-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/random-vizing/comparator_random_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarRandViz.vizing_of_lemma_E_prime
+      file: lean/random-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/random-vizing/comparator_random_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarRandViz.vizing_of_cfr_real
+      file: lean/random-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/random-vizing/comparator_random_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarRandViz.vizing_of_cfr_rat
+      file: lean/random-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/random-vizing/comparator_random_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarRandViz.negAssoc_bernoulli_nonzero
+      file: lean/random-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/random-vizing/comparator_random_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarRandViz.cf_modulus_sq_le_exp
+      file: lean/random-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/random-vizing/comparator_random_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarRandViz.lemma2_outside_bound
+      file: lean/random-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/random-vizing/comparator_random_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarRandViz.lemma2_inside_factor
+      file: lean/random-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/random-vizing/comparator_random_vizing.json
+      literature_dependencies: []
+    - declaration: PalomarRandViz.lemma2b_outside_bound
+      file: lean/random-vizing/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/random-vizing/comparator_random_vizing.json
+      literature_dependencies: []
+
+alignment:
+  - informal_claim: "Pin-Free CFR Criterion (Theorem E_0): any finite graph H with gamma(H) >= 2 satisfying (A2) and (A4)-(A9) satisfies gamma(G) * gamma(H) <= gamma(G box H) for every finite graph G"
+    declaration: PalomarRandViz.vizing_of_theorem_E0
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match over Mathlib SimpleGraph.boxProd with exact finite Bernoulli(kappa) product measure (Paper 10 Theorem 4.2)."
+  - informal_claim: "Finite Deterministic Weighted-CFR Core (Lemma E'): given a weighted family (S_0, mu) outside W_pin satisfying (E1)-(E5) and (S1)-(S4), gamma(G) * gamma(H) <= gamma(G box H) holds for every finite graph G"
+    declaration: PalomarRandViz.vizing_of_lemma_E_prime
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match over Mathlib SimpleGraph.boxProd (Paper 10 Remark 4.4)."
+  - informal_claim: "Real-weighted Coupled Fair Reception: a finite real-weighted family with E[p(T; S)] <= 2|T|/gamma(H) for all |T| < gamma(H) implies gamma(G) * gamma(H) <= gamma(G box H) for every finite graph G"
+    declaration: PalomarRandViz.vizing_of_cfr_real
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match over Mathlib SimpleGraph.boxProd (Paper 10 Proposition 4.1)."
+  - informal_claim: "Rational-weighted Coupled Fair Reception: rational-weight specialization yielding gamma(G) * gamma(H) <= gamma(G box H) for every finite graph G"
+    declaration: PalomarRandViz.vizing_of_cfr_rat
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match over Mathlib SimpleGraph.boxProd (Paper 10 Proposition 4.1)."
+  - informal_claim: "Three-line negative association theorem: independent Bernoulli(p_i) coins conditioned on not all failing are negatively associated"
+    declaration: PalomarRandViz.negAssoc_bernoulli_nonzero
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match on finite Boolean product spaces (Paper 10 Lemma 2.3)."
+  - informal_claim: "Characteristic-function modulus bound: |1 - p + p e^{i phi}|^2 <= exp(-2 p (1 - p) (1 - cos phi))"
+    declaration: PalomarRandViz.cf_modulus_sq_le_exp
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for Paper 10 Lemma 2.1(a), equation (eq:cf-mod)."
+  - informal_claim: "Sharp pair outside vertex bound: 1 - 2z + z q^u <= (1 - z)^2 * exp((z^2 / (1 - z)^2) * (q^{-r} - 1))"
+    declaration: PalomarRandViz.lemma2_outside_bound
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for Paper 10 Lemma 2.3(a) outside factor."
+  - informal_claim: "Unconditional pair inside conditional domination bound: 1 - q^r * (1 - p/(1-z))^u <= (1 - z) * exp(u z^2 p / (q (1 - z)^2))"
+    declaration: PalomarRandViz.lemma2_inside_factor
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for Paper 10 Lemma 2.3(a) inside factor."
+  - informal_claim: "Near-diagonal pair outside bound: 1 - 2z + z q^u <= (1 - z) * (1 - z * (1 - q^u))"
+    declaration: PalomarRandViz.lemma2b_outside_bound
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match for Paper 10 Lemma 2.3(b)."
+  - informal_claim: "Asymptotic random-graph limit theorems: exact Vizing down to (ln n)^3 n^{-3/4} (Theorem 1.1), two-point concentration of gamma(G(n,m)) for n^{5/4}(ln n)^3 <= m <= binom(n,2) (Theorem 1.2), spread and anti-concentration of gamma(G(n,p)) (Theorem 1.3), sparse polynomial-error Vizing down to n^{-1+epsilon} (Theorem 1.4), and classical single-set fair reception above n^{-1/2+epsilon} (Theorem 1.5)"
+    declaration: ""
+    module: ""
+    status: not-formalized
+    note: "Proved on paper in Paper 10 and cross-checked by deterministic Python scripts in papers/10-random-graph-vizing-three-quarters/scripts/; outside this Lean formalization."
+
+automation:
+  methods:
+    - method: agent
+      models:
+        - Anthropic Claude
+        - Google Gemini
+        - xAI
+      tool_setup: >-
+        Human-directed iterative proof discovery, Lean 4 formalization, refactoring,
+        and adversarial auditing orchestrated by James Kurz across multiple frontier
+        coding/reasoning agents with local Lean 4 kernel verification and GitHub
+        Actions CI.
+      notes: >-
+        James Kurz directed the research program, selected problem formulations and
+        verification boundaries, reviewed the definitions and main statements, and
+        takes full responsibility for the repository and companion manuscript.
+
+review:
+  status: self-assessed
+  notes: >-
+    Verified mechanically by the Lean 4 kernel (v4.37.0, zero sorry, standard axioms
+    only) and subjected to author-directed independent adversarial checks on
+    definitions, statement alignment, and scope boundaries. Not externally
+    peer-reviewed.

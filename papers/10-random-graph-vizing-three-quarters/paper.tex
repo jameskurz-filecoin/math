@@ -1,0 +1,1156 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Boxprod}{\mathbin{\square}}
+\newcommand{\gdom}{\gamma}
+\newcommand{\FR}{\mathrm{FR}}
+\newcommand{\CFR}{\mathrm{CFR}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Exp}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\calB}{\mathcal{B}}
+\newcommand{\calE}{\mathcal{E}}
+\newcommand{\calF}{\mathcal{F}}
+\newcommand{\calT}{\mathcal{T}}
+
+\title{\textbf{Exact Vizing's Conjecture for Random Graphs Down to $(\ln n)^3 n^{-3/4}$ and Two-Point Concentration of $\gdom(G(n,m))$}}
+
+\author{James Kurz\thanks{Independent Researcher. Email: \texttt{james.kurz@gmail.com}. ORCID: \href{https://orcid.org/0009-0005-1784-7675}{0009-0005-1784-7675}. Deterministic verification scripts and Lean~4.37.0 formalizations are available at \url{https://github.com/jameskurz-filecoin/math} (directories \texttt{papers/10-random-graph-vizing-three-quarters/} and \texttt{lean/random-vizing/}).}}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove that for $(\ln n)^3 n^{-3/4} \le p = p(n) \le 1$, a random graph $H \sim G(n,p)$ satisfies Vizing's conjecture $\gdom(G \Boxprod H) \ge \gdom(G)\gdom(H)$ simultaneously for every finite graph $G$ with high probability, pushing below Chen's~(2026) threshold $n^{-2/3}(\log n)^2 \ll p \le 1-\varepsilon$ by a polynomial factor $n^{1/12}$ (up to logarithms) and covering all $p \le 1$. The engine is two-point concentration of $\gdom(G(n,m))$ for $n^{5/4}(\ln n)^3 \le m \le \binom{n}{2}$, settling the $n^{5/4}(\ln n)^3 \le m \ll n^{4/3}$ regime left open by Bohman, Warnke, and Zhu~(2024) and giving the domination analogue of Bohman and Hofstad's~(2024) independence-number theorem at $m > n^{5/4+\varepsilon}$. Consequently, we answer Questions~1 and~2 of Bohman--Warnke--Zhu for $(\ln n)^3 n^{-3/4} \le p \le (\ln n)^3 n^{-2/3}$, showing that $\gdom(G(n,p))$ fluctuates on scale $\Theta((\ln n)/(np^{3/2}))$ with all but $O(1)$ of the spread coming from the edge count. Below $n^{-2/3}$ we prove $\gdom(G \Boxprod H) \ge (1 - (\ln n)^6/\sqrt{np})\gdom(G)\gdom(H)$ down to $p = n^{-1+\varepsilon}$ via Talagrand's inequality, and above $n^{-1/2+\varepsilon}$ we establish classical single-set Bre\v{s}ar--Rall weighted fair reception. The probabilistic limit theorems are proved on paper; the deterministic single-set reception criteria and finite algebraic and negative-association cores are machine-checked in Lean~4.37.0 (13 declarations, standard axioms only).
+\end{abstract}
+
+% =====================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+% =====================================================================
+
+For a finite simple graph $G$, write $N_G(v)$ and $N_G[v] = N_G(v) \cup \{v\}$ for the open and closed neighborhoods of $v \in V(G)$, and $N_G[T] = \bigcup_{u \in T} N_G[u]$ for $T \subseteq V(G)$. Let $R(T) = V(G) \setminus N_G[T]$ be the set of vertices not dominated by $T$. A set $D \subseteq V(G)$ is \emph{dominating} if $R(D) = \emptyset$, and $\gdom(G)$ denotes the minimum size of a dominating set. Vizing's conjecture \cite{Vizing1968,BresarDorbec2012} asserts that for all finite simple graphs $G$ and $H$, the Cartesian product $G \Boxprod H$ satisfies
+\begin{equation}\label{eq:vizing}
+\gdom(G \Boxprod H) \ge \gdom(G)\gdom(H).
+\end{equation}
+
+Universal constant-factor lower bounds for \eqref{eq:vizing} progressed from Clark and Suen \cite{ClarkSuen2000} ($\frac{1}{2}$) and Suen and Tarr \cite{SuenTarr2012} to recent improvements by Steiner \cite{Steiner2026} ($\frac{5+\sqrt{73}}{24}$) and Aliabadi and Krop \cite{AliabadiKrop2026} ($\frac{2}{3}$). On Erd\H{o}s--R\'enyi random graphs $G(n,p)$, Contractor and Krop \cite{ContractorKrop2015} verified \eqref{eq:vizing} for almost all pairs $(G,H)$ under order-linking restrictions and posed the general almost-all-pairs problem as Conjecture~2.5. Recently, Shiwei Chen \cite{Chen2026} introduced uniform paired palettes (two-set projection laws) and proved that a single $H \sim G(n,p)$ satisfies \eqref{eq:vizing} simultaneously for every finite graph $G$ with high probability (whp, meaning with probability tending to $1$ as $n \to \infty$) whenever $n^{-2/3}(\log n)^2 \ll p \le 1 - \varepsilon$.
+
+The threshold $p \asymp n^{-2/3}$ in Chen's theorem coincides with the concentration barrier for $\gdom(G(n,p))$: Wieland and Godbole \cite{WielandGodbole2001} proved two-point concentration for fixed $p$, Glebov, Liebenau, and Szab\'o \cite{GLS2015} extended it to $p \gg (\ln^2 n)/\sqrt{n}$, and Bohman, Warnke, and Zhu \cite{BWZ2024} pushed two-point concentration down to $p \ge (\ln n)^3 n^{-2/3}$ while proving that two-point concentration fails for $n^{-1} \ll p \ll (\ln n)^{2/3} n^{-2/3}$ (along a suitable sequence of densities and orders). Below $n^{-2/3}$, typical edge-count fluctuations of order $n\sqrt{p}$ move $\gdom(G(n,p))$ by many integer steps, breaking naive second-moment and near-threshold arguments in $G(n,p)$.
+
+In this paper we show that conditioning on the edge count $m = |E(H)|$ completely cancels the leading edge-count variance in $G(n,m)$ down to $m \ge n^{5/4}(\ln n)^3$ ($p \ge (\ln n)^3 n^{-3/4}$), restores two-point concentration of $\gdom(G(n,m))$ across this entire range, and---when combined with a new single-set pin-free cover-free reception criterion and edge-count averaging---pushes exact Vizing's conjecture \eqref{eq:vizing} for $G(n,p)$ down by a full polynomial factor $n^{1/12}$ (up to logarithms).
+
+\subsection{Statements of Main Theorems}
+
+Throughout, $G(n,p)$ is the binomial random graph on $n$ vertices with edge probability $p = p(n)$, $G(n,m)$ is the uniform random graph with $n$ vertices and $m = m(n)$ edges, and $L := \ln n$.
+
+\begin{theorem}[Exact Vizing's conjecture down to $(\ln n)^3 n^{-3/4}$]\label{thm:main-vizing}
+Let $(\ln n)^3 n^{-3/4} \le p = p(n) \le 1$. With probability tending to $1$ as $n \to \infty$, $H \sim G(n,p)$ satisfies
+\[
+\gdom(G \Boxprod H) \ge \gdom(G)\gdom(H) \qquad \text{for every finite graph } G.
+\]
+\end{theorem}
+
+Theorem~\ref{thm:main-vizing} immediately settles Contractor and Krop's Conjecture~2.5 \cite{ContractorKrop2015} in the $G(n,p)$ model (applying Theorem~\ref{thm:main-vizing} to whichever factor has more vertices), establishes that a $1 - o(1)$ fraction of both labelled and unlabelled $n$-vertex graphs satisfy Vizing's conjecture against every partner (using at $p = 1/2$ that almost all unlabelled graphs have trivial automorphism group \cite{ErdosRenyi1963,Wright1971}), and yields $\gdom(H^{\Boxprod k}) \ge \gdom(H)^k$ for all $k \ge 1$ whp.
+
+The probabilistic engine behind Theorem~\ref{thm:main-vizing} is the following sharp concentration result in the fixed-edge-count model $G(n,m)$.
+
+\begin{theorem}[Two-point concentration of $\gdom(G(n,m))$]\label{thm:main-gnm}
+Let $n^{5/4}(\ln n)^3 \le m = m(n) \le \binom{n}{2}$. There is an explicit integer threshold $s = s(n,m)$ (defined in Section~\ref{sec:moments} for $m \le \frac{1}{2}\binom{n}{2}$ and in Section~\ref{subsec:thm2-proof} for $m > \frac{1}{2}\binom{n}{2}$) such that
+\[
+\Prob\bigl[\gdom(G(n,m)) \in \{s-1,\, s\}\bigr] \to 1 \qquad \text{as } n \to \infty.
+\]
+\end{theorem}
+
+In \cite[Section~5]{BWZ2024}, Bohman, Warnke, and Zhu describe the concentration of $\gdom(G(n,m))$ for $n \ll m \ll n^{4/3}$ as ``widely open'' and suggest that it may be tighter than in $G(n,p)$. Theorem~\ref{thm:main-gnm} settles the regime $m \ge n^{5/4}(\ln n)^3$, leaving $n \ll m \ll n^{5/4}$ open. Theorem~\ref{thm:main-gnm} is the domination analogue of Bohman and Hofstad's theorem \cite{BohmanHofstad2024} establishing two-point concentration of the independence number $\alpha(G(n,m))$ for $m > n^{5/4+\varepsilon}$; our proof for $\gdom$ is considerably shorter because pairs of dominating sets factor almost completely once the edge count is tilted.
+
+Combining Theorem~\ref{thm:main-gnm} with the sensitivity of the first-moment threshold $s(n,m)$ to the edge count $m$ yields a sharp two-sided description of the fluctuations of $\gdom(G(n,p))$ below $n^{-2/3}$.
+
+\begin{theorem}[Spread and anti-concentration of $\gdom(G(n,p))$]\label{thm:main-bwz}
+Let $L = \ln n$ and $L^3 n^{-3/4} \le p = p(n) \le L^3 n^{-2/3}$.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item For every $\tau = \tau(n) \to \infty$, $\gdom(G(n,p))$ lies whp in an explicit interval of length at most $110\,\tau L/(np^{3/2}) + 4$.
+\item For every $n$ and every set $I$ of $j$ consecutive integers,
+\[
+\Prob\bigl[\gdom(G(n,p)) \in I\bigr] \le \frac{25(j+1)\,np^{3/2}}{L} + o(1),
+\]
+uniformly in $I$.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:main-bwz} answers Questions~1 and~2 of Bohman, Warnke, and Zhu \cite[Section~5]{BWZ2024} throughout $L^3 n^{-3/4} \le p \le L^3 n^{-2/3}$: for $np^{3/2} = O(L)$, the spread of $\gdom(G(n,p))$ is $\Theta(L/(np^{3/2}))$, and all but $O(1)$ of it is explained by the total number of edges. In particular, for intervals $I$ of length $j = \lfloor L/(100\,np^{3/2}) \rfloor$ when $np^{3/2} \le L/200$, Theorem~\ref{thm:main-bwz}(b) gives $\Prob[\gdom(G(n,p)) \in I] \le \frac{1}{2} + o(1)$ for every prescribed density $p$ and all large $n$, strengthening \cite[Lemma~6]{BWZ2024} (which gave anti-concentration for some $q \in [p,2p]$ along infinitely many $n$) in this range. (Our additive $o(1)$ does not address the stronger point-probability conjecture $\max_k \Prob[\gdom = k] \le O(np^{3/2}\cdot\mathrm{polylog})$.)
+
+Below $n^{-3/4}$, we obtain an unconditional polynomial-error approximation to \eqref{eq:vizing} down to $p = n^{-1+\varepsilon}$ by combining the slope-four partial-cover inequality from our companion paper \cite{Kurz03} with Talagrand's inequality for certifiable functions \cite{Talagrand1995}.
+
+\begin{theorem}[Sparse polynomial-error Vizing down to $n^{-1+\varepsilon}$]\label{thm:main-sparse}
+Fix $\varepsilon > 0$ and let $n^{-1+\varepsilon} \le p = p(n) \le (\ln n)^3 n^{-2/3}$. With probability tending to $1$ as $n \to \infty$, $H \sim G(n,p)$ satisfies
+\[
+\gdom(G \Boxprod H) \ge \Bigl(1 - \frac{(\ln n)^6}{\sqrt{np}}\Bigr)\gdom(G)\gdom(H) \qquad \text{for every finite graph } G.
+\]
+\end{theorem}
+
+Finally, above $n^{-1/2+\varepsilon}$, no two-cover relaxation is needed: $G(n,p)$ satisfies the classical single-set weighted Bre\v{s}ar--Rall fair reception inequality \cite{BresarRall2009}
+\begin{equation}\label{eq:FR}
+\Prob\bigl[S \cap T = \emptyset \text{ and } S \not\subseteq N_H[T]\bigr] \ge 1 - \frac{|T|}{\gdom(H)} \qquad \text{for all } T \subseteq V(H) \text{ with } |T| < \gdom(H).
+\tag{$\FR$}
+\end{equation}
+
+\begin{theorem}[Classical single-set fair reception and the ultra-dense regime]\label{thm:main-fr}
+Fix $\varepsilon > 0$.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item If $n^{-1/2+\varepsilon} \le p = p(n) \le 1 - (4(\ln n)/n)^{1/3}$, then whp $H \sim G(n,p)$ admits a random set $S \subseteq V(H)$ satisfying \eqref{eq:FR}, and hence satisfies \eqref{eq:vizing} for every finite graph $G$.
+\item If $n^{-1/2+\varepsilon} \le p = p(n) \le 1$, then whp $H \sim G(n,p)$ satisfies \eqref{eq:vizing} for every finite graph $G$ (and satisfies \eqref{eq:FR} whenever $\gdom(H) \ge 4$ or $\gdom(H) = 1$).
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:comparison} places Theorems~\ref{thm:main-vizing}--\ref{thm:main-fr} alongside prior random-graph domination and Vizing results. Our companion work \cite{Kurz09} treats regularity-free $\{2\}$-domination, Italian domination, degenerate rounding, and large-gap total/Roman Vizing bounds, and is disjoint from the present paper.
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Work / Result} & \textbf{Model \& Density Range} & \textbf{Conclusion} & \textbf{Method} \\
+\midrule
+Wieland--Godbole \cite{WielandGodbole2001} & $G(n,p)$, fixed $p$ & 2-pt conc.\ of $\gdom$ & 2nd moment \\
+Glebov--Liebenau--Szab\'o \cite{GLS2015} & $G(n,p)$, $p \gg (\ln^2 n)/\sqrt{n}$ & 2-pt conc.\ of $\gdom$ & 2nd moment \\
+Bohman--Warnke--Zhu \cite{BWZ2024} & $G(n,p)$, $p \ge L^3 n^{-2/3}$ & 2-pt conc.; anti-conc.\ below & Intersections / Janson \\
+Bohman--Hofstad \cite{BohmanHofstad2024} & $G(n,m)$, $m > n^{5/4+\varepsilon}$ & 2-pt conc.\ of $\alpha(G(n,m))$ & Tilt / 2nd moment \\
+Contractor--Krop \cite{ContractorKrop2015} & Pairs $(G,H)$, order-linked & Exact Vizing \eqref{eq:vizing} & Counting \\
+Chen \cite{Chen2026} & $G(n,p)$, $n^{-2/3} L^2 \ll p \le 1-\varepsilon$ & Exact Vizing ($\forall G$) & 2-set paired palettes \\
+\midrule
+\textbf{Theorem~\ref{thm:main-vizing}} & $G(n,p)$, $L^3 n^{-3/4} \le p \le 1$ & \textbf{Exact Vizing ($\forall G$)} & 1-set $\CFR$ + avg. \\
+\textbf{Theorem~\ref{thm:main-gnm}} & $G(n,m)$, $n^{5/4} L^3 \le m \le \binom{n}{2}$ & \textbf{2-pt conc.\ of $\gdom(G(n,m))$} & Real tilt + NA \\
+\textbf{Theorem~\ref{thm:main-bwz}} & $G(n,p)$, $L^3 n^{-3/4} \le p \le L^3 n^{-2/3}$ & \textbf{Spread $\Theta(L/(np^{3/2}))$} & Periods of $s(n,m)$ \\
+\textbf{Theorem~\ref{thm:main-sparse}} & $G(n,p)$, $n^{-1+\varepsilon} \le p \le L^3 n^{-2/3}$ & \textbf{$(1 - L^6/\sqrt{np})$-Vizing} & Slope-4 + Talagrand \\
+\textbf{Theorem~\ref{thm:main-fr}} & $G(n,p)$, $n^{-1/2+\varepsilon} \le p \le 1$ & \textbf{1-set \eqref{eq:FR} ($\gdom \ne 2,3$); Vizing} & Deterministic Thm.~D \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of prior random-graph domination/Vizing theorems with Theorems~\ref{thm:main-vizing}--\ref{thm:main-fr}. Here $L = \ln n$.}
+\label{tab:comparison}
+\end{table}
+
+\subsection{Overview of Methods and Structure}
+
+A central simplification of our proof of Theorem~\ref{thm:main-gnm} is that \emph{no complex contour integration or saddle-point Fourier inversion is needed}. Instead, Section~\ref{sec:finite} establishes three elementary finite lemmas:
+\begin{enumerate}[nosep]
+\item \emph{Real exponential tilting} (Lemma~\ref{lem:transfer}): comparing $G(n,m)$ to $G(n,p_\theta)$ with a real parameter $\theta$ reduces upper bounds to a single binomial maximum point probability ($\le e^{-x}I_0(x)$ via the characteristic function modulus) and lower bounds to Chebyshev plus the local limit theorem.
+\item \emph{Unconditional sharp pair bound via negative association} (Lemma~\ref{lem:pair}): keeping all edge probabilities real allows a three-line proof that independent Bernoulli coins conditioned on not all failing are negatively associated, giving sharp outside and inside upper bounds for pairs of dominating sets with zero extra hypotheses.
+\item \emph{Hypergeometric overlap bounds} (Lemma~\ref{lem:overlaps}) via Hoeffding's convex dominance.
+\end{enumerate}
+
+In Section~\ref{sec:moments}, tilting twice as far ($2\theta_1$) for pairs of dominating sets produces an exact three-way cancellation in the $G(n,m)$ second moment: the tilt energy $\calE \le -2t^2\hat{z}^2 p + o(1)$ cancels both the inside factor $b \le t^2\hat{z}^2 p + o(1)$ and the leading overlap term $a\mu\hat{\ell} \le t^2\hat{z}^2 p + o(1)$, leaving a residual of order $L^{10}/(n^3 p^4)$ (arising from empirical degree variance, discussed in Section~\ref{sec:formal}). This proves the first moment~\eqref{eq:M1}, small-set tail~\eqref{eq:G2}, second moment~\eqref{eq:M2}, pinned-pair count~\eqref{eq:M3}, and Theorem~\ref{thm:main-gnm} (including the dense case $p > 1/2$).
+
+Section~\ref{sec:cfr} develops single-set \emph{cover-free reception} ($\CFR$) and proves two deterministic finite-graph criteria for \eqref{eq:vizing}: the \emph{pin-free} criterion Theorem~\ref{thm:E0} (using a single unconditioned Bernoulli product measure mixed with singletons) and the \emph{pinned} criterion Theorem~\ref{thm:E} (handling pins one at a time). Section~\ref{sec:averaging} analyzes the periodic staircase of $s(n,m)$ (Lemma~\ref{lem:periods}) and proves Lemma~\ref{lem:A}, showing that pins vanish outside a shrinking window of edge counts below $n^{-2/3}$. Averaging over $m$ across three overlapping regimes proves Theorem~\ref{thm:main-vizing} on $[L^3 n^{-3/4}, L^3 n^{-2/3}]$; a short direct $G(n,p)$ verification of Theorem~\ref{thm:E} covers $[L^3 n^{-2/3}, 1/2]$, and Theorem~\ref{thm:main-fr}(b) closes $(1/2, 1]$. The same periodicity analysis yields Theorem~\ref{thm:main-bwz}. Section~\ref{sec:sparse-fr} proves Theorems~\ref{thm:main-sparse} and~\ref{thm:main-fr}. Section~\ref{sec:formal} documents the Lean~4.37.0 formalization (13 declarations, standard axioms only), deterministic numerical receipts, and the $n^{-3/4}$ degree-variance frontier.
+
+% =====================================================================
+\section{Three Finite Lemmas: Real Tilt, Sharp Pair Bound, and Overlaps}
+\label{sec:finite}
+% =====================================================================
+
+Let $G(n,m)$ denote the uniform distribution on graphs on $V = [n]$ with $m$ edges, with probability $\Prob_m$ and expectation $\Exp_m$. Set
+\begin{gather*}
+N := \binom{n}{2}, \qquad p := \frac{m}{N}, \qquad q := 1 - p, \qquad V := Npq, \\
+L := \ln n, \qquad \omega := \frac{\ln L}{8}, \qquad \ell := \ln(1/q).
+\end{gather*}
+For real $\theta \in \mathbb{R}$, define the exponentially tilted edge probability
+\[
+p_\theta := \frac{p e^\theta}{q + p e^\theta}, \qquad q_\theta := 1 - p_\theta = \frac{q}{q + p e^\theta},
+\]
+and let $\Prob_\theta$ and $\Exp_\theta$ refer to $G(n,p_\theta)$. Put
+\[
+K(\theta) := N \ln(q + p e^\theta) - \theta m.
+\]
+Direct differentiation gives $K(0) = K'(0) = 0$, $K'(\theta) = N p_\theta - m$, and
+\[
+K''(\theta) = N p_\theta q_\theta = V \cdot \frac{e^\theta}{(q + p e^\theta)^2}.
+\]
+Because $e^{-|\theta|} \le q + p e^\theta \le e^{|\theta|}$ for all $p \in (0,1)$ and $\theta \in \mathbb{R}$, we have $e^\theta/(q + p e^\theta)^2 \in [e^{-|\theta|}, e^{|\theta|}]$ identically; indeed, if $\theta \ge 0$ then $(q + p e^\theta)^2 \le e^{2\theta}$ and $q + p e^\theta \ge 1$ so the ratio lies in $[e^{-\theta}, e^\theta]$, and symmetrically for $\theta < 0$. Thus $K''(\theta) \in [V e^{-|\theta|}, V e^{|\theta|}]$, whence for all $|\theta| \le 1$,
+\begin{equation}\label{eq:K-taylor}
+K(\theta) = \tfrac{1}{2} V \theta^2\bigl(1 + O(\theta)\bigr), \qquad K'(\theta) = V\theta\bigl(1 + O(\theta)\bigr), \qquad K(\theta) \ge 0.
+\end{equation}
+Also $\frac{d}{d\theta} \ln q_\theta = -p_\theta$.
+
+For a $t$-subset $T \subseteq V$, let $A_T$ be the event that $T$ dominates the graph, i.e., $R(T) = \emptyset$. Write
+\[
+g_t(\theta) := \ln \Prob_\theta[A_T] = (n - t)\ln(1 - q_\theta^t), \qquad F_t(\theta) := g_t(\theta) + K(\theta), \qquad \Lambda_t := \ln\binom{n}{t},
+\]
+and let $X_t := \sum_{|T|=t} \mathbf{1}_{A_T}$ count dominating $t$-sets. Writing $z := q_\theta^t$, differentiation yields $g_t'(\theta) = (n-t)t p_\theta z/(1-z)$ and $g_t''(\theta) = (n-t)t p_\theta z [q_\theta(1-z) - t p_\theta]/(1-z)^2$, so
+\begin{equation}\label{eq:g-derivs}
+g_t'(\theta) = \frac{(n-t)t p_\theta z}{1 - z} > 0, \qquad |g_t''(\theta)| \le \frac{(n-t)t p_\theta z (1 + t p_\theta)}{(1 - z)^2}.
+\end{equation}
+
+\begin{lemma}[Real-tilt transfer between $G(n,m)$ and $G(n,p_\theta)$]\label{lem:transfer}
+Let $B$ be an event determined by the edges in a fixed set of $f \le N/2$ vertex pairs, and let $\beta := \Prob_{G(n,p)}[|E| = m] = (1 + O(1/V))/\sqrt{2\pi V}$. Uniformly over all $p = m/N \in (0,1)$ with $V \to \infty$:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item For every $|\theta| \le \frac{1}{2}$,
+\[
+\Prob_m[B] \le \Bigl(1 + O\Bigl(\frac{f}{N} + |\theta| + \frac{1}{V}\Bigr)\Bigr)\,\Prob_\theta[B]\,e^{K(\theta)}.
+\]
+\item Let $Y$ be the number of edges in the $f$ vertex pairs. Suppose $|\theta| \le \frac{1}{2}$, $\Exp_\theta[|E| \mid B] = m$, and $\Var_\theta(Y \mid B) \le v$. Then
+\[
+\Prob_m[B] \ge \Bigl(1 - O\Bigl(\Bigl(\frac{v}{V}\Bigr)^{1/3} + \frac{f}{N} + |\theta| + V^{-1/2}\Bigr)\Bigr)\,\Prob_\theta[B]\,e^{K(\theta)}.
+\]
+\item For every graph event $B$, $\Prob_m[B] \le \Prob_{G(n,p)}[B]/\beta$, and $1/\beta \le 2n\sqrt{p} \le 2n$ for all large $n$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Under $\Prob_\theta$, every $m$-edge graph has identical probability $p_\theta^m q_\theta^{N-m}$, so
+\[
+\Prob_m[B] = \frac{\Prob_\theta[B,\, |E| = m]}{\Prob_\theta[|E| = m]}.
+\]
+The denominator equals $\binom{N}{m} p_\theta^m q_\theta^{N-m} = \binom{N}{m} p^m q^{N-m} (q + p e^\theta)^{-N} e^{\theta m} = \beta e^{-K(\theta)}$. Stirling's formula gives $\beta = (1 + O(1/V))/\sqrt{2\pi V}$, and hence $1/\beta = (1 + O(1/V))\sqrt{2\pi Npq} \le (1 + o(1))\sqrt{\pi}\,n\sqrt{p} \le 2n\sqrt{p} \le 2n$ (since $\sqrt{\pi} < 1.78$). Taking $\theta = 0$ establishes~(c).
+
+For~(a), condition on the status of the $f$ pairs. The number of edges in the remaining $M := N - f$ pairs is independent of $B$ and has law $\Bin(M, p_\theta)$. Its characteristic function has squared modulus
+\begin{equation}\label{eq:cf-mod}
+\bigl|q_\theta + p_\theta e^{i\varphi}\bigr|^{2} = 1 - 2p_\theta q_\theta(1 - \cos\varphi) \le \exp\bigl(-2p_\theta q_\theta(1 - \cos\varphi)\bigr)
+\end{equation}
+for all $\varphi \in \mathbb{R}$. Setting $x := M p_\theta q_\theta$, Fourier inversion gives for every integer $k$:
+\[
+\Prob[\Bin(M, p_\theta) = k] \le \frac{1}{2\pi}\int_{-\pi}^{\pi} \bigl|q_\theta + p_\theta e^{i\varphi}\bigr|^{M}\,d\varphi \le \frac{1}{2\pi}\int_{-\pi}^{\pi} e^{-x(1 - \cos\varphi)}\,d\varphi = e^{-x} I_0(x),
+\]
+where $I_0$ is the modified Bessel function of order $0$. By the standard asymptotic $e^{-x}I_0(x) = (1 + O(1/x))/\sqrt{2\pi x}$ and $x = (N - f)p_\theta q_\theta = V(1 + O(f/N + |\theta|))$, we obtain $\Prob_\theta[B,\,|E|=m] \le \Prob_\theta[B] \cdot (1 + O(1/x))/\sqrt{2\pi x}$, and dividing by $\beta e^{-K(\theta)}$ proves~(a).
+
+For~(b), set $\eta := (v/V)^{1/3}$; we may assume $\eta \le \frac{1}{2}$ (otherwise the claim is vacuous). By Chebyshev's inequality, $|Y - \Exp_\theta[Y \mid B]| \le \eta\sqrt{V}$ holds with $\Prob_\theta(\cdot \mid B)$-probability at least $1 - \eta$. On this event, because $\Exp_\theta[Y \mid B] + M p_\theta = \Exp_\theta[|E| \mid B] = m$, the required number $k = m - Y$ of edges outside the $f$ pairs satisfies $|k - M p_\theta| \le \eta\sqrt{V}$. Note that $\min(M p_\theta, M q_\theta) \ge M p_\theta q_\theta = x = \Theta(V)$ uniformly in $p$. Therefore Stirling's formula gives the uniform local limit lower bound
+\[
+\Prob[\Bin(M, p_\theta) = k] \ge \frac{1 - O(\eta^2 + V^{-1/2})}{\sqrt{2\pi x}} \ge \frac{1 - O(\eta + f/N + |\theta| + V^{-1/2})}{\sqrt{2\pi V}}.
+\]
+Multiplying by $(1 - \eta)\Prob_\theta[B]$ and dividing by $\beta e^{-K(\theta)}$ yields~(b).
+\end{proof}
+
+\begin{remark}\label{rem:saddle-deriv}
+Writing $H_B(\theta) := \ln \Prob_\theta[B]$, direct differentiation of the exponential family yields $(H_B + K)'(\theta) = \Exp_\theta[|E| \mid B] - m$ and $(H_B + K)''(\theta) = \Var_\theta(|E| \mid B) > 0$. Thus the $\theta$ in Lemma~\ref{lem:transfer}(b) is the unique minimizer of $\Prob_\theta[B]e^{K(\theta)}$ in~(a).
+\end{remark}
+
+\begin{lemma}[Unconditional sharp pair lemma via negative association]\label{lem:pair}
+Let $T, T' \subseteq [n]$ be $t$-sets with $|T \cap T'| = r < t$, put $u := t - r \ge 1$, and let $p \in (0,1)$ be any edge probability, $q := 1 - p$, $z := q^t$. Then in $G(n,p)$,
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item $\Prob[A_T \cap A_{T'}] \le (1 - z)^{2(n-t)} \exp\bigl(a(q^{-r} - 1) + b\bigr)$, where $a := \dfrac{n z^2}{(1-z)^2}$ and $b := \dfrac{t^2 z^2 p}{q(1-z)^2}$;
+\item $\Prob[A_T \cap A_{T'}] \le (1 - z)^{n-t} \exp\bigl(-(n - 2t)z(1 - q^u)\bigr)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Outside vertices.} A vertex $v \notin T \cup T'$ fails to be dominated by $T$ with probability $z$, by $T'$ with probability $z$, and by both with probability $q^{2t - r} = z q^u = z^2 q^{-r}$. By inclusion--exclusion, $v$ is dominated by both $T$ and $T'$ with probability
+\[
+1 - 2z + z q^u = (1 - z)^2 + z^2(q^{-r} - 1) = (1 - z)^2\Bigl(1 + \frac{z^2(q^{-r} - 1)}{(1 - z)^2}\Bigr).
+\]
+There are $n - 2t + r \le n$ such vertices, mutually independent and independent of all edges inside $T \cup T'$, giving outside probability at most $(1 - z)^{2(n - 2t + r)} \exp(a(q^{-r} - 1))$.
+
+\emph{Inside vertices and negative association.} Put $I := T \cap T'$, $A := T \setminus I$, and $B := T' \setminus I$, so $|I| = r$ and $|A| = |B| = u$. For $T$ and $T'$ to both dominate $T \cup T'$, every $x \in A$ must have a neighbor in $I \cup B$ (event $E_x$) and every $y \in B$ must have a neighbor in $I \cup A$ (event $E_y$). The events $\{E_x : x \in A\}$ depend on disjoint stars and are mutually independent, each of probability $1 - z$. Condition on $\bigcap_{x \in A} E_x$. For each fixed $x \in A$, the $t$ indicator variables of edges from $x$ to $I \cup B$ are independent $\mathrm{Bernoulli}(p)$ coins conditioned on not all being~$0$.
+
+We claim that any family of independent Bernoulli coins conditioned on not all failing is \emph{negatively associated}. Indeed, let $f$ and $g$ be coordinatewise nondecreasing functions of disjoint subsets of the coins, and let $P_0 > 0$ be the probability that all coins fail. Replacing $f$ by $\tilde{f} := f - f(\mathbf{0}) \ge 0$ and $g$ by $\tilde{g} := g - g(\mathbf{0}) \ge 0$ leaves $\mathrm{Cov}(f, g)$ unchanged while forcing $\tilde{f}(\mathbf{0}) = \tilde{g}(\mathbf{0}) = 0$. Letting $\Exp_{\ne \mathbf{0}}$ denote expectation conditioned on not all failing, we have $\tilde{f}\tilde{g} = \tilde{f}\tilde{g}\,\mathbf{1}_{\ne \mathbf{0}}$, so
+\[
+\Exp_{\ne \mathbf{0}}[\tilde{f}\tilde{g}] = \frac{\Exp[\tilde{f}\tilde{g}]}{1 - P_0} = \frac{\Exp[\tilde{f}]\Exp[\tilde{g}]}{1 - P_0} \le \frac{\Exp[\tilde{f}]\Exp[\tilde{g}]}{(1 - P_0)^2} = \Exp_{\ne \mathbf{0}}[\tilde{f}]\,\Exp_{\ne \mathbf{0}}[\tilde{g}].
+\]
+Unions of independent negatively associated families are negatively associated, and the events $\{E_y : y \in B\}$ are increasing events on disjoint subsets of edges (the edges incident to each $y \in B$ from $I \cup A$). Hence
+\[
+\Prob\Bigl[\bigcap_{y \in B} E_y \;\Big|\; \bigcap_{x \in A} E_x\Bigr] \le \prod_{y \in B} \Prob\Bigl[E_y \;\Big|\; \bigcap_{x \in A} E_x\Bigr].
+\]
+For a fixed $y \in B$, its $r$ edges to $I$ remain unconditioned (absent with probability $q^r$), while for each $x \in A$, the edge $xy$ is present conditionally with probability $p/(1 - z)$ and absent with probability
+\[
+1 - \frac{p}{1 - z} = q\Bigl(1 - \frac{zp}{q(1 - z)}\Bigr).
+\]
+Notice that $\alpha := \frac{zp}{q(1-z)} \le 1$ is algebraically equivalent to $z = q^t \le q$, which holds unconditionally for every $t \ge 1$ and $q \in (0,1)$. By Bernoulli's inequality, $(1 - \alpha)^u \ge 1 - u\alpha$, so
+\[
+\Prob\Bigl[E_y^c \;\Big|\; \bigcap_{x \in A} E_x\Bigr] = q^r\Bigl(1 - \frac{p}{1 - z}\Bigr)^u \ge z\Bigl(1 - \frac{u zp}{q(1 - z)}\Bigr).
+\]
+Consequently, $\Prob[E_y \mid \bigcap_{x \in A} E_x] \le (1 - z)\bigl(1 + \frac{u z^2 p}{q(1-z)^2}\bigr)$, and multiplying over $y \in B$ together with $\Prob[\bigcap_{x \in A} E_x] = (1 - z)^u$ bounds the inside probability by
+\[
+(1 - z)^{2u} \exp\Bigl(\frac{u^2 z^2 p}{q(1 - z)^2}\Bigr) \le (1 - z)^{2u} e^b.
+\]
+Multiplying outside and inside bounds, the exponents of $(1-z)$ sum to $2(n - 2t + r) + 2u = 2(n - t)$, proving~(a).
+
+For~(b), outside $T \cup T'$ we have $1 - 2z + z q^u = (1-z)(1 - z(1-q^u)) - z^2(1-q^u) \le (1-z)(1 - z(1-q^u))$ across $n - 2t + r \ge n - 2t$ vertices, while inside $T \cup T'$ we retain only $\Prob[\bigcap_{x \in A} E_x] = (1-z)^u$. Because $(n - 2t + r) + u = n - t$, this yields~(b).
+\end{proof}
+
+\begin{lemma}[Hypergeometric overlap bounds]\label{lem:overlaps}
+For $1 \le t \le n$, let $h_r := \binom{t}{r}\binom{n-t}{t-r}/\binom{n}{t}$ ($0 \le r \le t$) and $\mu := t^2/n$. Then $\sum_{r=0}^{t} h_r e^{cr} \le \exp(\mu(e^c - 1))$ for every $c \ge 0$, and $h_r \le (e\mu/r)^r$ for every $r \ge 1$.
+\end{lemma}
+
+\begin{proof}
+By Hoeffding \cite[Theorem~4]{Hoeffding1963}, the hypergeometric distribution $\mathrm{Hyp}(n,t,t)$ is dominated in convex order by $\Bin(t, t/n)$, so its moment generating function satisfies $\sum_r h_r e^{cr} \le (1 + (t/n)(e^c - 1))^t \le \exp(\mu(e^c - 1))$. Moreover, $h_r = \binom{t}{r}\prod_{j=0}^{r-1}\frac{t-j}{n-j} \prod_{j=0}^{t-r-1}\frac{n-t-j}{n-r-j} \le \binom{t}{r}(t/n)^r \le (e\mu/r)^r$.
+\end{proof}
+
+% =====================================================================
+\section{Moments in \texorpdfstring{$G(n,m)$}{G(n,m)} and Proof of Theorem~\ref{thm:main-gnm}}
+\label{sec:moments}
+% =====================================================================
+
+Throughout Sections~\ref{sec:moments}--\ref{subsec:m3} (until the proof of Theorem~\ref{thm:main-gnm} for $p > 1/2$ in Section~\ref{subsec:thm2-proof}), we assume the standing hypothesis
+\begin{equation}\label{eq:star}
+p = \frac{m}{N} \le \frac{1}{2} \qquad \text{and} \qquad n^3 p^4 \ge L^{11}.
+\tag{$*$}
+\end{equation}
+Under \eqref{eq:star}, $p \le \ell \le (2\ln 2)p < 1.4p$, $np \ge n^{1/4} L^{11/4}$, $n^2 p^2 \ge n^{1/2}$, and $n^4 p^5 \ge n^{1/4}$. All $O(\cdot)$ and $o(1)$ terms are uniform over all $m$ satisfying \eqref{eq:star} as $n \to \infty$. Write $\delta_0 := L^3/(n^2 p^2) \le L^3 n^{-1/2}$.
+
+\subsection{The Threshold and the First Moment \texorpdfstring{\eqref{eq:M1}}{(M1)}}
+
+Because $\Prob_m[A_T]$ is nondecreasing in $|T|$, $\Exp_m X_t$ is strictly increasing in $t$ for $t < n/2$. Define
+\begin{gather*}
+s = s(m) := \min\bigl\{t \ge 1 : \Exp_m X_t \ge e^\omega\bigr\}, \qquad \sigma := s - 1, \\
+y := q^s, \qquad x := q^\sigma, \qquad \Lambda := \Lambda_\sigma, \qquad \lambda := (n - \sigma)x.
+\end{gather*}
+Let $\calT := \{t \le L/\ell + 1 : n q^t \le 5\Lambda_t\}$. For every $t \in \calT$, we have $tp \le t\ell \le 1.1L$, $\Lambda_t \le tL \le 1.1L^2/p$, and hence $n q^t = O(L^2/p)$. Any $\theta$ with $|\theta| = O(\delta_0)$ changes $q_\theta^t$ by a factor $e^{O(L\delta_0)} = 1 + o(1)$, so by \eqref{eq:g-derivs}, $g_t'(\theta) = O(L^3/p)$ and $g_t''(\theta) = O(L^4/p)$ uniformly on $|\theta| = O(\delta_0)$.
+
+For $t \in \calT$, let $\theta_t$ be the unique minimizer of $F_t = g_t + K$ (Remark~\ref{rem:saddle-deriv}). Because $F_t''(\theta) = \Var_\theta(|E| \mid A_T)$ is at least the variance of the $\binom{n}{2} - t(n-t)$ free pairs outside $T \times (V \setminus T)$, we have $F_t''(\theta) \ge V/3$ for all $|\theta| \le \frac{1}{2}$. Since $F_t'(0) = g_t'(0) > 0$ and $F_t'(-3g_t'(0)/V) \le g_t'(0) - (V/3)(3g_t'(0)/V) = 0$ (with $V \ge n^2 p/5$), we obtain
+\begin{equation}\label{eq:theta-t}
+\theta_t < 0 \qquad \text{and} \qquad |\theta_t| \le \frac{3 g_t'(0)}{V} = O(\delta_0).
+\end{equation}
+The same monotonicity locates the minimizer $\theta^*$ in Proposition~\ref{prop:M1} below (regardless of the sign of $\theta^*$).
+
+\begin{proposition}[First moment and fixed missed set \eqref{eq:M1}]\label{prop:M1}
+Assume \eqref{eq:star}. For every $t \in \calT$, $0 \le k \le L^4$, and fixed $K \subseteq V \setminus T$ with $|K| = k$, putting $\Delta := g_t'(0)$,
+\begin{equation}\label{eq:M1}
+\Prob_m[R(T) = K] = \bigl(1 + o(1)\bigr)\,\Prob_{G(n,p)}[R(T) = K]\,e^{-\Delta^2/(2V)}.
+\tag{M1}
+\end{equation}
+For $k = 0$, we also have $\Prob_m[A_T] = (1 + o(1))e^{F_t(\theta_t)}$.
+\end{proposition}
+
+\begin{proof}
+The event $\{R(T) = K\}$ depends only on the $f = t(n-t)$ pairs between $T$ and $V \setminus T$, so $f/N = O(t/n) \to 0$. Under $\Prob_\theta$, its log-probability is $H(\theta) := kt\ln q_\theta + (n - t - k)\ln(1 - q_\theta^t)$. Let $\theta^*$ minimize $H + K$, so $\Exp_{\theta^*}[|E| \mid R(T) = K] = m$. Here
+\[
+D := H'(0) = \Delta - \frac{ktp}{1 - z} = O\Bigl(\frac{L^3}{p} + kL\Bigr),
+\]
+so $|\theta^*| = O(\delta_0 + kL/(n^2 p)) \to 0$ as in \eqref{eq:theta-t}. Conditioned on $\{R(T) = K\}$, the edge count $Y$ in the $f$ pairs is the sum of $n - t - k$ independent copies of $\Bin(t, p_{\theta^*})$ conditioned to be positive; each summand has variance $t p_{\theta^*} q_{\theta^*}/(1 - z) - (t p_{\theta^*})^2 z/(1 - z)^2 \le t p_{\theta^*}/(1 - z)$, so $v/V = O(ntp/(n^2 p)) = O(t/n) \to 0$. Lemma~\ref{lem:transfer}(a),(b) at $\theta^*$ therefore yield $\Prob_m[R(T) = K] = (1 + o(1))e^{(H+K)(\theta^*)}$.
+
+On the closed interval between $0$ and $\theta^*$ (note that $\theta^*$ may be positive when $k$ is large), we have $(H + K)'' = V(1 + \varepsilon)$ with $|\varepsilon| = O(|\theta^*| + |H''|/V) = O(\delta_0 L + kL^2/(n^2 p))$. Since $(H + K)'(\theta^*) = 0$ and $(H+K)'(0) = D$, integrating twice gives $(H + K)(\theta^*) = H(0) - \frac{D^2}{2V}(1 + O(\varepsilon))$. Because $D^2/V = O(L^6/(n^2 p^3) + k^2 L^2/(n^2 p))$, every term in $D^2\varepsilon/V$ vanishes: its leading $k = 0$ term is $O(L^{10}/(n^4 p^5)) \to 0$, and every term involving $k \le L^4$ gains at least a factor $n^{-1/4}$. Finally, $|D^2 - \Delta^2|/V = O(kL(L^3/p + kL)/(n^2 p)) = O(L^8/(n^2 p^2) + L^{10}/(n^2 p)) \to 0$.
+\end{proof}
+
+\begin{proposition}[Threshold bounds \eqref{eq:G1}]\label{prop:G1}
+Under \eqref{eq:star}, the threshold $s = s(m)$ satisfies:
+\begin{equation}\label{eq:G1}
+s \le \frac{L}{\ell} + 1, \quad (n-s)y \le \Lambda_s, \quad y \le \frac{1.1 L^2}{\ell n}, \quad \ell s \ge \frac{L}{4}, \quad \Lambda \ge \frac{\sigma L}{4}, \quad \ell \Lambda \ge \frac{L^2}{17}, \quad \lambda \ge 0.9\Lambda.
+\tag{G1}
+\end{equation}
+Moreover, $\sigma - 1, \sigma, s \in \calT$, $0.45\Lambda \le n q^t \le 2.1\Lambda_t$ for $t \in \{\sigma, s\}$, $s \to \infty$, and if $p \to 0$ then $\lambda = (1 + o(1))\Lambda$.
+\end{proposition}
+
+\begin{proof}
+Set $t_0 := \lceil L/\ell \rceil$, so $q^{t_0} \le 1/n$ and $t_0 \in \calT$. By Proposition~\ref{prop:M1} and $K \ge 0$, $\Prob_m[A_T] = (1 + o(1))e^{F_{t_0}(\theta_{t_0})} \ge (1 + o(1))e^{g_{t_0}(\theta_{t_0})} \ge e^{-3}$, whence $\Exp_m X_{t_0} \ge n/e^3 > e^\omega$ and $s \le t_0 \le L/\ell + 1$.
+
+Next, Lemma~\ref{lem:transfer}(a) at $\theta = 0$ gives $e^\omega \le \Exp_m X_s \le (1 + o(1))\binom{n}{s}(1-y)^{n-s}$, so $(n-s)y \le \Lambda_s \le sL \le 1.01 L^2/\ell$, which gives $y \le 1.1 L^2/(\ell n)$. Taking logarithms, $\ell s \ge \ln(n\ell) - 2\ln L - 0.1 \ge L/4$ (as $n\ell \ge n^{1/4}L^{11/4}$), so $s \ge L/(4\ell) \to \infty$. Similarly $\ln(n/\sigma) \ge \ln(n\ell/L) \ge L/4$, whence $\Lambda \ge \sigma L/4$ and $\ell\Lambda \ge (\ell s - \ell)L/4 \ge L^2/17$.
+
+Because $q^\sigma = y/q \le 2y$, $q^{\sigma-1} \le 4y$, and $\Lambda_s/\Lambda_{\sigma-1} \to 1$, we have $nx \le 2.1\Lambda$ and $\sigma - 1, \sigma, s \in \calT$. For the lower bound on $\lambda$, Proposition~\ref{prop:M1} gives $e^\omega > \Exp_m X_\sigma \ge (1 - o(1))e^{\Lambda + g_\sigma(\theta_\sigma)}$, so $-(n-\sigma)\ln(1 - q_{\theta_\sigma}^\sigma) \ge \Lambda - \omega - o(1)$. Since $q_{\theta_\sigma}^\sigma = x(1 + o(1)) \to 0$, we obtain $\lambda \ge (1 - o(1))\Lambda \ge 0.9\Lambda$, and $ny = nqx \ge 0.45\Lambda$. When $p \to 0$, $q \to 1$ gives $\lambda \le (n-\sigma)y/q \le (1+o(1))\Lambda_s = (1+o(1))\Lambda$.
+\end{proof}
+
+\subsection{Small-Set Tail Bound \texorpdfstring{\eqref{eq:G2}}{(G2)}}
+
+\begin{proposition}[No smaller set comes close \eqref{eq:G2}]\label{prop:G2}
+Assume \eqref{eq:star} and let $A \ge 1$ be any constant. Whp in $G(n,m)$, every $T \subseteq [n]$ with $|T| = \sigma - i$, $i \ge 1$, and $|T| \ge \frac{3}{4}s$ satisfies
+\begin{equation}\label{eq:G2}
+|R(T)| > Ai, \qquad \text{and} \qquad |R(T)| > 32 i L^{3/2} \quad \text{whenever } i \ge \frac{1}{40p}.
+\tag{G2}
+\end{equation}
+In particular $\gdom(G(n,m)) \ge s - 1$ whp. Moreover, $\Exp_m X_{\sigma-1} \le (1 + o(1))e^{-L^2/25}\Exp_m X_\sigma$.
+\end{proposition}
+
+\begin{proof}
+Use the single tilt $\theta = \theta_\sigma$ across all $i$, and denote tilted parameters by $\tilde{p}, \tilde{q}, \tilde{\ell}, \tilde{x} := \tilde{q}^\sigma$, and $\tilde{\lambda} := (n - \sigma)\tilde{x}$; each is $(1 + o(1))$ times its untilted counterpart. Fix $t = \sigma - i$ with $t \ge \frac{3}{4}s$, and put $x' := \tilde{x}\tilde{q}^{-i} \le \tilde{q}^{3s/4} \to 0$ and $N' := n - t$. Under $\Prob_\theta$, $|R(T)| \sim \Bin(N', x')$. For every $0 \le b \le N'$, $(1 - x')^{N'-b}(x')^b = (1 - x')^{n-\sigma}(1 - x')^{i-b}(x')^b \le (1 - x')^{n-\sigma}(2x')^b$ (since $x' \to 0$ implies $(1-x')^{-1} \le 2$ and $1 - x' \le 1$). Using $1 - x' \le (1 - \tilde{x})(1 - (x' - \tilde{x})) \le (1 - \tilde{x})e^{-(x' - \tilde{x})}$ and $\binom{n}{t} \le \binom{n}{\sigma}$, Lemma~\ref{lem:transfer}(a) bounds the expected number of $t$-sets $T$ with $|R(T)| \le a$ in $G(n,m)$ by
+\[
+(1 + o(1))\Bigl[\binom{n}{\sigma}(1 - \tilde{x})^{n-\sigma} e^{K(\theta)}\Bigr]\,e^{-M} \sum_{b=0}^{a} \binom{N'}{b}(2x')^b, \qquad M := \tilde{\lambda}(\tilde{q}^{-i} - 1) \ge i\tilde{\ell}\tilde{\lambda} \ge M_0 := \frac{i L^2}{25},
+\]
+using $\ell\Lambda \ge L^2/17$ and $\lambda \ge 0.9\Lambda$ from \eqref{eq:G1}. By Proposition~\ref{prop:M1}, the bracket equals $(1 + o(1))\Exp_m X_\sigma \le 2 e^\omega$. Setting $a = 0$, $i = 1$ gives $\Exp_m X_{\sigma-1} \le (1 + o(1))e^{-L^2/25}\Exp_m X_\sigma$.
+
+For $1 \le a \le M_0$, note that $N' x' \le 1.1(M + \tilde{\lambda}) \le 1.1 M(1 + 1/(i\tilde{\ell}))$, and $\binom{N'}{b}(2x')^b \le (2e N' x'/b)^b \le (6M(1 + 1/(i\tilde{\ell}))/a)^a$ for all $b \le a$ (as $2e \cdot 1.1 < 6$). The logarithm of the upper bound is thus at most
+\[
+1 + \omega + \ln(a + 1) - M + a \ln\Bigl(\frac{6M(1 + 1/(i\tilde{\ell}))}{a}\Bigr),
+\]
+which is decreasing in $M \ge a$, so we may substitute $M = M_0$. When $a = Ai$, the last logarithm is at most $2L$, giving exponent $-iL^2/25 + O(iL)$. When $a = 32 i L^{3/2}$ and $i \ge 1/(40p)$, we have $1 + 1/(i\tilde{\ell}) \le 42$, the last logarithm is at most $\ln L$, and the exponent is $-iL^2/25 + O(iL^{3/2}\ln L)$. Summing over $i \ge 1$ proves \eqref{eq:G2}. Finally, since every subset of size $s - 2$ fails to dominate whp, monotonicity gives $\gdom(G(n,m)) \ge s - 1$ whp.
+\end{proof}
+
+\subsection{The Second Moment \texorpdfstring{\eqref{eq:M2}}{(M2)} and Pinned Pairs \texorpdfstring{\eqref{eq:M3}}{(M3)}}
+\label{subsec:m3}
+
+\begin{proposition}[Second moment in $G(n,m)$ \eqref{eq:M2}]\label{prop:M2}
+Assume \eqref{eq:star} and let $t \in \{\sigma, s\}$. Then
+\begin{equation}\label{eq:M2}
+\Exp_m[X_t^2] \le \bigl(1 + o(1)\bigr)(\Exp_m X_t)^2 + O(\Exp_m X_t).
+\tag{M2}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Let $\theta_1 := \theta_t < 0$. For $t$-sets $T, T'$ with $|T \cap T'| = r$, put $Q_r := \Prob_m[A_T \cap A_{T'}]$ and $Q := \Prob_m[A_T] = (1 + o(1))e^{F_t(\theta_1)}$. We must bound $\sum_{r=0}^{t-1} h_r Q_r/Q^2$ (the diagonal term $r = t$ contributes $\Exp_m X_t$). Each event $A_T \cap A_{T'}$ depends on at most $2tn$ pairs, so $f/N = O(t/n) \to 0$ and Lemma~\ref{lem:transfer}(a) loses only a factor $1 + o(1)$.
+
+\emph{Tilting twice as far.} Denote parameters at $2\theta_1$ by hats: $\hat{p} := p_{2\theta_1}$, $\hat{q} := q_{2\theta_1}$, $\hat{\ell} := \ln(1/\hat{q})$, $\hat{z} := \hat{q}^t$, and let $a, b$ be the quantities of Lemma~\ref{lem:pair}(a) evaluated at $\hat{p}$. Applying Lemma~\ref{lem:transfer}(a) at $\theta = 2\theta_1$ and Lemma~\ref{lem:pair}(a), for every $0 \le r < t$,
+\begin{equation}\label{eq:Qr-ratio}
+\frac{Q_r}{Q^2} \le \bigl(1 + o(1)\bigr)\,\exp\bigl(\calE + b + a(\hat{q}^{-r} - 1)\bigr), \qquad \calE := 2g_t(2\theta_1) - 2g_t(\theta_1) + K(2\theta_1) - 2K(\theta_1).
+\end{equation}
+
+\emph{Claim (Three-way cancellation).} With $\mu = t^2/n$,
+\[
+\calE \le -2 t^2 \hat{z}^2 p + o(1), \qquad b \le t^2 \hat{z}^2 p + o(1), \qquad a\mu\hat{\ell} \le t^2 \hat{z}^2 p + o(1).
+\]
+\emph{Proof of Claim.} Recall $\hat{z} = O(L^2/(np))$, $t \le 1.1L/p$, and $|\theta_1| = O(\delta_0)$. By Taylor expansion using $g_t'(\theta_1) = -K'(\theta_1)$ and $|g_t''| = O(L^4/p)$,
+\[
+2g_t(2\theta_1) - 2g_t(\theta_1) = 2\theta_1 g_t'(\theta_1) + O(\theta_1^2 L^4/p) = -2V\theta_1^2 + O(V|\theta_1|^3 + \theta_1^2 L^4/p),
+\]
+while \eqref{eq:K-taylor} gives $K(2\theta_1) - 2K(\theta_1) = V\theta_1^2 + O(V|\theta_1|^3)$. Hence $\calE = -V\theta_1^2 + O(V|\theta_1|^3 + \theta_1^2 L^4/p)$, and the error is $O(L^{10}/(n^4 p^5)) \to 0$. Moreover, $V\theta_1^2 = g_t'(\theta_1)^2/V + O(V|\theta_1|^3)$, and writing $z_1 := q_{\theta_1}^t = \hat{z}(1 + O(L\delta_0))$ and $p_{\theta_1} = p(1 + O(\delta_0))$, \eqref{eq:g-derivs} gives
+\[
+\frac{g_t'(\theta_1)^2}{V} \ge \frac{(n-t)^2 t^2 p^2 z_1^2}{Npq}\bigl(1 - O(\delta_0)\bigr) \ge 2 t^2 \hat{z}^2 p\bigl(1 - O(t/n + L\delta_0)\bigr),
+\]
+using $(n-t)^2/N \ge 2(1 - 2t/n)$ and $q \le 1$. Next, since $1/\hat{q} = 1 + \hat{p}/\hat{q} \le 1 + 2\hat{p}$ and $\hat{\ell} = -\ln(1 - \hat{p}) \le \hat{p}(1 + \hat{p})$ hold \emph{globally on $(0, 1/2]$}, we obtain uniformly across all $p \le 1/2$:
+\[
+b = \frac{t^2 \hat{z}^2 \hat{p}}{\hat{q}(1 - \hat{z})^2} \le t^2 \hat{z}^2 p\bigl(1 + O(p + \hat{z} + \delta_0)\bigr), \qquad
+a\mu\hat{\ell} = \frac{t^2 \hat{z}^2 \hat{\ell}}{(1 - \hat{z})^2} \le t^2 \hat{z}^2 p\bigl(1 + O(p + \hat{z} + \delta_0)\bigr).
+\]
+Every relative error vanishes: $t^2 \hat{z}^2 p = O(L^6/(n^2 p^3))$; multiplied by $t/n$ or $\hat{z}$ it is $O(L^8/(n^3 p^4))$; multiplied by $L\delta_0$ it is $O(L^{10}/(n^4 p^5))$; and multiplied by $p$ it is $O(L^6/(n^2 p^2)) = O(L^6 n^{-1/2}) \to 0$. This proves the Claim; in particular $\calE + b \le o(1)$.
+
+We now split $0 \le r < t$ into four ranges.
+
+\emph{Range A: $0 \le r \le 1/\hat{\ell}$.} Here $\hat{q}^{-r} - 1 = e^{\hat{\ell}r} - 1 \le \hat{\ell}r + \hat{\ell}^2 r^2$. Set $R := 8\mu + L$. Recall $a = O(L^4/(np^2))$, $a\hat{\ell} = O(L^4/(np)) \to 0$, and $\mu = O(L^2/(np^2))$.
+\begin{itemize}[nosep]
+\item For $r \le R$: $a\hat{\ell}^2 r^2 = O((L^4/n)(L^4/(n^2 p^4) + L^2)) = O(L^8/(n^3 p^4) + L^6/n) \to 0$. By Lemma~\ref{lem:overlaps}, $\sum_r h_r e^{a\hat{\ell}r} \le \exp(\mu(e^{a\hat{\ell}} - 1)) \le \exp(\mu a\hat{\ell} + \mu(a\hat{\ell})^2)$, where the decisive residual is
+\[
+\mu(a\hat{\ell})^2 = O\Bigl(\frac{L^{10}}{n^3 p^4}\Bigr) = O\Bigl(\frac{1}{L}\Bigr) \to 0.
+\]
+\item For $R < r \le 1/\hat{\ell}$: by Lemma~\ref{lem:overlaps}, $h_r \le (e\mu/r)^r \le (e/8)^r \le e^{-r}$, while $a\hat{\ell}r + a\hat{\ell}^2 r^2 \le 2a\hat{\ell}r \le r/2$, so these terms sum to $O(e^{-L/2})$.
+\end{itemize}
+Combining both subranges with the Claim, Range~A contributes at most
+\[
+\bigl(1 + o(1)\bigr)e^{\calE + b}\bigl(e^{a\mu\hat{\ell} + o(1)} + o(1)\bigr) \le 1 + o(1),
+\]
+since $\calE + b + a\mu\hat{\ell} \le (-2 + 1 + 1)t^2\hat{z}^2 p + o(1) = o(1)$.
+
+\emph{Range B: $1/\hat{\ell} < r \le t/2$.} Since $\mu\hat{\ell} = O(L^2/(np)) = O(n^{-1/4} L^{-3/4})$, Lemma~\ref{lem:overlaps} gives $h_r \le (e\mu\hat{\ell})^r \le n^{-r/5}$. Meanwhile $a\hat{q}^{-r} \le a\hat{z}^{-1/2} = O(n\hat{z}^{3/2}) = O(L^3 n^{-1/2} p^{-3/2}) = o(rL)$, because $rL > L/\hat{\ell}$ and $L^2/\sqrt{np} \to 0$. Using $\calE + b \le o(1)$, the terms sum to $o(1)$.
+
+\emph{Range C: $t/2 < r \le t - 1/\hat{\ell}$.} Put $u := t - r$ and $J := \ln(n/t) \ge L/4$. Here $h_r \le 2^t (t/n)^r$, $a\hat{q}^{-r} = (1 + o(1))n\hat{z}\hat{q}^u$, $n\hat{z} \le 2.2\Lambda_t$, and $\Lambda_t \le t(J + 1)$. Hence
+\[
+\ln\bigl(h_r e^{a\hat{q}^{-r}}\bigr) \le 4t - J\bigl(t - u - 2.3 t e^{-\hat{\ell}u}\bigr).
+\]
+The bracket is concave in $u$: at $u = 1/\hat{\ell} \le 5t/L$ it is at least $(1 - 2.3/e)t - o(t) \ge 0.15t$, and at $u = t/2$ it is at least $0.5t - o(t)$ (since $e^{-\hat{\ell}t/2} \le e^{-L/9}$). Every term is at most $e^{-tL/40}$, summing to $o(1)$.
+
+\emph{Range D: $1 \le u = t - r < 1/\hat{\ell}$.} Switch back to the single tilt $\theta_1$ and apply Lemma~\ref{lem:transfer}(a) together with Lemma~\ref{lem:pair}(b):
+\[
+Q_r \le (1 + o(1))\,Q \cdot \exp\bigl(-(n - 2t)z_1(1 - q_{\theta_1}^u)\bigr).
+\]
+Here $z_1 \ge q^t$, $n q^t \ge 0.45\Lambda$ by \eqref{eq:G1}, and $1 - q_{\theta_1}^u \ge 0.62\ell u$ (since $\ell u \le 1 + o(1)$), so the exponent is at most $-0.27 u \ell \Lambda \le -u L^2/63$. Because there are at most $\binom{n}{t} n^{2u}$ ordered pairs with overlap $t - u$, Range~D contributes at most $(1 + o(1))\Exp_m X_t \sum_{u \ge 1} e^{2uL - uL^2/63} = o(\Exp_m X_t)$.
+
+Adding the diagonal $r = t$ ($\Exp_m X_t$) completes the proof of \eqref{eq:M2}.
+\end{proof}
+
+\begin{proposition}[Pinned pairs in $G(n,m)$ \eqref{eq:M3}]\label{prop:M3}
+Assume \eqref{eq:star}. Let $\calB$ be the family of $\sigma$-sets $T$ with $|R(T)| = 1$, and for each $w \in [n]$ let $m_w := |\{T \in \calB : R(T) = \{w\}\}|$. Then
+\begin{equation}\label{eq:M3}
+\Exp_m |\calB| = \bigl(1 + o(1)\bigr)\lambda\,\Exp_m X_\sigma \qquad \text{and} \qquad \Exp_m \sum_{w=1}^{n} m_w(m_w - 1) = O\Bigl(\frac{e^{2\omega}\Lambda^2}{n}\Bigr).
+\tag{M3}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The first identity follows directly from Proposition~\ref{prop:M1} with $k = 1$ and $k = 0$: their ratio is $x/(1-x) = (1+o(1))x$, and there are $n - \sigma$ choices for the missed vertex $w$.
+
+For the second bound, fix distinct $\sigma$-sets $T, T'$ with $|T \cap T'| = r < \sigma$ and $w \notin T \cup T'$. Both sets miss exactly $w$ if and only if $w$ has no neighbor in $T \cup T'$ (which has $\Prob_\theta$-probability $q_\theta^{2\sigma - r}$) and independently $T, T'$ both dominate the induced graph on $[n] \setminus \{w\}$. Repeat the proof of Proposition~\ref{prop:M2} with $t = \sigma$. At tilt $2\theta_1$, Lemma~\ref{lem:pair}(a) on $n - 1$ vertices yields \eqref{eq:Qr-ratio} multiplied by $(1 - \hat{z})^{-2}\hat{q}^{2\sigma - r} = (1 + o(1))\hat{z}^2 \hat{q}^{-r}$. In Range~A, $\hat{q}^{-r} \le e$; in Range~B, $\hat{q}^{-r} \le 2^r$ (since $\hat{p} \le p \le 1/2$), absorbed by $n^{-r/5}$; in Range~C, $\hat{q}^{-r} \le 1/\hat{z} \le n$, absorbed by $e^{-\sigma L/40}$ (as $\sigma \to \infty$). Summing over $w$ and Ranges~A--C yields at most $O(n\hat{z}^2(\Exp_m X_\sigma)^2) = O(e^{2\omega}\Lambda^2/n)$. In Range~D at tilt $\theta_1$, dropping $q_{\theta_1}^{2\sigma-r} \le 1$ gives $O(n e^\omega \sum_{u \ge 1} e^{2uL - uL^2/63})$, smaller than any negative power of~$n$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:main-gnm}}
+\label{subsec:thm2-proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-gnm}]
+\emph{Case 1: $p = m/N \le 1/2$.} Since $m \ge n^{5/4}L^3$, we have $p \ge 2L^3 n^{-3/4}$, so \eqref{eq:star} holds. By Proposition~\ref{prop:G2}, $\gdom(G(n,m)) \ge s - 1$ whp. Since $\Exp_m X_s \ge e^\omega \to \infty$, Proposition~\ref{prop:M2} and Chebyshev's inequality give $\Prob_m[X_s = 0] \le \Var_m(X_s)/(\Exp_m X_s)^2 \to 0$, so $\gdom(G(n,m)) \le s$ whp.
+
+\emph{Case 2: $p = m/N > 1/2$.} If $N - m < n/2$, then by pigeonhole some vertex has no non-neighbor, so $\gdom(G(n,m)) = 1$ deterministically and we set $s = 1$. Assume now that $q = (N - m)/N \ge 1/n$. Define the binomial first-moment exponent $\varphi_t := \Lambda_t + (n-t)\ln(1 - q^t)$ and let $s = s(n,m)$ be the least $t \ge 1$ with $\varphi_t \ge \omega$; set $\sigma := s - 1$. At $t_0 = \lceil L/\ell \rceil$ we have $q^{t_0} \le 1/n$ and $\varphi_{t_0} \ge L - 2 \ge \omega$, so $s \le L/\ell + 1 = O(L)$.
+
+\emph{Lower bound $\gdom(G(n,m)) \ge s - 1$.} This is trivial for $\sigma \le 1$. If $\sigma \ge 2$, then $\varphi_\sigma < \omega$ gives $-(n-\sigma)\ln(1 - q^\sigma) > \Lambda_\sigma - \omega$. By convexity of $-\ln(1 - u)$, $-\ln(1 - q^{\sigma-1}) \ge -q^{-1}\ln(1 - q^\sigma) \ge -2\ln(1 - q^\sigma)$. Thus the expected number of dominating $(\sigma-1)$-sets in $G(n,p)$ is at most $\exp(\Lambda_\sigma - 2(\Lambda_\sigma - \omega)) = e^{2\omega - \Lambda_\sigma} = O(e^{2\omega}/n^2)$. By Lemma~\ref{lem:transfer}(c), in $G(n,m)$ this expectation is $O(e^{2\omega}/n) \to 0$, so $\gdom(G(n,m)) \ge \sigma$ whp.
+
+\emph{Upper bound $\gdom(G(n,m)) \le s$.} Put $q_+ := q + \sqrt{q}(\ln L)/n$ and $p_- := 1 - q_+$. In $G(n,p_-)$, the number of non-edges has mean $N q_+ = (N - m) + \frac{1}{2}(1 - 1/n)n\sqrt{q}\ln L$ and standard deviation $O(n\sqrt{q})$, so whp $G(n,p_-)$ has at least $N - m$ non-edges (i.e., at most $m$ edges). Coupling $G(n,p_-) \subseteq G(n,m)$ whp, it suffices to show $\gdom(G(n,p_-)) \le s$ whp. Since $s(\ln L)/(n\sqrt{q}) \to 0$, we have $q_+^s = (1 + o(1))q^s$. Because $(n-s)q^s \le \Lambda_s \le sL$, passing from $p$ to $p_-$ lowers $\varphi_s$ by at most $O(n \cdot s(q^s/q)\cdot \sqrt{q}(\ln L)/n) = O(s^2 L(\ln L)/(n\sqrt{q})) = o(1)$ (as $q \ge 1/n$). Hence $\Exp_{p_-} X_s \ge (1 - o(1))e^\omega \to \infty$.
+
+Finally, apply Lemma~\ref{lem:pair}(a) in $G(n,p_-)$; abuse notation slightly and write $q := q_+ \le 0.51$ and $z := q^s$, so $nz \le 1.01 sL$. The inside term satisfies $b = O(s^2 z^2/q) = O(s^4 L^2/n) \to 0$ (as $q \ge 1/n$). For $1 \le r \le s - 1$, the outside exponent is $a(q^{-r} - 1) \le (1 + o(1))nz q^{s-r} \le 1.02 sL q^{s-r}$. We claim that $s q^{s-r} \le 0.8 r$ for all $1 \le r \le s - 1$ when $s \ge 2$: for $s = 2$, $r = 1$, $2q \le 2\sqrt{2.1L/n} \to 0$; for $s \ge 3$, $r \mapsto s q^{s-r}$ is convex while $0.8r$ is linear, so it suffices to check the endpoints $r = s - 1$ ($0.51 s \le 0.8(s-1)$) and $r = 1$ ($s \cdot 0.51^{s-1} \le 0.79$). Thus by Lemma~\ref{lem:overlaps},
+\[
+\sum_{r=1}^{s-1} h_r e^{a(q^{-r} - 1)} \le \sum_{r=1}^{s-1} \Bigl(\frac{e s^2}{n} \cdot n^{0.82}\Bigr)^r = \sum_{r=1}^{s-1} (e s^2 n^{-0.18})^r \to 0.
+\]
+The $r = 0$ term is at most $e^b = 1 + o(1)$ and $r = s$ gives $1/\Exp_{p_-} X_s \to 0$, so Chebyshev yields $\gdom(G(n,p_-)) \le s$ whp.
+\end{proof}
+
+% =====================================================================
+\section{Single-Set Cover-Free Reception: Theorems~\texorpdfstring{\ref{thm:E0}}{E0} and~\texorpdfstring{\ref{thm:E}}{E}}
+\label{sec:cfr}
+% =====================================================================
+
+We now introduce the deterministic single-set mechanism that translates structural properties of $H$ into Vizing's conjecture \eqref{eq:vizing} against every partner graph $G$.
+
+\subsection{Weighted Cover-Free Reception}
+
+Let $H$ be a finite graph with $\gdom = \gdom(H) \ge 1$. For a nonempty set $S \subseteq V(H)$, define its \emph{common-dominator focus} $F(S) := \{h \in V(H) : S \subseteq N_H[h]\}$, and for any row $T \subseteq V(H)$ define the \emph{cover-free reception ($\CFR$) price}
+\[
+p(T; S) := \begin{cases}
+2 & \text{if } T \cap S \ne \emptyset,\\
+0 & \text{if } T \cap S = \emptyset \text{ and } S \not\subseteq N_H[T],\\
+2 & \text{if } T \cap S = \emptyset,\ S \subseteq N_H[T], \text{ and } F(S) \subseteq N_H[T],\\
+1 & \text{if } T \cap S = \emptyset,\ S \subseteq N_H[T], \text{ and } F(S) \not\subseteq N_H[T].
+\end{cases}
+\]
+
+\begin{proposition}[Weighted $\CFR$]\label{prop:cfr}
+If a random nonempty subset $S \subseteq V(H)$ satisfies
+\begin{equation}\label{eq:cfr}
+\Exp\bigl[p(T; S)\bigr] \le \frac{2|T|}{\gdom(H)} \qquad \text{for every } T \subseteq V(H) \text{ with } |T| < \gdom(H),
+\tag{$\CFR$}
+\end{equation}
+then $\gdom(G \Boxprod H) \ge \gdom(G)\gdom(H)$ for every finite graph $G$.
+\end{proposition}
+
+\begin{proof}
+Because $p(T; S) \le 2$ identically, \eqref{eq:cfr} holds trivially for $|T| \ge \gdom(H)$ as well. Let $D \subseteq V(G) \times V(H)$ be a dominating set of $G \Boxprod H$, with row slices $D_g := \{h \in V(H) : (g, h) \in D\}$. Fix any nonempty $S \subseteq V(H)$ and put
+\begin{gather*}
+A := \{g \in V(G) : p(D_g; S) \ge 1\} = \{g : D_g \cap S \ne \emptyset \text{ or } S \subseteq N_H[D_g]\}, \\
+C := \{g \in A : p(D_g; S) = 2\}.
+\end{gather*}
+We claim that $2\gdom(G) \le |A| + |C| = \sum_{g \in V(G)} p(D_g; S)$:
+\begin{itemize}[nosep]
+\item If $g \notin A$, then some $x \in S$ lies outside $N_H[D_g]$. Since $D$ dominates $(g, x)$, some $g' \in N_G(g)$ has $x \in D_{g'}$, so $D_{g'} \cap S \ne \emptyset$ and hence $g' \in C$.
+\item If $g \in A \setminus C$, then some $h \in F(S)$ lies outside $N_H[D_g]$. Since $D$ dominates $(g, h)$, some $g' \in N_G(g)$ has $h \in D_{g'}$, whence $S \subseteq N_H[h] \subseteq N_H[D_{g'}]$ and thus $g' \in A$.
+\end{itemize}
+Let $I$ be a maximal independent set of $G[A \setminus C]$. By maximality, every $g \in A \setminus C$ lies in $N_G[I]$, while every $g \notin A$ has a neighbor in $C$, so $I \cup C$ dominates $G$. Conversely, every $g \in I \subseteq A \setminus C$ has a neighbor in $A$, which cannot lie in $I$ (as $I$ is independent), hence lies in $A \setminus I$; and every $g \notin A$ has a neighbor in $C \subseteq A \setminus I$. Thus $A \setminus I$ also dominates $G$. Therefore
+\[
+2\gdom(G) \le |I \cup C| + |A \setminus I| = |A| + |C| = \sum_{g \in V(G)} p(D_g; S).
+\]
+Taking expectation over $S$ and applying \eqref{eq:cfr} to each $D_g$ gives $2\gdom(G) \le \frac{2}{\gdom(H)}\sum_{g \in V(G)} |D_g| = \frac{2|D|}{\gdom(H)}$.
+\end{proof}
+
+For a singleton column $S = \{v\}$, we have $F(\{v\}) = N_H[v]$. Hence $p(T; \{v\})$ equals $2$ if $v \in T$, $0$ if $v \in R(T)$, $1$ if $v \in N_H(T) \setminus T$ has a neighbor in $R(T)$, and $2$ if $v \in N_H(T) \setminus T$ is \emph{blocked} ($N_H[v] \subseteq N_H[T]$).
+
+For a graph $H$ on $n$ vertices with maximum degree $\Delta$ and $\gdom = \gdom(H)$, write $b_v := d_H(v) + 2$, $b := \Delta + 2$, and for any $T \subseteq V(H)$ define the number of blocked vertices and the neighborhood overlap:
+\[
+k(T) := \bigl|\{v \in N_H(T) \setminus T : N_H[v] \subseteq N_H[T]\}\bigr|, \qquad m(T) := \sum_{v \in N_H(T) \setminus T}\bigl(|N_H(v) \cap T| - 1\bigr) \ge 0.
+\]
+Call a vertex $w \in V(H)$ a \emph{pin} if there exists a $(\gdom-1)$-set $T$ with $R(T) = \{w\}$. Let $W$ denote the set of all pins, and for each $w \in W$ let $T^w := \bigcup\{T : |T| = \gdom - 1,\ R(T) = \{w\}\}$. Note that $w \notin T^w$, and because $N_H(R(T)) \cap T = \emptyset$, we have $N_H(w) \cap T = \emptyset$ whenever $R(T) = \{w\}$.
+
+\subsection{The Pin-Free Deterministic Criterion (Theorem~\ref{thm:E0})}
+
+\begin{theorem}[Pin-free criterion, Theorem~$\mathrm{E}_0$]\label{thm:E0}
+Let $H$ be a graph on $n$ vertices with $\gdom = \gdom(H) \ge 2$, $b = \Delta(H) + 2$, and let $\rho \in (0, 1/40]$. Suppose:
+\begin{enumerate}[label=\textup{(A\arabic*)},nosep]
+\setcounter{enumi}{1}
+\item $\gdom b \ge 80n$;
+\setcounter{enumi}{3}
+\item $|N_H[x] \cup N_H[y]| \ge 1.2 b$ for all distinct $x, y \in V(H)$;
+\item \emph{(No pins)} $|R(T)| \ge 2$ whenever $|T| = \gdom - 1$;
+\item $|R(T)| \ge 4(\gdom - |T|)/\rho$ whenever $2 \le \gdom - |T| \le \gdom/5$;
+\item $|R(T)| \ge 8\gdom/\rho$ whenever $\gdom/10 < |T| \le 4\gdom/5$;
+\item $|R(T)| \ge (2\gdom/\rho)\ln(8\gdom/\rho)$ whenever $1 \le |T| \le \gdom/10$;
+\item $k(T) \le m(T) + \rho b|T|/8$ whenever $1 \le |T| \le \gdom/10$.
+\end{enumerate}
+Then $\gdom(G \Boxprod H) \ge \gdom(G)\gdom(H)$ for every finite graph $G$.
+\end{theorem}
+
+Note that Theorem~\ref{thm:E0} requires no minimum-degree lower bound, no pin parameters, and no conditioning of the background set $S_0$.
+
+\begin{proof}
+Set $\alpha := 2(1-\rho)n/(\gdom b) \le 1/40$ (by (A2)) and $\kappa := \rho/(2\gdom)$. Define a random nonempty set $S \subseteq V(H)$ as follows:
+\begin{itemize}[nosep]
+\item with probability $\alpha$, choose $S = \{v\}$ for a uniformly random vertex $v \in V(H)$;
+\item with probability $1 - \alpha$, draw $\widetilde{S} \subseteq V(H)$ by including each vertex independently with probability $\kappa$, and set $S := \widetilde{S}$ if $\widetilde{S} \ne \emptyset$, or $S := V(H)$ if $\widetilde{S} = \emptyset$.
+\end{itemize}
+By Proposition~\ref{prop:cfr}, it suffices to verify $\Exp[p(T; S)] \le 2|T|/\gdom$ (equivalently, expected \emph{saving} $\Exp[2 - p(T;S)] \ge 2(\gdom - |T|)/\gdom$) for all $T$ with $1 \le |T| < \gdom$ (the case $T = \emptyset$ has $p(\emptyset; S) = 0$).
+
+\emph{Case 1: $1 \le |T| \le \gdom/10$.} For the singleton component, observing that
+\[
+\sum_{u \in T} d_H(u) \ge \sum_{v \in N_H(T) \setminus T} |N_H(v) \cap T| = |N_H(T) \setminus T| + m(T),
+\]
+we have
+\[
+\frac{\alpha}{n}\bigl(2|T| + |N_H(T) \setminus T| + k(T)\bigr) \le \frac{\alpha}{n}\Bigl(\sum_{u \in T} b_u - m(T) + k(T)\Bigr) \le \frac{2(1-\rho)|T|}{\gdom} + \frac{\rho |T|}{4\gdom},
+\]
+using $(\alpha/n)b_u \le (\alpha/n)b = 2(1-\rho)/\gdom$ and (A9). For the $S_0$-component, $p(T; S) > 0$ implies either $\widetilde{S} \cap T \ne \emptyset$ (probability $\le \kappa|T|$) or $\widetilde{S} \cap R(T) = \emptyset$ (which includes the event $\widetilde{S} = \emptyset$, and has probability $(1 - \kappa)^{|R(T)|} \le e^{-\kappa|R(T)|} \le \rho/(8\gdom)$ by (A8)). Multiplying by price at most $2$ yields
+\[
+\Exp[p(T; S)] \le \frac{2(1-\rho)|T|}{\gdom} + \frac{\rho|T|}{4\gdom} + 2\kappa|T| + \frac{\rho}{4\gdom} = \frac{2|T|}{\gdom} - \frac{3\rho|T|}{4\gdom} + \frac{\rho}{4\gdom} \le \frac{2|T|}{\gdom}.
+\]
+
+\emph{Case 2: $\gdom/10 < |T| \le 4\gdom/5$.} The price is positive only on the singleton event (probability $\alpha \le 1/40$), on $\{\widetilde{S} \cap T \ne \emptyset\}$ (probability $\le \kappa \cdot 4\gdom/5 = 2\rho/5 \le 1/100$), or on $\{\widetilde{S} \cap R(T) = \emptyset\}$ (probability $\le e^{-\kappa|R(T)|} \le e^{-4}$ by (A7)). Thus $\Exp[p(T;S)] \le 2(0.025 + 0.01 + e^{-4}) < 0.11 < 0.20 < 2|T|/\gdom$.
+
+\emph{Case 3: $|T| = \gdom - 1$.} By (A5), choose distinct $x, y \in R(T)$. Since $N_H(R(T)) \cap T = \emptyset$, every $v \in N_H[x] \cup N_H[y]$ lies outside $T$ and either lies in $R(T)$ (singleton saving $2$) or has a neighbor in $R(T)$ (singleton saving $1$). Hence the singletons alone save at least $(\alpha/n)|N_H[x] \cup N_H[y]| \ge (\alpha/n)(1.2b) = 2.4(1-\rho)/\gdom \ge 2/\gdom$ by (A4).
+
+\emph{Case 4: $2 \le j := \gdom - |T| \le \gdom/5$.} Put $x := j/\gdom \le 1/5$. Because $T$ and $R(T)$ are disjoint, independently $\Prob[\widetilde{S} \cap T = \emptyset] = (1-\kappa)^{|T|} \ge 1 - \kappa\gdom = 1 - \rho/2 \ge 79/80$ and, by (A6), $\Prob[\widetilde{S} \cap R(T) \ne \emptyset] \ge 1 - e^{-\kappa(4j/\rho)} = 1 - e^{-2x} \ge 1.64 x$. On the intersection of both events, $\widetilde{S} \ne \emptyset$, $\widetilde{S} \cap T = \emptyset$, and $\widetilde{S} \not\subseteq N_H[T]$, so $p(T; S) = 0$ and the saving is $2$. The expected saving is therefore at least $2(1-\alpha)(79/80)(1.64x) \ge 2(39/40)(79/80)(1.64x) > 3x \ge 2x$.
+\end{proof}
+
+\subsection{The Pinned Deterministic Criterion (Theorem~\ref{thm:E})}
+
+When pins are present ($W \ne \emptyset$), singletons save $(\alpha/n)b_w$ on a pinned row $T$ with $R(T) = \{w\}$ and simultaneously cost \emph{exactly} $(\alpha/n)b_w$ on the singleton row $\{w\}$ (because every neighbor of $w$ has a neighbor in $T \subseteq R(\{w\})$, so $k(\{w\}) = 0$). Adding one dedicated column per pin closes the remaining gap $2/\gdom - \alpha b_w/n$ exactly, one pin at a time.
+
+\begin{theorem}[Pinned criterion, Theorem~$\mathrm{E}$]\label{thm:E}
+Let $H$ be a graph on $n$ vertices with $\gdom = \gdom(H)$, $b_v = d_H(v)+2$, $b = \Delta(H)+2$. Let $\rho \in (0, 1/40]$ and let $J, t_1 \ge 1$ be integers. Suppose:
+\begin{enumerate}[label=\textup{(E\arabic*)},nosep]
+\item $b_v \ge (1-\rho)b$ for every $v \in V(H)$;
+\item $\gdom b \ge 80n$;
+\item $|W| \le \gdom/(80\rho)$;
+\item $|N_H[R']| \ge 1.2\,j\,b$ for every $R' \subseteq V(H)$ with $|R'| = 2j$, $1 \le j \le J$;
+\item $|R(T)| \ge 2(\gdom - |T|)$ whenever $2 \le \gdom - |T| \le J$;
+\item $|R(T)| \ge 16(\gdom - |T|)/\rho$ whenever $J < \gdom - |T| \le \gdom/5$;
+\item $|R(T) \setminus W| \ge 8\gdom/\rho$ whenever $\gdom/10 < |T| \le 4\gdom/5$;
+\item for every $T \subseteq V(H)$ with $|T| \le \gdom/10$ (including $T = \emptyset$), both $|R(T) \setminus W|$ and $|R(T) \setminus (W \cup T^w)|$ (for all $w \in W$) are at least $2\gdom(t_1+3)\ln(n+1)/\rho$ if $|T| < t_1$, and at least $6\gdom\ln(n+1)/\rho$ if $|T| \ge t_1$;
+\item for every $T$ with $1 \le |T| \le \gdom/10$: $k(T) \le m(T)$ if $|T| < t_1$, and $k(T) < m(T)$ if $|T| \ge t_1$.
+\end{enumerate}
+Then $\gdom(G \Boxprod H) \ge \gdom(G)\gdom(H)$ for every finite graph $G$.
+\end{theorem}
+
+\begin{proof}
+Note first that (E2) implies $n \ge 79$ and $\gdom \ge 79$ (since $b \le n + 1$ and $\gdom \le n$). Set $\alpha := 2(1-\rho)n/(\gdom b) \le 1/40$, and for each $w \in W$ put $\pi_w := 1/\gdom - \alpha b_w/(2n)$. By (E1), $\rho/\gdom \le \pi_w \le 2\rho/\gdom$, so $\sum_{w \in W} \pi_w \le |W|(2\rho/\gdom) \le 1/40$ by (E3).
+
+Let $\widetilde{S}_0 \subseteq V(H) \setminus W$ contain each vertex independently with probability $\kappa := \rho/(2\gdom)$. Define the bad event $\calF$ that there exists $T$ with $|T| < t_1$ and $|T| \le \gdom/10$ such that either $\widetilde{S}_0 \subseteq N_H[T]$ or $\widetilde{S}_0 \subseteq N_H[T] \cup T^w$ for some $w \in W$. By (E8), each fixed pair $(T, w)$ (or $(T, \text{none})$) contributes at most $\exp(-\kappa \cdot 2\gdom(t_1+3)\ln(n+1)/\rho) = (n+1)^{-t_1-3}$. Because $\sum_{t=0}^{t_1-1}\binom{n}{t}(|W|+1) \le (n+1)^{t_1}$, a union bound gives $\Prob[\calF] \le (n+1)^{-3}$. Let $S_0$ have the law of $\widetilde{S}_0$ conditioned on $\calF^c$. Because $T = \emptyset$ is included in $\calF$, $S_0$ is nonempty surely, $S_0 \cap W = \emptyset$, and every $u \notin W$ satisfies $\Prob[u \in S_0] \le \kappa/(1 - (n+1)^{-3}) \le 2\kappa = \rho/\gdom$.
+
+Define the random nonempty set $S$ by choosing:
+\begin{itemize}[nosep]
+\item $\{v\}$ for uniform $v \in V(H)$, with total probability $\alpha$;
+\item $\{w\} \cup (S_0 \setminus T^w)$, with probability $\pi_w$ for each $w \in W$;
+\item $S_0$, with the remaining probability $\beta_0 := 1 - \alpha - \sum_{w \in W}\pi_w \ge 0.95$.
+\end{itemize}
+We verify \eqref{eq:cfr} across five cases covering all $1 \le |T| < \gdom$ ($T = \emptyset$ has price $0$).
+
+\emph{Case 1: $1 \le |T| \le \gdom/10$.} As in Theorem~\ref{thm:E0}, singletons cost at most $(\alpha/n)(\sum_{u \in T} b_u - m(T) + k(T))$. Non-singleton columns meet $T$ with probability at most $\sum_{w \in T \cap W} \pi_w + |T \setminus W|\rho/\gdom$ (because $S_0$ contains no vertex of $W$ and each $u \notin W$ lies in $S_0$ with probability at most $\rho/\gdom$). Summing the per-vertex charges at price~$2$:
+\begin{itemize}[nosep]
+\item each pin $w \in T \cap W$ is charged $\alpha b_w/n + 2\pi_w = 2/\gdom$ exactly;
+\item each non-pin $u \in T \setminus W$ is charged at most $(\alpha b/n) + 2\rho/\gdom = 2(1-\rho)/\gdom + 2\rho/\gdom = 2/\gdom$.
+\end{itemize}
+It remains to bound the contribution of non-singleton columns $S$ that miss $T$ yet satisfy $S \subseteq N_H[T]$. If $|T| < t_1$, no such column exists because $\calF^c$ holds (for $\{w\} \cup (S_0 \setminus T^w) \subseteq N_H[T]$ implies $S_0 \subseteq N_H[T] \cup T^w$), and $k(T) \le m(T)$ by (E9) finishes. If $|T| \ge t_1$, then by (E8) every unconditioned event $\{\widetilde{S}_0 \subseteq N_H[T]\}$ or $\{\widetilde{S}_0 \subseteq N_H[T] \cup T^w\}$ has probability at most $(n+1)^{-3}$, hence conditional probability at most $2(n+1)^{-3}$, contributing at most $2 \cdot 2(n+1)^{-3} = 4(n+1)^{-3}$ to $\Exp[p(T;S)]$. Meanwhile, by (E9), $m(T) - k(T) \ge 1$, so the singleton overlap saves at least $\alpha/n = 2(1-\rho)/(\gdom b) \ge 1.9/(n(n+1)) > 4(n+1)^{-3}$.
+
+\emph{Case 2: $\gdom/10 < |T| \le 4\gdom/5$.} The price is at most $2(\alpha + \sum_w \pi_w + \Prob[S_0 \cap T \ne \emptyset] + \Prob[S_0 \subseteq N_H[T]])$. Here $\Prob[S_0 \cap T \ne \emptyset] \le |T|(\rho/\gdom) \le 4\rho/5 \le 1/50$, and by (E7), $\Prob[S_0 \subseteq N_H[T]] \le (1 - (n+1)^{-3})^{-1} e^{-\kappa|R(T)\setminus W|} \le 1.01 e^{-4}$. Thus $\Exp[p(T;S)] \le 2(1/40 + 1/40 + 1/50 + 1.01 e^{-4}) < 0.18 < 0.20 < 2|T|/\gdom$.
+
+\emph{Case 3: $|T| = \gdom - 1$ and $R(T) = \{w\}$.} Here $w \in W$ and $T \subseteq T^w$. Singletons save $2$ at $v = w$ and $1$ at every $v \in N_H(w)$ (as $N_H(w) \cap T = \emptyset$), saving $\alpha b_w/n$ in total. The column $\{w\} \cup (S_0 \setminus T^w)$ is disjoint from $T$ (since $w \notin T$ and $T \subseteq T^w$) and not contained in $N_H[T]$ (since $w \in R(T)$), so it has price $0$ and saves $2\pi_w$. The total saving is $\alpha b_w/n + 2\pi_w = 2/\gdom$ exactly.
+
+\emph{Case 4: $1 \le j := \gdom - |T| \le J$ and $|R(T)| \ge 2j$.} By (E5), this covers all rows with $2 \le j \le J$, plus the rows with $j = 1$ and $|R(T)| \ge 2$. Pick $R' \subseteq R(T)$ with $|R'| = 2j$. Every $v \in N_H[R']$ lies outside $T$ and either lies in $R(T)$ or has a neighbor in $R(T)$, so the singletons save at least $(\alpha/n)|N_H[R']| \ge (\alpha/n)(1.2 j b) = 2.4(1-\rho)j/\gdom \ge 2j/\gdom$ by (E4).
+
+\emph{Case 5: $J < j := \gdom - |T| \le \gdom/5$.} Put $x := j/\gdom \le 1/5$. By (E6), either $|R(T) \cap W| \ge 8j/\rho$ or $|R(T) \setminus W| \ge 8j/\rho$.
+\begin{itemize}[nosep]
+\item If $|R(T) \cap W| \ge 8j/\rho$, then for every $w \in R(T) \cap W$, the column $\{w\} \cup (S_0 \setminus T^w)$ is not contained in $N_H[T]$ and misses $T$ with probability at least $1 - |T|(\rho/\gdom) \ge 1 - \rho$. Hence these columns have price $0$ with total probability at least $(8j/\rho)(\rho/\gdom)(1-\rho) = 8(1-\rho)x > x$.
+\item If $|R(T) \setminus W| \ge 8j/\rho$, then under the unconditioned law, $\widetilde{S}_0$ meets $R(T) \setminus W$ with probability at least $1 - e^{-\kappa(8j/\rho)} = 1 - e^{-4x} \ge 2.75 x$ and independently misses $T$ with probability at least $1 - \kappa\gdom = 1 - \rho/2 \ge 79/80$. Conditioning on $\calF^c$ loses at most $\Prob[\calF] \le (n+1)^{-3}$, so the column $S_0$ alone has price~$0$ with probability at least $0.95(2.75 \cdot (79/80)x - (n+1)^{-3}) > x$ (using $x \ge 1/\gdom \ge 1/n$).
+\end{itemize}
+In either case the expected saving is at least $2x$.
+\end{proof}
+
+\begin{remark}[Probability-free core Lemma~$\mathrm{E}'$ and pin tightness]\label{rem:lemmaEprime}
+Abstracting the conditioned random set $S_0$ in Theorem~\ref{thm:E} into an arbitrary finitely supported rational-weighted family $\calF$ of nonempty subsets of $V \setminus W$ satisfying four deterministic weight inequalities---(S1) $\mathrm{wt}\{S_0 \ni u\} \le \rho/\gdom$ for $u \notin W$; (S2) $(\alpha/n)(k(T)-m(T)) + 2\,\mathrm{wt}\{S_0 \subseteq N[T]\} + 2\sum_w \pi_w \mathbf{1}_{w \in N[T]}\mathrm{wt}\{S_0 \setminus T^w \subseteq N[T]\} \le 0$ for $1 \le |T| \le \gdom/10$; (S3) $\mathrm{wt}\{S_0 \subseteq N[T]\} \le 1/50$ for $\gdom/10 < |T| \le 4\gdom/5$; and (S4) $0.95\,\mathrm{wt}\{S_0 \cap T = \emptyset,\, S_0 \not\subseteq N[T]\} + (1-\rho)(\rho/\gdom)|R(T) \cap W| \ge (\gdom - |T|)/\gdom$ for $J < \gdom - |T| \le \gdom/5$---yields a probability-free deterministic theorem (Lemma~$\mathrm{E}'$) whose five-case proof is verbatim Cases~1--5 above. Both Lemma~$\mathrm{E}'$ and the full Theorem~\ref{thm:E0} (including its exact finite Bernoulli product measure) are machine-checked in Lean~4.37.0 (Section~\ref{sec:formal}).
+
+Why do pins obstruct Theorem~\ref{thm:E} below $n^{-2/3}$ while Theorem~\ref{thm:E0} avoids the obstruction? Observe that for any pure-pin $2$-packing $T \subseteq W$ (meaning $T$ is independent, $m(T) = 0$, and $k(T) = 0$) with $|T| < \gdom$, the neighborhoods $N_H(w)$ ($w \in T$) are disjoint, avoid $T$, and contain no blocked vertex, so singletons plus pin columns already spend $\sum_{w \in T}(\alpha b_w/n + 2\pi_w) = 2|T|/\gdom$ with \emph{zero slack}. Consequently, $\Exp[p(T;S)] \ge 2|T|/\gdom + \beta_0\,\Prob[S_0 \subseteq N_H[T]]$, forcing $\Prob[S_0 \subseteq N_H[T]] = 0$ on every such pure-pin row and necessitating the union-bound conditioning $\calF$ (which fails for product measures when $n^2 p^3 \lesssim \rho^{-1}\mathrm{polylog}$). Eliminating pins via edge-count averaging (Section~\ref{sec:averaging}) eliminates this constraint completely and unlocks Theorem~\ref{thm:E0} down to $n^{-3/4}$.
+\end{remark}
+
+% =====================================================================
+\section{Edge-Count Averaging and Proofs of Theorems~\ref{thm:main-vizing} and~\ref{thm:main-bwz}}
+\label{sec:averaging}
+% =====================================================================
+
+In this section we combine the $G(n,m)$ moment estimates of Section~\ref{sec:moments} with Theorems~\ref{thm:E0} and~\ref{thm:E} to prove Theorems~\ref{thm:main-vizing} and~\ref{thm:main-bwz}.
+
+\subsection{Periods of \texorpdfstring{$s(m)$}{s(m)} and the Pin-Window Bound (Lemmas~\ref{lem:periods} and~\ref{lem:A})}
+
+Fix a density $p_0 = p_0(n)$ satisfying $L^3 n^{-3/4} \le p_0 \le L^3 n^{-2/3}$, and define the typical edge-count window
+\[
+M_0 := \bigl\{m \in \mathbb{Z} : |m - p_0 N| \le n\sqrt{p_0}\,L\bigr\}.
+\]
+Since $|E(G(n,p_0))| \sim \Bin(N, p_0)$ has standard deviation $\Theta(n\sqrt{p_0})$, we have $|E(G(n,p_0))| \in M_0$ whp. For every $m \in M_0$, $p = m/N = p_0(1 + O(L/(n\sqrt{p_0}))) = (1 + o(1))p_0$ and $n^3 p^4 \ge L^{11}$, so \eqref{eq:star} holds uniformly over $m \in M_0$. Write $\varphi_t(m) := \ln \Exp_m X_t$, which is nondecreasing in both $m$ and $t$; hence $s(m)$ and $\sigma(m) = s(m) - 1$ are nonincreasing in $m$.
+
+\begin{lemma}[Periods of the threshold]\label{lem:periods}
+For each integer $t$, let $J_t := \{m \in M_0 : \sigma(m) = t\}$ (a discrete interval), and put $\kappa_t := 2t\Lambda_t/n^2$.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item For all $m_1 < m_2$ in $J_t$, $\varphi_t(m_2) - \varphi_t(m_1) = (1 + o(1))\kappa_t(m_2 - m_1) + o(1)$. All $\kappa_t$ with $J_t \ne \emptyset$ are $(1+o(1))$-equal, and $\kappa_t \to 0$.
+\item If $J_t \ne \emptyset$ does not contain $\min M_0$, then $\varphi_t(\min J_t) \le -L^2/26$. Moreover, no integer value of $t$ is skipped between $\sigma(\max M_0)$ and $\sigma(\min M_0)$.
+\item $\varphi_t(m) \ge -1.1 L^2$ for every $m \in J_t$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) By Proposition~\ref{prop:M1}, $\varphi_t(m) = \Phi_t(m/N) + o(1)$ whenever $t \in \calT(m)$, where $\Phi_t(p) := \Lambda_t + (n-t)\ln(1 - q^t) - \Delta^2/(2V)$. Treating $p = m/N$ as a real variable, the derivative of $(n-t)\ln(1 - q^t)$ with respect to $m$ is
+\[
+\frac{\Delta}{V} = \frac{(n-t)t z}{(1 - z)Nq} = \bigl(1 + o(1)\bigr)\frac{2t\lambda}{n^2},
+\]
+where $z = q^t$ and $\lambda = (n-t)z = (1 + o(1))\Lambda_t$ by \eqref{eq:G1} (as $p \to 0$). The logarithmic derivative of $\Delta^2/(2V)$ with respect to $p$ is $O(L/p)$, so its $m$-derivative is $O((L/(pN))\cdot L^6/(n^2 p^3)) = O(L^7/(n^4 p^4))$. By \eqref{eq:G1}, $\Delta/V \ge c L^3/(n^2 p^2)$ for a constant $c > 0$, so the relative error is $O(L^4/(n^2 p^2)) \to 0$. Over $M_0$, $p$ varies by a factor $1 + o(1/L)$, so $q^t$ varies by $1 + o(1)$ for fixed $t$. For any $m' < m$ in $M_0$ with $\sigma' = \sigma(m') \ge \sigma = \sigma(m)$, \eqref{eq:G1} yields $q^{\sigma' - \sigma} = (1 + o(1))\Lambda_{\sigma'}/\Lambda_\sigma$; since the left-hand side is at most $1$ and the right-hand side is at least $1 - o(1)$, we have $\sigma' - \sigma = o(1/p) = o(\sigma)$, so $\sigma(m)$, $\Lambda_{\sigma(m)}$, and $\kappa_{\sigma(m)}$ are all $(1 + o(1))$-constant across $M_0$. Clearly $\kappa_t = O(L^3/(n^2 p^2)) \to 0$.
+
+(b) Let $m_0 := \min J_t > \min M_0$ and $t' := \sigma(m_0 - 1) \ge t + 1$. By Proposition~\ref{prop:G2} and monotonicity in $t$, $\varphi_t(m_0 - 1) \le \varphi_{t'-1}(m_0 - 1) \le \omega - L^2/25 + o(1)$. Moving from $m_0$ to $m_0 - 1$ decreases $\ell$ and changes $q^t$ by $1 + o(1)$, so $t \in \calT(m_0)$ implies $t \in \calT(m_0 - 1)$ as well, whence $\varphi_t(m_0) - \varphi_t(m_0 - 1) = O(\kappa_t) + o(1) = o(1)$. Thus $\varphi_t(m_0) \le -L^2/26$. If $t' \ge t + 2$, the same argument applied to $t + 1$ gives $\varphi_{t+1}(m_0) \le \omega - L^2/25 + o(1)$, contradicting $s(m_0) = t + 1$ (which requires $\varphi_{t+1}(m_0) \ge \omega$).
+
+(c) Since $t + 1 = s(m)$, $\varphi_{t+1}(m) \ge \omega$. Using the single tilt $\theta_t$ for both $t$ and $t + 1$, Lemma~\ref{lem:transfer}(a) and Proposition~\ref{prop:M1} give
+\[
+\varphi_{t+1}(m) - \varphi_t(m) \le (\Lambda_{t+1} - \Lambda_t) + g_{t+1}(\theta_t) - g_t(\theta_t) + o(1) \le L + (1 + o(1))\lambda p + o(1) \le L + 1.03 L^2,
+\]
+using $\ln(1 - \tilde{z}\tilde{q}) - \ln(1 - \tilde{z}) \le \tilde{z}\tilde{p}/(1 - \tilde{z})$ and $\lambda p \le (1 + o(1))tLp \le 1.03 L^2$.
+\end{proof}
+
+For any $B > 0$, define the \emph{pin window}
+\[
+P_B := \bigl\{m \in M_0 : \varphi_{\sigma(m)}(m) > -B\bigr\}.
+\]
+
+\begin{lemma}[Pin-window probability bound]\label{lem:A}
+If $2\ln L \le B \le L$, then
+\[
+\Prob\bigl[|E(G(n,p_0))| \in P_B\bigr] \le O\Bigl(\frac{B}{L^2} + \frac{B\,np_0^{3/2}}{L^3}\Bigr) + o(1).
+\]
+\end{lemma}
+
+\begin{proof}
+In each nonempty period $J_t$, monotonicity of $\varphi_t$ implies that $I_t := J_t \cap P_B$ is a final segment of $J_t$. On $I_t$, $\varphi_t$ rises from above $-B$ to below $\omega$, a change of at most $B + \omega$, so $|I_t| \le 2B/\kappa$ by Lemma~\ref{lem:periods}(a) (where $\kappa$ is any of the $(1+o(1))$-equal slopes $\kappa_t$, and $\kappa \to 0$). By Lemma~\ref{lem:periods}(a),(b), whenever $J_t$ does not contain $\min M_0$, the segment $I_t$ is preceded inside $J_t$ by a gap $J_t \setminus I_t$ of length at least $(L^2/26 - B - o(1))/((1+o(1))\kappa) \ge L^2/(27\kappa)$ outside $P_B$. Thus $P_B$ is a union of intervals of length at most $2B/\kappa$, separated by disjoint gaps of length at least $L^2/(27\kappa)$.
+
+The law of $|E(G(n,p_0))| \sim \Bin(N, p_0)$ is unimodal. For any interval $I_t$ lying to the right of the mode together with its preceding gap, every point of $I_t$ has probability at most that of every point in the preceding gap, so $\Prob[I_t] \le \frac{2B/\kappa}{L^2/(27\kappa)}\Prob[\text{preceding gap}] = \frac{54B}{L^2}\Prob[\text{preceding gap}]$. Symmetrically, any $I_t$ lying to the left of the mode together with its following gap satisfies $\Prob[I_t] \le \frac{54B}{L^2}\Prob[\text{following gap}]$. Since the gaps used on the two sides of the mode are pairwise disjoint, all such intervals contribute at most $54B/L^2$ in total. At most three intervals $I_t$ remain: one containing the mode, the first to its right, and the last to its left. Each has probability at most $\beta_0 \cdot (2B/\kappa)$, where $\beta_0 := \max_m \Prob[|E| = m] = (1 + o(1))/(n\sqrt{\pi p_0})$. By \eqref{eq:G1}, $t \ge (1 - o(1))L/(4p_0)$ and $\Lambda_t \ge tL/4$, so $1/\kappa = n^2/(2t\Lambda_t) \le (1 + o(1))32 n^2 p_0^2/L^3$, and since $32/\sqrt{\pi} < 18.06 < 19$,
+\begin{equation}\label{eq:beta-over-kappa}
+\frac{\beta_0}{\kappa} \le \frac{19\,n p_0^{3/2}}{L^3}.
+\end{equation}
+Summing the contributions proves the lemma.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:main-vizing}}
+
+We divide $(\ln n)^3 n^{-3/4} \le p_0 \le 1$ into three ranges: (I) $L^3 n^{-3/4} \le p_0 \le L^3 n^{-2/3}$ (via edge-count averaging in $G(n,m)$), (II) $L^3 n^{-2/3} \le p_0 \le 1/2$ (directly in $G(n,p_0)$ via Theorem~\ref{thm:E}), and (III) $1/2 < p_0 \le 1$ (proved by Theorem~\ref{thm:main-fr}(b) in Section~\ref{sec:sparse-fr}).
+
+\subsubsection*{Range I: $L^3 n^{-3/4} \le p_0 \le L^3 n^{-2/3}$}
+
+Put $X := n^2 p_0^3 \in [L^9 n^{-1/4}, L^9]$, so $np_0^{3/2} = \sqrt{X}$. Every large $n$ falls into at least one of the three overlapping regimes in Table~\ref{tab:regimes}, where in each regime the discarded edge-count set has probability $o(1)$ by Lemma~\ref{lem:A}.
+
+\begin{table}[ht]
+\centering
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{Regime} & \textbf{Criterion} & $\rho$ & \textbf{Discarded $m \in M_0$} & \textbf{Discarded prob.\ (Lemma~\ref{lem:A})} \\
+\midrule
+(i) $X \le L^{3.5}$ & Theorem~\ref{thm:E0} & $1/40$ & $P_B$, $B = L$ & $O(1/L + \sqrt{X}/L^2) = O(L^{-1/4})$ \\
+(ii) $L^{3.5} \le X \le L^5$ & Theorem~\ref{thm:E} & $1/40$ & $P_B$, $B = 2\ln L$ & $O(\sqrt{X}(\ln L)/L^3) = O(L^{-1/2}\ln L)$ \\
+(iii) $L^5 \le X \le L^9$ & Theorem~\ref{thm:E} & $L^{-3/2}$ & none & $0$ \\
+\bottomrule
+\end{tabular}
+\caption{Three overlapping regimes covering $L^3 n^{-3/4} \le p_0 \le L^3 n^{-2/3}$ ($X = n^2 p_0^3$).}
+\label{tab:regimes}
+\end{table}
+
+Fix $m \in M_0$ outside the discarded set and work in $G(n,m)$ with $p = m/N$. We show that the designated deterministic criterion holds with probability $1 - o(1)$, uniformly in $m$; averaging over $m \in M_0$ then proves Theorem~\ref{thm:main-vizing} in Range~I.
+
+\emph{Common facts in $G(n,m)$.} Uniformly over $m \in M_0$, Theorem~\ref{thm:main-gnm} gives $\gdom \in \{\sigma, s\}$ whp. If $\gdom = \sigma = s - 1$, then $W = \emptyset$ whp by \eqref{eq:G2} ($i = 1$, $|R(T)| > A$); if $\gdom = s$, then $|W| \le |\calB|$. Whenever $2 \le j = \gdom - |T| \le \gdom/5$, writing $|T| = \sigma - i$ gives $i \in \{j-1, j\}$, so $i \ge 1$, $j \le 2i$, and $|T| \ge 4\gdom/5 \ge \frac{3}{4}s$, whence \eqref{eq:G2} applies.
+
+Next, we record five Chernoff properties in $G(n,p)$ whose failure probabilities are $e^{-\Omega(L^2)}$, and hence transfer to $G(n,m)$ via Lemma~\ref{lem:transfer}(c) at cost $1/\beta \le 2n$: recall $\Lambda \le 1.1L^2/p \le n^{3/4}$ and $sL \le 5\Lambda$ by \eqref{eq:G1}.
+\begin{enumerate}[label=\textup{(C\arabic*)},nosep]
+\item All vertex degrees equal $np(1 + O(L/\sqrt{np}))$, with $np \ge n^{1/4}$. Hence $\gdom b \ge \sigma(1 - o(1))np \ge nL/5 \ge 80n$.
+\item With $J := \lfloor 1/(20p) \rfloor$, every $R' \subseteq [n]$ of size $2j$ ($1 \le j \le J$) satisfies $|N[R']| \ge 1.2 j b$. Indeed, each vertex outside $R'$ lies in $N(R')$ independently with probability $1 - q^{2j} \ge 0.95 \cdot 2jp$ (as $2jp \le 1/10$), giving mean at least $1.89 jpn$ against $1.2 j b = (1.2 + o(1))jpn$; Chernoff fails with probability $e^{-\Omega(jpn)}$, beating $n^{2j}$ since $pn \ge n^{1/4}$.
+\item Every $T$ with $|T| \le 4\gdom/5$ has $|R(T)| \ge \Lambda n^{0.04}$. Indeed, $q^{|T|} \ge y^{4/5} \ge (0.45\Lambda/n)^{4/5}$, so $\Exp|R(T)| \ge 0.4\Lambda(n/\Lambda)^{1/5} \ge 0.4\Lambda n^{0.05}$, and Chernoff beats $\binom{n}{\le s} \le e^{sL} \le e^{5\Lambda}$.
+\item Every $T$ with $|T| \le \gdom/10$ has $|R(T)| \ge n^{0.9}$. Indeed, $\Exp|R(T)| \ge 0.9 n (0.45\Lambda/n)^{1/10} \ge 2 n^{0.9}$ (since $\Lambda \ge L^2/(17p) \ge n^{2/3}/(17L) \to \infty$ across Range~I), and $e^{-n^{0.9}/4}$ beats $e^{sL} \le e^{5 n^{3/4}}$.
+\item Every $T$ with $1 \le |T| \le \gdom/10$ has $k(T) < |T|$. Reveal the edges incident to $T$ first, which fixes $R(T)$; the pairs between $N(T) \setminus T$ and $R(T)$ remain independent. On (C4), each $v \in N(T) \setminus T$ is blocked independently with probability $q^{|R(T)|} \le e^{-p|R(T)|} \le e^{-n^{0.15}}$, so $\Prob[k(T) \ge |T|] \le (n e^{-n^{0.15}})^{|T|}$, beating $n^{|T|}$.
+\end{enumerate}
+
+\emph{Regime (i): $X \le L^{3.5}$, Theorem~\ref{thm:E0} with $\rho = 1/40$.} Because $m \notin P_L$, Proposition~\ref{prop:M3} and $\lambda \le 1.1\Lambda \le 1.1 n^{3/4}$ give $\Exp_m|\calB| \le 2\lambda e^{-L} \to 0$, so $\calB = \emptyset$ and $W = \emptyset$ whp. We verify (A2) and (A4)--(A9):
+(A2) is (C1); (A4) is (C2) at $j = 1$; for (A5), if $\gdom = s$ then $|R(T)| \ge 1$ for $|T| = \sigma$ and $|R(T)| = 1$ is excluded by $\calB = \emptyset$, while if $\gdom = \sigma$ we use \eqref{eq:G2} with $i = 1$; for (A6), $160j \le 320i$ follows from \eqref{eq:G2} with $A = 320$; (A7) needs $320\gdom$, far below $\Lambda n^{0.04}$ in (C3); (A8) needs $80\gdom\ln(320\gdom) \le n^{3/4}$ (as $\gdom \le s \le 1.1 L/p \le n^{3/4}L^{-1.7}$), which holds by (C4); and (A9) follows from (C5) since $\rho b/8 \ge 1$. Thus Theorem~\ref{thm:E0} applies.
+
+\emph{Regimes (ii) and (iii): $L^{3.5} \le X \le L^9$, Theorem~\ref{thm:E}.} Here $p \ge n^{-2/3}$, so $\sigma \le 1.1 L n^{2/3}$ and $\Lambda \le 1.1 L^2 n^{2/3}$. Take $J = \lfloor 1/(20p) \rfloor$ (note $J \le \gdom/5$ as $\gdom p \ge L/5$) and $t_1 := \lceil 2100 L/(np^2) \rceil$, which tends to infinity and satisfies $t_1 \le n^{1/3+o(1)}$. By Proposition~\ref{prop:M3} and Markov's inequality, $\sum_w m_w(m_w - 1) \le L\Lambda^2/n$ whp, whence $m_w \le 1 + \sqrt{L}\,\Lambda/\sqrt{n}$ and $|T^w| \le \sigma m_w \le n^{5/6+o(1)}$ for every $w \in W$. We check (E1)--(E9):
+\begin{itemize}[nosep]
+\item (E1), (E2), and (E4) follow from (C1) and (C2) (as $L/\sqrt{np} \le n^{-1/7} \ll \rho$).
+\item (E3): In Regime~(ii), $\gdom/(80\rho) = \gdom/2$; since $m \notin P_{2\ln L}$, $\Exp_m|\calB| \le 2\lambda L^{-2} \le 3\sigma/L$, so $|W| \le \gdom/2$ whp by Markov. In Regime~(iii), $\Exp_m|\calB| \le 2 e^\omega \Lambda$, so $|W| \le 2 e^{2\omega}\Lambda \le 2 L^{1/4}\sigma L \le \gdom L^{3/2}/80 = \gdom/(80\rho)$ whp. In both regimes $|W| \le n^{2/3+o(1)}$.
+\item (E5) and (E6): $2j \le 4i$ gives (E5) by \eqref{eq:G2}. For (E6), Regime~(ii) needs $640j \le 1280i$ (\eqref{eq:G2} with $A = 1280$), and Regime~(iii) needs $16 j L^{3/2} \le 32 i L^{3/2}$ where $j > J \implies i \ge j/2 \ge 1/(40p)$ (second part of \eqref{eq:G2}).
+\item (E7): (C3) gives $|R(T)| \ge \Lambda n^{0.04}$, while $|W| \le 2 L^{1/4}\Lambda$ and $8\gdom/\rho \le 8\gdom L^{3/2}$.
+\item (E8): For $t_1 \le |T| \le \gdom/10$, (C4) minus $|W| + |T^w| \le n^{5/6+o(1)}$ leaves at least $n^{0.89} \gg 6\gdom\ln(n+1)/\rho$. For $|T| < t_1$, we have $|T|p \le 2100L/(np) \to 0$, so $\Exp|R(T)| = (1 - o(1))n$; Chernoff ($e^{-\Omega(n)}$) beats $n^{t_1} = e^{o(n)}$ (and transfers via Lemma~\ref{lem:transfer}(c)), giving $|R(T)| \ge 0.9n$ and leaving at least $0.8n$ after removing $W \cup T^w$. Since $\gdom \le 1.02 L/p$, the required lower bound is at most
+\[
+\frac{2\gdom(t_1 + 3)\ln(n+1)}{\rho} \le \frac{2(1.02 L/p)(2100L/(np^2) + 4)(1.01 L)}{\rho} \le \frac{4400 L^3}{\rho n p^3} + o(n),
+\]
+which lies below $0.8n$ once $X \ge 6000 L^3/\rho$ (namely $2.4 \cdot 10^5 L^3$ in Regime~(ii) and $6000 L^{4.5}$ in Regime~(iii), both holding for large $n$).
+\item (E9): For $1 \le |T| < t_1$, given $R(T)$ with $|R(T)| \ge 0.9n$, $\Prob[k(T) \ge 1] \le n e^{-0.9pn}$. Here $pn/(t_1 L) = \Omega(X/L^2) \ge \Omega(L^{1.5})$, so the union bound over $n^{t_1}$ sets fails with probability $e^{-\Omega(pn)}$ (transferring via Lemma~\ref{lem:transfer}(c)), giving $k(T) = 0 \le m(T)$ whp. For $t_1 \le t = |T| \le \gdom/10$, by (C5) it suffices that $m(T) \ge t$. Each vertex outside $T$ has at least two neighbors in $T$ independently with probability $\vartheta \ge \min(1, (tp)^2)/64$: indeed, for $tp \le 1$ and $t \ge 2$, $\vartheta \ge \binom{t}{2}p^2(1-p)^t \ge (tp)^2/16$, while for $tp > 1$, $\vartheta$ is at least its value at $t' = \lfloor 1/p \rfloor \ge 2$, where $t'p \ge 2/3$ and $\vartheta \ge 1/36$. By Chernoff (transferred via Lemma~\ref{lem:transfer}(c)), $m(T) \ge n\vartheta/4$ except with probability $e^{-n\vartheta/16}$. If $tp \le 1$, then $n\vartheta/16 \ge t(n t_1 p^2)/1024 \ge 2.05 tL$; if $tp > 1$, then $n\vartheta/16 \ge n/1024 \ge 2.05 tL$. Both beat $n^t$ with failure probability $\le \sum_{t \ge t_1} n^{-1.05t} = o(1/n)$, and $n\vartheta/4 \ge 8tL > t > k(T)$.
+\end{itemize}
+Hence Theorem~\ref{thm:E} applies throughout Regimes~(ii) and~(iii).
+
+\subsubsection*{Range II: $L^3 n^{-2/3} \le p \le 1/2$}
+
+Here $n^2 p^3 \ge L^9$, so we work directly in $G(n,p)$ without conditioning on $m$. Redefine $\varphi_t := \Lambda_t + (n-t)\ln(1 - q^t)$, let $s$ be the least $t \ge 1$ with $\varphi_t \ge \omega$, and put $\sigma := s - 1$, $y := q^s$, $x := q^\sigma$, $\Lambda := \Lambda_\sigma$, $\lambda := (n-\sigma)x$.
+
+\begin{enumerate}[label=\textup{(F\arabic*)},nosep]
+\item \emph{Threshold estimates.} At $t = \lceil L/\ell \rceil$ we have $q^t \le 1/n$ and $\varphi_t \ge \omega$, so $s \le 2L/\ell \le 2n^{2/3}/L^2$. From $\varphi_s \ge \omega$, $(n-s)y \le \Lambda_s \le 2sL$, so $y \le (1+o(1))4L^2/(np)$ and $\ell s \ge L/4$. Since $\sigma \le n^{2/3}$, $\Lambda \ge \sigma L/3.1$ and $\ell\Lambda \ge L^2/20$. From $\varphi_\sigma < \omega$, $\lambda \ge 0.9\Lambda$ and $ny \ge 0.45\Lambda$.
+\item \emph{Small-set tail.} For $t = \sigma - i$, $i \ge 1$, $t \ge \frac{3}{4}s$, the proof of Proposition~\ref{prop:G2} directly in $G(n,p)$ (with $\theta = 0$ and $M = \lambda(q^{-i} - 1) \ge i L^2/25$) shows whp that $|R(T)| > 32i \max(1, L^{3/2}\mathbf{1}_{i \ge 1/(40p)})$ and $|R(T)| > 4i$; in particular $\gdom(H) \ge s - 1$.
+\item \emph{Overlap sums.} For $t \in \{\sigma, s\}$, $z = q^t$ with $nz \le 2.1\Lambda_t$, write $e_r := a(q^{-r} - 1) = nz q^{t-r}(1-q^r)/(1-z)^2$. For $r \le 1/\ell$, $e_r \le cr$ with $c := 13\Lambda_t^2 \ell/n \le 210 L^4/(\ell n) \to 0$, so Lemma~\ref{lem:overlaps} gives $\sum_{r \le 1/\ell} h_r e^{e_r} \le \exp(2ct^2/n) \le \exp(1700 L^6/(\ell^3 n^2)) \to 1$ (since $p^3 n^2 \ge L^9$). For $1/\ell < r \le t/2$, $h_r \le (e t^2 \ell/n)^r \le n^{-(1/3 - o(1))r}$ and $e_r \le 2.2\Lambda_t \sqrt{z} = o(rL)$, giving $h_r e^{e_r} \le n^{-r/4}$. For $t/2 < r \le t - 1/\ell$, setting $u = t - r$ gives $\ln(h_r e^{e_r}) \le 4t - \ln(n/t)[t - u - 2.2 t e^{-\ell u}] \le -tL/100$. Also $b = t^2 z^2 p/(q(1-z)^2) \le 8 t^2 z^2 p = O(L^6/(\ell^3 n^2)) \to 0$.
+\item \emph{Upper bound $\gdom(H) \le s$.} Applying Lemma~\ref{lem:pair}(a) with (F3) for $0 \le r \le s - 1/\ell$, and Lemma~\ref{lem:pair}(b) with $h_r \le n^{2u}/\binom{n}{s}$ and $(1-y)^{-(n-s)} \le e^{\Lambda_s}$ for $1 \le u < 1/\ell$ (giving $\exp(2uL - (n-2s)y(1-q^u)) \le \exp(-uL^2/200)$), yields $\Exp[X_s^2]/(\Exp X_s)^2 \to 1$, so $\gdom(H) \le s$ whp by Chebyshev.
+\item \emph{Pins.} If $\gdom = s - 1$, then $W = \emptyset$ whp by (F2). If $\gdom = s$, then $\Exp|\calB| \le e^{\varphi_\sigma}\lambda/(1-x)$: if $\lambda > 2\Lambda$ then $\varphi_\sigma \le \Lambda - \lambda \le -\lambda/2$ and $\calB = \emptyset$ whp; if $\lambda \le 2\Lambda$ then $\Exp|\calB| \le 3 e^\omega \Lambda$, so $|W| \le 4 L^{1/4}\Lambda$ whp by Markov. Moreover, for ordered pairs $(T, T')$ in $\calB$ missing the same $w$, Lemma~\ref{lem:pair} on $H - w$ with (F3) (absorbing $q^{-r} \le e$ for $r \le 1/\ell$ and $q^{-r} \le \min(2^r, n)$ for larger $r$) yields $\Exp \sum_w m_w(m_w - 1) = O(e^{2\omega}\Lambda^2/n)$, so whp $|T^w| \le \sigma m_w \le n^{5/6+o(1)}$ for all $w \in W$.
+\end{enumerate}
+
+We now apply Theorem~\ref{thm:E} with parameters $\rho = L^{-3/2}$, $J = \max(1, \lfloor 1/(20p) \rfloor)$, and $t_1 = \max(2, \lceil 2100 L/(np^2) \rceil)$. Verification of (E1)--(E9) is identical to Regime~(iii) above, with two minor dense-edge adjustments when $p$ is bounded away from~$0$:
+\begin{itemize}[nosep]
+\item In (E4), if $J = 1$ then $2j = 2$ and $1 - q^2 = p(2-p) \ge 1.5p$, giving mean $\ge 1.49 pn$ against $1.2b = (1.2 + o(1))pn$.
+\item In (E8) for $|T| < t_1$, if $t_1 = 2$ then $|T| \le 1$ and $\Exp|R(T)| \ge (n-1)/2$, while if $t_1 > 2$ then $np^2 < 2100L$, so $p \to 0$ and $\Exp|R(T)| = (1 - o(1))n$; in either case $|R(T)| \ge n/5$ whp, leaving at least $n/6 \gg 2\gdom(t_1+3)\ln(n+1)/\rho = O(L^{9/2}/(np^3) + L^{7/2}/p) = o(n)$ (since $n^2 p^3 \ge L^9$). Similarly in (E9) for $t < t_1$, $pn/5 \ge 3tL$ since $pn \ge n^{1/3}$ and $n^2 p^3 \ge L^9$.
+\end{itemize}
+Thus Theorem~\ref{thm:E} holds whp throughout Range~II.
+
+\subsubsection*{Range III: $1/2 < p \le 1$}
+
+Theorem~\ref{thm:main-fr}(b) (proved independently in Section~\ref{sec:sparse-fr}) directly establishes $\gdom(G \Boxprod H) \ge \gdom(G)\gdom(H)$ for every finite $G$ whp across $1/2 < p \le 1$. This completes the proof of Theorem~\ref{thm:main-vizing}. \qed
+
+\subsection{Proof of Theorem~\ref{thm:main-bwz}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-bwz}]
+Condition on $m = |E(G(n,p_0))| \in M_0$. By Theorem~\ref{thm:main-gnm} (uniformly over $m \in M_0$), $\gdom(G(n,m)) \in \{s(m) - 1, s(m)\}$ with probability $1 - o(1)$, uniformly in $m$.
+
+\emph{Part (a).} We may assume $\tau \le L$. Whp $|m - p_0 N| \le \tau n \sqrt{p_0}$. Consider any period $J_t$ contained strictly inside this window. At its left endpoint, $\varphi_t(\min J_t) \le -L^2/26$ by Lemma~\ref{lem:periods}(b). At $m_1 := \max J_t + 1$ we have $s(m_1) \le t$, so $\varphi_t(m_1) \ge \omega$, and one step changes $\varphi_t$ by $o(1)$. Hence by Lemma~\ref{lem:periods}(a), $|J_t| \ge L^2/(27\kappa)$. Because $\kappa = 2t\Lambda_t/n^2 \le 2t^2 L/n^2 \le 2.1 L^3/(n^2 p_0^2)$ (using $tp_0 \le (1 + o(1))L$), the number of distinct values taken by $s(m)$ inside $[p_0 N - \tau n\sqrt{p_0},\, p_0 N + \tau n\sqrt{p_0}]$ is at most
+\[
+2\tau n\sqrt{p_0} \cdot \frac{27\kappa}{L^2} + 2 \le \frac{114\,\tau L}{n p_0^{3/2}} + 2,
+\]
+and these values are consecutive by Lemma~\ref{lem:periods}(b). Replacing $\tau$ by $0.9\tau$ (still tending to $\infty$) yields $114 \cdot 0.9 = 102.6 < 110$, so $\gdom(G(n,p_0)) \in \{s(m)-1, s(m)\}$ lies whp in an explicit interval of length at most $110\,\tau L/(np_0^{3/2}) + 4$.
+
+\emph{Part (b).} By Lemma~\ref{lem:periods}(a),(c), every period $J_t$ has length $|J_t| \le 1 + (1 + o(1))(1.1 L^2 + \omega)/\kappa$. Because $\beta_0 / (n p_0^{3/2}/L) = O(L/(n^2 p_0^2)) \to 0$, \eqref{eq:beta-over-kappa} gives directly
+\[
+\Prob[s(m) = t + 1] \le \beta_0 |J_t| + o(1) \le \bigl(1.1 \cdot 19 + o(1)\bigr)\frac{n p_0^{3/2}}{L} + o(1) \le \frac{25\,n p_0^{3/2}}{L} + o(1)
+\]
+for every $t$, where the additive $o(1)$ comes solely from $\Prob[m \notin M_0]$. Now let $I$ be any set of $j$ consecutive integers. If $\gdom(G(n,p_0)) \in I$ and $\gdom \in \{s(m)-1, s(m)\}$, then $s(m) \in I \cup (I + 1)$, which has $j + 1$ elements. Summing $\beta_0 |J_{r-1}| \le 25 n p_0^{3/2}/L$ over $r \in I \cup (I + 1)$ and counting the global failure probability $\Prob[m \notin M_0] + \Prob[\gdom \notin \{s(m)-1, s(m)\}] = o(1)$ once gives $\Prob[\gdom(G(n,p_0)) \in I] \le 25(j+1)n p_0^{3/2}/L + o(1)$, uniformly in $I$.
+\end{proof}
+
+% =====================================================================
+\section{Sparse Polynomial-Error Vizing and Classical Fair Reception}
+\label{sec:sparse-fr}
+% =====================================================================
+
+We now prove Theorems~\ref{thm:main-sparse} and~\ref{thm:main-fr}, both directly in the binomial random graph $G(n,p)$. Throughout this section, $\varphi_t := \Lambda_t + (n-t)\ln(1 - q^t)$, and $s$ denotes the least $t \ge 1$ with $\varphi_t \ge \omega$ (with $\omega = (\ln L)/8$ in Section~\ref{subsec:thm4} and $\omega = \ln L$ in Section~\ref{subsec:thm5}), $\sigma := s - 1$, $y := q^s$, $x := q^\sigma$, $\Lambda := \Lambda_\sigma$, $\lambda := (n-\sigma)x$.
+
+\subsection{Proof of Theorem~\ref{thm:main-sparse} via Talagrand's Inequality}
+\label{subsec:thm4}
+
+We use the deterministic slope-four partial-cover inequality proved (and machine-checked in Lean) in \cite{Kurz03}: for every pair of finite graphs $G$ and $H$,
+\begin{equation}\label{eq:slope4}
+4\gdom(G \Boxprod H) \ge \gdom(G) \cdot \min_{T \subseteq V(H)} \bigl(4|T| + |R(T)|\bigr).
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-sparse}]
+Fix $\varepsilon > 0$ and let $n^{-1+\varepsilon} \le p \le L^3 n^{-2/3}$. Constants in $O(\cdot)$ may depend on $\varepsilon$.
+
+\emph{Lower bound on $\gdom(G \Boxprod H)$.} As in (F1), $s \le 2L/\ell$ and $(n-s)y \le \Lambda_s \le 2sL$, so $y \le 5L^2/(np) \to 0$, giving $\ell s \ge (\varepsilon/2)L$ and $\ell\Lambda \ge c_\varepsilon L^2$ for a constant $c_\varepsilon > 0$. Running the tail estimate of Proposition~\ref{prop:G2} directly in $G(n,p)$ with $a = 8i$ shows whp that $|R(T)| \ge 8i \ge 4(i + 1) = 4(s - |T|)$ for all $T$ with $\frac{3}{4}s \le |T| = \sigma - i$, $i \ge 1$. For $|T| < \frac{3}{4}s$, $q^{|T|} \ge y^{3/4}$ together with $ny \ge 0.45\Lambda$ and $y \le 5L^2 n^{-\varepsilon}$ gives $\Exp|R(T)| \ge 0.4\Lambda y^{-1/4} \ge \Lambda n^{\varepsilon/5}$, so Chernoff and a union bound over $e^{sL}$ sets yield $|R(T)| \ge \Lambda n^{\varepsilon/6} \ge 4s$ whp. Since $4|T| + |R(T)| \ge 4(s-1)$ is trivial for $|T| \ge s - 1$, this bound holds for every $T \subseteq V(H)$ whp. By \eqref{eq:slope4}, whp
+\[
+\gdom(G \Boxprod H) \ge (s - 1)\gdom(G) \qquad \text{for every finite graph } G.
+\]
+
+\emph{Upper bound on $\gdom(H)$ via Talagrand.} Let $X = X_s$ count dominating $s$-sets, so $\Exp X \ge e^\omega \to \infty$. By Lemma~\ref{lem:pair}(a), the inside factor satisfies $b \le 8 s^2 y^2 p = O(L^6/(p^3 n^2))$. For the outside factor, the overlap estimates of (F3) hold with $1/3$ replaced by $\varepsilon$ in the $1/\ell < r \le s/2$ range (since $n\ell \ge n^\varepsilon$ and $c = 13\Lambda_s^2 \ell/n \le 210 L^4 n^{-\varepsilon} \to 0$). For $r \le 1/\ell$, Lemma~\ref{lem:overlaps} gives $\sum_{r \le 1/\ell} h_r e^{e_r} \le \exp(2cs^2/n) = \exp(O(L^6/(p^3 n^2)))$, while $1 \le u < 1/\ell$ contributes $o(1)$ by Lemma~\ref{lem:pair}(b). Thus there is $\beta = O(L^6/(p^3 n^2))$ such that $\Exp[X^2] \le 3 e^\beta (\Exp X)^2$. By the Paley--Zygmund inequality,
+\[
+\Prob[\gdom(H) \le s] = \Prob[X > 0] \ge \frac{(\Exp X)^2}{\Exp[X^2]} \ge \frac{e^{-\beta}}{3}.
+\]
+Now consider the function $f(H) := n - \gdom(H)$ on the product space $\{0,1\}^{\binom{n}{2}}$ of edges. Changing a single edge changes $f$ by at most $1$. Moreover, the event $\{f(H) \ge a\}$ (meaning $H$ has a dominating set $D$ of size $n - a$) is certified by at most $a$ edges: simply exhibit one edge from each of the $a$ vertices outside $D$ to $D$. By Talagrand's inequality for certifiable Lipschitz functions \cite{Talagrand1995} (see \cite[Theorem~7.7.1]{AlonSpencer}), for every $t > 0$,
+\[
+\Prob[f(H) \le (n - s) - t\sqrt{n}]\,\Prob[f(H) \ge n - s] \le e^{-t^2/4},
+\]
+that is, $\Prob[\gdom(H) \ge s + t\sqrt{n}]\,\Prob[\gdom(H) \le s] \le e^{-t^2/4}$. Choosing $t := 2\sqrt{\beta + L}$ yields $\Prob[\gdom(H) \ge s + 2\sqrt{n(\beta + L)}] \le 3 e^{\beta} e^{-(\beta + L)} = 3/n \to 0$.
+
+\emph{Combining both bounds.} Whp $\gdom(H) \le s + 2\sqrt{n(\beta + L)}$, so $(s - 1)/\gdom(H) \ge 1 - (1 + 2\sqrt{n\beta} + 2\sqrt{nL})/s$. Since $1/s = O(p/L)$, we have $\sqrt{n\beta}\,p/L = O(L^2/\sqrt{np})$ and $\sqrt{nL}\,p/L = (n p^{3/2}/\sqrt{np}) L^{-1/2} \le L^4/\sqrt{np}$ (using $n p^{3/2} \le L^{9/2}$). For large $n$, the relative error is therefore at most $L^6/\sqrt{np}$, completing the proof.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:main-fr}: Classical Single-Set Fair Reception}
+\label{subsec:thm5}
+
+We first record the weighted form of Bre\v{s}ar and Rall's fair reception criterion \cite{BresarRall2009}.
+
+\begin{proposition}[Weighted Fair Reception]\label{prop:FR}
+If a finite graph $H$ admits a random subset $S \subseteq V(H)$ satisfying \eqref{eq:FR}, then $\gdom(G \Boxprod H) \ge \gdom(G)\gdom(H)$ for every finite graph $G$.
+\end{proposition}
+
+\begin{proof}
+Note first that \eqref{eq:FR} at $T = \emptyset$ forces $\Prob[S \ne \emptyset] = \Prob[S \not\subseteq \emptyset] \ge 1$, so $S \ne \emptyset$ almost surely, and \eqref{eq:FR} holds trivially for $|T| \ge \gdom(H)$. Let $D$ dominate $G \Boxprod H$ with row slices $D_g$. For a fixed outcome $S$, put $A := \{g \in V(G) : D_g \cap S \ne \emptyset \text{ or } S \subseteq N_H[D_g]\}$. If $g \notin A$, some $x \in S \setminus N_H[D_g]$ exists, so $(g,x)$ is dominated by some $(g',x) \in D$ with $g' \in N_G(g)$, whence $x \in D_{g'} \cap S$ and $g' \in A$. Thus $A$ dominates $G$, and taking expectations yields $\gdom(G) \le \sum_{g \in V(G)} \Prob[g \in A] \le \sum_{g \in V(G)} |D_g|/\gdom(H) = |D|/\gdom(H)$.
+\end{proof}
+
+Let $\gdom = \gdom(H)$ and define the family of near-dominating sets $B := \{T \subseteq V(H) : |T| = \gdom - 1,\ |R(T)| \le 2\}$. For each $T \in B$, choose one \emph{pin} $w_T \in R(T)$ (nonempty since $|T| < \gdom$), let $W := \{w_T : T \in B\}$, and for $w \in W$ let $T^w := \bigcup\{T \in B : w_T = w\}$. (When $\gdom \ge 2$ and $|R(T)| = 1$, \eqref{eq:FR} on $T$ and $\{w_T\}$ forces $\Prob[w_T \in S] = 1/\gdom$ \emph{exactly}; the thinning step below achieves this.)
+
+\begin{theorem}[Deterministic criterion for \eqref{eq:FR}, Theorem~D]\label{thm:D}
+For every $\theta \in (0,1)$ and $D \ge 1$, there exist $\eta > 0$, $K \ge 1$, and $\gdom_0 \ge 1$ such that the following holds. Suppose $\gdom = \gdom(H) \ge \gdom_0$ and:
+\begin{enumerate}[label=\textup{(H\arabic*)},nosep]
+\item each $w \in W$ is the pin of at most $D$ sets in $B$;
+\item each $v \in V(H)$ belongs to at most $\eta\gdom$ sets in $B$;
+\item each $T \in B$ contains at most $\eta\gdom/D$ pins;
+\item $|R(T)| \ge K(\gdom - |T|)$ whenever $|T| \le \gdom - 2$;
+\item $|R(T)| \ge 8D|B| + 8D\gdom^2 \ln^2 n$ whenever $|T| \le (1-\theta)\gdom$.
+\end{enumerate}
+Then $H$ admits a random set $S \subseteq V(H)$ satisfying \eqref{eq:FR}.
+\end{theorem}
+
+\begin{proof}
+Set $\eta := (1-\theta)^2/1000$, $C_\eta := 20\ln(1/\eta)$, $K := \max(3, 50 C_\eta)$, $\kappa_1 := (1 + 4\eta)/\gdom$, and $\kappa := (1 - \eta)/\gdom$, with $\gdom_0$ chosen sufficiently large in terms of $\theta$ (in particular $n \ge \gdom_0 \ge e^2$). Construct $S$ in five steps:
+\begin{enumerate}[nosep]
+\item \emph{Activation.} Activate each vertex independently: each $w \in W$ with probability $\kappa_1$, and each $v \notin W$ with probability $\kappa$. Let $A$ be the active set and $S_0 := A \setminus W$.
+\item \emph{Conflicts and cap.} Call distinct pins $w, w' \in W$ \emph{conflict-neighbors} if $w' \in T^w$ or $w \in T^{w'}$. By (H1)--(H3), each pin has at most $D(\eta\gdom/D) + \eta\gdom = 2\eta\gdom$ conflict-neighbors. Let $P_0$ be the set of active pins with no active conflict-neighbor, except set $P_0 := \emptyset$ if $|A \cap W| > 2\kappa_1|W| + \ln^2 n$. By multiplicative Chernoff, the cap fails (even conditioned on one pin $w \in A$) with probability at most $\delta_1 := e^{-(\ln^2 n)/4}$ (using $\frac{\delta^2 \mu}{2+\delta} \ge \frac{1}{3}(\mu + t) \ge \frac{\ln^2 n - 1}{3} \ge \frac{\ln^2 n}{4}$ for $n \ge e^2$).
+\item \emph{Thinning.} For every $w \in W$, $\Prob[w \in P_0] \ge \kappa_1(1 - 2\eta\gdom\kappa_1 - \delta_1) \ge 1/\gdom$ (for $\gdom_0$ large). Retain each $w \in P_0$ independently with probability $1/(\gdom\,\Prob[w \in P_0]) \in [1/(1+4\eta), 1] \subseteq [1 - 4\eta, 1]$, forming $P$. Then $\Prob[w \in P] = 1/\gdom$ \emph{exactly}, $P$ contains no conflict-neighbors, and $P$ is independent of $S_0$.
+\item \emph{Removal.} Put $\mathrm{Rem}(P) := \bigcup_{w \in P} T^w$ and $S := P \cup (S_0 \setminus \mathrm{Rem}(P))$.
+\item \emph{Conditioning.} Let $\calF$ be the event that $S \subseteq N_H[T]$ for some $T$ with $|T| \le (1-\theta)\gdom$ (including $T = \emptyset$). Given $P$, replace the law of $S_0$ by its conditional law given $(P, \calF^c)$. The marginal law of $P$ is unchanged.
+\end{enumerate}
+
+For every realization of $P$, the built-in cap and (H1) give $|W| + |\mathrm{Rem}(P)| \le |W| + (2\kappa_1|W| + \ln^2 n)D\gdom \le 4D|B| + D\gdom\ln^2 n$. By (H5), at least half of $R(T)$ lies outside $W \cup \mathrm{Rem}(P)$ for every $|T| \le (1-\theta)\gdom$, so $\Prob[S \subseteq N_H[T] \mid P] \le \exp(-\kappa|R(T)|/2) \le e^{-3\gdom\ln^2 n}$. Summing over at most $(n+1)^\gdom$ sets $T$ yields $\Prob[\calF \mid P] \le \delta_0 := e^{-\gdom\ln^2 n}$. Conditioning on $\calF^c$ given $P$ shifts the probability of any event by at most $\delta_0 \le \eta/(100\gdom)$ (since $|a/(1-q) - (a+b)| = |aq/(1-q) - b| \le q$ whenever $a \le 1-q$ and $b \le q$).
+
+We now check \eqref{eq:FR} for every $T$ with $|T| < \gdom$:
+\begin{itemize}[nosep]
+\item \emph{$|T| \le (1-\theta)\gdom$.} Under the conditioned law, $S \not\subseteq N_H[T]$ surely. Every pin lies in $S$ with probability $1/\gdom$ (unchanged), and every non-pin with probability at most $\kappa + \delta_0 \le 1/\gdom$. A union bound gives $\Prob[S \cap T \ne \emptyset] \le |T|/\gdom$.
+\item \emph{$T \in B$.} Let $w = w_T$. With probability $1/\gdom$, $w \in P$; on this event $T \subseteq T^w \subseteq \mathrm{Rem}(P)$ (excluding non-pins of $T$), every pin in $T$ is a conflict-neighbor of $w$ (excluding pins of $T$), and $w \in R(T)$ (so $S \not\subseteq N_H[T]$). Thus $T$ succeeds with probability at least $1/\gdom = 1 - |T|/\gdom$.
+\item \emph{Remaining rows: $(1-\theta)\gdom < |T| = \gdom - j$, $T \notin B$.} Put $x := j/\gdom \in (0, \theta)$ and work with the unconditioned law (subtracting $\delta_0$ at the end). First, $\Prob[A \cap T = \emptyset] \ge (1 - \kappa_1)^{|T|} \ge \exp(-(1-x) - 4\eta - 2/\gdom)$. Conditioned on $\{A \cap T = \emptyset\}$, vertices outside $T$ remain active independently. For an active $u \in R(T)$ ($u \notin T$): if $u \notin W$, $u$ is removed only if $u \in T^w$ for some active $w \in W \setminus T$, probability at most $\eta\gdom\kappa_1 \le 2\eta$ by (H2); if $u \in W$, $u$ fails to enter $P$ only via an active conflict-neighbor, cap failure (stochastically dominated by the unconditioned cap given $u \in A$), or thinning, total probability at most $2\eta\gdom\kappa_1 + \delta_1 + 4\eta \le 7\eta$. Thus each active $u \in R(T)$ survives in $S$ with conditional probability at least $1 - 7\eta$. Setting $Q := \Prob[S \cap R(T) \ne \emptyset \mid A \cap T = \emptyset]$, two bounds follow:
+  \begin{enumerate}[label=\textup{(Q\arabic*)},nosep]
+  \item For any $m \le |R(T)|$, Bonferroni on $m$ vertices of $R(T)$ (using $\Prob[u_i, u_j \in S \mid A \cap T = \emptyset] \le \kappa_1^2$) gives $Q \ge m(1-8\eta)/\gdom - \binom{m}{2}\kappa_1^2 \ge m(1-8\eta)/\gdom - m^2/\gdom^2$.
+  \item If $|R(T)| \ge C_\eta\gdom$, the number of active vertices in $R(T)$ has mean $\mu \ge 0.99 C_\eta$, so it is at least $\mu/2$ except with probability $e^{-\mu/8} \le \eta$; expected failures are at most $7\eta\mu$, so Markov bounds $\ge \mu/2$ failures by $14\eta$, giving $Q \ge 1 - 15\eta$.
+  \end{enumerate}
+  Three subcases finish: if $j = 1$, then $|R(T)| \ge 3$ (since $T \notin B$), and (Q1) with $m = 3$ gives success probability at least $e^{-1-4\eta-2/\gdom}(3(1-8\eta) - 9/\gdom)/\gdom > 1.05/\gdom$; if $2 \le j \le \gdom/50$, (H4) allows $m = 3j$ in (Q1), giving at least $e^{-1-4\eta-2/\gdom}x(3(1-8\eta) - 9x) > 1.02 x$; if $j > \gdom/50$, (H4) gives $|R(T)| \ge K\gdom/50 \ge C_\eta\gdom$, and (Q2) plus $e^{-y} \ge 1 - y + y^2/3$ on $[0,1]$ yields at least $e^{-(1-x)} - 19\eta - 2/\gdom \ge x + (1-\theta)^2/3 - 0.019(1-\theta)^2 - 2/\gdom > x + 0.3(1-\theta)^2$. Each margin exceeds $\delta_0$ for $\gdom \ge \gdom_0$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-fr}]
+Fix $\varepsilon \in (0, 1/2]$ and let $n^{-1/2+\varepsilon} \le p \le 1$. If $p = 1$, $\gdom(H) = 1$ and \eqref{eq:FR} holds trivially ($S = \{v\}$). Assume $p < 1$ and set $\omega := \ln L$. Passing to subsequences, we may assume either $s \to \infty$ or $s$ is constant. We record the required estimates in $G(n,p)$ (uniform in $p$):
+
+\begin{enumerate}[label=\textup{(F\arabic*$'$) },nosep]
+\item $s \le L/\ell + 1 \le n^{1/2-\varepsilon+o(1)}$ and $\Lambda_s \le sL \le n^{1/2-\varepsilon+o(1)}$ (at $t = \lceil L/\ell \rceil$, $q^t \le 1/n$ gives $\varphi_t \ge \omega$).
+\item $q^s \le 2\Lambda_s/n$, so $\ell s \ge \frac{1}{2}L$ and, for $\sigma \ge 1$, $\ell\sigma \ge \frac{1}{4}L$. Also $\lambda \ge \Lambda - \omega - 1 \ge \frac{1}{3}\sigma L$ (from $\varphi_\sigma < \omega$: trivial if $\lambda > 2\Lambda$, and otherwise $-\ln(1-x) \le x + x^2$ gives $\lambda + \lambda x \ge \Lambda - \omega$).
+\item \emph{Small-set tail.} For any fixed $K \ge 1$, whp every $T$ with $|T| \le s - 2$ has $|R(T)| > K(s - |T|)$; in particular $\gdom(H) \ge s - 1$. Indeed, for $|T| = t = \sigma - i$ ($i \ge 1$), Markov applied to $n^{-|R(T)|}$ gives $\Prob[|R(T)| \le \rho] \le n^\rho \exp(-(1 - 1/n)\mu_t)$, where $\mu_t = (n-t)q^t \ge \lambda q^{-i} \ge \lambda(1 + i\ell)$. Using $\Lambda_t \le \Lambda \le \lambda + \omega + 1$ and $\lambda/n \le 1$, the expected number of violating $t$-sets is at most
+\[
+\exp\bigl(\omega + 2 + 2Ki L - (1 - 1/n)i\ell\lambda\bigr),
+\]
+where $(1 - 1/n)\ell\lambda \ge \frac{1}{24}L^2 \gg 2KL$; summing over $i \ge 1$ proves the claim.
+\item \emph{Overlap sum.} Put $G_t(r) := h_r \exp(q^{t-r}\Lambda_t)$. Suppose $t \in \{\sigma, s\}$, $q^t \le 3\Lambda_t/n$, and either $t \ge 3$ or $s$ is constant. For any fixed $\ell_0 \ge 1$, $\sum_{r=\ell_0}^{t-1} G_t(r) \le n^{-2\varepsilon\ell_0 + o(1)}$. Indeed, put $u := t - r \ge 1$ and use $h_r \le (t^2/n)^r$ and $h_r \le n^{2u} e^{-\Lambda_t}$:
+  \begin{itemize}[nosep]
+  \item if $q^u \Lambda_t \le 1$, $G_t(r) \le e(t^2/n)^r \le e n^{(-2\varepsilon + o(1))r}$;
+  \item if $q^u \Lambda_t > 1$ and $\ell u \le 1$, $1 - e^{-\ell u} \ge \ell u/2$ and $\ell\Lambda_t \ge L^2/8$ give $\ln G_t(r) \le -\Lambda_t \ell u/2 + 2uL \le -u(L^2/16 - 2L)$;
+  \item if $q^u \Lambda_t > 1$ and $\ell u > 1$, $h_r \le 2^t(t/n)^{t-u}$ and $\Lambda_t \le t(\ln(n/t)+1)$ give $\ln G_t(r) \le 2t - g(u)\ln(n/t)$ with $g(u) := t(1 - e^{-\ell u}) - u$ concave on $[\max(1, 1/\ell), (\ln\Lambda_t)/\ell]$; checking the endpoints gives $g \ge \min(\varepsilon, 0.29)t$, so $\ln G_t(r) \le -c_\varepsilon tL$.
+  \end{itemize}
+  (When $s$ is constant, $\ell \ge L/(4s)$ forces $q^u\Lambda_t \to 0$ for every $u \ge 1$, so only the first case occurs.)
+\item \emph{Upper bound $\gdom(H) \le s$.} For $X_s$, a vertex outside $T \cup T'$ is dominated by both with probability $1 - 2y + y q^u \le (1-y)^2(1 + y q^u/(1-y)^2)$; bounding the inside probability by $1$ at cost $(1-y)^{-2s} = 1 + o(1)$ and using $y\Lambda_s \le 2\Lambda_s^2/n \to 0$ gives $\Exp[X_s^2]/(\Exp X_s)^2 \le (1 + o(1))[\exp(q^s\Lambda_s) + \sum_{r=1}^{s-1} G_s(r)] + 1/\Exp X_s \to 1$ by (F4$'$), and Chebyshev gives $\gdom(H) \le s$ whp.
+\item \emph{Bad sets at level $\sigma \ge 1$.} For fixed $r_0 \ge 1$, put $B' := \{T : |T| = \sigma,\ |R(T)| \le r_0\}$. If $\lambda > 2\Lambda$, then $\Exp|B'| \le C(1+\lambda)^{r_0} e^{\Lambda-\lambda} \to 0$ and $B' = \emptyset$ whp. Assume now $\lambda \le 2\Lambda$, so $x \le 3\Lambda/n$ and $\sigma x, \lambda x \le n^{-2\varepsilon+o(1)}$. Using $\Prob[\Bin(m,y) \le a] \le 2^a(1+my)^a e^{-my}$ ($y \le 1/2$), we get $\Exp|B'| \le N^* := C(1+\lambda)^{r_0} L$ (so $N^* \le n^{1-2\varepsilon+o(1)}$ for $r_0 = 2$). For ordered pairs with overlap $r$, shifting from $n - 2\sigma + r$ to $n - \sigma$ outside vertices costs only $e^{O(\sigma x)} = O(1)$, and $2(\Lambda-\lambda)+\lambda q^u = \Lambda q^u - (\lambda-\Lambda)(2-q^u) \le \Lambda q^u + 2\omega + 2$ (as $\lambda \ge \Lambda - \omega - 1$), so the expected pair count is at most $C(1+\lambda)^{2r_0} e^{2\omega} G_\sigma(r)$. Summing with (F4$'$) shows whp that: if $s \to \infty$ and $r_0 = 2$, no two sets of $B'$ share $\ell_0 := \lceil 2/\varepsilon \rceil$ vertices; if $s$ is constant (for any fixed $r_0$), the sets of $B'$ are pairwise disjoint.
+\item \emph{Bounded degrees of $B'$ when $s \to \infty$ ($r_0 = 2$).} Fix $c > 0$ and $M := \lceil 2/\varepsilon \rceil$. Assuming $\lambda \le 2\Lambda$ and pairwise overlaps below $\ell_0$ by (F6$'$), for any $M$ (or $M+1$) sets in $B'$, an outside vertex is missed by at least one with probability at least $Mx - M^2 x q^{\sigma - \ell_0}$, where $q^{-\ell_0} \le n^{\ell_0/\sigma} = n^{o(1)}$ (as $x \ge 1/n$), so missing at most $a$ outside vertices has probability at most $C(1+\lambda)^a e^{-M\lambda}$. Counting ordered $M$-tuples:
+  \begin{itemize}[nosep]
+  \item \emph{Every vertex lies in $< c\sigma$ sets of $B'$:} expected count of $(z; T_1,\dots,T_M \ni z)$ is $\le n(\sigma N^*/n)^M$; a vertex in $\ge c\sigma$ sets gives $\ge (c\sigma/M)^M$ tuples, leaving expectation $\le n(MN^*/(cn))^M \le n^{1 - 2\varepsilon M + o(1)} \to 0$.
+  \item \emph{Every vertex is missed by $< M$ sets of $B'$:} $z \in \bigcap_{i=1}^M R(T_i)$ requires no edge from $z$ to $\bigcup T_i$, probability $\le q^{M\sigma - M^2\ell_0} = x^M n^{o(1)}$, independent of other outside vertices, giving expectation $\le n^{1+o(1)}(x(1+\lambda)e^{\omega+1})^M \le n^{1 - 2\varepsilon M + o(1)} \to 0$.
+  \item \emph{Every $T \in B'$ contains $< c\sigma$ vertices missed by some $T' \in B'$:} since each $T' \in B'$ misses at most $2$ vertices, $c\sigma$ such vertices of $T$ yield distinct $z_1, \dots, z_M \in T$ with $z_i \in R(T_i)$ for distinct $T_i \in B' \setminus \{T\}$ (at least $(c\sigma/(2M))^M$ tuples). The non-adjacencies between $z_i$ and $T_i$ involve at least $M\sigma - M^2$ distinct unordered pairs inside $T \cup \bigcup T_i$ (as $\{z_i,v\} = \{z_j,w\}$ requires $v = z_j, w = z_i$), independent of outside vertices, with probability $\le x^M n^{o(1)}$. Expected bad $T$ are thus at most $n^{o(1)}N^*(2Mx(1+\lambda)e^{\omega+1}/c)^M \le n^{1 - 2\varepsilon M + o(1)} \to 0$.
+  \end{itemize}
+\end{enumerate}
+
+By (F3$'$) and (F5$'$), whp $\gdom(H) \in \{s - 1, s\}$. We split into two cases.
+
+\emph{Case 1: $s \to \infty$.} Apply Theorem~\ref{thm:D} with $\theta := 1 - \varepsilon/4$ and $D := M = \lceil 2/\varepsilon \rceil$, obtaining $\eta, K, \gdom_0$. Hypothesis (H4) holds by (F3$'$). If $\gdom = s - 1$, then $B = \emptyset$ by (F3$'$); if $\gdom = s$, then $B \subseteq B'$ ($r_0 = 2$) and (H1)--(H3) follow from (F7$'$) with $c = \eta/(2D)$. For (H5), when $1 \le t \le (1-\theta)\gdom \le (\varepsilon/4)s$, we have $x \ge 1/n$ by (F2$'$) and $t/\sigma \le \varepsilon/3$, so $q^t = x^{t/\sigma} \ge n^{-\varepsilon/3}$ and $\Exp|R(T)| \ge \frac{1}{2}n^{1-\varepsilon/3}$; Chernoff plus a union bound over $n^s$ sets gives $|R(T)| \ge \frac{1}{4}n^{1-\varepsilon/3}$ whp, far exceeding $8D|B| + 8D\gdom^2 L^2 \le n^{1-2\varepsilon+o(1)}$. Theorem~\ref{thm:D} and Proposition~\ref{prop:FR} prove \eqref{eq:FR}.
+
+\emph{Case 2: $s$ is constant.} By (F2$'$), $q \le n^{-1/(2s)}$. Note first that if $q \ge (4L/n)^{1/3}$, then $n q^3 \ge 4L$, so $\varphi_3 \le 3L - 4L = -L \to -\infty$, whence $\gdom(H) \ge 4$ whp. In general, if $\gdom(H) \le 3$, then Vizing's conjecture \eqref{eq:vizing} holds for every finite $G$ by Barcalkin--German \cite{BarcalkinGerman1979} ($\gdom \le 2$) and Sun \cite{Sun2004} / Bre\v{s}ar \cite{Bresar2015} ($\gdom = 3$), and if $\gdom(H) = 1$ then \eqref{eq:FR} holds trivially.
+
+Assume now $\gdom = \gdom(H) \ge 4$ (hence $s \ge 4$). For every $T$ with $|T| \le s - 2$, $\Exp|R(T)| \ge \lambda/q \ge n^{1/(2s)}$, so Chernoff beats $n^s$ and gives $|R(T)| \ge \frac{1}{4}n^{1/(2s)}$ whp. Choose a constant $m_0 = m_0(s) \ge s$ so large that $(1 - \frac{99}{100\gdom}(1 - 1/\gdom))^{m_0} \le 1/100$, and put $r_0 := m_0 s$ and $B' := \{T : |T| = \gdom - 1,\ |R(T)| \le r_0\}$. If $\gdom = s - 1$ or $\lambda > 2\Lambda$, then $B' = \emptyset$ whp (since every $(s-2)$-set misses $\ge \frac{1}{4}n^{1/(2s)} > r_0$ vertices). If $\gdom = s$ and $\lambda \le 2\Lambda$, then by (F6$'$) the sets of $B'$ are pairwise disjoint whp with $|B'| = O(\mathrm{polylog}(n))$, no vertex is missed by two sets of $B'$ (expected disjoint triples $\le n x^2 e^{2\omega}\mathrm{polylog} = O(\mathrm{polylog}/n) \to 0$), and no $T \in B'$ contains a vertex missed by another $T' \in B'$ (expected disjoint pairs $\le \sigma x e^{2\omega}\mathrm{polylog} = O(\mathrm{polylog}/n) \to 0$).
+
+Pick one pin $w_T \in R(T)$ per $T \in B'$; whp all sets $T \cup \{w_T\}$ ($T \in B'$) are pairwise disjoint. Include each pin independently in $P$ with probability $1/\gdom$, activate every non-pin independently in $S_0$ with probability $\kappa := (1 - 1/100)/\gdom$, put $S := P \cup (S_0 \setminus \bigcup_{w_T \in P} T)$, and condition $S_0$ given $P$ on the complement of $\calF := \{\exists\, |T| \le \gdom - 2 : S \subseteq N_H[T]\}$. Since $|B'|$ is polylogarithmic and $|R(T)| \ge \frac{1}{4}n^{1/(2s)}$ for all $|T| \le \gdom - 2$, we have $\Prob[\calF \mid P] \le \delta_0 := \exp(-n^{1/(3s)})$. Now check \eqref{eq:FR}:
+\begin{itemize}[nosep]
+\item \emph{$|T| \le \gdom - 2$:} never covered, and hit with probability at most $|T|/\gdom$.
+\item \emph{$T \in B'$:} succeeds whenever $w_T \in P$, probability $1/\gdom$.
+\item \emph{$|T| = \gdom - 1$, $T \notin B'$:} here $|R(T)| > r_0 = m_0 s \ge m_0\gdom$. Partition $V(H)$ into pairwise disjoint \emph{groups}: each $T' \cup \{w_{T'}\}$ ($T' \in B'$, size $\gdom$) and each remaining vertex (size $1$). Since every group has size at most $\gdom$, $R(T)$ meets at least $m_0 + 1$ distinct groups. Choose one vertex $u_i \in R(T)$ from each of $m_0$ distinct groups. Let $E_T$ be the event that no pin in $T$ lies in $P$ and no non-pin in $T$ is active; then $\Prob[E_T] \ge (1 - 1/\gdom)^{\gdom - 1}$. Conditioned on $E_T$, the events $\{u_i \in S\}$ depend on disjoint groups outside $T$ and are mutually independent, each of probability at least $\kappa(1 - 1/\gdom)$ (if a group's pin lies in $T$, $E_T$ forces that pin out of $P$, strictly helping). Hence $\Prob[S \cap R(T) \ne \emptyset \mid E_T] \ge 1 - (1 - \kappa(1 - 1/\gdom))^{m_0} \ge 0.99$. Subtracting $\delta_0$ gives success probability at least $0.99(1 - 1/\gdom)^{\gdom - 1} - \delta_0 > 0.99\,e^{-1} - \delta_0 > 0.36 > 1/4 \ge 1/\gdom$.
+\end{itemize}
+Thus \eqref{eq:FR} holds whp whenever $\gdom(H) \ge 4$, completing the proof of both parts of Theorem~\ref{thm:main-fr}.
+\end{proof}
+
+% =====================================================================
+\section{Lean~4.37.0 Formalization, Numerical Receipts, and the \texorpdfstring{$n^{-3/4}$}{n\textasciicircum(-3/4)} Frontier}
+\label{sec:formal}
+% =====================================================================
+
+\subsection{Lean~4.37.0 Formalization Scope and Inventory}
+
+To guarantee zero algebraic or case-splitting errors in the deterministic reception engines and the finite analytic cores of Lemmas~\ref{lem:transfer} and~\ref{lem:pair}, we built a standalone Lean~4.37.0 + Mathlib formalization (\texttt{lean/random-vizing/}, $2{,}648$ lines across $7$ \texttt{module}-headed files). To be completely explicit about verification scope: the probabilistic limit theorems (Theorems~\ref{thm:main-vizing}--\ref{thm:main-fr}) are proved on paper, whereas the entire weighted $\CFR$ engine, the complete pin-free Theorem~\ref{thm:E0} (with its exact finite Bernoulli($\kappa$) product measure on $\mathrm{Finset}\,W$ and exact real logarithms in (A8)), the probability-free pinned core Lemma~$\mathrm{E}'$ (Remark~\ref{rem:lemmaEprime}), and the finite negative-association and analytic cores of Lemmas~\ref{lem:transfer}(a) and~\ref{lem:pair}(a),(b) are machine-checked in Lean~4.37.0.
+
+Running \texttt{lake build} and \texttt{lake env lean Audit.lean} succeeds with $0$ errors, $0$ warnings, $0$ occurrences of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, or custom \texttt{axiom}, and every audited declaration depends strictly on the three standard axioms \texttt{[propext, Classical.choice, Quot.sound]}. Table~\ref{tab:lean} lists all $13$ audited declarations verbatim.
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Lean Declaration (\texttt{RandomVizing.*})} & \textbf{File (Lines)} & \textbf{Paper Correspondence} \\
+\midrule
+\texttt{cfr\_two\_cover} & \texttt{CFR.lean} (411) & $2\gdom(G) \le \sum_g p(D_g; S)$ (Prop.~\ref{prop:cfr}) \\
+\texttt{vizing\_of\_cfr\_real} & \texttt{CFR.lean} & Real-weighted $\CFR$ $\implies$ \eqref{eq:vizing} (Prop.~\ref{prop:cfr}) \\
+\texttt{vizing\_of\_cfr\_rat} & \texttt{CFR.lean} & Rational-weighted $\CFR$ $\implies$ \eqref{eq:vizing} \\
+\texttt{sum\_prodProb\_eq\_one} & \texttt{TheoremE0.lean} (679) & Finite Bernoulli($\kappa$) product measure $= 1$ \\
+\texttt{sum\_prodProb\_disjoint\_and\_hit} & \texttt{TheoremE0.lean} & Case~4 identity $\Prob[\widetilde{S}\cap T=\emptyset,\, \widetilde{S}\cap R\ne\emptyset]$ \\
+\texttt{vizing\_of\_theorem\_E0} & \texttt{TheoremE0.lean} & Full Pin-Free Thm.~\ref{thm:E0} from (A2), (A4)--(A9) \\
+\texttt{vizing\_of\_lemma\_E\_prime} & \texttt{LemmaEPrime.lean} (852) & Pinned core Lemma~$\mathrm{E}'$ (Remark~\ref{rem:lemmaEprime}) \\
+\texttt{negAssoc\_bernoulli\_nonzero} & \texttt{NegAssoc.lean} (397) & 3-line NA of nonzero Bernoulli coins (Lem.~\ref{lem:pair}) \\
+\texttt{cf\_modulus\_sq\_le\_exp} & \texttt{NegAssoc.lean} & CF bound \eqref{eq:cf-mod} (Lemma~\ref{lem:transfer}(a)) \\
+\texttt{lemma2\_outside\_bound} & \texttt{NegAssoc.lean} & Outside identity of Lemma~\ref{lem:pair}(a) \\
+\texttt{lemma2\_inside\_identity} & \texttt{NegAssoc.lean} & Exact identity $1 - p/(1-z) = q(1-\alpha)$ \\
+\texttt{lemma2\_inside\_factor} & \texttt{NegAssoc.lean} & Unconditional Bernoulli step $(1-\alpha)^u \ge 1 - u\alpha$ \\
+\texttt{lemma2b\_outside\_bound} & \texttt{NegAssoc.lean} & Near-diagonal outside bound (Lemma~\ref{lem:pair}(b)) \\
+\bottomrule
+\end{tabular}
+\caption{All $13$ audited declarations in \texttt{lean/random-vizing/Audit.lean} (Lean~4.37.0, $2{,}648$ lines across $7$ \texttt{module}-headed files, standard axioms only). Supporting graph primitives live in \texttt{Defs.lean} ($255$ lines), \texttt{RandomVizing.lean} ($7$ lines), and \texttt{Audit.lean} ($47$ lines).}
+\label{tab:lean}
+\end{table}
+
+\subsection{Deterministic Numerical Receipts}
+
+Four standalone Python verification scripts (executed via \texttt{verify\_all.sh} in the companion directory \nolinkurl{papers/10-random-graph-vizing-three-quarters/}) cross-check all finite inequalities, asymptotic cancellations, boundary regimes, and explicit constants in our proofs:
+
+\begin{enumerate}[nosep]
+\item \emph{Exact finite enumeration} (\texttt{check\_exact\_finite.py}). For $n \in \{12, 18, 24, 30, 40\}$, $1 \le t \le 5$, all overlaps $r$, five densities $p \in \{0.08, 0.15, 0.25, 0.40, 0.50\}$, and six tilts $\theta \in \{-0.8, -0.3, -0.1, 0, 0.1, 0.4\}$, we enumerate the exact $G(n,m)$ probabilities in arbitrary-precision integers/rationals and verify:
+\begin{itemize}[nosep]
+\item Lemma~\ref{lem:transfer}(a) in exact form $\Prob_m[B] \le \Prob_\theta[B] e^{K(\theta)} e^{-x} I_0(x)/\beta$ (single sets, pairs, and pairs missing the same $w$): $4{,}542$ cases, $0$ violations, minimum log-slack $2.3 \times 10^{-3}$;
+\item Lemma~\ref{lem:pair}(a) sharp pair bound: $2{,}250$ cases, $0$ violations, minimum log-slack $2.3 \times 10^{-4}$;
+\item Lemma~\ref{lem:pair}(b) near-diagonal bound: $2{,}250$ cases, $0$ violations, minimum log-slack $3.6 \times 10^{-2}$.
+\end{itemize}
+\item \emph{Adversarial stress-test suite} (\nolinkurl{check_adversarial_suite.py}). Six suites ($0$ failures): exhaustive check of $1/\beta \le 2n\sqrt{p}$ over all $20{,}776$ pairs $(n,m)$ ($2 \le n \le 50$, $1 \le m \le N-1$, max ratio $0.9510$); $300$ random shifted monotone pairs for negative association; high-precision \texttt{mpmath} checks of \eqref{eq:M2} and \eqref{eq:M3} across eight densities from $p = 0.5$ down to $p = L^3 n^{-0.75}$ up to $n = 10^{1000}$ for both $t = s$ and $t = \sigma$; \eqref{eq:M1} at $k = \lfloor L^4 \rfloor$ (where $\theta^* > 0$, exponent error $< 10^{-108}$); the dense $p > 1/2$ case of Theorem~\ref{thm:main-gnm} for $s = 1, 2, 3$ and $s \sim L$; and every explicit numerical constant in Theorem~\ref{thm:E0}, Lemma~\ref{lem:A}, Theorem~\ref{thm:main-vizing}, and Theorem~\ref{thm:main-bwz}.
+\item \emph{Large-$n$ cancellation and residual tracking} (\nolinkurl{check_large_n_asymptotics.py} and \nolinkurl{check_overlaps_and_dense.py}). Table~\ref{tab:cancel} illustrates the exact cancellation of terms as large as $10^{236}$ in \eqref{eq:M2} Range~A, leaving our upper bound $U := \calE + b + \mu(e^{a\hat{\ell}} - 1) + a\hat{\ell}^2 R^2$ matching the degree-variance residual $R_2 := \frac{t^2}{n}\frac{(nz^2 p)^2}{2q^2}$ to $3$--$4$ digits up to $n = 10^{1000}$.
+\end{enumerate}
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+$n$ & $p$ & \textbf{Cancelled term} $2t^2 z^2 p$ & \textbf{Residual} $R_2$ & \textbf{Proof bound} $U$ & $U / R_2$ \\
+\midrule
+$10^{100}$ & $n^{-0.70}$ & $1.2 \times 10^{21}$ & $4.775 \times 10^{-3}$ & $4.916 \times 10^{-3}$ & $1.029$ \\
+$10^{300}$ & $n^{-0.72}$ & $8.0 \times 10^{61}$ & $2.404 \times 10^{-14}$ & $2.413 \times 10^{-14}$ & $1.004$ \\
+$10^{300}$ & $L^3 n^{-0.75}$ & $2.2 \times 10^{63}$ & $1.919 \times 10^{-12}$ & $1.926 \times 10^{-12}$ & $1.004$ \\
+$10^{1000}$ & $n^{-0.74}$ & $8.3 \times 10^{236}$ & $2.506 \times 10^{-13}$ & $2.507 \times 10^{-13}$ & $1.000$ \\
+$10^{1000}$ & $L^3 n^{-0.75}$ & $4.6 \times 10^{236}$ & $1.132 \times 10^{-13}$ & $1.133 \times 10^{-13}$ & $1.000$ \\
+$10^{300}$ & $n^{-0.74}$ (below $L^{10}$) & $5.1 \times 10^{79}$ & $1.1 \times 10^{10}$ & $1.1 \times 10^{10}$ & $1.004$ \\
+\bottomrule
+\end{tabular}
+\caption{High-precision evaluation of the Range~A log-excess bound $U$ in Proposition~\ref{prop:M2} against the empirical degree-variance residual $R_2 = \frac{t^2}{n}\frac{(nz^2p)^2}{2q^2}$. In the final row $n^3 p^4 < L^{10}$ and the plain $G(n,m)$ second moment diverges, as predicted.}
+\label{tab:cancel}
+\end{table}
+
+\subsection{The \texorpdfstring{$n^{-3/4}$}{n\textasciicircum(-3/4)} Frontier and Open Problems}
+
+Why does the method stop at $p \asymp n^{-3/4}$ ($m \asymp n^{5/4}$)? In the proof of Proposition~\ref{prop:M2}, after the edge-count tilt cancels the level-$1$ terms of order $t^2 z^2 p \asymp L^6/(n^2 p^3)$, the surviving error is $\mu(a\hat{\ell})^2 \asymp L^{10}/(n^3 p^4)$. Combinatorially, this is the fluctuation of the \emph{empirical degree variance} (cherry count) of $G(n,m)$: averaging $\exp(z \sum_{v \in T} \delta_v)$ over $t$-sets $T$ yields $\exp(tz\bar{\delta} + \frac{1}{2}tz^2 s_d^2)$, and while fixing $m$ fixes the average degree deviation $\bar{\delta} = 0$, the empirical degree variance $s_d^2 \approx np(1 \pm \sqrt{2/n})$ still fluctuates, inducing a log-variance of $\Exp[X_t \mid \text{degrees}]$ equal to $R_2 = \frac{t^2}{n}\frac{(nz^2p)^2}{2q^2} \asymp L^{10}/(n^3 p^4)$. Thus $n^{-3/4}$ is a genuine barrier for the plain second-moment method in $G(n,m)$, mirroring the same $n^{5/4}$ threshold identified by Bohman and Hofstad \cite{BohmanHofstad2024} for $\alpha(G(n,m))$. Note also that \eqref{eq:M1} itself only holds near the threshold $n q^t = O(\Lambda_t)$: at $t = s/2$, the cubic saddle error is of order $n^{-5/2} p^{-7/2}$ and diverges once $p \ll n^{-5/7}$, which is why Section~\ref{sec:moments} isolates \eqref{eq:M1} to $\calT$ and handles smaller sets by the single-tilt bound \eqref{eq:G2}.
+
+Conditioning further on the entire degree sequence removes all star-determined fluctuations; heuristically, the next unfixed statistic is the $4$-vertex path count, whose variance contribution scales as $L^{12}/(n^4 p^5)$ (suggesting $n^{-4/5}$). Two natural questions remain open:
+
+\begin{question}
+Does $\gdom(G(n,m))$ remain two-point concentrated for $n \ll m \ll n^{5/4}$, or does concentration widen below $m \asymp n^{5/4}$?
+\end{question}
+
+\begin{question}
+Does $H \sim G(n,p)$ satisfy exact Vizing's conjecture $\gdom(G \Boxprod H) \ge \gdom(G)\gdom(H)$ for every finite graph $G$ whp in the sparser regime $n^{-1} \ll p \ll n^{-3/4}$?
+\end{question}
+
+\section*{Acknowledgements and Methodological Disclosure}
+
+This research used AI-assisted mathematical exploration, proof checking, and Lean~4 formalization. All probabilistic limit theorems (Theorems~\ref{thm:main-vizing}--\ref{thm:main-fr}) are proved on paper, while the deterministic single-set reception theorems (weighted $\CFR$, Pin-Free Theorem~\ref{thm:E0}, and Lemma~$\mathrm{E}'$) and the finite negative-association and analytic cores of Lemmas~\ref{lem:transfer} and~\ref{lem:pair} are machine-checked in Lean~4.37.0 with standard axioms only, supplemented by deterministic numerical verification scripts archived in the public repository.
+
+% =====================================================================
+\begin{thebibliography}{99}
+
+\bibitem{AliabadiKrop2026}
+M.~Aliabadi and E.~Krop,
+A $\frac{2}{3}$-bound towards Vizing's conjecture,
+preprint (2026), \href{https://arxiv.org/abs/2607.01109}{arXiv:2607.01109}.
+
+\bibitem{AlonSpencer}
+N.~Alon and J.~H.~Spencer,
+\emph{The Probabilistic Method}, 4th ed.,
+Wiley, Hoboken, NJ, 2016.
+
+\bibitem{BarcalkinGerman1979}
+A.~M.~Barcalkin and L.~F.~German,
+The external stability number of the Cartesian product of graphs,
+\emph{Bul. Akad. \v{S}tiince RSS Moldoven.} (1979), no.~1, 5--8.
+
+\bibitem{BohmanHofstad2024}
+T.~Bohman and J.~Hofstad,
+Two-point concentration of the independence number of the random graph $G_{n,m}$,
+preprint (2024), \href{https://arxiv.org/abs/2410.05420}{arXiv:2410.05420}.
+
+\bibitem{BWZ2024}
+T.~Bohman, L.~Warnke, and E.~Zhu,
+Two-point concentration of the domination number of random graphs,
+preprint (2024), \href{https://arxiv.org/abs/2401.10486}{arXiv:2401.10486}.
+
+\bibitem{Bresar2015}
+B.~Bre\v{s}ar,
+Improving the Clark--Suen bound on Vizing's conjecture,
+\emph{Discrete Math.} \textbf{338} (2015), no.~6, 986--989.
+
+\bibitem{BresarDorbec2012}
+B.~Bre\v{s}ar, P.~Dorbec, W.~Goddard, B.~L.~Hartnell, M.~A.~Henning, S.~Klav\v{z}ar, and D.~F.~Rall,
+Vizing's conjecture: a survey and recent results,
+\emph{J. Graph Theory} \textbf{69} (2012), no.~1, 46--76.
+
+\bibitem{BresarRall2009}
+B.~Bre\v{s}ar and D.~F.~Rall,
+Fair reception and Vizing's conjecture,
+\emph{J. Graph Theory} \textbf{61} (2009), no.~1, 45--54.
+
+\bibitem{Chen2026}
+S.~Chen,
+Uniform paired palettes for Vizing's conjecture: symplectic, Paley, dense strongly regular, and random graphs,
+preprint (December 22, 2026), Hexagon Math \href{https://hexagonmath.org/2612.05891}{2612.05891}; Zenodo \href{https://doi.org/10.5281/zenodo.25517805}{doi:10.5281/zenodo.25517805}.
+
+\bibitem{ClarkSuen2000}
+W.~E.~Clark and S.~Suen,
+An inequality related to Vizing's conjecture,
+\emph{Electron. J. Combin.} \textbf{7} (2000), no.~1, Note~4, 3~pp.
+
+\bibitem{ContractorKrop2015}
+A.~Contractor and E.~Krop,
+Vizing's conjecture for almost all pairs of graphs,
+preprint (2015), \href{https://arxiv.org/abs/1502.00708}{arXiv:1502.00708}.
+
+\bibitem{ErdosRenyi1963}
+P.~Erd\H{o}s and A.~R\'enyi,
+Asymmetric graphs,
+\emph{Acta Math. Acad. Sci. Hungar.} \textbf{14} (1963), 295--315.
+
+\bibitem{GLS2015}
+R.~Glebov, A.~Liebenau, and T.~Szab\'o,
+On the concentration of the domination number of the random graph,
+\emph{SIAM J. Discrete Math.} \textbf{29} (2015), no.~3, 1186--1206.
+
+\bibitem{Hoeffding1963}
+W.~Hoeffding,
+Probability inequalities for sums of bounded random variables,
+\emph{J. Amer. Statist. Assoc.} \textbf{58} (1963), no.~301, 13--30.
+
+\bibitem{Kurz03}
+J.~Kurz,
+A slope-four partial-cover invariant for Vizing's conjecture,
+Zenodo (2026), \href{https://doi.org/10.5281/zenodo.25581509}{doi:10.5281/zenodo.25581509}.
+
+\bibitem{Kurz09}
+J.~Kurz,
+Regularity-free $\{2\}$-domination, Italian domination, and large-gap Vizing bounds,
+preprint (December 2026), \url{https://github.com/jameskurz-filecoin/math}.
+
+\bibitem{Steiner2026}
+R.~Steiner,
+A constant-factor step towards Vizing's conjecture,
+preprint (June 2026), \href{https://arxiv.org/abs/2606.14414}{arXiv:2606.14414}.
+
+\bibitem{SuenTarr2012}
+S.~Suen and J.~Tarr,
+An improved inequality related to Vizing's conjecture,
+\emph{Electron. J. Combin.} \textbf{19} (2012), no.~1, Paper~8, 4~pp.
+
+\bibitem{Sun2004}
+L.~Sun,
+A result on Vizing's conjecture,
+\emph{Discrete Math.} \textbf{275} (2004), 363--366.
+
+\bibitem{Talagrand1995}
+M.~Talagrand,
+Concentration of measure and isoperimetric inequalities in product spaces,
+\emph{Publ. Math. Inst. Hautes \'Etudes Sci.} \textbf{81} (1995), 73--205.
+
+\bibitem{Vizing1968}
+V.~G.~Vizing,
+Some unsolved problems in graph theory,
+\emph{Russian Math. Surveys} \textbf{23} (1968), no.~6, 125--141.
+
+\bibitem{WielandGodbole2001}
+B.~Wieland and A.~P.~Godbole,
+On the domination number of a random graph,
+\emph{Electron. J. Combin.} \textbf{8} (2001), no.~1, \#R37, 13~pp.
+
+\bibitem{Wright1971}
+E.~M.~Wright,
+Graphs on unlabelled nodes with a given number of edges,
+\emph{Acta Math.} \textbf{126} (1971), 1--9.
+
+\end{thebibliography}
+
+\end{document}
