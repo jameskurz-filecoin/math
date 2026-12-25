@@ -54,9 +54,9 @@ sources:
   - title: "Server Fair Reception and the Brešar–Henning–Klavžar Question for {2}-Domination: All Regular Graphs, Bounded Maximum Degree, and Sparse Random Graphs"
     authors:
       - James Kurz
-    id: "papers/08a-bhk2-regular-and-sfr2/paper.pdf"
+    id: "10.5281/zenodo.25620694"
     type: paper
-    location: "Manuscript pinned in repository at papers/08a-bhk2-regular-and-sfr2/paper.pdf (public archive: https://github.com/jameskurz-filecoin/math)"
+    location: "Zenodo preprint (DOI 10.5281/zenodo.25620694, Concept DOI 10.5281/zenodo.25620693); Hexagon Math hexagon:2612.07586 (https://hexagonmath.org/2612.07586); pinned at papers/08a-bhk2-regular-and-sfr2/paper.pdf"
     relationship: formalizes
     author_endorsement: participated
     note: >-
@@ -75,9 +75,9 @@ sources:
   - title: "Target-Set Discharging and Capped Packing for {2}-Domination in Planar and Degenerate Graph Products"
     authors:
       - James Kurz
-    id: "papers/08b-bhk2-planar-discharging/paper.pdf"
+    id: "10.5281/zenodo.25620710"
     type: paper
-    location: "Manuscript pinned in repository at papers/08b-bhk2-planar-discharging/paper.pdf (public archive: https://github.com/jameskurz-filecoin/math)"
+    location: "Zenodo preprint (DOI 10.5281/zenodo.25620710, Concept DOI 10.5281/zenodo.25620709); Hexagon Math hexagon:2612.07587 (https://hexagonmath.org/2612.07587); pinned at papers/08b-bhk2-planar-discharging/paper.pdf"
     relationship: formalizes
     author_endorsement: participated
     note: >-
