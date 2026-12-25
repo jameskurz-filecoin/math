@@ -5,29 +5,32 @@ project:
   name: "Star-Swap Potentials, Roman Vizing, and k-Rainbow Domination in Cartesian Products"
   description: >-
     Six machine-checked Lean 4 theorems over Mathlib's SimpleGraph.boxProd
-    establishing the by-hand Star-Swap Potential method for domination-like
-    invariants on Cartesian products of finite simple graphs. Using the
+    establishing new bounds for domination-like invariants on Cartesian
+    products of finite simple graphs, using two distinct proof arguments inside
+    Lean. Four theorems use the by-hand Star-Swap Potential method via the
     domination-deficit functional tau_k(G) = min_D (k|D| + |V(G) \ N_G[D]|),
     which interpolates between classical domination (tau_1 = gamma) and Roman
     domination (tau_2 = gamma_R): (1) tauK_star_swap_hand proves
     tau_k(G) * tau_k(H) <= (3k - 1)|D| + |V(G box H) \ N[D]| for all integers
     k >= 1 and all vertex subsets D; (2) roman_vizing_two_fifths proves
     2 * gamma_R(G) * gamma_R(H) <= 5 * gamma_R(G box H); (3)
-    rainbow_vizing_four_minus_two_div_k proves the first O(1) k-rainbow
-    Vizing-type bound k * gamma_{rk}(G) * gamma_{rk}(H) <= (4k - 2) *
-    gamma_{rk}(G box H) for all k >= 1; (4) rainbow_vizing_ge_one_of_four_le
-    proves exact constant 1 for cross-product k-rainbow domination
-    gamma(G) * gamma(H) <= gamma_{rk}(G box H) for all k >= 4; (5)
-    gamma_box_box_ge_of_four_le proves the 3-factor bound
-    gamma(G) * gamma(H) <= gamma((G box H) box K) whenever |V(K)| >= 4; and
-    (6) vizing_of_tau3_robust proves Vizing's conjecture whenever
-    8 * gamma(G) * gamma(H) <= tau_3(G) * tau_3(H). All six theorems are proved
-    end-to-end in Lean 4 using only standard axioms [propext, Classical.choice,
-    Quot.sound] and zero external hypotheses. (The companion manuscript's
-    sharper certificate-assisted bounds — including exact 1/2 Roman Vizing,
-    5/6 mixed Roman, 51/20 real-k Star-Swap, and 5323/2000 2-rainbow — are
-    verified outside Lean via exact rational Python scripts and are outside
-    this Lean formalization.)
+    rainbow_vizing_four_minus_two_div_k proves the O(1) k-rainbow Vizing-type
+    bound k * gamma_{rk}(G) * gamma_{rk}(H) <= (4k - 2) * gamma_{rk}(G box H)
+    for all k >= 1; and (4) vizing_of_tau3_robust proves Vizing's conjecture
+    whenever 8 * gamma(G) * gamma(H) <= tau_3(G) * tau_3(H). Two further
+    theorems use a separate pair-peeling and random-rounding argument for four
+    colors with explicit Taylor bounds checked inside Lean: (5)
+    rainbow_vizing_ge_one_of_four_le proves exact constant 1 for cross-product
+    k-rainbow domination gamma(G) * gamma(H) <= gamma_{rk}(G box H) for all
+    k >= 4; and (6) gamma_box_box_ge_of_four_le deduces the 3-factor bound
+    gamma(G) * gamma(H) <= gamma((G box H) box K) whenever |V(K)| >= 4 directly
+    from the k >= 4 rainbow bound. All six theorems are proved end-to-end in
+    Lean 4 using only standard axioms [propext, Classical.choice, Quot.sound]
+    and zero external hypotheses. (The companion manuscript's sharper
+    certificate-assisted bounds — including exact 1/2 Roman Vizing, 5/6 mixed
+    Roman, 51/20 real-k Star-Swap, and 5323/2000 2-rainbow — are verified
+    outside Lean via exact rational Python scripts and are outside this Lean
+    formalization.)
   authors:
     - James Kurz
   responsible_maintainers:
@@ -52,10 +55,15 @@ sources:
     author_endorsement: participated
     note: >-
       Preprint by James Kurz (ORCID 0009-0005-1784-7675). The Lean 4
-      formalization proves the six core by-hand theorems over Mathlib
-      SimpleGraph.boxProd; the sharper computer-assisted bounds (Roman 1/2,
-      mixed Roman 5/6, real-k 51/20, 2-rainbow 5323/2000) are proved outside
-      Lean using deterministic exact rational Python certificates in
+      formalization proves six headline theorems over Mathlib
+      SimpleGraph.boxProd: four via the by-hand Star-Swap potential method
+      (tauK_star_swap_hand, roman_vizing_two_fifths,
+      rainbow_vizing_four_minus_two_div_k, vizing_of_tau3_robust) and two via
+      a separate pair-peeling and random-rounding argument with Taylor bounds
+      checked inside Lean (rainbow_vizing_ge_one_of_four_le and its corollary
+      gamma_box_box_ge_of_four_le). The sharper computer-assisted bounds (Roman
+      1/2, mixed Roman 5/6, real-k 51/20, 2-rainbow 5323/2000) are proved
+      outside Lean using deterministic exact rational Python certificates in
       papers/05-star-swap-roman-rainbow/verify/.
   - title: "Some unsolved problems in graph theory"
     authors:
@@ -104,12 +112,16 @@ related_formalizations: []
 
 status:
   scope: >-
-    Complete end-to-end Lean 4 formalization of the six compared by-hand
-    Star-Swap, Roman, and k-rainbow theorems over Mathlib's SimpleGraph.boxProd
-    with zero sorry and zero non-standard axioms. The companion manuscript's
-    certificate-assisted bounds (Roman 1/2, mixed Roman 5/6, real-k 51/20,
-    2-rainbow 5323/2000) and digraph extensions are outside this Comparator
-    target list.
+    Complete end-to-end Lean 4 formalization of six theorems over Mathlib's
+    SimpleGraph.boxProd with zero sorry and zero non-standard axioms: four
+    proved by the by-hand Star-Swap method (tauK_star_swap_hand,
+    roman_vizing_two_fifths, rainbow_vizing_four_minus_two_div_k,
+    vizing_of_tau3_robust) and two proved by a separate pair-peeling and
+    random-rounding argument for four colors with Taylor bounds checked inside
+    Lean (rainbow_vizing_ge_one_of_four_le, and gamma_box_box_ge_of_four_le as
+    a corollary). The companion manuscript's certificate-assisted bounds (Roman
+    1/2, mixed Roman 5/6, real-k 51/20, 2-rainbow 5323/2000) and digraph
+    extensions are outside this Comparator target list.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -174,12 +186,12 @@ alignment:
     declaration: PalomarStarSwap.rainbow_vizing_ge_one_of_four_le
     module: PalomarStarSwapChallenge
     status: proved
-    note: "Exact match."
+    note: "Proved via pair-peeling and random rounding for four colors with Taylor bounds checked inside Lean (separate from the Star-Swap method)."
   - informal_claim: "gamma((G box H) box K) >= gamma(G) * gamma(H) for all finite simple graphs G, H, K with |V(K)| >= 4"
     declaration: PalomarStarSwap.gamma_box_box_ge_of_four_le
     module: PalomarStarSwapChallenge
     status: proved
-    note: "Exact match."
+    note: "Deduced inside Lean directly from rainbow_vizing_ge_one_of_four_le (separate from the Star-Swap method)."
   - informal_claim: "gamma(G box H) >= gamma(G) * gamma(H) whenever tau_3(G) * tau_3(H) >= 8 * gamma(G) * gamma(H)"
     declaration: PalomarStarSwap.vizing_of_tau3_robust
     module: PalomarStarSwapChallenge
