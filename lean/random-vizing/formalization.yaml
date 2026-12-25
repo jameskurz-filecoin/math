@@ -45,8 +45,9 @@ sources:
   - title: "Exact Vizing's Conjecture for Random Graphs Down to (ln n)^3 n^{-3/4} and Two-Point Concentration of gamma(G(n,m))"
     authors:
       - James Kurz
+    id: "10.5281/zenodo.25628014"
     type: paper
-    location: "papers/10-random-graph-vizing-three-quarters/paper.pdf"
+    location: "Zenodo preprint (DOI 10.5281/zenodo.25628014, Concept DOI 10.5281/zenodo.25628013); Hexagon Math hexagon:2612.07747 (https://hexagonmath.org/2612.07747); pinned at papers/10-random-graph-vizing-three-quarters/paper.pdf"
     relationship: formalizes
     author_endorsement: participated
     note: >-

@@ -51,8 +51,9 @@ sources:
   - title: "Regularity-Free {2}-Domination, Italian Domination, and Large-Gap Vizing Bounds"
     authors:
       - James Kurz
+    id: "10.5281/zenodo.25627980"
     type: paper
-    location: "papers/09-regularity-free-domination-products/paper.pdf"
+    location: "Zenodo preprint (DOI 10.5281/zenodo.25627980, Concept DOI 10.5281/zenodo.25627979); Hexagon Math hexagon:2612.07745 (https://hexagonmath.org/2612.07745); pinned at papers/09-regularity-free-domination-products/paper.pdf"
     relationship: formalizes
     author_endorsement: participated
     note: >-
