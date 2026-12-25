@@ -13,21 +13,23 @@ project:
     (twoDom_boxProd_ge_theta) with zero packing-number loss on G; (2) uniform
     maximum-degree and regular-graph lower bounds plus unconditional exact BHK
     k = 2 for all cubic graphs (bhk2_of_cubic) and all 1-subdivisions
-    (bhk2_of_subdivision); (3) the exact value gamma_{2}(C_4) = 3, the sharp
-    universal lower bound 8*gamma(G) <= 3*gamma_{2}(G box C_4), and an explicit
-    finite counterexample refuting gamma_{2}(G box C_4) >= gamma(G)*gamma_{2}(C_4)
+    (bhk2_of_subdivision); (3) the exact value gamma_{2}(C_4) = 3, the universal
+    lower bound 8*gamma(G) <= 3*gamma_{2}(G box C_4) (sharpness is proved in the
+    companion manuscript outside the compared declarations), and an explicit
+    800-vertex counterexample refuting gamma_{2}(G box C_4) >= gamma(G)*gamma_{2}(C_4)
     (conjectureS_refutation_cycle4); (4) the Target-Set Reduction Lemma
     (theta_reduction_lemma), exact extreme-point inequality (extreme_point_bound),
     girth >= 5 two-degree-2-neighbors reducibility
     (no_two_deg2_neighbors_of_no_short_cycles), and the LP-duality Adaptive
-    Reduction Lemma (adaptive_theta_reduction_lemma); (5) Universal
-    Max-Domination Rounding (universal_maxDom_rounding); (6) the piecewise-linear
-    concave covering function G (coveringG_nat_eq_harmonic,
+    Reduction Lemma (adaptive_theta_reduction_lemma); (5) the weighted-cost
+    consequence of Universal Max-Domination Rounding (universal_maxDom_rounding);
+    (6) the piecewise-linear concave covering function G (coveringG_nat_eq_harmonic,
     coveringG_le_one_add_log), the elementary 2/3 fractional-matching bound
-    (exists_matching_ge_two_thirds_weight), the Concave Greedy-Fractional-Matching
-    Cover Lemma (concave_greedy_matching_cover) and global domination corollary
-    (domNum_le_coveringG); and (7) the analytic P >= 18 regular-graph SFR_2 tail
-    inequality (sfr2_largeP_core, sfr2_largeP_of_coveringG). All 22 theorems are
+    (exists_matching_ge_two_thirds_weight), a generalization of the Concave
+    Greedy-Fractional-Matching Cover Lemma requiring the closed-neighborhood bound
+    only on the target set R (concave_greedy_matching_cover) and global domination
+    corollary (domNum_le_coveringG); and (7) the analytic P >= 18 regular-case
+    scalar SFR_2 tail inequality (sfr2_largeP_core, sfr2_largeP_of_coveringG). All 22 theorems are
     proved end-to-end in Lean 4.37.0 using strictly standard axioms [propext,
     Classical.choice, Quot.sound] and zero sorry in all proof modules. The
     companion manuscripts' computer-assisted finite-regime and discharging
@@ -63,12 +65,14 @@ sources:
       Preprint by James Kurz (ORCID 0009-0005-1784-7675). This Lean 4 package
       formalizes the core theorems of Paper 08A: SFR_2 (twoDom_boxProd_ge_sfr2),
       column server potential (twoDom_boxProd_ge_theta), uniform degree/regular
-      and exact cubic bounds, exact C_4 sharp 8/3 bound and refutation of
-      gamma_{2}(G box C_4) >= gamma(G)*gamma_{2}(C_4), the Concave
-      Greedy-Fractional-Matching Cover Lemma (concave_greedy_matching_cover,
-      exists_matching_ge_two_thirds_weight, domNum_le_coveringG), covering
-      function G bounds, and the P >= 18 asymptotic regular-graph SFR_2 tail
-      (sfr2_largeP_core, sfr2_largeP_of_coveringG). The finite/tail interval
+      and exact cubic bounds, exact C_4 universal 8/3 lower bound and 800-vertex
+      refutation of gamma_{2}(G box C_4) >= gamma(G)*gamma_{2}(C_4) (sharpness of
+      8/3 is proved separately in Paper 08A), a target-restricted generalization
+      of the Concave Greedy-Fractional-Matching Cover Lemma
+      (concave_greedy_matching_cover, exists_matching_ge_two_thirds_weight,
+      domNum_le_coveringG), covering function G bounds, and the P >= 18
+      regular-case scalar SFR_2 tail estimate (sfr2_largeP_core,
+      sfr2_largeP_of_coveringG). The finite/tail interval
       certificates for all d-regular graphs, Delta <= 4, nearly regular graphs,
       sparse G(n,p), and uniform sampling barriers are verified outside Lean in
       papers/08a-bhk2-regular-and-sfr2/verify/.
@@ -85,7 +89,8 @@ sources:
       package formalizes the core structural and reduction theorems of Paper
       08B: theta_reduction_lemma, extreme_point_bound,
       no_two_deg2_neighbors_of_no_short_cycles, adaptive_theta_reduction_lemma,
-      universal_maxDom_rounding, and bhk2_of_subdivision. The 149-configuration
+      the weighted-cost consequence universal_maxDom_rounding of the manuscript's
+      interval-construction rounding theorem, and bhk2_of_subdivision. The 149-configuration
       planar/projective-planar girth >= 6 discharging check, girth-5 5-cycle
       certificates, d-degenerate capped-packing theorem, and fractional Roman
       bridge refutation are verified outside Lean in
@@ -339,17 +344,17 @@ alignment:
     declaration: PalomarBHK2.twoDom_boxProd_cycle4_ge
     module: PalomarChallenge
     status: proved
-    note: "Sharp universal C_4 lower bound (Paper 08A Corollary 3.3)."
+    note: "Universal 8/3 lower bound for G box C_4 (Paper 08A Corollary 3.3); sharpness of 8/3 is proved separately in Paper 08A and is not formalized by this declaration."
   - informal_claim: "There exists a finite simple graph G with gamma_{2}(G box C_4) < gamma(G)*gamma_{2}(C_4)"
     declaration: PalomarBHK2.conjectureS_refutation_cycle4
     module: PalomarChallenge
     status: proved
-    note: "Explicit finite counterexample (8-vertex gadget) refuting gamma_{2}(G box H) >= gamma(G)*gamma_{2}(H) (Paper 08A Theorem 3.1(i))."
-  - informal_claim: "Universal Max-Domination Rounding: if w in [0,1] satisfies w_t >= 1 or max_{u in N(t)} (w_t + w_u) >= 1 for all t in T, then gamma_H(T; c) <= sum_v c_v w_v"
+    note: "Explicit 800-vertex finite counterexample (two 8-vertex parts plus 784 pair-indexed vertices) refuting gamma_{2}(G box H) >= gamma(G)*gamma_{2}(H) (Paper 08A Theorem 3.1(i))."
+  - informal_claim: "Weighted-cost consequence of Universal Max-Domination Rounding: if w in [0,1] satisfies w_t >= 1 or max_{u in N(t)} (w_t + w_u) >= 1 for all t in T, then for every cost function c there exists a T-dominating set with cost <= sum_v c_v w_v"
     declaration: PalomarBHK2.universal_maxDom_rounding
     module: PalomarChallenge
     status: proved
-    note: "Exact match (Paper 08B Theorem 5.7)."
+    note: "Weighted-cost consequence of Paper 08B Theorem 5.7 (the manuscript's interval construction itself is not asserted in the theorem signature)."
   - informal_claim: "Extreme-point bound w*y + a*l <= max((2/3)w + 2a, w + a) for w, a, y >= 0, y <= 1, l <= 2, 3y + l <= 4"
     declaration: PalomarBHK2.extreme_point_bound
     module: PalomarChallenge
@@ -375,26 +380,26 @@ alignment:
     module: PalomarChallenge
     status: proved
     note: "Exact match (Paper 08A Section 5)."
-  - informal_claim: "Asymptotic P >= 18 regular-graph SFR_2 single-term bound under P - N*omega <= 1 + ln U"
+  - informal_claim: "Asymptotic P >= 18 regular-case scalar SFR_2 single-term bound under 2 - D <= N*omega, o <= ((N - 1)/2)*omega, and P - N*omega <= 1 + ln U"
     declaration: PalomarBHK2.sfr2_largeP_core
     module: PalomarChallenge
     status: proved
-    note: "Exact match for the P >= 18 analytic tail of Paper 08A Theorems 5.4 and 5.5."
-  - informal_claim: "Asymptotic P >= 18 regular-graph SFR_2 single-term bound directly under P - N*omega <= G(U)"
+    note: "Exact match for the regular-case P >= 18 analytic scalar estimate of Paper 08A Theorem 5.4 (the manuscript's relaxed nearly regular hypotheses 1.02*N*omega and 0.51*N*omega in Theorem 5.5 are not covered by this declaration)."
+  - informal_claim: "Asymptotic P >= 18 regular-case scalar SFR_2 single-term bound directly under 2 - D <= N*omega, o <= ((N - 1)/2)*omega, and P - N*omega <= G(U)"
     declaration: PalomarBHK2.sfr2_largeP_of_coveringG
     module: PalomarChallenge
     status: proved
-    note: "Exact match combining sfr2_largeP_core with coveringG_le_one_add_log."
+    note: "Regular-case scalar estimate combining sfr2_largeP_core with coveringG_le_one_add_log (relaxed nearly regular hypotheses are outside this declaration)."
   - informal_claim: "Every symmetric fractional matching w on R admits an integral matching M with |M| >= (1/3) * sum_{x,y in R} w(x,y)"
     declaration: PalomarBHK2.exists_matching_ge_two_thirds_weight
     module: PalomarChallenge
     status: proved
     note: "Elementary first-principles proof of the 2/3 fractional-matching bound used in Paper 08A Lemma 5.1."
-  - informal_claim: "Concave Greedy-Fractional-Matching Cover Lemma: R is dominated inside V\\X by at most (|V\\X|/N) * G(|R|*N/|V\\X|) vertices"
+  - informal_claim: "Generalization of the Concave Greedy-Fractional-Matching Cover Lemma: requiring |N_H[q] \\ X| >= N only for q in R, R is dominated inside V\\X by at most (|V\\X|/N) * G(|R|*N/|V\\X|) vertices"
     declaration: PalomarBHK2.concave_greedy_matching_cover
     module: PalomarChallenge
     status: proved
-    note: "Exact match (Paper 08A Lemma 5.1)."
+    note: "Generalization of Paper 08A Lemma 5.1 (requires the closed-neighborhood lower bound only on vertices in the target set R rather than on all vertices of H)."
   - informal_claim: "Global domination corollary: if |N_H[q]| >= N >= 1 everywhere, then gamma(H) <= (n/N) * G(N)"
     declaration: PalomarBHK2.domNum_le_coveringG
     module: PalomarChallenge
