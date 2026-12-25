@@ -130,6 +130,41 @@ jobs:
               PalomarBHK2.exists_matching_ge_two_thirds_weight
               PalomarBHK2.concave_greedy_matching_cover
               PalomarBHK2.domNum_le_coveringG
+          - name: domination-products
+            dir: lean/domination-products
+            build_cmd: lake build
+            audit_cmd: lake env lean Audit.lean
+            required_decls: >-
+              DominationProducts.exists_matching_ge_two_thirds_weight
+              DominationProducts.regularity_free_cover_lemma
+              DominationProducts.domNum_le_add_coveringG
+              DominationProducts.domNum_le_coveringG_of_fracDom
+              DominationProducts.concave_greedy_matching_cover
+              DominationProducts.domNum_le_coveringG
+              DominationProducts.four_mul_coveringG_sub_le
+              DominationProducts.cfr_two_cover
+              DominationProducts.vizing_of_cfr_rat
+              DominationProducts.vizing_of_lemma_E_prime
+              DominationProducts.italian_product_packing_frac
+              DominationProducts.italianDomNum_boxProd_ge_packing
+              DominationProducts.italianDomNum_boxProd_uniform
+              DominationProducts.twoDomNum_boxProd_ge_packing
+              DominationProducts.vizing_four_bound_real
+              DominationProducts.vizing_four_bound
+              DominationProducts.theorem3_eleven_twelfths
+              DominationProducts.theorem4_general
+              DominationProducts.harmonic_sq_le_regular_ge_27
+              DominationProducts.theorem4_regular_ge_27
+              PalomarDomProd.regularity_free_cover_lemma
+              PalomarDomProd.domNum_le_coveringG_of_fracDom
+              PalomarDomProd.italian_product_packing_frac
+              PalomarDomProd.italianDomNum_boxProd_ge_packing
+              PalomarDomProd.twoDomNum_boxProd_ge_packing
+              PalomarDomProd.vizing_four_bound
+              PalomarDomProd.theorem3_eleven_twelfths
+              PalomarDomProd.theorem4_general
+              PalomarDomProd.theorem4_regular_ge_27
+              PalomarDomProd.vizing_of_lemma_E_prime
     steps:
       - uses: actions/checkout@v4
       - name: Install elan

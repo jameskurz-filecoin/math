@@ -1,0 +1,22 @@
+{
+  "challenge_module": "PalomarChallenge",
+  "solution_module": "PalomarSolution",
+  "definition_names": [],
+  "theorem_names": [
+    "PalomarDomProd.regularity_free_cover_lemma",
+    "PalomarDomProd.domNum_le_coveringG_of_fracDom",
+    "PalomarDomProd.italian_product_packing_frac",
+    "PalomarDomProd.italianDomNum_boxProd_ge_packing",
+    "PalomarDomProd.twoDomNum_boxProd_ge_packing",
+    "PalomarDomProd.vizing_four_bound",
+    "PalomarDomProd.theorem3_eleven_twelfths",
+    "PalomarDomProd.theorem4_general",
+    "PalomarDomProd.theorem4_regular_ge_27",
+    "PalomarDomProd.vizing_of_lemma_E_prime"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

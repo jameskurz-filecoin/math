@@ -410,3 +410,63 @@ papers:
         statement: "theta_T(H) >= gamma_H(T) for all planar/projective-planar girth >= 6 graphs (unbounded Delta), plus exact Fraction certificates"
         explicit_hypotheses: []
         scope: written_proof_and_exact_rational_certificate
+
+  - id: 09-regularity-free-domination-products
+    title: "Regularity-Free {2}-Domination, Italian Domination, and Large-Gap Vizing Bounds"
+    lean_package: lean/domination-products
+    theorems:
+      - name: DominationProducts.regularity_free_cover_lemma
+        file: lean/domination-products/DominationProducts/CoveringLemma.lean
+        statement: "For any graph H, target R, and nonnegative weights x with m = sum x > 0 covering every q in R, there exists D covering R with |D| <= m * G(|R|/m)"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: DominationProducts.domNum_le_coveringG_of_fracDom
+        file: lean/domination-products/DominationProducts/CoveringLemma.lean
+        statement: "For any fractional dominating function x of H with sum x > 0, gamma(H) <= (sum x) * G(|V(H)| / sum x)"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: DominationProducts.italian_product_packing_frac
+        file: lean/domination-products/DominationProducts/ProductPacking.lean
+        statement: "2 * z_G(V) * z_H(W) <= (tau_G + tau_H) * sum f for any fractional Italian dominating function f on G box H and fractional packings z_G <= tau_G, z_H <= tau_H"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: DominationProducts.italianDomNum_boxProd_ge_packing
+        file: lean/domination-products/DominationProducts/ProductPacking.lean
+        statement: "2 * z_G(V) * z_H(W) <= (tau_G + tau_H) * gamma_I(G box H) for all finite G, H and fractional packings z_G <= tau_G, z_H <= tau_H"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: DominationProducts.twoDomNum_boxProd_ge_packing
+        file: lean/domination-products/DominationProducts/ProductPacking.lean
+        statement: "2 * z_G(V) * z_H(W) <= (tau_G + tau_H - tau_G*tau_H) * gamma_{2}(G box H) for all finite G, H and fractional packings z_G <= tau_G <= 1, z_H <= tau_H <= 1"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: DominationProducts.vizing_four_bound
+        file: lean/domination-products/DominationProducts/Theorem3And4.lean
+        statement: "gamma(G) * M <= 4 * gamma(G box H) whenever M <= 4|T| + |R_H(T)| for all T subseteq V(H)"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: DominationProducts.theorem3_eleven_twelfths
+        file: lean/domination-products/DominationProducts/Theorem3And4.lean
+        statement: "gamma(G) * (gamma(H) - (11/12) * sum x) <= gamma(G box H) for all finite G, H and every fractional dominating function x of H (zero external cover hypotheses)"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: DominationProducts.theorem4_general
+        file: lean/domination-products/DominationProducts/Theorem3And4.lean
+        statement: "Bounded-ratio classical product bound (1 - (11/6) kappa G(kappa a)/a) * gamma(G)*gamma(H) <= gamma(G box H) and exact Vizing criterion G(kappa a)*G(kappa b) <= ab / (kappa(a+b)-1)"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: DominationProducts.theorem4_regular_ge_27
+        file: lean/domination-products/DominationProducts/Theorem3And4.lean
+        statement: "gamma(G) * gamma(H) <= gamma(G box H) for every pair of finite d-regular graphs with d >= 27 (zero external cover hypotheses)"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: DominationProducts.vizing_of_lemma_E_prime
+        file: lean/domination-products/DominationProducts/LemmaEPrime.lean
+        statement: "Finite deterministic weighted-CFR core (Lemma E') yielding gamma(G) * gamma(H) <= gamma(G box H) for every finite graph G"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: Large-gap thresholds (6.5, 6.27), spread packings, all regular Italian pairs d_G, d_H >= 7, F_2^5..F_2^7 enumeration, weighted d-degenerate rounding, 2-degenerate 7/8 with barrier G_16, refutations J_8 / Paley(29) / K_1 box C_4, and (1 - epsilon) total/Roman Vizing
+        file: papers/09-regularity-free-domination-products/verify/verify_all.sh
+        statement: "2,228 rigorous mpmath.iv interval certificates (610,666 boxes + 25/25 negative control), 94,395 exact rational regular pairs, 309,039,182 F_2^r rows, and exact Fraction barriers"
+        explicit_hypotheses: []
+        scope: written_proof_and_exact_interval_and_rational_certificates
