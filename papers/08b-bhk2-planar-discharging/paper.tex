@@ -1,0 +1,727 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Boxprod}{\mathbin{\square}}
+\newcommand{\gdom}{\gamma}
+\newcommand{\gtwo}{\gamma_{\{2\}}}
+\newcommand{\gk}{\gamma_{\{k\}}}
+\newcommand{\gI}{\gamma_I}
+\newcommand{\gf}{\gamma_f}
+\newcommand{\gRf}{\gamma_{R,f}}
+\newcommand{\FR}{\mathrm{FR}}
+\newcommand{\SFR}{\mathrm{SFR}_2}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\defi}{\operatorname{def}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Exp}{\mathbb{E}}
+
+\title{\textbf{Target-Set Discharging and Capped Packing for $\{2\}$-Domination in Planar and Degenerate Graph Products}}
+
+\author{James Kurz\thanks{Independent Researcher. Email: \texttt{james.kurz@gmail.com}. ORCID: \href{https://orcid.org/0009-0005-1784-7675}{0009-0005-1784-7675}. Public Lean~4.37.0 formalization and exact rational verification scripts: \url{https://github.com/jameskurz-filecoin/math} (under \nolinkurl{papers/08b-bhk2-planar-discharging/} and \nolinkurl{lean/bhk2/}).}}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Bre\v{s}ar, Henning, and Klav\v{z}ar (2006) asked whether the $\{2\}$-domination number of the Cartesian product satisfies $\gtwo(G \Boxprod H) \ge \gdom(G)\gdom(H)$ for all finite simple graphs $G$ and $H$. Using the column server potential $\theta_T(H)$, for which we include a self-contained proof that $\gtwo(G \Boxprod H) \ge \theta(H)\gdom(G)$, we prove $\theta_T(H) \ge \gdom_H(T)$ for every planar or projective-planar graph $H$ of girth at least $6$ and every target set $T \subseteq V(H)$, settling the product inequality against every finite graph $G$ with no degree bound. For girth $5$, where full discharging remains open, we establish an LP-duality Adaptive Reduction Lemma certifying exact-rational reducibility of key $5$-cycle configurations. We further prove a sharp $d$-degenerate capped-packing bound $\gdom_H(T) \le \Phi_d(H; T) \le d\gf(H; T)$, a Universal Max-Domination Rounding theorem settling all $1$-subdivisions, and exact structural barriers for fractional Roman domination bridges.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+All graphs in this paper are finite, simple, and undirected. For a graph $G$ and $v \in V(G)$, write $N_G(v)$ and $N_G[v] = N_G(v) \cup \{v\}$ for the open and closed neighborhoods of $v$, and $N_G[S] = \bigcup_{v \in S} N_G[v]$ for $S \subseteq V(G)$. A set $D \subseteq V(G)$ \emph{dominates} a target set $T \subseteq V(G)$ if $T \subseteq N_G[D]$. Write $\gdom_G(T)$ for the minimum size of a set dominating $T$ in $G$, and $\gdom(G) = \gdom_G(V(G))$ for the domination number of $G$.
+
+Vizing's conjecture \cite{Vizing1968} asserts that $\gdom(G \Boxprod H) \ge \gdom(G)\gdom(H)$ for the Cartesian product $G \Boxprod H$ of all finite graphs $G$ and $H$ (see the survey \cite{BresarDorbec2012}). Universal multiplicative lower bounds of the form $c\,\gdom(G)\gdom(H)$ were proved by Clark and Suen \cite{ClarkSuen2000} ($c = 1/2$), Suen and Tarr \cite{SuenTarr2012}, and Steiner \cite{Steiner2026} ($c = (5 + \sqrt{73})/24 \approx 0.5643$), with an unrefereed preprint by Aliabadi and Krop \cite{AliabadiKrop2026} claiming $c = 2/3$.
+
+For an integer $k \ge 1$, a function $f \colon V(G) \to \{0,1,\dots,k\}$ is a \emph{$\{k\}$-dominating function} \cite{Domke1991} if $\sum_{u \in N_G[v]} f(u) \ge k$ for every $v \in V(G)$. Its weight is $|f| = \sum_{v \in V(G)} f(v)$, and the \emph{$\{k\}$-domination number} $\gk(G)$ is the minimum weight of a $\{k\}$-dominating function on $G$, with $\gamma_{\{1\}}(G) = \gdom(G)$. In 2006, Bre\v{s}ar, Henning, and Klav\v{z}ar \cite{BHK2006} initiated Vizing-type questions for $\{k\}$-domination on Cartesian products, asking in particular the following relaxation of Vizing's conjecture.
+
+\begin{question}[Bre\v{s}ar, Henning, and Klav\v{z}ar \cite{BHK2006}]\label{q:bhk2}
+Does the inequality
+\begin{equation}\label{eq:bhk2}
+\gtwo(G \Boxprod H) \ge \gdom(G)\gdom(H)
+\end{equation}
+hold for all finite simple graphs $G$ and $H$?
+\end{question}
+
+Because $\gtwo(G \Boxprod H) \ge \gdom(G \Boxprod H)$, Question~\ref{q:bhk2} holds whenever one factor lies in a class known to satisfy Vizing's conjecture, including decomposable graphs \cite{BarcalkinGerman1979}, chordal graphs \cite{AharoniSzabo2009}, fair-reception graphs \cite{BresarRall2009}, and graphs with $\gdom \le 3$. Multiplicative bounds for $\gk(G \Boxprod H)$ were studied in \cite{Choudhary2015,HouLu2009,JohnSuen2013,Pilipczuk2012}, and Fisher's fractional argument \cite{Fisher1994} yields $\gtwo(G \Boxprod H) \ge \gf(G)\gtwo(H) \ge 2\gf(G)\gf(H)$. Beyond classical Vizing classes, the main exact class previously settled specifically for Question~\ref{q:bhk2} is that of claw-free graphs, proved by Krop and Davila \cite{DavilaKrop2020} in the stronger Italian (Roman $\{2\}$-) domination form \cite{Chellali2016,HenningKlostermeyer2017}.
+
+In a companion manuscript \cite{Kurz2026a}, we introduced \emph{set-level server fair reception} $\SFR(H)$ and its column-level specialization $\theta(H)$, proving $\gtwo(G \Boxprod H) \ge \SFR(H)\gdom(G) \ge \theta(H)\gdom(G)$ and settling Question~\ref{q:bhk2} for bounded-degree ($\Delta \le 4$), regular, nearly regular, random, and dense-target classes. The present paper is completely self-contained and develops target-set discharging, $d$-degenerate capped packing, fractional Roman bridges, and rounding methods for sparse and topological graph classes with \emph{unbounded maximum degree}.
+
+\subsection{Overview of Results}
+
+Table~\ref{tab:summary} summarizes our main results and their verification tiers.
+\begin{itemize}[nosep]
+  \item \emph{Planar and projective-planar girth $\ge 6$ (Section~\ref{sec:planar}):} We formulate the Target-Set Reduction Lemma (Lemma~\ref{lem:planar-red}) with an explicit coincidence-merging proof, prove in three lines that no vertex of any degree has two $2$-neighbors in a minimal counterexample of girth at least $5$ (Proposition~\ref{prop:girth5-no-two-deg2}), and combine this with $149$ exact-rational reducible configurations and Euler discharging to prove $\theta_T(H) \ge \gdom_H(T)$ for all planar and projective-planar graphs of girth at least $6$ and all $T \subseteq V(H)$ (Theorem~\ref{thm:planar-g6}).
+  \item \emph{Adaptive reduction and girth-$5$ progress (Section~\ref{sec:girth5}):} To overcome the local infeasibility of $5$-cycles under Lemma~\ref{lem:planar-red}, we prove the LP-duality Adaptive Reduction Lemma (Lemma~\ref{lem:adaptive-red}), certifying exact-rational reducibility of $5$-cycles of degree types $(3,3,3,3,3)$, $(2,3,3,3,3)$, and $(2,4,3,3,3)$ (Proposition~\ref{prop:girth5-cycles}) while documenting why full girth-$5$ discharging remains open.
+  \item \emph{$d$-degenerate packing, Roman bridges, and rounding (Section~\ref{sec:degenerate}):} We prove $\gdom_H(T) \le \Phi_d(H; T) \le d\,\gf(H; T)$ for every $d$-degenerate graph $H$ and $T \subseteq V(H)$, with asymptotic sharpness on connected bipartite graphs of degeneracy and arboricity $d$ (Theorem~\ref{thm:capped-packing}). This complements Sun's weighted arboricity bound $\gdom(H; c) \le (\alpha + 1)\gf(H; c)$ \cite{Sun2021} and Bansal and Umboh's $3\alpha$-approximation and linear-in-$\alpha$ hardness \cite{BansalUmboh2017}: since $\alpha(H) \le d$ always, our bound strictly improves $\alpha + 1$ to $d$ whenever $d = \alpha$, while passing through the stronger capped-packing invariant $\Phi_d$ (giving $\gRf(H) \ge \gdom(H)$ for $2$-degenerate $H$). We then refute $\SFR(H) \ge \gRf(H)$ on $7$- and $8$-vertex outerplanar graphs and trees (Theorem~\ref{thm:b1-refute}), prove the matching self-paired distribution barrier $\Exp|r| \ge (1 - \alpha/2)\gRf(H)$ (Theorem~\ref{thm:self-paired-barrier}), and prove Universal Max-Domination Rounding (Theorem~\ref{thm:max-rounding}), settling weighted $d$-packing for $\Delta \le d$ and Question~\ref{q:bhk2} for all $1$-subdivisions (Corollary~\ref{cor:max-rounding-cor}).
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.0pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Result} & \textbf{Statement / Scope} & \textbf{Method} & \textbf{Verification} \\
+\midrule
+Thm.~\ref{thm:sfr2}, Cor.~\ref{cor:theta} & $\gtwo(G \Boxprod H) \ge \SFR(H)\gdom(G) \ge \theta(H)\gdom(G)$ & Server charging & Hand + Lean~4.37 \\
+Lem.~\ref{lem:planar-red}, Prop.~\ref{prop:girth5-no-two-deg2} & Target reduction; no two $2$-nbrs (girth $\ge 5$) & Random cover & Hand + Lean~4.37 \\
+Thm.~\ref{thm:planar-g6} & $\theta_T(H) \ge \gdom_H(T)$, planar/$\mathbb{R}P^2$ girth $\ge 6$ & Discharging, $149$ cfgs & Exact \texttt{Fraction} ($55\mathrm{k}$) \\
+Lem.~\ref{lem:adaptive-red} & Adaptive LP-duality reduction lemma & Farkas duality & Hand + Lean~4.37 \\
+Prop.~\ref{prop:girth5-cycles} & Girth-$5$ $5$-cycles $(3^5)$, $(2,3^4)$, $(2,4,3^3)$ & Adaptive LP cover & Exact \texttt{Fraction} ($27$ pat.) \\
+Thm.~\ref{thm:capped-packing} & $\gdom_H(T) \le \Phi_d(H;T) \le d\gf(H;T)$, sharp & Degeneracy ind. & Hand \\
+Thm.~\ref{thm:b1-refute} & $\SFR(H) < \gRf(H)$ on $G_{338}, H_8, \mathrm{Tree}_8$ & Weak duality & Exact \texttt{Fraction} ($2^n{-}1$) \\
+Thm.~\ref{thm:self-paired-barrier} & $\Exp|r| \ge (1 - \alpha/2)\gRf(H)$ (self-paired rows) & Double counting & Hand \\
+Thm.~\ref{thm:max-rounding}, Cor.~\ref{cor:max-rounding-cor} & Max-Dom.\ Rounding; $\Delta \le d$; $1$-subdivisions & Interval cover & Hand + Lean~4.37 \\
+\bottomrule
+\end{tabular}
+\caption{Main results, proof methods, and verification tiers.}
+\label{tab:summary}
+\end{table}
+
+\paragraph{Notation.}
+For a graph $H$, write $n = |V(H)|$, $\delta(H)$ for minimum degree, $\Delta(H)$ for maximum degree, and $d_H(v) = |N_H(v)|$ (or $d(v)$ when $H$ is clear). For $y \colon V(H) \to \mathbb{R}$ and $S \subseteq V(H)$, put $y(S) := \sum_{v \in S} y_v$ and $\supp(y) := \{v \in V(H) : y_v \neq 0\}$. A \emph{row} on $H$ is a function $t \colon V(H) \to \{0,1,2\}$ of weight $|t| = \sum_{u \in V(H)} t(u)$ and support $\supp(t) = \{u : t(u) \ge 1\}$; for $f \colon V(G) \times V(H) \to \{0,1,2\}$, the row of $g \in V(G)$ is $t_g(u) = f(g, u)$. Recall:
+\begin{itemize}[nosep]
+  \item $\gf(H; T) = \min\{\sum_v x_v : x \ge 0,\ x(N_H[t]) \ge 1\ (\forall t \in T)\} = \max\{\sum_{t \in T} z_t : z \ge 0,\ \supp(z) \subseteq T,\ z(N_H[v]) \le 1\ (\forall v)\}$, with $\gf(H) = \gf(H; V(H))$;
+  \item $\gdom_H(T; c) = \min\{c(D) : D \subseteq V(H),\ T \subseteq N_H[D]\}$ for vertex costs $c \colon V(H) \to \mathbb{R}_{\ge 0}$;
+  \item $\gRf(H) = \max\{\sum_v y_v : 0 \le y_v \le 1,\ y(N_H[v]) \le 2\ (\forall v)\} = \min\{\sum_v (2x_v + z_v) : x, z \ge 0,\ x(N_H[v]) + z_v \ge 1\ (\forall v)\}$, the fractional Roman domination number.
+\end{itemize}
+
+\section{Self-Contained Server-Client Potential \texorpdfstring{$\theta_T(H)$}{theta\_T(H)}}\label{sec:sfr2}
+
+For a row $t \colon V(H) \to \{0,1,2\}$ and $u \in V(H)$, define the \emph{server deficit} $\defi_t(u) := \max\bigl(0,\ 2 - t(N_H[u])\bigr)$ and let $D_2(t) := \{h \in V(H) : t(h) = 0,\ t(N_H(h)) \ge 2\}$. If $f$ is $\{2\}$-dominating on $G \Boxprod H$, then at every cell $(g, u)$ with $\defi_{t_g}(u) > 0$,
+\begin{equation}\label{eq:deficit}
+\sum_{c \in N_G(g)} f(c,u) \ge \defi_{t_g}(u).
+\end{equation}
+
+\begin{definition}[Server Fair Reception $\SFR(H)$]\label{def:sfr2}
+A \emph{server scheme} on $H$ consists of weights $\mu(S) \ge 0$ on nonempty subsets $S \subseteq V(H)$, together with, for each row $t \colon V(H) \to \{0,1,2\}$ and each nonempty $S \subseteq D_2(t)$, a probability distribution on $\{\mathrm{own}\} \cup \{u \in V(H) : \defi_t(u) > 0\}$ with masses $o(t,S) \ge 0$ and $\sigma(t,S,u) \ge 0$ summing to $1$.
+
+For any row $c \colon V(H) \to \{0,1,2\}$ and nonempty $S \subseteq V(H)$, define $\operatorname{cost}(c,S) := 1$ if $\supp(c) \cap S \neq \emptyset$, and otherwise
+\[
+\operatorname{cost}(c,S) := \max\Biggl(
+  \mathbf{1}_{S \subseteq D_2(c)}\Bigl(\frac{1}{2} + \frac{1}{2}\,o(c,S)\Bigr),\;\;
+  \frac{1}{2}\max_{\substack{t \\ S \subseteq D_2(t)}} \sum_{u : \defi_t(u) > 0} \sigma(t,S,u)\,\min\!\Bigl(1,\ \frac{c(u)}{\defi_t(u)}\Bigr)
+\Biggr),
+\]
+where an empty maximum is $0$. Define $\SFR(H)$ to be the maximum of $\sum_{\emptyset \neq S \subseteq V(H)} \mu(S)$ over all server schemes satisfying
+\begin{equation}\label{eq:sfr2-row}
+\sum_{\emptyset \neq S \subseteq V(H)} \mu(S)\,\operatorname{cost}(c,S) \le |c| \qquad \text{for every row } c \colon V(H) \to \{0,1,2\}.
+\end{equation}
+\end{definition}
+
+Setting $o \equiv 1$ recovers the one-factor $2$-fair-reception invariant $\FR_2(H)$ (the $\{2\}$-domination analogue of \cite{BresarRall2009}), so $\SFR(H) \ge \FR_2(H)$.
+
+\begin{theorem}\label{thm:sfr2}
+For all finite simple graphs $G$ and $H$, $\gtwo(G \Boxprod H) \ge \SFR(H)\,\gdom(G)$.
+\end{theorem}
+
+\begin{proof}
+Let $f \colon V(G) \times V(H) \to \{0,1,2\}$ be $\{2\}$-dominating on $G \Boxprod H$, and fix a server scheme $(\mu, o, \sigma)$ satisfying \eqref{eq:sfr2-row}. Fix a nonempty $S \subseteq V(H)$, put $A := \{g \in V(G) : \supp(t_g) \cap S \neq \emptyset\}$, and let $R := V(G) \setminus N_G[A]$. For every $g \in R$ and $h \in S$, $f$ vanishes on $N_G[g] \times \{h\}$, so $\{2\}$-domination at $(g,h)$ forces $t_g(N_H(h)) \ge 2$; hence $S \subseteq D_2(t_g)$.
+
+Partition $R = T_1 \sqcup T_2$, where $T_1 := \{g \in R : N_G(g) \cap R \neq \emptyset\}$ and $T_2 := R \setminus T_1$ is independent in $G$. Since $G[T_1]$ has no isolated vertices, Ore's theorem \cite{Ore1962} yields a subset of $T_1$ of size at most $|T_1|/2$ dominating $T_1$. Inside $T_2$, greedily pair vertices sharing a common neighbor in $G$, adding one common neighbor per pair to the dominating set and removing both vertices from $T_2$, until no pair remains. Let $P \subseteq T_2$ be the remaining \emph{lonely} rows, and add $P$ itself to the dominating set. Together with $A$, these vertices dominate $V(G)$, giving
+\begin{equation}\label{eq:sfr2-dom}
+\gdom(G) \le |A| + \frac{1}{2}|T_1| + \frac{1}{2}|T_2 \setminus P| + |P| = |A| + \frac{1}{2}|R| + \frac{1}{2}|P|.
+\end{equation}
+By construction, (1) every $c \in N_G(P)$ lies outside $A$ (since $P \subseteq R = V(G) \setminus N_G[A]$) and outside $R$ (since $P \subseteq T_2$ has no neighbor in $R$), and (2) every $c \in N_G(P)$ has a unique neighbor $g \in P$ (else two vertices of $P$ would have been paired).
+
+Charge each $g \in A$ an amount $1$, and each $g \in R$ an amount $\tfrac{1}{2}$. Each lonely row $g \in P$ pays $\tfrac{1}{2}o(t_g, S)$ itself, and for each $u$ with $\defi_{t_g}(u) > 0$ distributes $\tfrac{1}{2}\sigma(t_g, S, u)$ across $c \in N_G(g)$ in proportion to $f(c, u)$. (If $g \in P$ is isolated in $G$, then $\defi_{t_g} \equiv 0$, forcing $o(t_g, S) = 1$.) Whenever $\defi_{t_g}(u) > 0$, \eqref{eq:deficit} implies $\sum_{c' \in N_G(g)} f(c', u) \ge \defi_{t_g}(u) > 0$, so each $c \in N_G(g)$ receives at most $\tfrac{1}{2}\sigma(t_g, S, u)\min\bigl(1, f(c,u)/\defi_{t_g}(u)\bigr)$ in column $u$. By (1) and (2), $A$, $R$, and $N_G(P)$ are pairwise disjoint and each $c \in N_G(P)$ serves a unique $g \in P$ (with $S \subseteq D_2(t_g)$). Thus each row $c \in V(G)$ pays at most $\operatorname{cost}(t_c, S)$, so $\gdom(G) \le \sum_{c \in V(G)} \operatorname{cost}(t_c, S)$. Multiplying by $\mu(S)$, summing over nonempty $S$, and applying \eqref{eq:sfr2-row} yields $(\sum_S \mu(S))\gdom(G) \le \sum_{c \in V(G)} |t_c| = |f|$.
+\end{proof}
+
+For $T \subseteq V(H)$, let $\mathcal{Y}(H, T)$ denote the polytope of vectors $y \colon V(H) \to \mathbb{R}_{\ge 0}$ supported on $T$ such that every $u \in V(H)$ satisfies
+\begin{equation}\label{eq:theta-constraints}
+\text{(a)}\quad y_u + \frac{1}{4}\,y(N_H(u)) \le 1, \qquad\qquad \text{(b)}\quad y(N_H[u]) \le 2,
+\end{equation}
+and define the \emph{target column server potential}
+\begin{equation}\label{eq:theta-def}
+\theta_T(H) := \max\bigl\{y(V(H)) : y \in \mathcal{Y}(H, T)\bigr\}, \qquad \theta(H) := \theta_{V(H)}(H).
+\end{equation}
+Note that (a) forces $y_u \le 1$ everywhere.
+
+\begin{corollary}\label{cor:theta}
+For every finite simple graph $H$, $\SFR(H) \ge \theta(H)$. Consequently, for every finite simple graph $G$, $\gtwo(G \Boxprod H) \ge \theta(H)\,\gdom(G)$.
+\end{corollary}
+
+\begin{proof}
+Let $y \in \mathcal{Y}(H, V(H))$ achieve $\theta(H)$, and set $\mu(\{h\}) := y_h$ on singletons and $\mu(S) := 0$ for $|S| \ge 2$. For any row $t$ and $h \in D_2(t)$, since $t(N_H(h)) \ge 2$, choose two \emph{designated units} of $t$ in $N_H(h)$ (a $2$-cell may supply both units, a $1$-cell at most one). Let $I_t := \{u : t(u) = 1,\ t(N_H(u)) = 0\}$ be the isolated $1$-cells of $t$; each $u \in I_t$ has $\defi_t(u) = 1$. Assign each designated unit mass $\tfrac{1}{2}$: into $\sigma(t, \{h\}, u)$ if it lies at $u \in I_t$, and into $o(t, \{h\})$ otherwise.
+
+Fix any row $c$, put $U := \supp(c)$ and $S_u := N_H(u) \cap U$, and define $\psi_c(u)$ on $U$ to be $\tfrac{1}{4}$ if $u \in I_c$, $\tfrac{1}{2}$ if $c(u) = 1$ and $u \notin I_c$, and $1$ if $c(u) = 2$. For $h \notin U$:
+\begin{itemize}[nosep]
+  \item if $h \in D_2(c)$, then $\tfrac{1}{2} + \tfrac{1}{2}o(c, \{h\})$ charges each designated unit $\tfrac{1}{4}$ (if in $I_c$) or $\tfrac{1}{2}$ (otherwise), totaling at most $\sum_{u \in U \cap N_H(h)} \psi_c(u)$;
+  \item if $c$ serves a row $t$ with $h \in D_2(t)$, then $\sigma(t, \{h\}, u) > 0$ only for $u \in N_H(h) \cap I_t$, where $\defi_t(u) = 1$ and $\sigma(t, \{h\}, u) = \tfrac{1}{2}$, so $\tfrac{1}{2}\sum_u \sigma(t, \{h\}, u)\min(1, c(u)) \le \tfrac{1}{4}|U \cap N_H(h)| \le \sum_{u \in U \cap N_H(h)} \psi_c(u)$.
+\end{itemize}
+Thus $\operatorname{cost}(c, \{h\}) \le \sum_{u \in U \cap N_H(h)} \psi_c(u)$ for $h \notin U$, while $\operatorname{cost}(c, \{h\}) = 1$ for $h \in U$. Interchanging sums yields $\sum_h y_h \operatorname{cost}(c, \{h\}) \le \sum_{u \in U} \bigl(y_u + \psi_c(u)\,y(N_H(u) \setminus S_u)\bigr)$. By \eqref{eq:theta-constraints}, the $u$-term is at most: $1$ if $u \in I_c$ (by (a), as $S_u = \emptyset$); $1 + \tfrac{1}{2}y_u - \tfrac{1}{2}y(S_u)$ if $c(u) = 1, u \notin I_c$ (by (b)); and $2 - y(S_u) \le 2 - \tfrac{1}{2}y(S_u)$ if $c(u) = 2$ (by (b)). Summing over $u \in U$ and using $\sum_{u \in U} y(S_u) = \sum_{v \in U} y_v |S_v|$ gives
+\[
+\sum_{h \in V(H)} y_h \operatorname{cost}(c, \{h\}) - |c|
+\le \frac{1}{2}\sum_{\substack{c(u)=1 \\ u \notin I_c}} y_u - \frac{1}{2}\sum_{v \in U} y_v |S_v| \le 0,
+\]
+since every non-isolated $1$-cell $u$ has $|S_u| \ge 1$. Hence \eqref{eq:sfr2-row} holds, so $\SFR(H) \ge \theta(H)$, and Theorem~\ref{thm:sfr2} finishes the proof.
+\end{proof}
+
+Neither constraint in \eqref{eq:theta-constraints} can be dropped: without (a), $y \equiv 2$ on $H = K_1$ contradicts $\gtwo(C_4 \Boxprod K_1) = 3 < 4 = 2\gdom(C_4)$; without (b), $y \equiv 4/7$ on $H = K_4$ gives $16/7 > 2 = \gtwo(K_1 \Boxprod K_4)$. Already on $C_4$, $\theta(C_4) = 8/3$ strictly beats $\FR_2(C_4) = 2$ and matches $\inf_G \gtwo(G \Boxprod C_4)/\gdom(G) = 8/3$ \cite{Kurz2026a}.
+
+\section{Planar and Projective-Planar Graphs of Girth at Least Six}\label{sec:planar}
+
+To handle planar graphs of arbitrary maximum degree, we pass to arbitrary target sets $T \subseteq V(H)$, since deleting a local configuration $R$ and choosing a local dominating set $B$ leaves a proper target subset $S_B \subseteq V(H - R)$ to be dominated inductively.
+
+\subsection{The Target-Set Reduction Lemma and Coincidence Merging}
+
+\begin{lemma}[Target-Set Reduction Lemma]\label{lem:planar-red}
+Let $R \subseteq V(H)$ be nonempty, $K := H - R$, and $Q := \{p \in V(K) : N_H(p) \cap R \neq \emptyset\}$ the set of \emph{outside neighbors}. Suppose $\theta_S(K) \ge \gdom_K(S)$ for every $S \subseteq V(K)$, and suppose there exist a random subset $B \subseteq R \cup Q$ that always dominates $T \cap R$ in $H$, together with weights $z \colon R \to \mathbb{R}_{\ge 0}$ supported on $T \cap R$, such that with $P_p := \Prob[p \in B]$ and $Y_p := \Prob[p \notin B \text{ and } B \cap R \cap N_H(p) = \emptyset]$ ($p \in Q$):
+\begin{enumerate}[label=(\arabic*),nosep]
+  \item $z(N_H(p) \cap R) \le 2P_p$ for every $p \in Q$;
+  \item $z(N_R[v]) + \sum_{p \in N_H(v) \cap Q} Y_p \le 2$ for every $v \in R$;
+  \item $z_v + \tfrac{1}{4}\bigl(z(N_R(v)) + \sum_{p \in N_H(v) \cap Q} Y_p\bigr) \le 1$ for every $v \in R$;
+  \item $z(R) \ge \Exp|B|$.
+\end{enumerate}
+Then $\theta_T(H) \ge \gdom_H(T)$.
+\end{lemma}
+
+\begin{proof}
+For each realization of $B$, put $S_B := (T \setminus R) \setminus N_H[B] \subseteq V(K)$. Any set dominating $S_B$ in $K$, together with $B$, dominates $T$ in $H$, so $\gdom_K(S_B) \ge \gdom_H(T) - |B|$. Pick $y^B \in \mathcal{Y}(K, S_B)$ of mass at least $\gdom_H(T) - |B|$, and define $y|_K := \Exp[y^B]$ and $y|_R := z$. Then $\supp(y) \subseteq T$, and (4) gives $y(V(H)) \ge \gdom_H(T) - \Exp|B| + z(R) \ge \gdom_H(T)$. We verify \eqref{eq:theta-constraints} at every vertex:
+\begin{itemize}[nosep]
+  \item \emph{$u \in V(K) \setminus Q$:} constraints (a) and (b) hold by averaging over $B$.
+  \item \emph{$p \in Q$:} if $p \in B$, then $N_K[p] \cap S_B = \emptyset$ and $y^B$ vanishes on $N_K[p]$; thus $y(N_H[p]) \le 2(1 - P_p) + z(N_H(p) \cap R) \le 2$ by (1). For (a), if $p \notin B$ and $B \cap R$ meets $N_H(p)$, then $p \notin S_B$ forces $y^B_p = 0$ and hence $y^B_p + \tfrac{1}{4}y^B(N_K(p)) \le \tfrac{1}{2}$. Averaging over the three mutually exclusive events and using (1) yields
+  \[
+  y_p + \frac{1}{4}y(N_H(p)) \le Y_p \cdot 1 + (1 - P_p - Y_p)\cdot \frac{1}{2} + \frac{1}{4}\cdot 2P_p = \frac{1}{2} + \frac{1}{2}Y_p \le 1.
+  \]
+  \item \emph{$v \in R$:} for every $p \in N_H(v) \cap Q$, $y^B_p \le 1$ when $p \notin B$ and $B \cap R \cap N_H(p) = \emptyset$, and $y^B_p = 0$ otherwise; hence $y_p \le Y_p$, and (2)--(3) imply (b) and (a) at $v$. \qedhere
+\end{itemize}
+\end{proof}
+
+Call $R$ \emph{reducible} (for $T$) if such $B$ and $z$ exist.
+
+\paragraph{Coincidence merging for finite configurations.}
+In the configurations certified below, every vertex $v \in R$ has $o_v := d_H(v) - d_{H[R]}(v) \in \{0, 1\}$ outside neighbors. Two vertices $u, v \in R$ with $o_u = o_v = 1$ can share an outside neighbor in $H$ only if $\operatorname{dist}_{H[R]}(u, v) \ge 4$ (by girth $\ge 6$). In our branch-and-bound search over possible outside-neighbor coincidences, each node maintains a partition of $\{v \in R : o_v = 1\}$ into disjoint \emph{groups} $g_1, \dots, g_m$ (already-identified outside neighbors) and a \emph{compatibility graph} $K_{\mathrm{comp}}$ on $\{1, \dots, m\}$ whose edges are pairs $\{i, j\}$ that may still coincide (all pairs $x \in g_i, y \in g_j$ at distance $\ge 4$ in $H[R]$, and not yet branched as distinct).
+
+A \emph{leaf certificate} specifies a probability distribution $\lambda$ on $2$-packings $A$ of $H[R]$ (such that every $v \in T \cap R$ with $o_v = 0$ lies in $N_{H[R]}[A]$), extra probabilities $e_1, \dots, e_m \ge 0$, and weights $z \colon R \to [0,1]$ supported on $T \cap R$. With $U(A) := (T \cap R) \setminus N_{H[R]}[A]$, define for each group $g_i$ the disjoint events
+\[
+E_i^{\mathrm{req}} := \{A : g_i \cap U(A) \neq \emptyset\}, \qquad
+E_i^{\mathrm{open}} := \{A : g_i \cap U(A) = \emptyset \text{ and } g_i \cap A = \emptyset\},
+\]
+and set $P_i := \Prob_\lambda(E_i^{\mathrm{req}}) + e_i$ and $Y_i := \Prob_\lambda(E_i^{\mathrm{open}}) - e_i$. The certificate enforces:
+\begin{enumerate}[label=(L\arabic*),nosep]
+  \item $Y_i \ge 0$ and $\sum_{v \in g_i} z_v \le 2P_i$ for every $i = 1, \dots, m$;
+  \item $z(N_R[v]) + Y_{i(v)} \le 2$ and $z_v + \tfrac{1}{4}(z(N_R(v)) + Y_{i(v)}) \le 1$ for every $v \in R$ (with $Y_{i(v)} := 0$ if $o_v = 0$);
+  \item $\sum_{i \in C} P_i \le 1$ for every clique $C$ of $K_{\mathrm{comp}}$ with $|C| \ge 2$;
+  \item $z(R) \ge \Exp_\lambda|A| + \sum_{i=1}^m P_i$.
+\end{enumerate}
+
+We verify that any leaf certificate satisfying \textup{(L1)--(L4)} proves reducibility of $R$ under \emph{every} realization in $H$ whose coinciding groups form cliques of $K_{\mathrm{comp}}$. Indeed, the actual outside neighbors $p \in Q$ partition $\{1, \dots, m\}$ into pairwise disjoint cliques $C_p$ of $K_{\mathrm{comp}}$ with $N_H(p) \cap R = \bigcup_{i \in C_p} g_i$. Put $E_p^{\mathrm{req}} := \bigcup_{i \in C_p} E_i^{\mathrm{req}}$ and $F_p := \bigcap_{i \in C_p} E_i^{\mathrm{open}}$; these events are disjoint, and by the union bound $\Prob(E_p^{\mathrm{req}}) \le \sum_{i \in C_p} P_i =: P_p^* \le 1$ (by (L3) if $|C_p| \ge 2$, and $P_i \le 1 - Y_i \le 1$ by (L1) if $|C_p| = 1$). Using an independent uniform auxiliary variable $\xi \in [0,1)$, form an event $E_p \supseteq E_p^{\mathrm{req}}$ of exact probability $P_p^*$ by placing extra mass $\Delta_p := P_p^* - \Prob(E_p^{\mathrm{req}}) \ge 0$ first inside $F_p$ (up to $\Prob(F_p)$) and any remainder inside $(E_p^{\mathrm{req}} \cup F_p)^c$. Setting $B := A \cup \{p \in Q : E_p \text{ occurs}\}$ always dominates $T \cap R$ and satisfies:
+\begin{itemize}[nosep]
+  \item (1): $z(N_H(p) \cap R) = \sum_{i \in C_p} \sum_{v \in g_i} z_v \le \sum_{i \in C_p} 2P_i = 2P_p^* = 2P_p$ by (L1);
+  \item (2)--(3): for every $i_0 \in C_p$, $Y_p = \Prob(F_p \setminus E_p) = \max(0,\, \Prob(F_p) - \Delta_p)$. If $Y_p > 0$, then using $F_p \subseteq E_{i_0}^{\mathrm{open}}$ and $\Prob(E_p^{\mathrm{req}}) \le \Prob(E_{i_0}^{\mathrm{req}}) + \sum_{i \in C_p \setminus \{i_0\}} P_i$,
+  \[
+  Y_p = \Prob(F_p) + \Prob(E_p^{\mathrm{req}}) - \sum_{i \in C_p} P_i \le \Prob(E_{i_0}^{\mathrm{open}}) + \Prob(E_{i_0}^{\mathrm{req}}) - P_{i_0} = Y_{i_0},
+  \]
+  so every $v \in g_{i_0}$ sees $Y_p \le Y_{i_0}$, and (L2) implies conditions~(2) and (3);
+  \item (4): $\Exp|B| = \Exp_\lambda|A| + \sum_{p \in Q} P_p^* = \Exp_\lambda|A| + \sum_{i=1}^m P_i \le z(R)$ by (L4).
+\end{itemize}
+Thus Lemma~\ref{lem:planar-red} applies to every realization covered by the leaf.
+
+\subsection{Universal Girth-\texorpdfstring{$\ge 5$}{>= 5} Reductions and the Girth-Six Theorem}
+
+We first prove a clean by-hand proposition valid already at girth at least $5$. Part~(ii) rules out any vertex of any degree having two $2$-neighbors in three lines, eliminating separate high-degree and degree-$4$ two-$2$-neighbor configurations completely.
+
+\begin{proposition}\label{prop:girth5-no-two-deg2}
+Let $(H, T)$ be a counterexample to $\theta_T(H) \ge \gdom_H(T)$ minimizing $|V(H)|$ and, subject to that, minimizing $|E(H)|$.
+\begin{enumerate}[label=(\roman*),nosep]
+  \item \emph{(\textbf{(R0)})} $H$ is connected, no edge joins two vertices outside $T$, $\delta(H) \ge 2$, and every $2$-vertex of $H$ belongs to $T$.
+  \item \emph{(\textbf{(R1)})} If $H$ has girth at least $5$, then no vertex $x \in V(H)$, of any degree, has two $2$-neighbors.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Both $\theta_T$ and $\gdom_H(T)$ add over connected components, so $H$ is connected. Deleting an edge between two vertices outside $T$ changes neither $\mathcal{Y}(H, T)$ nor $\gdom_H(T)$ (every $y \in \mathcal{Y}(H,T)$ vanishes on both endpoints, and edge deletion cannot decrease $\gdom_H(T)$), contradicting edge-minimality. Applying Lemma~\ref{lem:planar-red} to $R = \{v\}$ eliminates $d(v) = 0$ ($B = \{v\}, z_v = 1$ if $v \in T$; $B = \emptyset, z_v = 0$ if $v \notin T$), $d(v) = 1$ with $v \in T$ ($B = \{\text{neighbor}\}, z_v = 1$), and $d(v) \le 2$ with $v \notin T$ ($B = \emptyset, z_v = 0$, where (2) reads $d(v) \le 2$ and (3) reads $\tfrac{1}{4}d(v) \le 1$).
+
+(ii) Suppose $v_1, v_2$ are distinct $2$-neighbors of $x$, with other neighbors $y_1, y_2$. By girth at least $5$, $v_1 v_2 \notin E(H)$ (no triangle $x v_1 v_2$), $y_1 \neq y_2$ (no $4$-cycle $x v_1 y_1 v_2$), and $y_1, y_2 \neq x$; by (i), $v_1, v_2 \in T$. Apply Lemma~\ref{lem:planar-red} to $R = \{v_1, v_2\}$ (distinct outside neighbors $x, y_1, y_2$) with $B = \{x\}$ of probability $2/3$, $B = \{y_1, y_2\}$ of probability $1/3$, and $z_{v_1} = z_{v_2} = 2/3$. Then $P_x = 2/3$, $Y_x = 1/3$, $P_{y_i} = 1/3$, $Y_{y_i} = 2/3$, giving $z(N_H(x) \cap R) = \tfrac{4}{3} = 2P_x$, $z(N_H(y_i) \cap R) = \tfrac{2}{3} = 2P_{y_i}$, $z(N_R[v_i]) + Y_x + Y_{y_i} = \tfrac{5}{3} \le 2$, $z_{v_i} + \tfrac{1}{4}(Y_x + Y_{y_i}) = \tfrac{11}{12} \le 1$, and $z(R) = \tfrac{4}{3} = \Exp|B|$. This contradicts minimality.
+\end{proof}
+
+Write \emph{$d$-vertex} for a vertex of degree $d$, \emph{$d^+$-vertex} for degree at least $d$, and \emph{$3^-$-vertex} for degree at most $3$.
+
+\begin{theorem}\label{thm:planar-g6}
+If $H$ is a planar or projective-planar graph of girth at least $6$, then $\theta_T(H) \ge \gdom_H(T)$ for every target set $T \subseteq V(H)$. Consequently, $\gtwo(G \Boxprod H) \ge \gdom(G)\gdom(H)$ for every finite simple graph $G$.
+\end{theorem}
+
+\begin{proof}
+Let $(H, T)$ be a counterexample minimizing $|V(H)|$ and then $|E(H)|$. By Proposition~\ref{prop:girth5-no-two-deg2}, $H$ satisfies \textbf{(R0)} and \textbf{(R1)}. We rule out three additional configurations (using girth $\ge 6$):
+\begin{enumerate}[label=\textbf{(R\arabic*)},start=2,nosep]
+  \item \emph{No path joins two distinct $2$-vertices through $k \le 7$ internal $3$-vertices.} Take a shortest such path $R$; it is induced, and every vertex of $R$ has $o_v = 1$. For $k = 0$ ($R = \{v, v'\}$ with distinct outside neighbors $p, q$ by girth $\ge 6$), take $B = \{v\}$, $\{v'\}$, $\{p, q\}$ with probability $1/3$ each and $z_v = z_{v'} = 2/3$: then $P_p = P_q = Y_p = Y_q = 1/3$, $z(N_H(p) \cap R) = 2/3 = 2P_p$, $z(N_R[v]) + Y_p = 5/3 \le 2$, $z_v + \tfrac{1}{4}(z_{v'} + Y_p) = 11/12 \le 1$, and $z(R) = 4/3 = \Exp|B|$. The $7$ paths $1 \le k \le 7$ are certified by computer.
+  \item \emph{No cycle of length at most $13$ consists solely of $3^-$-vertices.} With at least two $2$-vertices, some arc between consecutive $2$-vertices has at most $5$ internal $3$-vertices, contradicting (R2). With at most one $2$-vertex, a shortest such cycle is induced; lengths $6$ through $13$ (each with $0$ or $1$ vertex of degree $2$) give $16$ configurations, certified by computer.
+  \item \emph{No $4$-vertex $a$ has a $2$-neighbor $v_0$ and three $3$-neighbors $y_1, y_2, y_3$ such that each $y_j$ starts a path of $d_j \le 4$ vertices of degree $3$ ending at a $2$-vertex.} For each $j \in \{1,2,3\}$, pick a shortest path $P_j$ from $y_j$ through $3$-vertices to any $2$-vertex (possibly $v_0$); $P_j$ avoids $a$ since $d(a) = 4$. Add $P_1, P_2, P_3$ sequentially, replacing the suffix of $P_j$ by an earlier path upon first intersection; this keeps $d_j \le 4$. Let $R$ be the union with $\{a, v_0\}$. By girth $\ge 6$, no $y_j$ lies on an earlier path $P_i$ (else $a, y_i$, the prefix of $P_i$ to $y_j$ of length $\le 3$, and $y_j a$ form a cycle of length $\le 5$). Thus $R - a$ splits into vertex-disjoint trees, each containing one $2$-vertex and at most $13$ vertices. An extra edge of $H$ inside one tree closes a cycle of $3^-$-vertices of length $\le 13$, contradicting (R3). An extra edge between two trees joins vertices at distances $s, t \ge 1$ from $a$ with $s + t + 1 \ge 6$ (by girth $\ge 6$); since a vertex at distance $s$ has at most $5 - s$ vertices of degree $3$ (inclusive) to its $2$-vertex, this joins two distinct $2$-vertices through at most $(5 - s) + (5 - t) \le 5$ internal $3$-vertices, contradicting (R2). Moreover $o_a = 0$ and $o_v \in \{0, 1\}$ for $v \in R - a$. Thus $H[R]$ is one of $126$ finite graphs up to isomorphism ($20$ of them trees), all certified by computer.
+\end{enumerate}
+
+\emph{Exact rational certification of (R2)--(R4).} Across all $149$ configurations ($7 + 16 + 126$) and all $20{,}781$ valid target patterns (all $2$-vertices in $T$, non-targets an independent set of $3^+$-vertices by (R0)), branching over coincidences among outside neighbors produces $88{,}595$ nodes and $55{,}163$ leaves. Every leaf certificate $(\lambda, e, z)$ is verified directly against \textup{(L1)--(L4)} in exact arbitrary-precision \texttt{Fraction} arithmetic with $0$ failures (Section~\ref{sec:verification}). By the coincidence-merging argument above and Lemma~\ref{lem:planar-red}, none of (R2)--(R4) can occur in $(H, T)$.
+
+\emph{Discharging.} Embed $H$ in the sphere $S^2$ or the projective plane $\mathbb{R}P^2$. If an embedding in $\mathbb{R}P^2$ is non-cellular, then since $H$ is connected, some face contains a non-contractible simple closed curve of $\mathbb{R}P^2$; cutting along that curve embeds $H$ in a closed disk, so $H$ is planar and we replace the embedding by a cellular embedding in $S^2$. Thus $H$ has a cellular embedding in $\Sigma \in \{S^2, \mathbb{R}P^2\}$ with Euler characteristic $\chi(\Sigma) \in \{2, 1\}$. Because $H$ is connected with $\delta(H) \ge 2$, facial walks never backtrack, so every facial walk contains a cycle and has length $\ell(f) \ge 6$, with $\ell(f) = 6$ forcing a $6$-cycle. Euler's formula gives
+\begin{equation}\label{eq:euler}
+\sum_{v \in V(H)} \bigl(d(v) - 3\bigr) + \frac{1}{2}\sum_{f \in F(H)} \bigl(\ell(f) - 6\bigr) = -3\chi(\Sigma) \in \{-6, -3\}.
+\end{equation}
+Assign initial charge $d(v) - 3$ to each vertex $v$ and $\tfrac{1}{2}(\ell(f) - 6)$ to each face $f$.
+
+\emph{Discharging rule.} From each of the two incident corners of every $2$-vertex $v$, follow the facial walk in both directions (four walks per $2$-vertex) until reaching the first vertex of degree $\neq 3$:
+\begin{itemize}[nosep]
+  \item \emph{Long walk} ($\ge 5$ consecutive $3$-vertices): $v$ receives $\tfrac{1}{4}$ from that face $f$.
+  \item \emph{Short walk} ($\le 4$ consecutive $3$-vertices): the walk has at most $5$ edges without backtracking, so by girth $\ge 6$ it is a simple path; its endpoint $w$ cannot be a $2$-vertex by (R2), so $d(w) \ge 4$, and $v$ receives $\tfrac{1}{4}$ from $w$ through the final edge.
+\end{itemize}
+
+\emph{Final charges.} Every $2$-vertex ends with $-1 + 4 \cdot \tfrac{1}{4} = 0$, and every $3$-vertex keeps $0$. For a face $f$ of length $\ell \ge 6$, if no long walk takes charge from $f$ (in particular, if $f$ has only $3$-vertices or no incident $2$-vertex), then $f$ retains $\tfrac{1}{2}(\ell - 6) \ge 0$. Otherwise $f$ is incident to at least one $2$-vertex, so its facial walk is not composed solely of $3$-vertices. Every long walk taking charge from $f$ enters a maximal arc of at least $5$ consecutive $3$-vertices along the cyclic facial walk from one of its two ends. If $r \ge 1$ such maximal arcs are entered by long walks, at most $2r$ long walks take charge from $f$ (total at most $r/2$), and these $r$ arcs are separated along the facial walk by at least $r$ vertices of degree $\neq 3$, giving $\ell \ge 6r$. For $r \ge 2$, $\tfrac{1}{2}(6r - 6) \ge r/2$; for $r = 1$, $\ell \ge 7$ gives $\tfrac{1}{2}(\ell - 6) \ge \tfrac{1}{2}$, whereas $\ell = 6$ forces a $6$-cycle of five $3$-vertices and one $2$-vertex, contradicting (R3).
+
+Finally, consider a vertex $w$ of degree $d \ge 4$ and an incident edge $xw$:
+\begin{itemize}[nosep]
+  \item if $d(x) \ge 4$, no short walk ends through $xw$, so $xw$ carries $0$;
+  \item if $d(x) = 2$, at most the two short walks from $x$ along $xw$ end through $xw$, carrying at most $\tfrac{1}{2}$;
+  \item if $d(x) = 3$, at most one short walk ends through $xw$: two such walks would arrive at $x$ from its two other neighbors; if they start at distinct $2$-vertices, those are joined through at most $4 + 4 - 1 = 7$ internal $3$-vertices, contradicting (R2), while if they start at the same $2$-vertex, their union contains a cycle of $3^-$-vertices of length at most $8$, contradicting (R3). Thus $xw$ carries at most $\tfrac{1}{4}$.
+\end{itemize}
+By \textbf{(R1)} (Proposition~\ref{prop:girth5-no-two-deg2}(ii)), $w$ has at most one $2$-neighbor. Hence: for $d \ge 5$, $w$ sends at most $\tfrac{1}{2} + (d - 1)\cdot \tfrac{1}{4} = \tfrac{d + 1}{4} \le d - 3$ (strictly for $d = 5$, where $\tfrac{3}{2} < 2$, and for all $d \ge 6$); for $d = 4$, $w$ sends at most $1$ if it has no $2$-neighbor, and if it has one $2$-neighbor $v_0$ it can send strictly more than $1$ only when all three remaining incident edges carry $\tfrac{1}{4}$, which is forbidden by (R4). Every vertex and face ends with nonnegative charge, contradicting \eqref{eq:euler}. Thus $\theta_T(H) \ge \gdom_H(T)$, and Corollary~\ref{cor:theta} with $T = V(H)$ yields $\gtwo(G \Boxprod H) \ge \gdom(G)\gdom(H)$.
+\end{proof}
+
+\section{The Adaptive Reduction Lemma and Progress at Girth Five}\label{sec:girth5}
+
+At girth $5$, an induced $5$-cycle of $3$-vertices (all targets) is not reducible via Lemma~\ref{lem:planar-red} (best slack $-1/11$). Lemma~\ref{lem:planar-red} forfeits two pieces of information: first, it fixes $\lambda$ and $z$ before seeing the inductive vectors $y^B$; second, at an open outside neighbor $p \in Q$ it bounds $y^B_p \le 1$ and $l^B_p := y^B(N_K[p]) \le 2$ independently, discarding constraint~(a) at $p$ in $K$, which enforces $3y^B_p + l^B_p \le 4$.
+
+\subsection{The Adaptive Reduction Lemma}
+
+Let $R \subseteq V(H)$ be nonempty, $K := H - R$, $Q := \{p \in V(K) : N_H(p) \cap R \neq \emptyset\}$, and $\mathcal{B}$ a finite family of subsets $B \subseteq R \cup Q$ dominating $T \cap R$ in $H$. Call $p \in Q$ \emph{open} for $B$ if $p \notin B$ and $B \cap R \cap N_H(p) = \emptyset$. Given a mode assignment $\mu \colon Q \to \{A, C, M\}$, define the linear program $\mathrm{LP}(\mu)$ in a probability distribution $\lambda$ on $\mathcal{B}$, weights $z \ge 0$ supported on $T \cap R$, and slack variables $s_p \ge 0$ ($p \in Q$) using the stand-in pairs $(\hat{y}_p^B, \hat{l}_p^B)$:
+\[
+\begin{array}{@{}lccccc@{}}
+\toprule
+ & \text{open, } \mu(p) = A & \text{open, } \mu(p) = C & \text{open, } \mu(p) = M & \text{not open, } p \notin B & p \in B \\
+\midrule
+(\hat{y}_p^B, \hat{l}_p^B) & (\tfrac{2}{3},\, 2) & (1,\, 1) & (1,\, 2) & (0,\, 2) & (0,\, 0) \\
+\bottomrule
+\end{array}
+\]
+Set $(Y_p, L_p) := \sum_{B \in \mathcal{B}} \lambda_B (\hat{y}_p^B, \hat{l}_p^B)$, and shift $(Y_p', L_p') := (Y_p - \tfrac{1}{3}s_p,\, L_p + s_p)$ if $\mu(p) = A$, $(Y_p', L_p') := (Y_p + \tfrac{1}{3}s_p,\, L_p - s_p)$ if $\mu(p) = C$, and $(Y_p', L_p') := (Y_p, L_p)$ if $\mu(p) = M$. The constraints of $\mathrm{LP}(\mu)$ are:
+\begin{enumerate}[label=(A\arabic*),nosep]
+  \item $z(N_H(p) \cap R) + L_p' \le 2$ and $\tfrac{3}{4}Y_p' + \tfrac{1}{4}\bigl(L_p' + z(N_H(p) \cap R)\bigr) \le 1$ for every $p \in Q$;
+  \item $z(N_R[v]) + \sum_{p \in N_H(v) \cap Q} Y_p' \le 2$ and $z_v + \tfrac{1}{4}\bigl(z(N_R(v)) + \sum_{p \in N_H(v) \cap Q} Y_p'\bigr) \le 1$ for every $v \in R$;
+  \item $z(R) \ge \sum_{B \in \mathcal{B}} \lambda_B |B|$.
+\end{enumerate}
+A family $\mathcal{M} \subseteq \{A, C, M\}^Q$ \emph{covers} $\{A, C\}^Q$ if every $\mu^* \in \{A, C\}^Q$ admits $\mu \in \mathcal{M}$ with $\mu(p) \in \{\mu^*(p), M\}$ for all $p \in Q$.
+
+\begin{lemma}[Adaptive Reduction Lemma]\label{lem:adaptive-red}
+Suppose $\theta_S(K) \ge \gdom_K(S)$ for every $S \subseteq V(K)$. If $\mathrm{LP}(\mu)$ is feasible for every $\mu$ in a family $\mathcal{M} \subseteq \{A, C, M\}^Q$ covering $\{A, C\}^Q$, then $\theta_T(H) \ge \gdom_H(T)$.
+\end{lemma}
+
+\begin{proof}
+For each $B \in \mathcal{B}$, fix $y^B \in \mathcal{Y}(K, S_B)$ of mass at least $\gdom_H(T) - |B|$, where $S_B := (T \setminus R) \setminus N_H[B]$, and write $y_p^B := y^B(p)$ and $l_p^B := y^B(N_K[p])$. Consider the linear system $\mathcal{S}_{\mathrm{true}}$ in $(\lambda, z)$ obtained by replacing $(Y_p', L_p')$ in (A1)--(A3) with the true averages $(\bar{Y}_p, \bar{L}_p) := (\sum_B \lambda_B y_p^B,\ \sum_B \lambda_B l_p^B)$. Any feasible $(\lambda, z)$ yields $y \in \mathcal{Y}(H, T)$ with $y|_K = \sum_B \lambda_B y^B$, $y|_R = z$, and $y(V(H)) \ge \gdom_H(T)$; in particular, at $p \in Q$,
+\[
+y_p + \frac{1}{4}y(N_H(p)) = \bar{Y}_p + \frac{1}{4}\bigl(\bar{L}_p - \bar{Y}_p + z(N_H(p) \cap R)\bigr) = \frac{3}{4}\bar{Y}_p + \frac{1}{4}\bigl(\bar{L}_p + z(N_H(p) \cap R)\bigr) \le 1.
+\]
+
+If $\mathcal{S}_{\mathrm{true}}$ is infeasible, Farkas' lemma provides nonnegative constraint multipliers certifying infeasibility. Because every appearance of $\bar{Y}_p$ and $\bar{L}_p$ in (A1)--(A2) has a nonnegative coefficient, each $p \in Q$ enters the dual combination solely through $w_p \bar{Y}_p + a_p \bar{L}_p$ with $w_p, a_p \ge 0$. Examine $(y_p^B, l_p^B)$ for each $p \in Q$ and $B \in \mathcal{B}$:
+\begin{itemize}[nosep]
+  \item if $p \in B$, then $(y_p^B, l_p^B) = (0, 0) = (\hat{y}_p^B, \hat{l}_p^B)$;
+  \item if $p$ is not open for $B$ and $p \notin B$, then $y_p^B = 0$ and $l_p^B \le 2$, so $w_p y_p^B + a_p l_p^B \le 2a_p = w_p \hat{y}_p^B + a_p \hat{l}_p^B$;
+  \item if $p$ is open for $B$, then $(y_p^B, l_p^B)$ lies in the polytope $\mathcal{P} := \{0 \le y \le 1,\ 0 \le l \le 2,\ 3y + l \le 4\}$, whose five extreme points are $(0,0)$, $(0,2)$, $(\tfrac{2}{3}, 2)$, $(1,1)$, and $(1,0)$. For all $w_p, a_p \ge 0$,
+  \[
+  \max_{(y,l) \in \mathcal{P}} (w_p y + a_p l) = \max\Bigl(\frac{2}{3}w_p + 2a_p,\; w_p + a_p\Bigr),
+  \]
+  with the first value attaining the maximum precisely when $a_p \ge w_p/3$.
+\end{itemize}
+Define $\mu^* \in \{A, C\}^Q$ by $\mu^*(p) := A$ if $a_p \ge w_p/3$ and $\mu^*(p) := C$ otherwise, and pick $\mu \in \mathcal{M}$ covering $\mu^*$. Then for every $p \in Q$ and $B \in \mathcal{B}$, $w_p \hat{y}_p^B + a_p \hat{l}_p^B \ge w_p y_p^B + a_p l_p^B$ (including $\mu(p) = M$, where $(1,2) \ge (y, l)$ coordinatewise), and $s_p \ge 0$ enters with nonnegative coefficient $a_p - \tfrac{1}{3}w_p \ge 0$ (mode $A$), $\tfrac{1}{3}w_p - a_p > 0$ (mode $C$), or $0$ (mode $M$). Hence the same Farkas multipliers prove $\mathrm{LP}(\mu)$ infeasible, a contradiction.
+\end{proof}
+
+\subsection{Certified Girth-Five \texorpdfstring{$5$}{5}-Cycles and Remaining Obstructions}
+
+\begin{proposition}\label{prop:girth5-cycles}
+Let $(H, T)$ be a minimal counterexample to $\theta_T(H) \ge \gdom_H(T)$ with girth at least $5$. Then $H$ contains no $5$-cycle with degree sequence $(3,3,3,3,3)$, $(2,3,3,3,3)$, or $(2,4,3,3,3)$ in $H$.
+\end{proposition}
+
+\begin{proof}
+Let $R$ be the vertex set of such a $5$-cycle. By girth at least $5$, $R$ is induced and the outside neighbors of vertices in $R$ are pairwise distinct (any two vertices of $R$ lie at distance at most $2$ along the cycle, so sharing an outside neighbor creates a $3$- or $4$-cycle); thus no coincidences occur. By Proposition~\ref{prop:girth5-no-two-deg2}(i), the three degree types yield $27$ valid target patterns. For every pattern, our exact rational verifier (Section~\ref{sec:verification}) constructs a disjoint mode-covering family $\mathcal{M} \subseteq \{A, C, M\}^Q$ (checking $\sum_{\mu \in \mathcal{M}} 2^{-|\{p : \mu(p) \neq M\}|} = 1$) and verifies an exact \texttt{Fraction} solution of $\mathrm{LP}(\mu)$ directly from (A1)--(A3) for each $\mu \in \mathcal{M}$, with $0$ failures (while rejecting $600/600$ corrupted certificates and refusing the uncertified types $(4,3,3,3,3)$ and $(4,4,3,3,3)$ as controls). Lemma~\ref{lem:adaptive-red} rules out all three types.
+\end{proof}
+
+\paragraph{Why full girth-$5$ discharging remains open.}
+Proposition~\ref{prop:girth5-cycles} does \emph{not} settle girth $5$. Without $2$-vertices, discharging nearly closes: floating-point experiments (assuming no coincidences) suggest that a $4$-vertex on two $(4,3,3,3,3)$ $5$-faces, or on one $(4,3,3,3,3)$ $5$-face plus a $2$-neighbor, is reducible under Lemma~\ref{lem:adaptive-red}, but a $4$-vertex of initial charge $1$ may still lie on one $(4,3,3,3,3)$ $5$-face (needing $\tfrac{1}{2}$) and three $(4^+,4^+,3,3,3)$ $5$-faces (needing $\tfrac{1}{4}$ each), requiring coincidence-aware certification of four-face configurations. With $2$-vertices, a non-target $3$-vertex adjacent to a $2$-vertex blocks short reductions (slack $-0.14$), pointing to several hundred larger configurations. Moreover, tightening $\tfrac{1}{4}$ in constraint~(a) toward $\tfrac{1}{2}$ (where (a) and (b) merge into $2y_u + y(N(u)) \le 2$) makes local reductions strictly harder: already at coefficient $0.4$, the $5$-cycle of $3$-vertices ceases to be reducible.
+
+\section{\texorpdfstring{$d$}{d}-Degenerate Packing, Roman Bridges, and Rounding}\label{sec:degenerate}
+
+We now turn to $d$-degenerate graphs (which include all planar graphs at $d = 5$ and all triangle-free planar graphs at $d = 3$), establishing a sharp capped-packing theorem, exact structural barriers for fractional Roman domination bridges, and a universal rounding theorem.
+
+\subsection{Sharp Capped Packing for \texorpdfstring{$d$}{d}-Degenerate Graphs}
+
+A graph $H$ is \emph{$d$-degenerate} if every nonempty induced subgraph has a vertex of degree at most $d$; its \emph{arboricity} $\alpha(H)$ is the minimum number of forests partitioning $E(H)$. For $d \ge 1$ and $T \subseteq V(H)$, define the \emph{$d$-capped packing number}
+\begin{equation}\label{eq:phi-d}
+\Phi_d(H; T) := \max\Bigl\{\sum_{t \in T} y_t : 0 \le y_v \le 1,\ \supp(y) \subseteq T,\ y(N_H[v]) \le d \;\; (\forall v \in V(H))\Bigr\}.
+\end{equation}
+At $d = 2$ and $T = V(H)$, $\Phi_2(H; V(H)) = \gRf(H)$.
+
+\begin{theorem}[Sharp Capped-Packing Theorem for $d$-Degenerate Graphs]\label{thm:capped-packing}
+For every integer $d \ge 1$, every finite simple $d$-degenerate graph $H$, and every target set $T \subseteq V(H)$,
+\[
+\gdom_H(T) \le \Phi_d(H; T) \le d\,\gf(H; T),
+\]
+and a rational feasible vector of weight $\gdom_H(T)$ exists. In particular, $\gRf(H) \ge \gdom(H)$ for every $2$-degenerate graph $H$. Moreover, for every $d \ge 2$, the factor $d$ is asymptotically best possible: there exist connected bipartite graphs $H_{m,d}$ of degeneracy and arboricity both equal to $d$ with $\gdom(H_{m,d})/\gf(H_{m,d}) \to d$ as $m \to \infty$.
+\end{theorem}
+
+\begin{proof}
+Dividing any feasible $y$ in \eqref{eq:phi-d} by $d$ gives $\Phi_d(H; T) \le d\,\gf(H; T)$. We prove $\gdom_H(T) \le \Phi_d(H; T)$ by induction on $|V(H)|$, simultaneously for all $T \subseteq V(H)$. For $T = \emptyset$, take $y \equiv 0$. Otherwise pick $v \in V(H)$ of degree $q \le d$, and put $K := H - v$, $U := N_H(v)$, $T_0 := T \setminus \{v\}$, $k := \gdom_H(T)$, and $k_0 := \gdom_K(T_0)$.
+
+If $k_0 \ge k$ (including $v \notin T$), extend an inductive rational vector $y^0$ for $(K, T_0)$ by $y_v := 0$; then $y(N_H[v]) = \sum_{u \in U} y^0_u \le q \le d$. Otherwise $k_0 = k - 1$ and $v \in T$. If $q = 0$, extend an inductive vector for $(K, T_0)$ by $y_v := 1$. If $1 \le q \le d$, put $T_u := T_0 \setminus N_K[u]$ for each $u \in U$. Adding $u$ to a set dominating $T_u$ in $K$ dominates $T$ in $H$, so $k \le 1 + \gdom_K(T_u) \le 1 + k_0 = k$, forcing $\gdom_K(T_u) = k - 1$. By induction pick a rational feasible $y^{(u)}$ for $(K, T_u)$ of mass at least $k - 1$ (vanishing on $N_K[u]$), and define
+\[
+y_v := 1, \qquad y_w := \frac{1}{q}\sum_{u \in U} y^{(u)}_w \qquad (w \in V(K)).
+\]
+Then $y \in [0,1]^{V(H)}$ is rational, supported on $T$, and has mass at least $k$. For $w \notin U \cup \{v\}$, $y(N_H[w]) \le d$ by averaging. For $w \in U$, the $u = w$ summand vanishes on $N_K[w]$, giving $y(N_H[w]) \le 1 + \tfrac{q - 1}{q}d \le d$ since $q \le d$. At $v$, each $y^{(u)}$ vanishes at $u$ and is at most $1$ on $U \setminus \{u\}$, so $y(N_H[v]) \le 1 + \tfrac{1}{q}\cdot q(q - 1) = q \le d$.
+
+\emph{Asymptotic sharpness.} Fix $d \ge 2$, $m \ge d + 1$, and $r := m + 1$. Let $H_{m,d}$ have an independent set $A$ of size $m$, a vertex $b$ adjacent to all of $A$, and for each $d$-subset $S \subseteq A$ a set $Z_S$ of $r$ vertices with neighborhood $S$. Then $H_{m,d}$ is connected, bipartite, and of degeneracy exactly $d$. Since $|V(H_{m,d})| = m + 1 + r\binom{m}{d}$ and $|E(H_{m,d})| = m + dr\binom{m}{d}$, we have $|E(H_{m,d})| - (d - 1)(|V(H_{m,d})| - 1) = r\binom{m}{d} - (d - 2)m \ge (m+1)m - (d-2)m > 0$, so $\alpha(H_{m,d}) \ge d$. Conversely, orienting edges backward along a $d$-degeneracy ordering and coloring each vertex's at most $d$ outgoing edges distinctly partitions $E(H)$ into $d$ forests for any $d$-degenerate graph; thus $\alpha(H_{m,d}) = d$.
+
+We have $\gdom(H_{m,d}) = m - d + 2$: $\{b\}$ plus $m - d + 1$ vertices of $A$ dominate $H_{m,d}$, while any set $D$ of size at most $m - d + 1 < r$ must intersect every $d$-subset $S \subseteq A$, forcing $|D \cap A| \ge m - d + 1$, hence $D \subseteq A$, which leaves $A \setminus D \neq \emptyset$ undominated. For $\gf(H_{m,d}) = (m + d - 1)/d$: the primal cover $x_a = 1/d$ ($a \in A$), $x_b = (d - 1)/d$, $x_z = 0$ ($z \in Z$) has weight $(m + d - 1)/d$; dually, $z_a = 1/m$, $z_b = 0$, $z_t = \frac{m - 1}{mr\binom{m-1}{d-1}}$ ($t \in Z$) satisfies $z(N[b]) = 1$, $z(N[a]) = 1$, and $z(N[t]) = \tfrac{d}{m} + \tfrac{m - 1}{mr\binom{m-1}{d-1}} \le \tfrac{m-1}{m} + \tfrac{1}{m} = 1$, with sum $1 + \tfrac{m - 1}{d} = (m + d - 1)/d$. Hence $\gdom(H_{m,d})/\gf(H_{m,d}) = \frac{d(m - d + 2)}{m + d - 1} \to d$.
+\end{proof}
+
+\paragraph{Comparison with bounded-arboricity bounds and integral packings.}
+Every nonempty graph satisfies $\alpha(H) \le d(H) \le 2\alpha(H) - 1$. Bansal and Umboh \cite{BansalUmboh2017} gave a $3\alpha$-approximation via LP rounding and matching linear-in-$\alpha$ hardness of approximation for dominating set on graphs of arboricity $\alpha$, and Sun \cite{Sun2021} sharpened the weighted LP integrality gap to $\gdom(H; c) \le (\alpha + 1)\gf(H; c)$. Theorem~\ref{thm:capped-packing} complements \cite{BansalUmboh2017,Sun2021} by passing through the stronger capped-packing invariant $\Phi_d(H; T)$ via an elementary induction, and its factor $d$ strictly improves $\alpha + 1$ whenever $d(H) = \alpha(H)$ (including our sharpness family $H_{m,d}$, showing that the exact integrality gap approaches $d = \alpha$ with no constant-factor slack), while Sun's $(\alpha + 1)\gf$ bound is tighter when $d > \alpha + 1$ and handles arbitrary vertex costs. Note also that the stronger \emph{integral} analogue at $d = 2$ (an independent capacity-$2$ packing of size $\gdom(H)$) fails on the $12$-vertex $2$-degenerate graph $J$ with earlier-neighbor lists $\emptyset$, $\{0\}$, $\{1\}$, $\{0,2\}$, $\{0,2\}$, $\{1,4\}$, $\{0,5\}$, $\{3,5\}$, $\{2,6\}$, $\{0,7\}$, $\{2,9\}$, $\{8,10\}$, which has $\gdom(J) = 4$ and maximum independent capacity-$2$ packing $3$ (checked over all $4{,}096$ subsets).
+
+\subsection{Refutation of the \texorpdfstring{$\SFR$}{SFR\_2}--Roman Bridge and the Self-Paired Barrier}
+
+Since Theorem~\ref{thm:capped-packing} gives $\gRf(H) \ge \gdom(H)$ for every $2$-degenerate $H$, proving $\SFR(H) \ge \gRf(H)$ universally would settle Question~\ref{q:bhk2} for all $2$-degenerate graphs. Fixed weights $\mu(\{h\}) = \lambda y_h$ proportional to an optimal $\gRf$ vector already fail on $K_{2,4}$ (parts $A$ of size $2$ and $B$ of size $4$, optimal $y = (\tfrac{6}{7},\allowbreak \tfrac{6}{7},\allowbreak \tfrac{2}{7},\allowbreak \tfrac{2}{7},\allowbreak \tfrac{2}{7},\allowbreak \tfrac{2}{7})$ of sum $\tfrac{20}{7}$, where $t = \mathbf{1}_A$ forces $\lambda(\tfrac{12}{7} + \tfrac{4}{7}) \le 2$ and hence $\lambda y(V) \le \tfrac{5}{2} < \tfrac{20}{7}$). Even full set-level $\SFR(H)$ fails on trees and $2$-degenerate outerplanar graphs with $\Delta = 3$.
+
+\begin{theorem}[Refutation of the $\SFR$--Roman Bridge]\label{thm:b1-refute}
+The inequality $\SFR(H) \ge \gRf(H)$ is false, even for full set-level $\SFR(H)$ and even when $H$ is a tree or a $2$-degenerate outerplanar graph with $\Delta(H) = 3$:
+\begin{enumerate}[label=(\roman*),nosep]
+  \item $G_{338}$ ($n = 7$, edges $\{(0,1), (0,4), (1,2), (1,4), (2,3), (4,5), (5,6)\}$, triangle $0\text{--}1\text{--}4$ with tails $1\text{--}2\text{--}3$ and $4\text{--}5\text{--}6$; unique smallest counterexample among all $995$ connected graphs on $n \le 7$): $\gRf(G_{338}) = 5$, whereas $\SFR(G_{338}) \le \tfrac{167}{34} \approx 4.9118 < 5$.
+  \item $H_8$ ($n = 8$, edges $\{(0,5), (0,6), (1,2), (1,4), (2,6), (2,7), (3,7), (4,6)\}$, $4$-cycle $6\text{--}2\text{--}1\text{--}4\text{--}6$ with tails $6\text{--}0\text{--}5$ and $2\text{--}7\text{--}3$): $\gRf(H_8) = 6$, whereas $\SFR(H_8) \le 5.625005 < 6$ (exact rational bound; LP optimum $45/8 = 5.625$).
+  \item $\mathrm{Tree}_8$ ($n = 8$, edges $\{(0,4), (0,5), (1,4), (1,6), (2,3), (3,4), (3,7)\}$, center $4$ with tails $4\text{--}0\text{--}5$, $4\text{--}1\text{--}6$, and fork $4\text{--}3\text{--}\{2,7\}$): $\gRf(\mathrm{Tree}_8) = 6$, whereas $\SFR(\mathrm{Tree}_8) \le \tfrac{151}{26} \approx 5.8077 < 6$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For $\gRf$: putting $y = 0$ on $\{1,4\}$ for $G_{338}$, $\{2,6\}$ for $H_8$, and $\{3,4\}$ for $\mathrm{Tree}_8$ (and $y = 1$ elsewhere) satisfies $y(N[v]) \le 2$ with sums $5, 6, 6$; matching Roman duals $(x, z)$ are $(\mathbf{1}_{\{2,5\}}, \mathbf{1}_{\{0\}})$, $(\mathbf{1}_{\{0,1,7\}}, 0)$, and $(\mathbf{1}_{\{0,1,3\}}, 0)$ of costs $5, 6, 6$.
+
+For upper bounds on full set-level $\SFR(H)$, fix a finite list of nonzero rows $\mathcal{R} = \{c_1, \dots, c_K\}$ with rational weights $\alpha_k \ge 0$. Restricting the inner maximum in Definition~\ref{def:sfr2} to $t \in \mathcal{R}$ only lowers $\operatorname{cost}(c_k, S)$. For each nonempty $S \subseteq V(H)$, let $\mathrm{cl}(S) := \{q \in \{1,\dots,K\} : S \subseteq D_2(c_q)\}$. Given any rational $p_q \ge 0$ ($q \in \mathrm{cl}(S)$) and $r_{k,q} \ge 0$ ($c_k$ missing $S$, $q \in \mathrm{cl}(S)$) with $p_k\,\mathbf{1}_{k \in \mathrm{cl}(S)} + \sum_{q \in \mathrm{cl}(S)} r_{k,q} \le \alpha_k$ for all $k$ missing $S$, substituting $o(c_q, S) = 1 - \sum_{u : \defi_{c_q}(u) > 0} \sigma(c_q, S, u)$ yields
+\begin{align*}
+\sum_{k \text{ misses } S} \alpha_k \operatorname{cost}(c_k, S)
+&\ge \sum_{q \in \mathrm{cl}(S)} p_q \Bigl(\frac{1}{2} + \frac{1}{2}o(c_q, S)\Bigr) \\
+&\quad + \sum_{q \in \mathrm{cl}(S)} \sum_{k \text{ misses } S} \frac{r_{k,q}}{2} \sum_{u : \defi_{c_q}(u) > 0} \sigma(c_q, S, u)\,\min\!\Bigl(1, \frac{c_k(u)}{\defi_{c_q}(u)}\Bigr) \\
+&\ge \sum_{q \in \mathrm{cl}(S)} (p_q - \beta_q),
+\end{align*}
+where
+\[
+\beta_q := \max\!\Bigl(0,\ \max_{u : \defi_{c_q}(u) > 0}\Bigl(\frac{1}{2}p_q - \frac{1}{2}\sum_{k \text{ misses } S} \min\!\Bigl(1, \frac{c_k(u)}{\defi_{c_q}(u)}\Bigr) r_{k,q}\Bigr)\Bigr).
+\]
+Putting $\lambda_S := \sum_{k \text{ hits } S} \alpha_k + \sum_{q \in \mathrm{cl}(S)} (p_q - \beta_q)$ gives $\SFR(H) \le (\sum_k \alpha_k |c_k|)/\min_{S \neq \emptyset} \lambda_S$. Our exact rational verifier (Section~\ref{sec:verification}) verifies all inequalities in pure \texttt{Fraction} arithmetic across all $2^n - 1$ nonempty subsets $S$ ($127$ sets and $15$ active rows for $G_{338}$; $255$ sets with $15$ rows for $\mathrm{Tree}_8$ and $25$ rows for $H_8$), certifying the stated bounds (and recovering exact controls $\SFR(C_4) = 8/3$ and $\SFR(P_5) = 4$).
+\end{proof}
+
+Note that $G_{338}$, $H_8$, and $\mathrm{Tree}_8$ all have $\gdom = 3 < 4.91 \le \SFR$, so they do not challenge Question~\ref{q:bhk2}. Whether the direct product bound $\gtwo(G \Boxprod H) \ge \gdom(G)\gRf(H)$ holds remains open; we next prove that no self-paired gadget can refute it. Call a row $r \colon V(H) \to \{0,1,2\}$ \emph{self-paired} if $2r(v) + r(N_H(v)) \ge 2$ for every $v \in V(H)$.
+
+\begin{theorem}[Self-Paired Distribution Barrier]\label{thm:self-paired-barrier}
+Let $H$ be a finite simple graph, and let $\mathcal{D}$ be any probability distribution on self-paired rows $r \colon V(H) \to \{0,1,2\}$. Setting $\alpha := \max_{v \in V(H)} \Prob_{r \sim \mathcal{D}}[v \notin \supp(r)]$, we have
+\begin{equation}\label{eq:self-paired-dist}
+\Exp_{r \sim \mathcal{D}}\bigl[|r|\bigr] \ge \Bigl(1 - \frac{\alpha}{2}\Bigr)\gRf(H).
+\end{equation}
+In particular, for any $k \ge 1$ self-paired rows $r_1, \dots, r_k$ on $H$ with $\bigcup_{j=1}^k \supp(r_j) = V(H)$,
+\begin{equation}\label{eq:self-paired-k}
+\frac{2\sum_{j=1}^k |r_j|}{k + 1} \ge \gRf(H).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let $y \colon V(H) \to [0,1]$ achieve $\gRf(H)$ with $y(N_H[v]) \le 2$ for all $v$, and let $V_0$ be the set of isolated vertices of $H$. Fix any self-paired row $r$ with isolated $1$-cells $I(r) := \{v : r(v) = 1,\ r(N_H(v)) = 0\}$. Because $r$ is self-paired, $r(N_H[v]) = 1$ for $v \in I(r)$ and $r(N_H[v]) \ge 2$ for $v \notin I(r)$. Using $y(N_H[u]) = y_u \le 2 - y_u$ for $u \in V_0$ and $y(N_H[u]) \le 2$ for $u \notin V_0$,
+\begin{align*}
+2y(V(H)) - y(I(r))
+&\le \sum_{v \in V(H)} y_v\,r(N_H[v]) = \sum_{u \in V(H)} r(u)\,y(N_H[u]) \\
+&\le \sum_{u \in V_0} r(u)y_u + 2\sum_{u \notin V_0} r(u) \le 2|r| - \sum_{u \in V_0} r(u)y_u.
+\end{align*}
+Rearranging gives $2|r| \ge 2y(V(H)) - y(I(r) \setminus V_0) - \sum_{u \in V_0} (\mathbf{1}_{u \in I(r)} - r(u))y_u \ge 2y(V(H)) - y(I(r) \setminus V_0)$, since $u \in I(r)$ implies $r(u) = 1$. Dividing by $2$ and taking expectations over $r \sim \mathcal{D}$,
+\[
+\Exp_{r \sim \mathcal{D}}\bigl[|r|\bigr] \ge y(V(H)) - \frac{1}{2}\sum_{v \in V(H) \setminus V_0} y_v\,\Prob_{r \sim \mathcal{D}}\bigl[v \in I(r)\bigr].
+\]
+Every $v \in V(H) \setminus V_0$ has a neighbor $w \in N_H(v)$; whenever $v \in I(r)$, we have $w \notin \supp(r)$, so $\Prob[v \in I(r)] \le \Prob[w \notin \supp(r)] \le \alpha$. Substituting this bound gives
+\[
+\Exp_{r \sim \mathcal{D}}\bigl[|r|\bigr] \ge y(V(H)) - \frac{\alpha}{2}y\bigl(V(H) \setminus V_0\bigr) \ge \Bigl(1 - \frac{\alpha}{2}\Bigr)y(V(H)) = \Bigl(1 - \frac{\alpha}{2}\Bigr)\gRf(H),
+\]
+proving \eqref{eq:self-paired-dist}. For \eqref{eq:self-paired-k}, take $\mathcal{D}$ uniform on $\{r_1, \dots, r_k\}$: since $\bigcup_{j=1}^k \supp(r_j) = V(H)$, every $v \in V(H)$ misses at most $k - 1$ rows, so $\alpha \le 1 - 1/k$ and $1 - \alpha/2 \ge (k + 1)/(2k)$, whence $\frac{1}{k}\sum_{j=1}^k |r_j| \ge \frac{k+1}{2k}\gRf(H)$.
+\end{proof}
+
+In the $k$-group self-paired gadget (generalizing the $C_4$ gadget of \cite{Kurz2026a} by taking $N/2$ matched edges of each $r_j$ and zero rows adjacent to every choice of two vertices per group), the asymptotic ratio is precisely the left-hand side of \eqref{eq:self-paired-k}; thus no such gadget violates $\gtwo(G \Boxprod H) \ge \gdom(G)\gRf(H)$.
+
+\subsection{Universal Max-Domination Rounding and \texorpdfstring{$1$}{1}-Subdivisions}
+
+Both constraints of $\theta(H)$ are implied by the single linear inequality $2y_v + y(N_H(v)) \le 2$. Its weighted $d$-parameter generalization is
+\begin{equation}\label{eq:psi-d}
+\Psi_d(H; T; c) := \max\Bigl\{\sum_{t \in T} y_t : y \ge 0,\ \supp(y) \subseteq T,\ d y_v + y(N_H(v)) \le d c_v \;\; (\forall v \in V(H))\Bigr\},
+\end{equation}
+with LP dual $\Psi_d(H; T; c) = \min\bigl\{\sum_v c_v w_v : w \ge 0,\ w_t + \tfrac{1}{d}w(N_H(t)) \ge 1\ (\forall t \in T)\bigr\}$. Replacing $\tfrac{1}{d}w(N_H(t))$ by the maximum neighbor weight yields an exact rounding theorem for arbitrary graphs.
+
+\begin{theorem}[Universal Max-Domination Rounding]\label{thm:max-rounding}
+Let $H$ be any finite simple graph, $T \subseteq V(H)$, and $w \colon V(H) \to [0,1]$ satisfy
+\[
+w_t + \max_{u \in N_H(t)} w_u \ge 1 \qquad (\forall t \in T),
+\]
+where $\max_{\emptyset} := 0$. Then there exist half-open intervals $I_v \subseteq [0,1)$ of length $|I_v| = w_v$ ($v \in V(H)$) such that for every $U \in [0,1)$, the set $D(U) := \{v \in V(H) : U \in I_v\}$ dominates $T$. Consequently, $\gdom_H(T; c) \le \sum_{v \in V(H)} c_v w_v$ for every $c \colon V(H) \to \mathbb{R}_{\ge 0}$.
+\end{theorem}
+
+\begin{proof}
+Partition $V(H)$ into $B := \{v : w_v \ge \tfrac{1}{2}\}$ and $S := \{v : w_v < \tfrac{1}{2}\}$. Choose a maximal independent set $B_1$ of $H[B]$ and put $B_2 := B \setminus B_1$. Define intervals $I_v \subseteq [0,1)$ of length $w_v$ by:
+\begin{itemize}[nosep]
+  \item $I_v := [0, w_v)$ for $v \in B_1$;
+  \item $I_v := [1 - w_v, 1)$ for $v \in B_2$;
+  \item for $v \in S$, $I_v := [1 - w_v, 1)$ if $v$ has a neighbor $u \in B_1$ with $w_u \ge 1 - w_v$, and $I_v := [0, w_v)$ otherwise.
+\end{itemize}
+Fix $t \in T$; we show $\bigcup_{v \in N_H[t]} I_v = [0,1)$.
+(1) If $t \in S$, there is $u \in N_H(t)$ with $w_u \ge 1 - w_t > \tfrac{1}{2}$, so $u \in B$. If some such $u$ lies in $B_1$, then $I_u = [0, w_u)$ and $I_t = [1 - w_t, 1)$ cover $[0,1)$; otherwise such $u$ lies in $B_2$, and $I_u = [1 - w_u, 1)$ with $I_t = [0, w_t)$ covers $[0,1)$.
+(2) If $t \in B_2$, maximality of $B_1$ gives a neighbor $u \in B_1$, so $I_t \supseteq [\tfrac{1}{2}, 1)$ and $I_u \supseteq [0, \tfrac{1}{2})$ cover $[0,1)$.
+(3) If $t \in B_1$ has a neighbor $u \in B$, then $u \in B_2$ and $I_t \cup I_u = [0,1)$. Otherwise $N_H(t) \subseteq S$; if $w_t = 1$ then $I_t = [0,1)$, and if $w_t < 1$ then some $u \in N_H(t) \subseteq S$ satisfies $w_u \ge 1 - w_t$, so $t \in B_1$ forces $I_u = [1 - w_u, 1)$, whence $I_t \cup I_u = [0,1)$. Averaging $c(D(U))$ over $U \sim \mathrm{Unif}[0,1)$ yields $\gdom_H(T; c) \le \sum_v c_v w_v$.
+\end{proof}
+
+\begin{corollary}\label{cor:max-rounding-cor}
+\begin{enumerate}[label=(\roman*),nosep]
+  \item If $\Delta(H) \le d$, then $\Psi_d(H; T; c) \ge \gdom_H(T; c)$ for all $T \subseteq V(H)$ and $c \ge 0$.
+  \item The $1$-subdivision $H = S(G_0)$ of any graph $G_0$ satisfies $\theta(H) \ge \Psi_2(H; V(H); 1) \ge \gdom(H)$, and hence $\gtwo(G \Boxprod H) \ge \gdom(G)\gdom(H)$ for every graph $G$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(i) Given $w \ge 0$ dual-feasible for $\Psi_d$, include every vertex $x$ with $w_x \ge 1$ in $D$ deterministically (cost $c_x \le c_x w_x$), delete $x$, and remove $N_H[x]$ from $T$. On the remainder, $w \in [0,1)$ and $|N(t)| \le d$, so $w_t + \max_{u \in N(t)} w_u \ge w_t + \tfrac{1}{d}w(N(t)) \ge 1$; apply Theorem~\ref{thm:max-rounding}.
+(ii) Setting $y_v = 1$ on $V(G_0)$ and $y_e = 0$ on subdivision vertices satisfies $2y_x + y(N_H(x)) \le 2$ everywhere with mass $|V(G_0)| \ge \gdom(S(G_0))$; apply Corollary~\ref{cor:theta}.
+\end{proof}
+
+\section{Formal Verification, Exact Rational Certificates, and Reproducibility}\label{sec:verification}
+
+Every theorem in this paper is either proved purely by hand, machine-checked in Lean~4.37.0 over Mathlib (\texttt{SimpleGraph.boxProd}), or verified in exact arbitrary-precision rational arithmetic (\texttt{fractions.Fraction}) paired with negative controls.
+
+\paragraph{Lean~4.37 formalization.}
+Table~\ref{tab:lean} lists the Lean~4.37.0 declarations for the core theorems of this paper. In the companion Lean package, \texttt{PalomarChallenge.lean} intentionally contains \texttt{sorry} placeholders declaring the standalone theorem statements for challenge verification, whereas \texttt{PalomarSolution.lean} and all modules under \texttt{BHK2/*.lean} compile with zero \texttt{sorry}, zero warnings, and depend solely on the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} (audited in \texttt{Audit.lean}).
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Paper result} & \textbf{Lean~4.37 declaration (\texttt{BHK2.*})} & \textbf{Module (\texttt{BHK2/})} \\
+\midrule
+Thm.~\ref{thm:sfr2} ($\gtwo \ge \SFR\cdot\gdom$) & \texttt{twoDom\_boxProd\_ge\_sfr2} & \texttt{SFR2.lean} \\
+Cor.~\ref{cor:theta} ($\gtwo \ge \theta\cdot\gdom$) & \texttt{twoDom\_boxProd\_ge\_theta}, \texttt{\_univ} & \texttt{Theta.lean} \\
+Lem.~\ref{lem:planar-red} (Target-Set Reduction) & \texttt{theta\_reduction\_lemma} & \texttt{ReductionLemma.lean} \\
+Prop.~\ref{prop:girth5-no-two-deg2} (R0, no two $2$-nbrs) & \texttt{deg\_le\_two\_not\_mem\_target\_reducible}, & \texttt{AdaptiveReduction.lean} \\
+ & \texttt{no\_two\_deg2\_neighbors\_of\_no\_short\_cycles} & \\
+Lem.~\ref{lem:adaptive-red} (Adaptive Reduction) & \texttt{extreme\_point\_bound}, \texttt{adaptive\_theta\_reduction\_lemma} & \texttt{AdaptiveReduction.lean} \\
+Thm.~\ref{thm:max-rounding} (Max-Dom.\ Rounding) & \texttt{exists\_maxDom\_intervals}, \texttt{universal\_maxDom\_rounding} & \texttt{MaxDomRounding.lean} \\
+Cor.~\ref{cor:max-rounding-cor}(ii) ($1$-subdivisions) & \texttt{bhk2\_of\_subdivision} & \texttt{Corollaries.lean} \\
+\bottomrule
+\end{tabular}
+\caption{Lean~4.37 declarations over Mathlib (zero \texttt{sorry} in \texttt{BHK2/} and \texttt{PalomarSolution.lean}; standard axioms only).}
+\label{tab:lean}
+\end{table}
+
+\paragraph{Exact rational verification scripts.}
+All computer-assisted certificates use exact arbitrary-precision \texttt{Fraction} arithmetic checked directly from the definitions, orchestrated by \texttt{verify/\allowbreak verify\_all.sh} (Table~\ref{tab:scripts}).
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Result} & \textbf{Script} & \textbf{Exact \texttt{Fraction} scope \& negative controls} \\
+\midrule
+All checks & \texttt{verify/verify\_all.sh} & End-to-end exact verification harness \\
+Thm.~\ref{thm:planar-g6} & \texttt{verify/verify\_planar\_g6.py}, & $149$ configs, $20{,}781$ patterns, $55{,}163$ leaves, $0$ fails; \\
+ & \texttt{verify/ctrl6.py} & $1{,}000/1{,}000$ corrupted rejected; $5$-cycle refused \\
+Prop.~\ref{prop:girth5-cycles} & \texttt{verify/verify\_girth5\_5cycles.py} & $27$ $5$-cycle patterns, $0$ fails; $600/600$ corrupted rejected; \\
+ & & $(4,3,3,3,3)$ and $(4,4,3,3,3)$ refused \\
+Thm.~\ref{thm:b1-refute} & \texttt{verify/verify\_b1\_refutation.py} & Weak duality on all $2^n{-}1$ sets ($G_{338}, H_8, \mathrm{Tree}_8$); \\
+ & & exact controls $\SFR(C_4) = 8/3$, $\SFR(P_5) = 4$ \\
+Thms.~\ref{thm:capped-packing}, \ref{thm:self-paired-barrier}--\ref{thm:max-rounding} & \texttt{verify/verify\_theorems.py} & Exact \texttt{Fraction} checks for Thms.~\ref{thm:capped-packing}, \ref{thm:self-paired-barrier}, \ref{thm:max-rounding}, \\
+ & & $J$, $K_{2,4}$, and sharpness controls \\
+\bottomrule
+\end{tabular}
+\caption{Exact arbitrary-precision rational verification scripts and negative controls.}
+\label{tab:scripts}
+\end{table}
+
+\paragraph{Provenance and AI-assistance disclosure.}
+AI systems assisted with proof exploration, Lean~4 formalization drafting, and verification-script generation during the preparation of this manuscript. Every proof has been checked line by line, the core theorems in Table~\ref{tab:lean} are mechanically verified by the Lean~4.37.0 kernel over Mathlib using standard axioms only, and all computational certificates in Table~\ref{tab:scripts} can be reproduced directly from the definitions in exact rational arithmetic.
+
+\section{Open Problems}\label{sec:open}
+
+We conclude with three concrete problems motivated by our results.
+
+\begin{question}[Planar Graphs of Girth at Most Five]\label{q:planar-all}
+Does $\theta(H) \ge \gdom(H)$ hold for every planar graph $H$ (which would imply both Question~\ref{q:bhk2} and $\gdom(H) \le 2\gf(H)$ for all planar graphs)?
+\end{question}
+
+Empirical searches across triangulations and simulated-annealing target instances found no planar graph with $\theta_T(H) < \gdom_H(T)$ or $\gdom(H) > 2\gf(H)$. A concrete first step is completing girth-$5$ discharging (starting with planar graphs of girth $5$ whose $5$-cycles are vertex-disjoint) via an automated coincidence-aware configuration generator for Lemma~\ref{lem:adaptive-red}.
+
+\begin{conjecture}[Weighted $d$-Degenerate Packing]\label{conj:weighted-d-deg}
+For every integer $d \ge 1$, every finite simple $d$-degenerate graph $H$, every $T \subseteq V(H)$, and every $c \colon V(H) \to \mathbb{R}_{\ge 0}$, $\Psi_d(H; T; c) \ge \gdom_H(T; c)$.
+\end{conjecture}
+
+At $d = 1$, Conjecture~\ref{conj:weighted-d-deg} is classical (integrality of weighted domination on forests \cite{Farber1984}). At $d = 2$ and $c \equiv 1$, it implies $\theta(H) \ge \gdom(H)$ and hence Question~\ref{q:bhk2} for all $2$-degenerate graphs. It holds for $\Delta(H) \le d$ by Corollary~\ref{cor:max-rounding-cor}(i) and survived over $450{,}000$ exact and adversarial weighted tests ($d = 1,\dots,4$) with $0$ violations (including $\Psi_2(J; V(J); 1) \ge 103/24 > 4$ on the integral obstruction $J$). Both parameters are sharp: raising $\tfrac{1}{2}$ at $d = 2$ to $\tfrac{11}{20}$ fails on $C_4$ ($40/21 < 2$), and lowering $d$ fails on the $3$-degenerate graph $H_{6,3}$ of Theorem~\ref{thm:capped-packing} ($\Psi_2(H_{6,3}) \le 14/3 < 5$).
+
+\begin{question}[Fractional Roman Product Bridge]\label{q:roman-bridge}
+Does $\gtwo(G \Boxprod H) \ge \gdom(G)\gRf(H)$ hold for all finite simple graphs $G$ and $H$?
+\end{question}
+
+By Theorem~\ref{thm:capped-packing}, an affirmative answer would settle Question~\ref{q:bhk2} for all $2$-degenerate graphs. Theorem~\ref{thm:b1-refute} shows that any proof must go beyond $\SFR(H)$, while Theorem~\ref{thm:self-paired-barrier} shows that any counterexample $G$ must go beyond self-paired row gadgets.
+
+\begin{thebibliography}{99}
+\small
+\raggedright
+
+\bibitem{AharoniSzabo2009}
+R.~Aharoni and T.~Szab\'o,
+Vizing's conjecture for chordal graphs,
+\emph{Discrete Math.} \textbf{309} (2009), no.~6, 1766--1768.
+\href{https://doi.org/10.1016/j.disc.2008.02.025}{doi:10.1016/j.disc.2008.02.025}
+
+\bibitem{AliabadiKrop2026}
+M.~Aliabadi and E.~Krop,
+A $2/3$ bound for Vizing's conjecture,
+unrefereed preprint (2026), \href{https://arxiv.org/abs/2607.01109}{arXiv:2607.01109}.
+
+\bibitem{BansalUmboh2017}
+N.~Bansal and S.~W.~Umboh,
+Tight approximation bounds for dominating set on graphs of bounded arboricity,
+\emph{Inform. Process. Lett.} \textbf{122} (2017), 21--24.
+\href{https://doi.org/10.1016/j.ipl.2017.01.011}{doi:10.1016/j.ipl.2017.01.011}
+
+\bibitem{BarcalkinGerman1979}
+A.~M.~Barcalkin and L.~F.~German,
+The external stability number of the Cartesian product of graphs,
+\emph{Bul. Akad. \v{S}tiince RSS Moldoven.} (1979), no.~1, 5--8 (in Russian).
+
+\bibitem{BresarDorbec2012}
+B.~Bre\v{s}ar, P.~Dorbec, W.~Goddard, B.~L.~Hartnell, M.~A.~Henning, S.~Klav\v{z}ar, and D.~F.~Rall,
+Vizing's conjecture: a survey and recent results,
+\emph{J. Graph Theory} \textbf{69} (2012), no.~1, 46--76.
+\href{https://doi.org/10.1002/jgt.20565}{doi:10.1002/jgt.20565}
+
+\bibitem{BHK2006}
+B.~Bre\v{s}ar, M.~A.~Henning, and S.~Klav\v{z}ar,
+On integer domination in graphs and Vizing-like problems,
+\emph{Taiwanese J. Math.} \textbf{10} (2006), no.~5, 1317--1328.
+\href{https://doi.org/10.11650/twjm/1500557305}{doi:10.11650/twjm/1500557305}
+
+\bibitem{BresarRall2009}
+B.~Bre\v{s}ar and D.~F.~Rall,
+Fair reception and Vizing's conjecture,
+\emph{J. Graph Theory} \textbf{61} (2009), no.~1, 45--54.
+\href{https://doi.org/10.1002/jgt.20366}{doi:10.1002/jgt.20366}
+
+\bibitem{Chellali2016}
+M.~Chellali, T.~W.~Haynes, S.~M.~Hedetniemi, S.~T.~Hedetniemi, and A.~A.~McRae,
+A Roman domination chain,
+\emph{Graphs Combin.} \textbf{32} (2016), no.~1, 79--92.
+\href{https://doi.org/10.1007/s00373-015-1566-x}{doi:10.1007/s00373-015-1566-x}
+
+\bibitem{Choudhary2015}
+K.~Choudhary, S.~Margulies, and I.~V.~Hicks,
+Integer domination of Cartesian product graphs,
+\emph{Discrete Math.} \textbf{338} (2015), no.~7, 1239--1242.
+\href{https://doi.org/10.1016/j.disc.2015.01.032}{doi:10.1016/j.disc.2015.01.032}
+
+\bibitem{ClarkSuen2000}
+W.~E.~Clark and S.~Suen,
+An inequality related to Vizing's conjecture,
+\emph{Electron. J. Combin.} \textbf{7} (2000), no.~1, Note~4, 3~pp.
+\href{https://doi.org/10.37236/1542}{doi:10.37236/1542}
+
+\bibitem{Domke1991}
+G.~S.~Domke, S.~T.~Hedetniemi, R.~C.~Laskar, and G.~Fricke,
+Relationships between integer and fractional parameters of graphs,
+in \emph{Graph Theory, Combinatorics, and Applications}, Vol.~1 (Y.~Alavi et al., eds.),
+Wiley, New York, 1991, pp.~371--387.
+
+\bibitem{Farber1984}
+M.~Farber,
+Domination, independent domination, and duality in strongly chordal graphs,
+\emph{Discrete Appl. Math.} \textbf{7} (1984), no.~2, 115--130.
+\href{https://doi.org/10.1016/0166-218x(84)90061-1}{doi:10.1016/0166-218x(84)90061-1}
+
+\bibitem{Fisher1994}
+D.~C.~Fisher,
+Domination, fractional domination, $2$-packing, and graph products,
+\emph{SIAM J. Discrete Math.} \textbf{7} (1994), no.~3, 493--498.
+\href{https://doi.org/10.1137/s0895480191217806}{doi:10.1137/s0895480191217806}
+
+\bibitem{HenningKlostermeyer2017}
+M.~A.~Henning and W.~F.~Klostermeyer,
+Italian domination in trees,
+\emph{Discrete Appl. Math.} \textbf{217} (2017), 557--564.
+\href{https://doi.org/10.1016/j.dam.2016.09.035}{doi:10.1016/j.dam.2016.09.035}
+
+\bibitem{HouLu2009}
+X.~Hou and Y.~Lu,
+On the $\{k\}$-domination number of Cartesian products of graphs,
+\emph{Discrete Math.} \textbf{309} (2009), no.~10, 3413--3419.
+\href{https://doi.org/10.1016/j.disc.2008.07.030}{doi:10.1016/j.disc.2008.07.030}
+
+\bibitem{JohnSuen2013}
+N.~John and S.~Suen,
+Graph products and integer domination,
+\emph{Discrete Math.} \textbf{313} (2013), no.~3, 217--224.
+\href{https://doi.org/10.1016/j.disc.2012.10.008}{doi:10.1016/j.disc.2012.10.008}
+
+\bibitem{DavilaKrop2020}
+E.~Krop and R.~Davila,
+On a Vizing-type integer domination conjecture,
+\emph{Theory Appl. Graphs} \textbf{7} (2020), no.~1, Art.~4, 1--7.
+\href{https://doi.org/10.20429/tag.2020.070104}{doi:10.20429/tag.2020.070104}
+
+\bibitem{Kurz2026a}
+J.~Kurz,
+Server fair reception and the Bre\v{s}ar--Henning--Klav\v{z}ar question for $\{2\}$-domination: all regular graphs, bounded maximum degree, and sparse random graphs,
+companion manuscript (2026), \url{https://github.com/jameskurz-filecoin/math}.
+
+\bibitem{Ore1962}
+O.~Ore,
+\emph{Theory of Graphs},
+Amer. Math. Soc. Colloq. Publ., Vol.~38, Providence, RI, 1962.
+\href{https://doi.org/10.1090/coll/038}{doi:10.1090/coll/038}
+
+\bibitem{Pilipczuk2012}
+M.~Pilipczuk, M.~Pilipczuk, and R.~\v{S}krekovski,
+Some results on Vizing's conjecture and related problems,
+\emph{Discrete Appl. Math.} \textbf{160} (2012), no.~16--17, 2484--2490.
+\href{https://doi.org/10.1016/j.dam.2012.06.011}{doi:10.1016/j.dam.2012.06.011}
+
+\bibitem{Steiner2026}
+R.~Steiner,
+A constant-factor step towards Vizing's conjecture,
+preprint (2026), \href{https://arxiv.org/abs/2606.14414}{arXiv:2606.14414}.
+
+\bibitem{SuenTarr2012}
+S.~Suen and J.~Tarr,
+An improved inequality related to Vizing's conjecture,
+\emph{Electron. J. Combin.} \textbf{19} (2012), no.~1, Paper~8, 4~pp.
+\href{https://doi.org/10.37236/15}{doi:10.37236/15}
+
+\bibitem{Sun2021}
+H.~M.~Sun,
+An improved approximation bound for minimum weight dominating set on graphs of bounded arboricity,
+in \emph{Approximation and Online Algorithms (WAOA 2021)},
+Lecture Notes in Comput. Sci., Vol.~12982, Springer, Cham, 2021, pp.~39--47.
+\href{https://doi.org/10.1007/978-3-030-92702-8_3}{doi:10.1007/978-3-030-92702-8\_3}
+
+\bibitem{Vizing1968}
+V.~G.~Vizing,
+Some unsolved problems in graph theory,
+\emph{Russian Math. Surveys} \textbf{23} (1968), no.~6, 125--141.
+\href{https://doi.org/10.1070/rm1968v023n06abeh001252}{doi:10.1070/rm1968v023n06abeh001252}
+
+\end{thebibliography}
+
+\end{document}

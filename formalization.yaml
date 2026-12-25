@@ -334,3 +334,79 @@ papers:
         statement: "Unit-edge digon lifting preserves zero-doubling 4/3 tour laws"
         explicit_hypotheses: []
         scope: end_to_end_lean4
+
+  - id: 08a-bhk2-regular-and-sfr2
+    title: "Server Fair Reception and the Bresar-Henning-Klavzar Question for {2}-Domination: All Regular Graphs, Bounded Maximum Degree, and Sparse Random Graphs"
+    lean_package: lean/bhk2
+    theorems:
+      - name: BHK2.twoDom_boxProd_ge_sfr2
+        file: lean/bhk2/BHK2/SFR2.lean
+        statement: "sfr2Mass mu * gamma(G) <= gamma_{2}(G box H) for all finite simple graphs G, H and feasible SFR_2 schemes"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: BHK2.twoDom_boxProd_ge_theta
+        file: lean/bhk2/BHK2/Theta.lean
+        statement: "(sum_v y_v) * gamma(G) <= gamma_{2}(G box H) for all finite simple graphs G, H and theta_T(H)-feasible y"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: BHK2.bhk2_of_cubic
+        file: lean/bhk2/BHK2/Corollaries.lean
+        statement: "gamma(G) * gamma(H) <= gamma_{2}(G box H) for all finite G and all cubic H"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: BHK2.conjectureS_refutation_cycle4
+        file: lean/bhk2/BHK2/ConjectureSRefutation.lean
+        statement: "Explicit finite G with gamma_{2}(G box C_4) < gamma(G) * gamma_{2}(C_4), plus sharp 8*gamma(G) <= 3*gamma_{2}(G box C_4)"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: BHK2.concave_greedy_matching_cover
+        file: lean/bhk2/BHK2/CoveringLemma.lean
+        statement: "Concave Greedy-Fractional-Matching Cover Lemma and 2/3 fractional-matching bound"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: BHK2.sfr2_largeP_of_coveringG
+        file: lean/bhk2/BHK2/RegularLargeP.lean
+        statement: "Asymptotic P >= 18 regular-graph SFR_2 single-term bound under P - N*omega <= G(U)"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: All d-regular graphs (d >= 0), Delta(H) <= 4, nearly regular large-degree graphs, and sparse G(n,p)
+        file: papers/08a-bhk2-regular-and-sfr2/verify/verify_all.sh
+        statement: "gamma_{2}(G box H) >= gamma(G) * gamma(H) against every finite graph G"
+        explicit_hypotheses:
+          - "Bujtas-Klavzar (2016) Theorem 1 for 5 <= d <= 73 regular graphs; HSY (2011) and McCuaig-Shepherd (1989) for Delta <= 4"
+        scope: written_proof_and_exact_interval_certificates
+
+  - id: 08b-bhk2-planar-discharging
+    title: "Target-Set Discharging and Capped Packing for {2}-Domination in Planar and Degenerate Graph Products"
+    lean_package: lean/bhk2
+    theorems:
+      - name: BHK2.theta_reduction_lemma
+        file: lean/bhk2/BHK2/ReductionLemma.lean
+        statement: "Target-Set Reduction Lemma for theta_T(H) >= gamma_H(T)"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: BHK2.no_two_deg2_neighbors_of_no_short_cycles
+        file: lean/bhk2/BHK2/AdaptiveReduction.lean
+        statement: "In girth >= 5, no vertex in a minimal counterexample to theta_T >= gamma_T has two degree-2 neighbors"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: BHK2.adaptive_theta_reduction_lemma
+        file: lean/bhk2/BHK2/AdaptiveReduction.lean
+        statement: "LP-duality Adaptive Reduction Lemma for theta_T(H) >= gamma_H(T)"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: BHK2.universal_maxDom_rounding
+        file: lean/bhk2/BHK2/MaxDomRounding.lean
+        statement: "Universal Max-Domination Rounding for arbitrary nonnegative vertex weights"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: BHK2.bhk2_of_subdivision
+        file: lean/bhk2/BHK2/Corollaries.lean
+        statement: "gamma(G) * gamma(S(G_0)) <= gamma_{2}(G box S(G_0)) for all finite G and all 1-subdivisions S(G_0)"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: Planar and projective-planar girth >= 6 discharging, girth-5 5-cycles, d-degenerate capped packing, and SFR_2 < gamma_{R,f} refutations
+        file: papers/08b-bhk2-planar-discharging/verify/verify_all.sh
+        statement: "theta_T(H) >= gamma_H(T) for all planar/projective-planar girth >= 6 graphs (unbounded Delta), plus exact Fraction certificates"
+        explicit_hypotheses: []
+        scope: written_proof_and_exact_rational_certificate

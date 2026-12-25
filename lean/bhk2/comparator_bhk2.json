@@ -1,0 +1,34 @@
+{
+  "challenge_module": "PalomarChallenge",
+  "solution_module": "PalomarSolution",
+  "definition_names": [],
+  "theorem_names": [
+    "PalomarBHK2.twoDom_boxProd_ge_theta",
+    "PalomarBHK2.twoDom_boxProd_ge_sfr2",
+    "PalomarBHK2.twoDom_boxProd_ge_of_maxDeg_ge_two",
+    "PalomarBHK2.twoDom_boxProd_ge_of_maxDeg_le_two",
+    "PalomarBHK2.twoDom_boxProd_ge_of_regular",
+    "PalomarBHK2.bhk2_of_cubic",
+    "PalomarBHK2.bhk2_of_subdivision",
+    "PalomarBHK2.theta_reduction_lemma",
+    "PalomarBHK2.twoDomNum_cycle4",
+    "PalomarBHK2.twoDom_boxProd_cycle4_ge",
+    "PalomarBHK2.conjectureS_refutation_cycle4",
+    "PalomarBHK2.universal_maxDom_rounding",
+    "PalomarBHK2.extreme_point_bound",
+    "PalomarBHK2.no_two_deg2_neighbors_of_no_short_cycles",
+    "PalomarBHK2.adaptive_theta_reduction_lemma",
+    "PalomarBHK2.coveringG_nat_eq_harmonic",
+    "PalomarBHK2.coveringG_le_one_add_log",
+    "PalomarBHK2.sfr2_largeP_core",
+    "PalomarBHK2.sfr2_largeP_of_coveringG",
+    "PalomarBHK2.exists_matching_ge_two_thirds_weight",
+    "PalomarBHK2.concave_greedy_matching_cover",
+    "PalomarBHK2.domNum_le_coveringG"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

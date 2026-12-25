@@ -58,3 +58,14 @@ jobs:
       mode: full
       execution_profile: palomar-standard-v1
       options: '{"project_path":"lean/metric-tsp","formalization_metadata_path":"lean/metric-tsp/antiprism/formalization.yaml","comparator_config_path":"lean/metric-tsp/comparator_antiprism.json","authorization_relationship":"I am a responsible author or maintainer"}'
+
+  preflight-bhk2:
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@da3848c7ad9afbcc0b500209447885d2578bd38a
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: da3848c7ad9afbcc0b500209447885d2578bd38a
+      request_id: preflightbh1
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: '{"project_path":"lean/bhk2","formalization_metadata_path":"lean/bhk2/bhk2/formalization.yaml","comparator_config_path":"lean/bhk2/comparator_bhk2.json","authorization_relationship":"I am a responsible author or maintainer"}'

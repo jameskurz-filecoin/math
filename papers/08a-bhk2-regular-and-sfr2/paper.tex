@@ -1,0 +1,953 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Boxprod}{\mathbin{\square}}
+\newcommand{\gdom}{\gamma}
+\newcommand{\gtwo}{\gamma_{\{2\}}}
+\newcommand{\gk}{\gamma_{\{k\}}}
+\newcommand{\gI}{\gamma_I}
+\newcommand{\gf}{\gamma_f}
+\newcommand{\FR}{\mathrm{FR}}
+\newcommand{\SFR}{\mathrm{SFR}_2}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\defi}{\operatorname{def}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Exp}{\mathbb{E}}
+
+\title{\textbf{Server Fair Reception and the Bre\v{s}ar--Henning--Klav\v{z}ar Question for $\{2\}$-Domination: All Regular Graphs, Bounded Maximum Degree, and Sparse Random Graphs}}
+
+\author{James Kurz\thanks{Independent Researcher. Email: \texttt{james.kurz@gmail.com}. ORCID: \href{https://orcid.org/0009-0005-1784-7675}{0009-0005-1784-7675}. Public Lean~4.37.0 formalization and verification certificates: \url{https://github.com/jameskurz-filecoin/math} (under \nolinkurl{papers/08a-bhk2-regular-and-sfr2/} and \nolinkurl{lean/bhk2/}).}}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Bre\v{s}ar, Henning, and Klav\v{z}ar (2006) asked whether $\gtwo(G \Boxprod H) \ge \gdom(G)\gdom(H)$ holds for all finite simple graphs $G$ and $H$. We introduce \emph{set-level server fair reception}, a linear programming invariant $\SFR(H)$ coupling column-set reception with server deficits across $G$-adjacent rows, and prove $\gtwo(G \Boxprod H) \ge \SFR(H)\gdom(G)$ with zero packing-number loss on $G$. Its column-level specialization $\theta(H)$ already breaks the one-factor fair-reception barrier. Combining $\SFR$ and $\theta$ with a concave greedy--fractional-matching cover lemma settles $\gtwo(G \Boxprod H) \ge \gdom(G)\gdom(H)$ against every graph $G$ whenever $H$ is: any $d$-regular graph ($d \ge 0$); any graph with $\Delta(H) \le 4$; any nearly regular large-degree graph ($\delta \ge 2999$, $\Delta + 1 \le 1.02(\delta + 1)$), hence almost every $G(n,p)$ with $np/\ln n \to \infty$; or a dense-target graph. We also refute $\gtwo(G \Boxprod H) \ge \gdom(G)\gtwo(H)$ at $C_4$ and $P_4$, prove $\inf_G \gtwo(G \Boxprod C_4)/\gdom(G) = 8/3$, and establish sharp uniform column-sampling barriers. Core theorems are formalized in Lean~4.37.0.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+Let $G$ and $H$ be finite simple graphs. A subset $D \subseteq V(G)$ \emph{dominates} $T \subseteq V(G)$ if $T \subseteq N_G[D] := \bigcup_{v \in D} N_G[v]$, where $N_G(v)$ and $N_G[v] = N_G(v) \cup \{v\}$ denote the open and closed neighborhoods of $v$. Write $\gdom_G(T)$ for the minimum size of a set dominating $T$ in $G$, and $\gdom(G) = \gdom_G(V(G))$ for the domination number of $G$. Vizing's conjecture \cite{Vizing1968} asserts that the Cartesian product $G \Boxprod H$ satisfies
+\begin{equation}\label{eq:vizing}
+\gdom(G \Boxprod H) \ge \gdom(G)\gdom(H).
+\end{equation}
+Despite six decades of study (see the survey \cite{BresarDorbec2012}), \eqref{eq:vizing} remains open in general. Universal lower bounds of the form $c\,\gdom(G)\gdom(H)$ were pioneered by Clark and Suen \cite{ClarkSuen2000} ($c = 1/2$) and refined by Suen and Tarr \cite{SuenTarr2012}; in 2026, Steiner \cite{Steiner2026} broke the $1/2$ barrier with $c = (5 + \sqrt{73})/24 \approx 0.5643$ via a capacity-$2$ packing inequality. Subsequent unrefereed 2026 preprints by Aliabadi and Krop \cite{AliabadiKrop2026} (claiming $c = 2/3$ using capacity-$2$ packing), Wu and Peng \cite{WuPeng2026} (claiming $c = 73/100$), and Yu \cite{Yu2026} (claiming $c = 149/200$) pursue further constant-factor improvements for \eqref{eq:vizing}, while \eqref{eq:vizing} itself remains open. On random graphs, Contractor and Krop \cite{ContractorKrop2015} proved that \eqref{eq:vizing} holds for almost all pairs of graphs $(G,H)$ subject to order conditions linking the two factors ($|V(G)| \ge \gdom(G)\gdom(H)$ and $|V(H)| \ge \gdom(G)\gdom(H)$).
+
+For an integer $k \ge 1$, a function $f \colon V(G) \to \{0,1,\dots,k\}$ is a \emph{$\{k\}$-dominating function} (introduced by Domke, Hedetniemi, Laskar, and Fricke \cite{Domke1991}) if $\sum_{u \in N_G[v]} f(u) \ge k$ for every $v \in V(G)$. Its weight is $|f| = \sum_{v \in V(G)} f(v)$, and the \emph{$\{k\}$-domination number} $\gk(G)$ is the minimum weight of a $\{k\}$-dominating function on $G$, with $\gamma_{\{1\}}(G) = \gdom(G)$. In 2006, Bre\v{s}ar, Henning, and Klav\v{z}ar \cite{BHK2006} initiated the study of Vizing-type inequalities for $\{k\}$-domination on Cartesian products and posed the following question (see also Krop and Davila \cite{DavilaKrop2020}), which is a natural relaxation of \eqref{eq:vizing}.
+
+\begin{question}[Bre\v{s}ar, Henning, and Klav\v{z}ar \cite{BHK2006}]\label{q:bhk2}
+Does every pair of finite simple graphs $G$ and $H$ satisfy
+\begin{equation}\label{eq:bhk2}
+\gtwo(G \Boxprod H) \ge \gdom(G)\gdom(H)\text{?}
+\end{equation}
+\end{question}
+
+Because $\gtwo(G \Boxprod H) \ge \gdom(G \Boxprod H)$, Question~\ref{q:bhk2} has an affirmative answer whenever one factor belongs to a class known to satisfy Vizing's conjecture: decomposable graphs and class $\mathcal{A}_0$ \cite{BarcalkinGerman1979} (including trees and graphs with $2$-packing number $\rho = \gdom$), chordal graphs \cite{AharoniSzabo2009}, fair-reception graphs \cite{BresarRall2009}, and graphs with $\gdom \le 3$. Multiplicative Vizing-type inequalities for $\{k\}$-domination were further investigated by Hou and Lu \cite{HouLu2009}, Pilipczuk, Pilipczuk, and \v{S}krekovski \cite{Pilipczuk2012}, John and Suen \cite{JohnSuen2013}, and Choudhary, Margulies, and Hicks \cite{Choudhary2015} (who proved $\gk(G)\gk(H) \le 2k\,\gk(G \Boxprod H)$). Moreover, Fisher's fractional product argument \cite{Fisher1994} adapts directly to yield $\gtwo(G \Boxprod H) \ge \gf(G)\gtwo(H) \ge 2\gf(G)\gf(H)$, settling any pair with $2\gf(G)\gf(H) \ge \gdom(G)\gdom(H)$. Beyond classical Vizing classes, the main exact class previously established specifically for Question~\ref{q:bhk2} is that of claw-free graphs, proved by Krop and Davila \cite{DavilaKrop2020} via Roman $\{2\}$-domination (Italian domination) $\gI$, where $\gtwo \ge \gI$ \cite{Chellali2016,HenningKlostermeyer2017}.
+
+\subsection{Why One-Factor Arguments Stall, and the Server Mechanism}
+
+Every column-sampling argument that draws a random nonempty set $S \subseteq V(H)$ from a distribution depending on $H$ alone and charges each row of $f \colon V(G) \times V(H) \to \{0,1,2\}$ independently is capped by the $2$-fair-reception number $\FR_2(H)$, defined as the maximum total weight of $\mu \ge 0$ on nonempty subsets $S \subseteq V(H)$ such that every row $t \colon V(H) \to \{0,1,2\}$ satisfies
+\[
+\sum_{\emptyset \neq S \subseteq V(H)} \mu(S)\,\mathbf{1}\bigl[\supp(t) \cap S \neq \emptyset \text{ or } S \subseteq D_2(t)\bigr] \le |t|,
+\]
+where $D_2(t) := \{h \in V(H) : t(h) = 0,\ t(N_H(h)) \ge 2\}$. Already on $C_4$, $\FR_2(C_4) = 2 < \gtwo(C_4) = 3$, and on regular graphs of large degree $\FR_2(H)$ cannot reach $\gdom(H)$.
+
+The decisive structural feature of $\{2\}$-domination that one-factor arguments overlook is the \emph{server deficit} at cells with $t_g(N_H[u]) < 2$. For any row $t \colon V(H) \to \{0,1,2\}$, define
+\[
+\defi_t(u) := \max\bigl(0,\ 2 - t(N_H[u])\bigr), \qquad D(t) := \sum_{u \in V(H)} \defi_t(u).
+\]
+If $f$ is $\{2\}$-dominating on $G \Boxprod H$, then at every cell $(g,u)$ with $\defi_{t_g}(u) > 0$, the $G$-neighbors of $g$ must supply at least $\defi_{t_g}(u)$ units in column $u$:
+\[
+\sum_{c \in N_G(g)} f(c,u) \ge \defi_{t_g}(u).
+\]
+When dominating the uncovered rows $R = V(G) \setminus N_G[A]$ associated with a column set $S$, Ore's theorem \cite{Ore1962} handles rows having a $G$-neighbor in $R$ at cost $\tfrac{1}{2}$ per row, and greedy pairing of rows sharing a common $G$-neighbor handles all remaining rows except a set $P$ of \emph{lonely} rows whose $G$-neighborhoods are pairwise disjoint and avoid $A \cup R$. Each lonely row needs an extra $\tfrac{1}{2}$ to dominate itself, and can offload part or all of that $\tfrac{1}{2}$ onto its $G$-neighbors in proportion to their contributions to its deficient columns. Because no $G$-vertex is adjacent to two lonely rows or lies in $A \cup R$, server charges never stack onto one another or onto direct row charges, yielding a lower bound on $\gtwo(G \Boxprod H)$ with \emph{zero} packing-number loss on $G$.
+
+This mechanism yields the set-level linear program $\SFR(H)$ (Theorem~\ref{thm:sfr2}) and its column-level specialization $\theta(H)$ (Corollary~\ref{cor:theta}), giving
+\[
+\gtwo(G \Boxprod H) \ge \SFR(H)\,\gdom(G) \ge \max\bigl(\FR_2(H),\,\theta(H)\bigr)\,\gdom(G)
+\]
+for all finite simple graphs $G$ and $H$. Already on $C_4$, $\theta(C_4) = \SFR(C_4) = 8/3$ strictly exceeds $\FR_2(C_4) = 2$ and matches the exact infimum of $\gtwo(G \Boxprod C_4)/\gdom(G)$ over all $G$ (Corollary~\ref{cor:c4-sharp}).
+
+\subsection{Summary of Results and Companion Work}
+
+Tables~\ref{tab:classes} and \ref{tab:barriers} summarize our positive theorems and negative/barrier results. In particular, our all-degree regular-graph theorem (Theorem~\ref{thm:all-regular}) settles every $d$-regular graph of every degree $d \ge 0$ against arbitrary $G$, invoking only Bujt\'as and Klav\v{z}ar \cite[Theorem~1]{BujtasKlavzar2016} for $5 \le d \le 73$ and remaining completely self-contained for all $d \ge 74$ (eliminating all reliance on the specialized constants $127/418$ and $2/7$). Extending the large-degree tail to nearly regular graphs (Theorem~\ref{thm:nearly-regular}) yields Question~\ref{q:bhk2} for asymptotically almost every $H \sim G(n,p)$ whenever $np/\ln n \to \infty$ against \emph{every} finite graph $G$, with no order restriction linking $G$ and $H$ (Corollary~\ref{cor:gnp-sparse}, contrasting with \cite{ContractorKrop2015}).
+
+In a companion manuscript, we apply $\theta$ and target-set reductions to settle Question~\ref{q:bhk2} for all planar and projective-planar graphs of girth at least $6$ (with arbitrary maximum degree), establish an adaptive LP-duality reduction lemma at girth $5$, and develop a sharp $d$-degenerate capped-packing theorem and universal max-domination rounding (settling $1$-subdivisions).
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Class of $H$ (against all $G$)} & \textbf{Method} & \textbf{External bound} & \textbf{Proof / Certificate} \\
+\midrule
+$\Delta(H) \le 4$ (leaves allowed) & $\theta \ge \gdom$, peeling & HSY~\cite{HSY2011}, MS~\cite{McCuaigShepherd1989} & Hand + 7-vtx exact check (Thm.~\ref{thm:delta4}) \\
+Every $d$-regular ($d \ge 0$) & $k$-col $\SFR$, Lem.~\ref{lem:concave-cover}--\ref{lem:greedy-pair-del} & BK~\cite{BujtasKlavzar2016} ($5{\le}d{\le}73$) & $73.2\mathrm{k}$ + $1.1\mathrm{k}$ int., hand (Thm.~\ref{thm:all-regular}) \\
+Nearly reg.\ ($\delta{\ge}2999$, $\le 1.02$) & $k$-col $\SFR$, Lem.~\ref{lem:concave-cover} & None & $1{,}079$ int.\ + hand $P{\ge}18$ (Thm.~\ref{thm:nearly-regular}) \\
+$G(n,p)$, $np/\ln n \to \infty$ (a.a.s.) & Via Thm.~\ref{thm:nearly-regular} & None & Hand from Thm.~\ref{thm:nearly-regular} (Cor.~\ref{cor:gnp-sparse}) \\
+Dense targets, twins, dense $G(n,p)$ & $k$-col $\SFR$ & None & Pure by-hand (Thm.~\ref{thm:dense-targets}, Cor.~\ref{cor:gnp}) \\
+\bottomrule
+\end{tabular}
+\caption{Exact classes established in this paper for $\gtwo(G \Boxprod H) \ge \gdom(G)\gdom(H)$ against every finite graph $G$.}
+\label{tab:classes}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Statement / Barrier} & \textbf{Result} & \textbf{Reference} \\
+\midrule
+$\gtwo(G \Boxprod H) \ge \gdom(G)\gtwo(H)$ & \textbf{False} at $C_4$ ($32<33$) and $P_4$ ($42<44$) & Thm.~\ref{thm:conjs-refute} \\
+$\inf_G \gtwo(G \Boxprod C_4)/\gdom(G)$ & Exactly $8/3$ (and $[16/5, 7/2]$ for $P_4$) & Cor.~\ref{cor:c4-sharp}, \S\ref{sec:small-graphs} \\
+$\gI(G \Boxprod H) \ge \theta(H)\gdom(G)$ or $\SFR(H)\gdom(G)$ & \textbf{False} at $G = K_1$, $H = C_4$ ($2 < 8/3$) & Prop.~\ref{prop:italian-nontransfer} \\
+Uniform $k$-col sampling, (L1)--(L2) only & Fails at $p = 4/(d+4)$ for all $d \ge 3$, $k \ge 1$ & Thm.~\ref{thm:iso-ceiling} \\
+Uniform $k$-col sampling at $d=8$, (L1)--(L2) & $3$-row exact cost $\ge 1.0049951 > 1$, all $k \ge 1$ & Thm.~\ref{thm:d8-barrier} \\
+\bottomrule
+\end{tabular}
+\caption{Sharp constants, counterexamples, and methodological barriers established in this paper.}
+\label{tab:barriers}
+\end{table}
+
+Throughout, we keep the verification provenance and arithmetic precision tier of every result explicit (Section~\ref{sec:verification}): Theorems~\ref{thm:sfr2}, \ref{thm:conjs-refute} (strict-inequality families), \ref{thm:dense-targets}, \ref{thm:iso-ceiling}, Lemmas~\ref{lem:concave-cover}--\ref{lem:greedy-pair-del}, the $P \ge 18$ tail of Theorems~\ref{thm:all-regular}--\ref{thm:nearly-regular}, Corollaries~\ref{cor:theta}--\ref{cor:c4-sharp}, \ref{cor:gnp-sparse} (from Theorem~\ref{thm:nearly-regular}), \ref{cor:gnp}, and Proposition~\ref{prop:italian-nontransfer} have purely by-hand proofs; the core theorems (including Theorem~\ref{thm:sfr2}, Corollary~\ref{cor:theta}, Theorem~\ref{thm:conjs-refute}(i), Corollary~\ref{cor:c4-sharp}, cubic graphs, Lemma~\ref{lem:concave-cover}, and the $P \ge 18$ tail) are additionally formalized in Lean~4.37.0 over Mathlib with zero \texttt{sorry} and standard axioms only; and all computational certificates (exact \texttt{Fraction} for Theorems~\ref{thm:delta4} and \ref{thm:d8-barrier}, conservative outward-widened C++ interval arithmetic for $6 \le N \le 699$ in Theorem~\ref{thm:all-regular}, and outward-rounded \texttt{mpmath.iv} interval arithmetic for $N \ge 700$ and $N \ge 3000$ in Theorems~\ref{thm:all-regular}--\ref{thm:nearly-regular}) are archived with checksums and a one-command verification script.
+
+\subsection{Notation}
+
+All graphs are finite, simple, and undirected. For a graph $H$, write $n = |V(H)|$, $\delta(H)$ for minimum degree, and $\Delta(H)$ for maximum degree. A \emph{row} on $H$ is a function $t \colon V(H) \to \{0,1,2\}$ of weight $|t| = \sum_{u \in V(H)} t(u)$ and support $\supp(t) = \{u \in V(H) : t(u) \ge 1\}$. For a $\{2\}$-dominating function $f \colon V(G) \times V(H) \to \{0,1,2\}$ on $G \Boxprod H$, the row of $g \in V(G)$ is $t_g(u) = f(g,u)$. Recall:
+\begin{itemize}[nosep]
+  \item $\gf(H) = \min\{\sum_v x_v : x \ge 0,\ x(N[v]) \ge 1\} = \max\{\sum_v z_v : z \ge 0,\ z(N[v]) \le 1\}$ is the fractional domination number;
+  \item $\rho(H)$ is the $2$-packing number (maximum size of $P \subseteq V(H)$ with pairwise disjoint closed neighborhoods);
+  \item $\gI(H)$ is the Italian (Roman $\{2\}$-) domination number, i.e., the minimum weight of $f \colon V(H) \to \{0,1,2\}$ such that every $v$ with $f(v) = 0$ satisfies $f(N(v)) \ge 2$ \cite{Chellali2016,HenningKlostermeyer2017}.
+\end{itemize}
+
+\section{Set-Level Server Fair Reception and the Column Potential \texorpdfstring{$\theta$}{theta}}\label{sec:sfr2}
+
+\begin{definition}[Server Fair Reception $\SFR(H)$]\label{def:sfr2}
+A \emph{server scheme} on $H$ consists of a nonnegative weight $\mu(S) \ge 0$ on every nonempty subset $S \subseteq V(H)$, together with, for each row $t \colon V(H) \to \{0,1,2\}$ and each nonempty $S \subseteq D_2(t)$, a probability distribution on $\{\mathrm{own}\} \cup \{u \in V(H) : \defi_t(u) > 0\}$ with masses $o(t,S) \ge 0$ and $\sigma(t,S,u) \ge 0$ satisfying $o(t,S) + \sum_{u : \defi_t(u) > 0} \sigma(t,S,u) = 1$.
+
+For any row $c \colon V(H) \to \{0,1,2\}$ and nonempty $S \subseteq V(H)$, define $\operatorname{cost}(c,S)$ to be $1$ if $\supp(c) \cap S \neq \emptyset$, and otherwise
+\[
+\operatorname{cost}(c,S) := \max\Biggl(
+  \mathbf{1}_{S \subseteq D_2(c)}\,\Bigl(\frac{1}{2} + \frac{1}{2}\,o(c,S)\Bigr),\;\;
+  \frac{1}{2}\max_{\substack{t \\ S \subseteq D_2(t)}} \sum_{u : \defi_t(u) > 0} \sigma(t,S,u)\,\min\!\Bigl(1,\ \frac{c(u)}{\defi_t(u)}\Bigr)
+\Biggr),
+\]
+where an empty maximum is $0$. Let $\SFR(H)$ be the maximum of $\sum_{\emptyset \neq S \subseteq V(H)} \mu(S)$ over all server schemes satisfying
+\begin{equation}\label{eq:sfr2-row}
+\sum_{\emptyset \neq S \subseteq V(H)} \mu(S)\,\operatorname{cost}(c,S) \le |c| \qquad \text{for every row } c \colon V(H) \to \{0,1,2\}.
+\end{equation}
+\end{definition}
+
+In the rescaled variables $\mu(S)$, $\tilde{o}(t,S) = \mu(S)\,o(t,S)$, and $\tilde{\sigma}(t,S,u) = \mu(S)\,\sigma(t,S,u)$, computing $\SFR(H)$ is a finite-dimensional linear program.
+
+\begin{theorem}\label{thm:sfr2}
+For all finite simple graphs $G$ and $H$,
+\[
+\gtwo(G \Boxprod H) \ge \SFR(H)\,\gdom(G).
+\]
+\end{theorem}
+
+\begin{proof}
+Let $f \colon V(G) \times V(H) \to \{0,1,2\}$ be a $\{2\}$-dominating function on $G \Boxprod H$, and fix a server scheme $(\mu, o, \sigma)$ satisfying \eqref{eq:sfr2-row}. Fix a nonempty set $S \subseteq V(H)$, let $A = \{g \in V(G) : \supp(t_g) \cap S \neq \emptyset\}$, and put $R = V(G) \setminus N_G[A]$. For every $g \in R$ and $h \in S$, $f$ vanishes on $N_G[g] \times \{h\}$, so $\{2\}$-domination at $(g,h)$ forces $t_g(N_H(h)) \ge 2$; hence $S \subseteq D_2(t_g)$.
+
+We dominate $R$ as follows. Partition $R = T_1 \sqcup T_2$, where $T_1$ consists of the vertices in $R$ having at least one $G$-neighbor in $R$, and $T_2 = R \setminus T_1$ is independent in $G$.
+\begin{itemize}[nosep]
+  \item Because $G[T_1]$ has no isolated vertices, Ore's theorem \cite{Ore1962} yields a set of at most $|T_1|/2$ vertices dominating $T_1$.
+  \item Inside $T_2$, greedily select pairs of vertices sharing a common neighbor in $G$, adding one common neighbor per pair to the dominating set and removing both vertices from $T_2$, until no such pair remains. Let $P \subseteq T_2$ be the set of remaining \emph{lonely} rows, and add $P$ itself to the dominating set.
+\end{itemize}
+Together with $A$, this dominates $V(G)$, giving
+\begin{equation}\label{eq:sfr2-dom}
+\gdom(G) \le |A| + \frac{1}{2}|T_1| + \frac{1}{2}|T_2 \setminus P| + |P| = |A| + \frac{1}{2}|R| + \frac{1}{2}|P|.
+\end{equation}
+Two structural properties of $P$ are immediate from its construction:
+\begin{enumerate}[label=(\arabic*),nosep]
+  \item Every $G$-neighbor $c$ of a lonely row $g \in P$ lies outside $A$ (since $P \subseteq R = V(G) \setminus N_G[A]$) and outside $R$ (since $P \subseteq T_2$ has no $G$-neighbor in $R$).
+  \item No vertex $c \in V(G)$ has two distinct neighbors in $P$ (otherwise those two vertices would have been paired).
+\end{enumerate}
+
+We now pay the right-hand side of \eqref{eq:sfr2-dom} by charging rows of $G$: each $g \in A$ pays $1$, and each $g \in R$ pays $\tfrac{1}{2}$. Each lonely row $g \in P$ needs an additional $\tfrac{1}{2}$: it pays $\tfrac{1}{2}o(t_g, S)$ itself, and for each $u \in V(H)$ with $\defi_{t_g}(u) > 0$, it distributes $\tfrac{1}{2}\sigma(t_g, S, u)$ across its $G$-neighbors $c \in N_G(g)$ in proportion to $f(c,u)$. Because $\sum_{c \in N_G(g)} f(c,u) \ge \defi_{t_g}(u) > 0$ whenever $\defi_{t_g}(u) > 0$ (in particular, if $g$ is isolated in $G$ then $\defi_{t_g} \equiv 0$, forcing $o(t_g, S) = 1$), each $c \in N_G(g)$ pays at most
+\[
+\frac{1}{2}\sigma(t_g, S, u)\,\min\!\Bigl(1,\ \frac{f(c,u)}{\defi_{t_g}(u)}\Bigr)
+\]
+for column $u$ of $g$. By (1) and (2), each vertex $c \in V(G)$ belongs to at most one of the three classes $A$, $R$, or $N_G(P)$, and if $c \in N_G(P)$ then $c$ serves a unique lonely row $g \in P$ (which satisfies $S \subseteq D_2(t_g)$). Thus every row $c \in V(G)$ pays at most $\operatorname{cost}(t_c, S)$ for the set $S$, so $\gdom(G) \le \sum_{c \in V(G)} \operatorname{cost}(t_c, S)$. Multiplying by $\mu(S)$, summing over all nonempty $S \subseteq V(H)$, and applying \eqref{eq:sfr2-row} gives
+\[
+\Bigl(\sum_{S} \mu(S)\Bigr)\gdom(G) \le \sum_{c \in V(G)} \sum_{S} \mu(S)\operatorname{cost}(t_c, S) \le \sum_{c \in V(G)} |t_c| = |f|. \qedhere
+\]
+\end{proof}
+
+Define the \emph{column server potential}
+\begin{equation}\label{eq:theta-def}
+\theta(H) := \max\Bigl\{\sum_{v \in V(H)} y_v : y \ge 0,\;\; y_u + \frac{1}{4}y(N_H(u)) \le 1,\;\; y(N_H[u]) \le 2 \;\; (\forall u \in V(H))\Bigr\}.
+\end{equation}
+
+\begin{corollary}\label{cor:theta}
+For every finite simple graph $H$, $\SFR(H) \ge \max\bigl(\FR_2(H),\,\theta(H)\bigr)$. Consequently, for every finite simple graph $G$,
+\[
+\gtwo(G \Boxprod H) \ge \theta(H)\,\gdom(G).
+\]
+\end{corollary}
+
+\begin{proof}
+Setting $o \equiv 1$ in Definition~\ref{def:sfr2} recovers the $2$-fair-reception LP, so $\SFR(H) \ge \FR_2(H)$. For $\theta(H)$, let $y$ be feasible in \eqref{eq:theta-def}, and put $\mu(\{h\}) = y_h$ on singletons (and $0$ on sets of size $\ge 2$). Fix a row $t$ and a column $h \in D_2(t)$. Since $t(N_H(h)) \ge 2$, choose two \emph{designated units} of $t$ in $N_H(h)$ (a $2$-cell may supply both units). Let $I_t = \{u : t(u) = 1,\ t(N_H(u)) = 0\}$ be the set of isolated $1$-cells of $t$; every $u \in I_t$ has $\defi_t(u) = 1$. Assign each designated unit a share $\tfrac{1}{2}$: if the unit lies at $u \in I_t$, put $\tfrac{1}{2}$ into $\sigma(t, \{h\}, u)$; otherwise put $\tfrac{1}{2}$ into $o(t, \{h\})$.
+
+Now check \eqref{eq:sfr2-row} for any row $c$. Let $U = \supp(c)$ and $S_u = N_H(u) \cap U$ for $u \in U$. For any $h \notin U$:
+\begin{itemize}[nosep]
+  \item if $h \in D_2(c)$, then $\tfrac{1}{2} + \tfrac{1}{2}o(c, \{h\})$ charges each designated unit of $c$ in $N_H(h)$ either $\tfrac{1}{4}$ (if it lies in $I_c$) or $\tfrac{1}{2}$ (otherwise);
+  \item if $c$ serves a row $t$ with $h \in D_2(t)$, then $\sigma(t, \{h\}, u) > 0$ only when $u \in N_H(h) \cap I_t$; since each $u \in I_t$ has $t(u) = 1$ and supplies at most one designated unit, $\sigma(t, \{h\}, u) \le \tfrac{1}{2}$, giving $\tfrac{1}{2}\sum_u \sigma(t,\{h\},u)\min(1, c(u)) \le \tfrac{1}{4}|U \cap N_H(h)|$.
+\end{itemize}
+Thus $\operatorname{cost}(c, \{h\})$ is bounded above by the sum over $u \in U \cap N_H(h)$ of $\tfrac{1}{4}$ (if $u \in I_c$), $\tfrac{1}{2}$ (if $c(u)=1, u \notin I_c$), and $1$ (if $c(u)=2$). Notice also that if $u \in U$ and $h \in S_u$, then $c$ already hits $\{h\}$; hence each $u \in U$ contributes to $\sum_h y_h \operatorname{cost}(c, \{h\})$ at most:
+\begin{itemize}[nosep]
+  \item $y_u + \tfrac{1}{4}y(N_H(u)) \le 1$ if $u \in I_c$;
+  \item $y_u + \tfrac{1}{2}y(N_H(u) \setminus S_u) = y_u + \tfrac{1}{2}(y(N_H[u]) - y_u - y(S_u)) \le 1 + \tfrac{1}{2}y_u - \tfrac{1}{2}y(S_u)$ if $c(u)=1, u \notin I_c$;
+  \item $y_u + y(N_H(u) \setminus S_u) = y(N_H[u]) - y(S_u) \le 2 - y(S_u)$ if $c(u)=2$.
+\end{itemize}
+Summing over $u \in U$, the excess over $|c|$ is at most
+\[
+\frac{1}{2}\sum_{\substack{c(u)=1 \\ u \notin I_c}} y_u - \frac{1}{2}\sum_{u \in U} y(S_u)
+= \frac{1}{2}\sum_{\substack{c(u)=1 \\ u \notin I_c}} y_u - \frac{1}{2}\sum_{v \in U} y_v |S_v| \le 0,
+\]
+because every non-isolated $1$-cell $u$ has $|S_u| \ge 1$. Hence \eqref{eq:sfr2-row} holds.
+\end{proof}
+
+Neither constraint in \eqref{eq:theta-def} can be dropped: with $y(N[u]) \le 2$ alone, $H = K_1$ with $y = 2$ and $G = C_4$ give $\gtwo(C_4) = 3 < 4$; with $y_u + \tfrac{1}{4}y(N(u)) \le 1$ alone, $H = K_4$ with $y \equiv 4/7$ gives $y(V) = 16/7 > 2 = \gtwo(K_4)$ at $G = K_1$.
+
+\begin{corollary}\label{cor:theta-cor}
+Let $H$ be a finite simple graph.
+\begin{enumerate}[label=(\roman*),nosep]
+  \item If $\Delta(H) \ge 2$, then $\theta(H) \ge \frac{2|V(H)|}{\Delta(H)+1}$, and hence $\gtwo(G \Boxprod H) \ge \frac{2|V(H)|}{\Delta(H)+1}\gdom(G)$ for every $G$. Equality holds whenever $H$ is $d$-regular ($d \ge 2$) and admits a perfect code (such as $K_m$ for $m \ge 3$, $C_{3m}$, or $Q_3$), giving $\gtwo(G \Boxprod H) \ge 2\gdom(G)\gdom(H)$.
+  \item Every $5$-regular graph $H$ satisfies Question~\ref{q:bhk2} against every $G$.
+  \item $\theta(H) \ge \tfrac{3}{2}\gf(H) - \tfrac{1}{2}\rho(H)$. In particular, Question~\ref{q:bhk2} holds whenever $3\gf(H) \ge 2\gdom(H) + \rho(H)$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(i) Put $y_u = 2/(\Delta+1)$ for all $u \in V(H)$. Then $y(N[u]) \le 2$ and $y_u + \tfrac{1}{4}y(N(u)) \le \frac{2+\Delta/2}{\Delta+1} \le 1$ since $\Delta \ge 2$.
+(ii) For $5$-regular $H$, (i) gives $\theta(H) \ge n/3$, while Bujt\'as \cite{Bujtas2021} proved $\gdom(H) \le n/3$ for all graphs with $\delta(H) \ge 5$.
+(iii) Let $w \ge 0$ be an optimal fractional packing ($w(N[u]) \le 1$, $w(V) = \gf(H)$), and set $y_u = \min(2w_u, \tfrac{1}{2} + \tfrac{1}{2}w_u)$. Clearly $y \le 2w$ gives $y(N[u]) \le 2$, and $y_u + \tfrac{1}{4}y(N(u)) \le \tfrac{1}{2} + \tfrac{1}{2}w_u + \tfrac{1}{2}(1 - w_u) = 1$. If $w_u \le \tfrac{1}{2}$, both $2w_u \ge \tfrac{3}{2}w_u$ and $\tfrac{1}{2} + \tfrac{1}{2}w_u \ge \tfrac{3}{2}w_u$ hold, so $y_u \ge \tfrac{3}{2}w_u$; if $w_u > \tfrac{1}{2}$ (note $w_u \le 1$), then $y_u = \tfrac{1}{2} + \tfrac{1}{2}w_u \ge \tfrac{3}{2}w_u - \tfrac{1}{2}$. Since $\{u : w_u > \tfrac{1}{2}\}$ is a $2$-packing, $y(V) \ge \tfrac{3}{2}\gf(H) - \tfrac{1}{2}\rho(H)$.
+\end{proof}
+
+We remark that Corollary~\ref{cor:theta-cor}(ii) is a quick one-line consequence of $\theta(H) \ge n/3$ combined with Bujt\'as \cite{Bujtas2021}, whereas our all-degree regular-graph theorem (Theorem~\ref{thm:all-regular}) handles $d = 5$ (and all $5 \le d \le 73$) using only Bujt\'as and Klav\v{z}ar \cite{BujtasKlavzar2016} and is self-contained for all $d \ge 74$, eliminating any reliance on \cite{Bujtas2021} or on the specialized minimum-degree constants $127/418$ and $2/7$.
+
+Next, we record cleanly that the bounds of Theorem~\ref{thm:sfr2} and Corollary~\ref{cor:theta} are specific to $\{2\}$-domination and fail for the stronger Italian domination parameter $\gI$.
+
+\begin{proposition}[Non-transfer to Italian domination]\label{prop:italian-nontransfer}
+Neither $\theta(H)\gdom(G)$ nor $\SFR(H)\gdom(G)$ is a lower bound for Italian domination $\gI(G \Boxprod H)$.
+\end{proposition}
+
+\begin{proof}
+Take $G = K_1$ and $H = C_4$. Assigning weight $1$ to two opposite vertices of $C_4$ and $0$ to the remaining two vertices yields an Italian dominating function of weight $2$, so $\gI(K_1 \Boxprod C_4) = \gI(C_4) = 2$. On the other hand, $\gdom(K_1) = 1$, while Corollary~\ref{cor:theta} and Corollary~\ref{cor:theta-cor}(i) (with $y \equiv 2/3$ on $C_4$) give $\SFR(C_4) \ge \theta(C_4) \ge 8/3$ (with equality by Corollary~\ref{cor:c4-sharp}). Thus $\gI(K_1 \Boxprod C_4) = 2 < 8/3 = \theta(C_4)\gdom(K_1) = \SFR(C_4)\gdom(K_1)$.
+\end{proof}
+
+\begin{remark}[Structural obstruction under Italian domination]
+Although the row partition \eqref{eq:sfr2-dom} remains valid for an Italian dominating function $f$ on $G \Boxprod H$ (for $g \in R$ and $h \in S$, $f(g,h) = 0$ and $f(N_G(g),h) = 0$ force $t_g(N_H(h)) \ge 2$), the server deficit inequality $\sum_{c \in N_G(g)} f(c,u) \ge 2 - t_g(N_H[u])$ holds under Italian domination only at cells with $f(g,u) = 0$. At an isolated $1$-cell $u \in I_{t_g}$, we have $f(g,u) = 1$, so Italian domination places zero requirement on $N_G(g) \times \{u\}$. Forcing the share of isolated $1$-cells onto $\mathrm{own}$ restores the constraint $y_u + \tfrac{1}{2}y(N_H(u)) \le 1$, collapsing $\theta(H)$ back to the fractional Italian dual $\gamma_{I,f}(H) \le \FR_2(H)$.
+\end{remark}
+
+\subsection{Small-Graph Benchmarks}\label{sec:small-graphs}
+
+Solving the LP of Definition~\ref{def:sfr2} and certifying primal weights in exact rational arithmetic gives:
+\begin{itemize}[nosep]
+  \item $C_4$: $\FR_2 = 2 < \theta = \SFR = 8/3$ (sharp by Corollary~\ref{cor:c4-sharp});
+  \item $P_4$: $\theta = 20/7 < \FR_2 = 3 < \SFR = 16/5$ (via $\mu(\{h\}) = 4/5$ on singletons, exploiting deficits outside $N(h)$), against the upper bound $7/2$ from Theorem~\ref{thm:conjs-refute};
+  \item $P_5$: $\FR_2 = 3 < \SFR = 4 = \gtwo(P_5)$ (sharp);
+  \item $K_{2,3}$: $\FR_2 = 2 < \SFR = 3 = \gtwo(K_{2,3})$ (sharp).
+\end{itemize}
+Across all $112$ connected graphs on $6$ vertices, $\SFR$ strictly exceeds $\FR_2$ on $52$ graphs, while multi-vertex column sets strictly improve upon singleton $\SFR$ on only one $6$-vertex graph.
+
+\section{Refutation of \texorpdfstring{$\gtwo(G \Boxprod H) \ge \gdom(G)\gtwo(H)$}{gamma\_\{2\}(G box H) >= gamma(G) gamma\_\{2\}(H)} and the Sharp Constant for \texorpdfstring{$C_4$}{C\_4}}\label{sec:conjs}
+
+A natural strengthening of Question~\ref{q:bhk2} for graphs $H$ without isolated vertices asks whether $\gtwo(G \Boxprod H) \ge \gdom(G)\gtwo(H)$ holds for all $G$ (which would imply Question~\ref{q:bhk2} with an additive margin since $\gtwo(H) \ge \gdom(H) + 1$). While this stronger inequality holds whenever $\FR_2(H) = \gtwo(H)$ (including all graphs with a universal vertex and $545$ of the $995$ connected graphs on $2 \le n \le 7$ vertices) and passed $71{,}592$ exact small-product checks, it is false already at its two smallest open cases, $C_4$ and $P_4$.
+
+\begin{theorem}\label{thm:conjs-refute}
+There exist explicit infinite families of finite simple graphs $G$ such that:
+\begin{enumerate}[label=(\roman*),nosep]
+  \item for $H = C_4$ ($\gtwo(C_4) = 3$) and every even $N \ge 8$, an explicit graph $G_N$ on $2N + \binom{N}{2}^2$ vertices satisfies $\gtwo(G_N \Boxprod C_4) \le 4N$ and $\gdom(G_N) \ge \tfrac{3}{2}N - 1$, so $\gtwo(G_N \Boxprod C_4) < \gdom(G_N)\gtwo(C_4)$;
+  \item for $H = P_4$ ($\gtwo(P_4) = 4$) and every even $N \ge 6$, an explicit graph $G'_N$ satisfies $\gtwo(G'_N \Boxprod P_4) \le 7N$ and $\gdom(G'_N) \ge 2N - 1$, so $\gtwo(G'_N \Boxprod P_4) < \gdom(G'_N)\gtwo(P_4)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) Fix an even integer $N \ge 4$. Construct $G_N$ on $2N + \binom{N}{2}^2$ vertices with:
+\begin{itemize}[nosep]
+  \item a set $X$ of $N$ vertices partitioned into $N/2$ disjoint edges, each assigned row $(1,0,1,0)$;
+  \item a set $Y$ of $N$ vertices partitioned into $N/2$ disjoint edges, each assigned row $(0,1,0,1)$;
+  \item for every pair $\{x,x'\} \subseteq X$ and every pair $\{y,y'\} \subseteq Y$, one zero-row vertex $z$ adjacent to exactly $\{x,x',y,y'\}$.
+\end{itemize}
+This defines a $\{2\}$-dominating function $f$ on $G_N \Boxprod C_4$ of weight $4N$: an $X$-row has closed-neighborhood sums $(1,2,1,2)$ in $C_4$ and receives $+1$ in columns $1$ and $3$ from its $X$-partner; $Y$ is symmetric; each zero row receives $2$ in every column from its four neighbors.
+
+Let $D \subseteq V(G_N)$ be a dominating set missing $p$ vertices of $X$ and $q$ vertices of $Y$. If $p, q \ge 2$, then all $\binom{p}{2}\binom{q}{2}$ zero rows on missed pairs must belong to $D$, so
+\[
+|D| \ge 2N - p - q + \binom{p}{2}\binom{q}{2} \ge 2N - 3 \ge \frac{3}{2}N - 1,
+\]
+using $\binom{p}{2}\binom{q}{2} \ge p + q - 3$ for $p,q \ge 2$. Otherwise, by symmetry $p \le 1$. Then $D$ contains at least $N - 1$ vertices of $X$, which dominate no vertex of $Y$. Every vertex outside $X$ dominates at most two vertices of $Y$, so $D \setminus X$ has size at least $N/2$, giving $|D| \ge \tfrac{3}{2}N - 1$. Thus $\gtwo(G_N \Boxprod C_4) \le 4N < 3(\tfrac{3}{2}N - 1) \le \gtwo(C_4)\gdom(G_N)$ for all even $N \ge 8$.
+
+(ii) Fix an even integer $N \ge 4$ and let $W = N/2$. Construct $G'_N$ with:
+\begin{itemize}[nosep]
+  \item $X$: $N$ vertices paired by $N/2$ disjoint edges, each assigned row $(1,0,1,1)$;
+  \item $Y$: $N$ vertices paired by $N/2$ disjoint edges, each assigned row $(1,1,0,1)$;
+  \item $Z_W$: $W$ vertices, all adjacent to one fixed vertex $x_0 \in X$, each assigned row $(0,1,1,0)$;
+  \item one zero-row vertex adjacent to each triple $\{x,y,w\} \in X \times Y \times Z_W$, and one zero-row vertex adjacent to each choice of two pairs from two distinct groups among $X, Y, Z_W$.
+\end{itemize}
+Then $f$ is $\{2\}$-dominating on $G'_N \Boxprod P_4$ of weight $3N + 3N + 2(N/2) = 7N$: $X$-rows lack $1$ only in column $1$ (supplied by their $X$-partner), $Y$-rows lack $1$ only in column $4$ (supplied by their $Y$-partner), $Z_W$-rows lack $1$ in columns $1$ and $4$ (both supplied by $x_0$), and every listed neighborhood of a zero row sums to at least $2$ in each column.
+
+Let $D$ dominate $G'_N$, missing $p, q, r$ vertices of $X, Y, Z_W$ respectively. Then $D$ contains at least $pqr + \binom{p}{2}\binom{q}{2} + \binom{p}{2}\binom{r}{2} + \binom{q}{2}\binom{r}{2}$ zero rows.
+\begin{itemize}[nosep]
+  \item If at least two of $p,q,r$ are $\ge 2$, say $a, b \ge 2$ and the third is $c$: when $c = 0$, $\binom{a}{2}\binom{b}{2} \ge a+b-3$; when $c \ge 1$, $pqr \ge 4c$ covers $c$ as well. Hence $|D| \ge 2N + W - 3 \ge 2N - 1$.
+  \item If only $p \ge 2$ with $q,r \le 1$: when $q = r = 1$, $|D| \ge (N-p) + (N-1) + (W-1) + p \ge 2N - 1$. When $q+r \le 1$, $D$ contains at least $N+W-1$ vertices in $Y \cup Z_W$, which dominate at most $x_0$ in $X$; every other vertex dominates at most two vertices of $X$, requiring at least $\lceil (N-1)/2 \rceil = N/2$ more vertices (as $N$ is even) and giving $|D| \ge (N + W - 1) + N/2 = 2N - 1$. The case where only $q \ge 2$ is symmetric (even simpler, since $X \cup Z_W$ has no edge to $Y$).
+  \item If only $r \ge 2$ with $p,q \le 1$: $D$ has $2N-p-q$ vertices in $X \cup Y$, plus at least $r \ge 2$ zero rows if $p=q=1$, giving $|D| \ge 2N - 1$.
+  \item If $p,q,r \le 1$: $|D| \ge 2N + W - 3 \ge 2N - 1$ (since $W \ge 2$).
+\end{itemize}
+Thus $\gtwo(G'_N \Boxprod P_4) \le 7N < 4(2N-1) \le \gtwo(P_4)\gdom(G'_N)$ for all even $N \ge 6$.
+\end{proof}
+
+\begin{remark}[Optional exactness confirmations]
+The strict inequalities in Theorem~\ref{thm:conjs-refute} depend solely on the by-hand bounds above. As optional exactness confirmations, exact MILP solves (\texttt{verify/verify\_counter.py}, HiGHS) verify that the upper and lower bounds are attained at the smallest instances: at $N = 8$ ($|V(G_8)| = 800$), $\gtwo(G_8 \Boxprod C_4) = 32 < 33 = 11 \cdot 3$ ($\gdom(G_8) = 11$); at $N = 6$ ($|V(G'_6)| = 438$), $\gtwo(G'_6 \Boxprod P_4) = 42 < 44 = 11 \cdot 4$ ($\gdom(G'_6) = 11$).
+\end{remark}
+
+\begin{corollary}\label{cor:c4-sharp}
+$\inf_G \frac{\gtwo(G \Boxprod C_4)}{\gdom(G)} = \frac{8}{3}$.
+\end{corollary}
+
+\begin{proof}
+Corollary~\ref{cor:theta-cor}(i) with $\Delta(C_4) = 2$ and $n = 4$ gives $\gtwo(G \Boxprod C_4) \ge \tfrac{8}{3}\gdom(G)$, while Theorem~\ref{thm:conjs-refute}(i) gives $\frac{\gtwo(G_N \Boxprod C_4)}{\gdom(G_N)} \le \frac{4N}{3N/2 - 1} \to \frac{8}{3}$.
+\end{proof}
+
+\section{All Graphs of Maximum Degree at Most Four}\label{sec:delta4}
+
+\begin{theorem}\label{thm:delta4}
+If $\Delta(H) \le 4$, then $\theta(H) \ge \gdom(H)$. Consequently, $\gtwo(G \Boxprod H) \ge \gdom(G)\gdom(H)$ for every finite simple graph $G$.
+\end{theorem}
+
+We rely on two published domination bounds:
+\begin{itemize}[nosep]
+  \item \emph{McCuaig and Shepherd \cite{McCuaigShepherd1989}:} every connected graph $K$ with $\delta(K) \ge 2$ satisfies $\gdom(K) \le \tfrac{2}{5}|V(K)|$, except for $C_4$ and six explicit graphs on $7$ vertices.
+  \item \emph{Henning, Schiermeyer, and Yeo \cite[Theorem~4]{HSY2011}:} let $K$ be connected and $\emptyset \neq X \subseteq V(K)$ with no isolated vertex outside $X$. The minimum size of a dominating set of $K$ containing $X$ is at most $\tfrac{1}{8}(3|V(K)| + 5|X| + \mathrm{sc} + \mathrm{bc} + 2\delta_1)$, where $\delta_1$ counts leaves outside $X$, $\mathrm{bc}$ counts vertices $b \notin X$ for which $K - b$ has an induced $C_4$ component avoiding $X$ and meeting $N_K(b)$ in $1$ to $3$ vertices, and $\mathrm{sc}$ is the maximum number of vertex-disjoint $5$-cycles avoiding $X$ and all $\mathrm{bc}$-vertices such that every edge of each $5$-cycle has a degree-$2$ endpoint in $K$.
+\end{itemize}
+
+\begin{proof}[Proof of Theorem~\ref{thm:delta4}]
+Since $\theta$ and $\gdom$ add over connected components, assume $H$ is connected. Observe that if $0 \le y_u \le \tfrac{2}{3}$ and $y(N[u]) \le 2$, then $y_u + \tfrac{1}{4}y(N(u)) \le y_u + \tfrac{1}{4}(2 - y_u) = \tfrac{1}{2} + \tfrac{3}{4}y_u \le 1$, so the neighborhood constraint $y(N[u]) \le 2$ in \eqref{eq:theta-def} implies $y_u + \tfrac{1}{4}y(N(u)) \le 1$ whenever $y_u \le \tfrac{2}{3}$.
+
+\emph{Phase 1 (Peeling).} Maintain disjoint sets $T$ (still to be dominated) and $F$ (already dominated, still usable), initially $T = V(H)$, $F = \emptyset$, and $y = 0$. Call a neighbor of a vertex \emph{useful} if it lies in $T \cup F$. Repeat until none applies:
+\begin{enumerate}[label=(P\arabic*),start=0,nosep]
+  \item Remove from $F$ any vertex with at most one neighbor in $T$.
+  \item If $u \in T$ has at most one useful neighbor, select that neighbor $v$ (or $v = u$ if none exists) into the dominating set and set $y_u = 1$.
+  \item If $z \in T$ has four useful neighbors, all in $T$, each of which has exactly two useful neighbors ($z$ and one vertex of $F$), select $z$ and set $y_z = 1$.
+\end{enumerate}
+After each selection in (P1) or (P2), move all newly dominated vertices of $T$ into $F$, and delete both the selected vertex and the vertex assigned $y = 1$ from $T \cup F$. Let $\Pi$ be the set of vertices assigned $y = 1$; clearly $|\Pi|$ equals the number of selected vertices.
+
+\emph{Phase 2 (Trimming).} While some $x \in F$ has all of its $T$-neighbors of useful degree at least $3$, remove $x$ from $F$ and place it in a set $W$. Removing $x \in F$ never reduces the number of $T$-neighbors of any remaining vertex of $F$, and every $T$-neighbor of $x$ retains at least two useful neighbors, so neither (P0) nor (P1) is re-enabled.
+
+At termination: (i) every $u \in T$ has at least two useful neighbors; (ii) every $x \in F$ has a selected neighbor (so at most $3$ neighbors in $T$), has $2$ or $3$ neighbors in $T$, and has at least one $T$-neighbor of useful degree exactly $2$; fix one such neighbor $u(x)$. Moreover, around the removed vertices:
+\begin{itemize}[nosep]
+  \item No vertex $v \in V(H)$ has two members of $\Pi$ in $N[v]$: when the first $u \in \Pi \cap N[v]$ is peeled, $v$ is either selected (dominating $N[v]$) or already outside $T \cup F$ (dropped by (P0) with at most one neighbor left in $T$).
+  \item Every neighbor of a vertex in $\Pi$ ends with $y = 0$ (it was selected, dropped in Phase 1, or for (P2) dropped by (P0) immediately afterward).
+  \item A selected vertex has no neighbor in $T$; a vertex dropped by (P0) in Phase 1 has at most one neighbor in $T \cup \Pi$.
+\end{itemize}
+
+\emph{Weights on components $C$ of $H[T \cup F]$ with $F \cap C \neq \emptyset$} (ignoring edges inside $F$). Attach a new vertex $p$ adjacent to all of $F \cap C$ and apply Henning--Schiermeyer--Yeo \cite[Theorem~4]{HSY2011} with $X = \{p\}$. Every vertex of $T \cap C$ has degree $\ge 2$ and every vertex of $F \cap C$ has degree $\ge 3$ (including $p$), so $\delta_1 = 0$. Hence $T \cap C$ can be dominated from $C$ by at most $\tfrac{1}{8}(3|C| + \mathrm{sc} + \mathrm{bc})$ vertices. Distribute this mass on $C$ as follows:
+\begin{itemize}[nosep]
+  \item Base weights: $\tfrac{3}{8}$ on each vertex of $T \cap C$, $\tfrac{1}{3}$ on each $x \in F \cap C$, plus an extra $\tfrac{1}{24}$ placed on $u(x)$ for each $x \in F \cap C$.
+  \item For each $\mathrm{bc}$-vertex $b$: an extra $\tfrac{1}{8}$ on a vertex of its $C_4$ component nonadjacent to $b$ (which exists since $b$ sees at most $3$ vertices of the $C_4$).
+  \item For each special $5$-cycle $v_1 v_2 v_3 v_4 v_5$ (labeled so $v_2, v_4, v_5$ have degree $2$ in $C$, hence lie in $T$): if $v_3 \in F$, add $\tfrac{1}{8}$ to $v_4$; else if $v_1 \in F$, add $\tfrac{1}{8}$ to $v_5$; else ($v_1, v_3 \in T$) adjust $(v_2, v_4, v_5)$ by $(-\tfrac{1}{24}, +\tfrac{1}{12}, +\tfrac{1}{12})$.
+  \item \emph{Move step:} if $z \in T \cap C$ has four useful neighbors in $C$ and all four carry an extra $\tfrac{1}{24}$ from $F$, then because (P2) did not apply to $z$, some neighbor $u$ of $z$ had a third useful neighbor $w \in W$ at the end of Phase 1; transfer one $\tfrac{1}{24}$ from $u$ to $w$. Since each $w \in W$ has a selected neighbor, $w$ has at most $3$ neighbors in $T$ and thus receives at most $3 \cdot \tfrac{1}{24} = \tfrac{1}{8}$.
+\end{itemize}
+
+\emph{Weights on components $C$ with $F \cap C = \emptyset$.} Here $\delta(C) \ge 2$. If $\gdom(C) \le \tfrac{2}{5}|C|$, set $y \equiv \tfrac{2}{5}$ on $C$. If $C = C_4$, set $y \equiv \tfrac{1}{2}$. For each of the six $7$-vertex McCuaig--Shepherd exceptions with $\Delta \le 4$ ($\gdom = 3$), an exact rational check (\texttt{verify/verify\_delta4.py}, which also verifies all $684$ graphs on $n \le 7$ vertices with $\Delta \le 4$) produces $y \le \tfrac{2}{3}$ of sum $3$ such that $y(N_C[v]) \le 2 - \tfrac{1}{8}(4 - \deg_C(v))$ for every $v \in C$, leaving room $\tfrac{1}{8}$ for each possible neighbor in $W$.
+
+\emph{Verification of the $\theta$-constraints.} Every vertex outside $\Pi$ has $y \le \tfrac{2}{3}$ (at most $\tfrac{13}{24}$ on $T$ in $F$-meeting components, $\tfrac{1}{3}$ on $F$, $\tfrac{1}{8}$ on $W$, and $\tfrac{2}{3}$ on $F$-free components), so checking $y(N[v]) \le 2$ suffices outside $\Pi$; on $\Pi$, all neighbors have $y = 0$, so both constraints read $1 \le 1$ and $1 \le 2$. A $T$-vertex with a $T$-neighbor has useful degree $2$ only when its sole other useful neighbor lies in $F$, so it receives at most one $\tfrac{1}{24}$ from $F$. Checking $y(N[v]) \le 2$ by vertex class:
+\begin{itemize}[nosep]
+  \item $z \in T$ in an $F$-meeting component with $4$ useful neighbors: base sum $\le 5 \cdot \tfrac{3}{8} = \tfrac{15}{8}$, so total extras in $N[z]$ must be $\le \tfrac{3}{24}$. After the move step, at most three neighbors carry $\tfrac{1}{24}$. If $z = v_1$ on a special $5$-cycle with $v_1, v_3 \in T$, the cycle adds $-\tfrac{1}{24} + \tfrac{1}{12} = \tfrac{1}{24}$ and the other two neighbors at most $\tfrac{2}{24}$; if $v_3 \in F$, $v_5$ carries no extra. No $C_4$ extra reaches $z$ because it sits on a degree-$2$ vertex adjacent only within its $C_4$.
+  \item $z \in T$ with $d \le 3$ useful neighbors: base sum $\le \tfrac{3}{2}$, and all extras (including at most $(4-d)/8$ from $W$) sum to less than $\tfrac{1}{2}$.
+  \item $x \in F$: one neighbor is selected ($y = 0$), so $y(N[x]) \le \tfrac{1}{3} + 3 \cdot \tfrac{13}{24} = \tfrac{47}{24} < 2$.
+  \item $w \in W$: one neighbor is selected ($y = 0$). If $y_w = 0$, $y(N[w]) \le 3 \cdot \tfrac{2}{3} = 2$. If $y_w > 0$, then $w$ has a $T$-neighbor in an $F$-meeting component, so $y(N[w]) \le \tfrac{1}{8} + \tfrac{13}{24} + 2 \cdot \tfrac{2}{3} = 2$.
+  \item Selected vertices and Phase 1 (P0)-dropped vertices: at most one neighbor in $T \cup \Pi$, all other neighbors have $y \le \tfrac{1}{3}$, and either the vertex is selected or has a selected neighbor ($y = 0$) unless its sole neighbor in $T \cup \Pi$ is in $\Pi$, giving $y(N[v]) \le 1 + 3 \cdot \tfrac{1}{3} = 2$.
+\end{itemize}
+Finally, $y(V(H)) \ge |\Pi| + \sum_C \gdom_C(T \cap C) \ge \gdom(H)$, completing the proof.
+\end{proof}
+
+\section{Every Regular Graph, Nearly Regular Graphs, Sparse \texorpdfstring{$G(n,p)$}{G(n,p)}, and Dense Targets}\label{sec:regular}
+
+We now apply Theorem~\ref{thm:sfr2} to regular, nearly regular, sparse random, and dense-target graphs via randomized $k$-column sampling schemes. Let $H$ have $n$ vertices, $p := \gdom(H)/n$, and $N \ge 3$ a degree scale (for $d$-regular graphs, $N = d + 1$; for nearly regular graphs, $N = \delta(H) + 1$). Put $P := Np = N\gdom(H)/n$.
+
+Fix a finite set of column multiplicities $k \ge 1$ with probabilities $q_k \ge 0$ ($\sum_k q_k = 1$) and server parameters $r_k \ge 0$ (equivalently $\rho_k := r_k N$). Because $H$ is fixed before the server scheme is chosen, the weights $(q_k, r_k)$ may depend on $N$ and $P$. Sample $k$ with probability $q_k$, draw $k$ independent uniform columns of $V(H)$ to form $S$, and set $\mu$ equal to $\gdom(H)$ times the resulting law of $S$. For each $k$ and row $t$, assign server share $s_k(t) = \min\bigl(1,\, 2r_k N D(t)/n\bigr)$ distributed over deficient columns in proportion to $\defi_t(u)$ (averaging shares when the same $S$ arises from multiple $k$, which is valid by convexity of $\operatorname{cost}$). Then the server charge on any row $c$ is at most $c_k(c) := \min\bigl(\tfrac{1}{2},\, r_k N |c|/n\bigr)$. Writing $\omega = |t|/n$, $x = |\supp(t)|/n$, $f = 1 - x$, $o = |D_2(t)|/n$, and $W = N\omega$, row condition \eqref{eq:sfr2-row} holds for every row $t$ whenever
+\begin{equation}\label{eq:star}
+\frac{P}{N}\sum_{k} q_k \Bigl[ 1 - (1 - x)^k(1 - c_k) + \Bigl(1 - \frac{s_k}{2} - c_k\Bigr) o^k \Bigr] \le \omega,
+\end{equation}
+where $c_k = \min(\tfrac{1}{2}, r_k W)$ and $s_k = \min(1, 2r_k N D(t)/n)$. If $\omega \ge p$ (i.e., $W \ge P$), \eqref{eq:star} holds trivially because every bracket is at most $1$; hence assume $0 < W < P$.
+
+For a fixed row $t$, let $U_0, U_1 \subseteq V(H) \setminus \supp(t)$ be the vertices with $t(N_H(v)) = 0, 1$ respectively, with $u_0 = |U_0|/n$, $u_1 = |U_1|/n$, and $U := N u_0$. Let $a n$ be the number of $2$-cells and $i n$ the number of isolated $1$-cells of $t$, and set $y := u_1 + i$. Then $D(t)/n = 2u_0 + u_1 + i = 2U/N + y$ and $o = 1 - x - u_0 - u_1$. For any graph with $\Delta(H) \le d$, double counting gives:
+\begin{itemize}[nosep]
+  \item \textbf{(L1)} (Closed-neighborhood double count): $(d+1)\omega \ge \frac{1}{n}\sum_v t(N_H[v]) \ge 2 - D(t)/n$ (for $d$-regular $H$, $W \ge 2 - 2U/N - y$), together with $o \le \tfrac{d}{2}\omega$ (since every vertex of $D_2(t)$ receives at least $2$ units from $\supp(t)$ across at most $d$ incident edges per unit of $t$).
+  \item \textbf{(L2)} (Deletion--Tur\'an bound): with $c_d := 1 + \frac{2d}{d+1}$ and $k_{\mathrm{del}} := \max(0, x - a - i - u_1)$,
+  \begin{equation}\label{eq:L2}
+  p \le x + u_0 - \frac{k_{\mathrm{del}}^2}{2o + c_d k_{\mathrm{del}}} \implies p \le x + u_0 - (2T - c_d T^2) k_{\mathrm{del}} + 2T^2 o \quad \forall T \in (0, \tfrac{1}{4}].
+  \end{equation}
+\end{itemize}
+
+\begin{proof}[Proof of (L2)]
+Let $K$ be the set of non-isolated $1$-cells of $t$ with no neighbor in $U_1$. Since each vertex of $U_1$ has exactly one neighbor in $\supp(t)$, $|K| \ge (x - a - i - u_1)n = k_{\mathrm{del}} n$. Choose a spanning star forest of the nontrivial components of $H[K]$ (at most $\frac{d}{d+1}|K|$ edges), and for each $h \in D_2(t)$ whose neighbors in $\supp(t)$ all lie in $K$, add one conflict edge between two such neighbors. Any independent set $Q \subseteq K$ in this conflict graph can be deleted from $\supp(t) \cup U_0$ while preserving domination of $H$: each deleted vertex keeps a neighbor outside $K$ or via its star edge, each $h \in D_2(t)$ keeps a neighbor, and each $v \in U_1$ keeps its unique neighbor in $\supp(t) \setminus K$. Tur\'an's theorem gives $|Q| \ge \frac{|K|^2}{|K| + 2e}$ with $e \le |D_2(t)| + \frac{d}{d+1}|K|$. The linear consequence in \eqref{eq:L2} follows from $\frac{k^2}{2o + c_d k} \ge 2Tk - T^2(2o + c_d k)$.
+\end{proof}
+
+\subsection{Every \texorpdfstring{$d$}{d}-Regular Graph of Every Degree \texorpdfstring{$d \ge 0$}{d >= 0}}\label{sec:all-regular}
+
+As shown in Section~\ref{sec:sampling-ceilings}, uniform $k$-column sampling constrained only by the linear bounds (L1) and (L2) (where $u_0 \ge p - x$ is linear) stalls below $4/(d+4)$, strictly below the Arnautov--Payan threshold $\frac{1+\ln(d+1)}{d+1}$ for every $d \ge 4$. The following cover lemma overcomes this barrier completely: instead of dominating $U_0$ one vertex at a time (cost $u_0 n$), covering $U_0$ by greedy high-degree picks followed by a $\tfrac{2}{3}$-fractional matching forces $U \ge G^{-1}(P - W)$, which grows exponentially in $P - W$.
+
+Let $G, H_2 \colon [0, \infty) \to [0, \infty)$ be the continuous, concave, piecewise-linear functions with $G(0) = H_2(0) = 0$ and constant slopes on each unit interval $(j-1, j]$ ($j = 1, 2, \dots$) given by:
+\begin{itemize}[nosep]
+  \item $G$: slopes $1,\, \tfrac{1}{3},\, \tfrac{1}{3},\, \tfrac{1}{4},\, \tfrac{1}{5},\, \dots$ (so $G(c) = c$ on $[0,1]$, $G(c) = 1 + \tfrac{1}{3}(c-1)$ on $[1,3]$, and $G'(c) = 1/j$ on $(j-1, j]$ for $j \ge 4$);
+  \item $H_2$: slopes $\tfrac{1}{2},\, \tfrac{1}{2},\, \tfrac{1}{3},\, \tfrac{1}{4},\, \tfrac{1}{5},\, \dots$ (so $H_2(c) = c/2$ on $[0,2]$, and $H_2'(c) = 1/j$ on $(j-1, j]$ for $j \ge 3$).
+\end{itemize}
+Note that $G(u) \le u$ for all $u \ge 0$, and $G(u) \le 1 + \ln u$ for all $u \ge 1$ (since $G(1) = 1$ and $G'(u) \le 1/u$ on $(1, \infty)$).
+
+\begin{lemma}[Concave Greedy--Fractional-Matching Cover]\label{lem:concave-cover}
+Let $H$ be a graph on $n$ vertices and $N \ge 1$ an integer with $\delta(H) + 1 \ge N$, let $X \subseteq V(H)$ have $|X| = (1 - f)n$ ($f > 0$), and let $R \subseteq V(H)$ satisfy $N_H[q] \cap X = \emptyset$ for every $q \in R$. Then $R$ is dominated in $H$ by a subset of $V(H) \setminus X$ of size at most
+\[
+\frac{fn}{N}\,G\!\Bigl(\frac{|R|N}{fn}\Bigr).
+\]
+In particular, setting $X = \emptyset$ and $R = V(H)$ gives $P \le G(N) \le 1 + \ln N$, hence $N \ge e^{P-1}$.
+\end{lemma}
+
+\begin{proof}
+Every dominator of $R$ lies outside $X$. Whenever $r > 0$ columns of $R$ remain undominated, the sum of $|N_H[q]|$ over remaining $q \in R$ is at least $rN$, all contained in $V(H) \setminus X$ of size $fn$. Thus the average vertex outside $X$ dominates at least $c := rN/(fn)$ remaining columns, so some vertex outside $X$ dominates $h \ge \lceil c \rceil$ of them.
+\begin{itemize}[nosep]
+  \item While the best vertex outside $X$ dominates $h \ge 3$ remaining columns, select it and remove those $h$ columns. Because $G'$ is nonincreasing, every $t \in \bigl((r-h)N/(fn),\, rN/(fn)\bigr]$ satisfies $G'(t) \ge G'(c) \ge 1/\max(3, \lceil c \rceil) \ge 1/h$; integrating $G'$ over this interval of length $hN/(fn)$ shows that this step increases $(fn/N)G(\cdot)$ by at least $1$.
+  \item Stop when no vertex outside $X$ dominates $3$ or more remaining columns; let $r$ be the remaining count, so necessarily $c = rN/(fn) \le 2$. Give each vertex outside $X$ initial weight $1/N$ (total weight $fn/N$), so each remaining column receives total weight at least $1$ from vertices dominating $1$ or $2$ remaining columns. While any remaining column $q$ receives total weight strictly exceeding $1$, reduce the weight of a singleton dominator of $q$, or shift excess weight from a pair dominator $\{q, q'\}$ onto the singleton $\{q'\}$; this never raises the total weight (still at most $fn/N$) and terminates with every remaining column receiving total weight exactly $1$. Let $W_2$ be the final sum of pair weights and $W_1$ the sum of singleton weights; then $2W_2 + W_1 = r$ and $W_2 + W_1 \le fn/N$, so the pair weights form a fractional matching on the $r$ remaining columns of value $W_2 \ge r - fn/N$. By Balinski's theorem \cite{Balinski1965} on the half-integrality of the fractional matching polytope, an optimal basic fractional matching decomposes into edges of weight $1$ and odd cycles of weight $1/2$, on which a maximum integral matching captures at least $2k/(2k+1) \ge 2/3$ of the weight (with equality on triangles); hence there exists an integral matching of size at least $\tfrac{2}{3}\max(0, r - fn/N)$ pairs, each dominated by one vertex outside $X$. Covering the remaining unmatched columns one by one uses at most
+  \[
+  r - \frac{2}{3}\max\Bigl(0,\ r - \frac{fn}{N}\Bigr) = \frac{fn}{N}\Bigl(c - \frac{2}{3}\max(0, c - 1)\Bigr) = \frac{fn}{N}\,G(c)
+  \]
+  vertices (since $c \le 2$).
+\end{itemize}
+Summing the greedy increments and the final matching step yields at most $\frac{fn}{N}G\bigl(\frac{|R|N}{fn}\bigr)$ dominators in $V(H) \setminus X$.
+\end{proof}
+
+To close moderate degrees $6 \le N \le 699$, we combine Lemma~\ref{lem:concave-cover} with two randomized cover-and-delete bounds for $d$-regular graphs. For $0 \le T \le \tfrac{1}{4}$, put $t_1 := 2T - T^2$ and $t_2 := 2T^2$, and note that $\frac{L^2}{L + 2e} \ge t_1 L - t_2 e$ for all $L, e \ge 0$ (since $L^2 - (t_1 L - t_2 e)(L + 2e) = (L - T(L+2e))^2 \ge 0$).
+
+\begin{lemma}[Random Cover and Tur\'an Deletion]\label{lem:rand-cover}
+Let $H$ be $d$-regular with $N = d + 1 \ge 3$, and let $t$ be a row on $H$. Let $0 \le \lambda < N$, $q := 1 - \lambda/N$, $\kappa := (1 - q^{N-2})/(N - 2)$, and suppose $c_M := q^{N-2} - 2\kappa \ge 0$. Then for every $T \in [0, \tfrac{1}{4}]$,
+\[
+P \le Nx + f\bigl(\lambda + G(Uq^N/f)\bigr) - N(t_1 \Lambda - t_2 E),
+\]
+where $\Lambda := x - a - y q^{N-1}$ and $E := c_M(1 - u_0 - y - a) + \kappa(Nx - y)$.
+\end{lemma}
+
+\begin{proof}
+Because $0 \le \lambda < N$, we have $\lambda/N \in [0, 1)$. Put each vertex outside $X = \supp(t)$ into a random set $F_1$ independently with probability $\lambda/N$, so $\Exp|F_1| = fn\lambda/N$. Each column of $U_0$ stays uncovered by $F_1$ with probability $q^N$. Letting $R \subseteq U_0$ be the uncovered set, Lemma~\ref{lem:concave-cover} dominates $R$ by a set $F_2 \subseteq V(H) \setminus X$ of size at most $(fn/N)G(|R|N/(fn))$, and concavity of $G$ gives $\Exp|F_2| \le (fn/N)G(Uq^N/f)$.
+
+Let $L$ be the set of $1$-cells $s \in X$ such that all $U_1$-neighbors of $s$ are covered by $F_1$, and $s$ itself is covered by $F_1$ if $s$ is an isolated $1$-cell. Each vertex of $U_1$ and each isolated $1$-cell has $N - 1$ closed neighbors outside $X$, so by the union bound $\Exp|L| \ge (x - a - (u_1 + i)q^{N-1})n = \Lambda n$.
+
+Build a conflict graph on $L$ from the set $M$ of vertices that are either in $D_2(t)$ or are non-isolated $1$-cells of $t$; note $|M| = (o + x - a - i)n = (1 - u_0 - y - a)n$. Each $v \in M$ uncovered by $F_1$ whose $X$-neighbors all lie in $L$ adds one conflict edge: between two such $X$-neighbors if $v \in D_2(t)$, or between $v$ and one such $X$-neighbor if $v$ is a non-isolated $1$-cell. Notice that any $v \in M$ eligible to add an edge must have $m_v := |N_H[v] \cap X| \ge 2$ (a vertex of $D_2(t)$ with $m_v = 1$ has a $2$-cell neighbor, which cannot lie in $L$). Let $M_2 = \{v \in M : m_v \ge 2\}$. Counting only $N_H[v] \setminus X$, each $v \in M_2$ is uncovered by $F_1$ with probability at most $q^{N - m_v}$. By convexity of $m \mapsto q^{N-m}$ on $[2, N]$, $q^{N - m_v} \le q^{N-2} + \kappa(m_v - 2) = c_M + \kappa m_v$. Since $\sum_{v \in V(H)} m_v = N|X| = Nxn$ and the pairwise disjoint sets $U_1$ and $I_t$ (isolated $1$-cells) lie outside $M_2$ with $m_v = 1$, we have $\sum_{v \in M_2} m_v \le (Nx - y)n$. Because $c_M \ge 0$, the expected number of conflict edges is at most $(c_M|M| + \kappa(Nx - y)n) = En$.
+
+For any independent set $S \subseteq L$ in this conflict graph, $(X \setminus S) \cup F_1 \cup F_2$ dominates $H$. By Tur\'an's theorem, $|S| \ge \frac{|L|^2}{|L| + 2e} \ge t_1|L| - t_2 e$. Taking expectations (note $t_1 \ge 0$ ensures $\Exp[t_1|L|] \ge t_1 \Lambda n$ even if $\Lambda < 0$) and multiplying by $N/n$ yields the lemma.
+\end{proof}
+
+\begin{lemma}[Greedy Pairing, Random Closed-Neighborhood Choice, and Deletion]\label{lem:greedy-pair-del}
+Let $H$ be $d$-regular with $N = d + 1 \ge 3$, let $b := 1 - (1 - 1/N)^N$, and let $t$ be a row on $H$. Then there exists $V$ with $0 \le V \le \min(U, f)$ such that for every $T \in [0, \tfrac{1}{4}]$,
+\[
+P \le Nx + f\bigl(H_2(U/f) - H_2(V/f)\bigr) + V - N(t_1 \Lambda' - t_2 E'),
+\]
+where $\Lambda' := x - a - y$, $z := 1 - a - u_0 - 2u_1 - i$, and $E' := z - b\max(0, z - 1 + V)$.
+\end{lemma}
+
+\begin{proof}
+While some vertex outside $X = \supp(t)$ dominates at least $2$ remaining columns of $U_0$, select the best such vertex and remove its dominated columns; let $F_1 \subseteq V(H) \setminus X$ be the set of vertices selected in this greedy pairing phase. As in Lemma~\ref{lem:concave-cover}, integrating $H_2'$ shows that $|F_1| \le (fn/N)(H_2(U/f) - H_2(V/f))$, leaving a set $Q \subseteq U_0$ of $Vn/N$ columns whose closed neighborhoods $N_H[q]$ ($q \in Q$) are pairwise disjoint and avoid $X$; hence $Vn = N|Q| \le fn$, giving $0 \le V \le \min(U, f)$. For each $q \in Q$, independently pick a uniform random vertex $d(q) \in N_H[q]$ to form $F_2$ ($|F_2| = Vn/N$).
+
+If $\Lambda' < 0$, delete nothing ($S = \emptyset$): $X \cup F_1 \cup F_2$ already dominates $H$, and it suffices to verify $t_1 \Lambda' \le t_2 E'$. At $T = 0$, $t_1 = t_2 = 0$ and the inequality holds with equality ($0 \le 0$). For general $T \in [0, \tfrac{1}{4}]$, since $V \le f \le 1$, if $z \ge 0$ then $E' \ge (1 - b)z \ge 0 \ge t_1 \Lambda'$; if $z < 0$ then $z - 1 + V \le z < 0$, so $E' = z = o + \Lambda' \ge \Lambda'$, and $t_1 = 2T - T^2 \ge 2T^2 = t_2 \ge 0$ gives $t_1 \Lambda' \le t_2 \Lambda' \le t_2 E'$.
+
+If $\Lambda' \ge 0$, pick a set $L$ of exactly $\Lambda' n$ non-isolated $1$-cells having no neighbor in $U_1$, and observe $|D_2(t) \cup L| = (o + x - a - y)n = zn$. Build the conflict graph on $L$ from vertices $v \in D_2(t) \cup L$ missed by $F_2$ (same rule as Lemma~\ref{lem:rand-cover}). For each $v \in V(H)$, let $g_v := \bigl|N_H[v] \cap \bigcup_{q \in Q} N_H[q]\bigr| \le N$, and $g_{v,q} := |N_H[v] \cap N_H[q]|$. By Bernoulli's inequality and convexity on $[0, N]$, $v$ is missed by $F_2$ with probability
+\[
+\prod_{q \in Q}\Bigl(1 - \frac{g_{v,q}}{N}\Bigr) \le \Bigl(1 - \frac{1}{N}\Bigr)^{g_v} \le 1 - b\frac{g_v}{N}.
+\]
+Because $\sum_{v \in V(H)} g_v = N\cdot Vn$ and the $(1 - z)n$ vertices outside $D_2(t) \cup L$ contribute at most $N(1-z)n$, we obtain $\sum_{v \in D_2(t) \cup L} g_v \ge N\max(0, z - 1 + V)n$, so at most $E' n$ conflict edges are expected. Deleting an independent set $S \subseteq L$ via Tur\'an's theorem completes the proof.
+\end{proof}
+
+\emph{Reduction to two free parameters $(\eta, U)$.} Fix $N \ge 6$ and $P \in (2, G(N)]$; note $P \le G(N) < N/2$.
+\begin{enumerate}[label=(\arabic*),nosep]
+  \item \emph{Removing $2$-cells.} Holding $\omega, u_0, u_1, i$ fixed and decreasing $a$ to $0$ increases $x$ to $\omega$ and decreases $f$ and $o$ by $a$, leaving $D(t)/n$, $s_k$, and $c_k$ unchanged. Because $o \le 1 - x$ and $1 - s_k/2 \ge \tfrac{1}{2} \ge c_k$, the derivative of the bracket in \eqref{eq:star} along $dx = -do = +1$ is $k(1-x)^{k-1}(1-c_k) - k o^{k-1}(1 - s_k/2 - c_k) \ge k(1-x)^{k-1}(s_k/2) \ge 0$, so the left-hand side of \eqref{eq:star} does not fall. If $o$ reaches $0$ first, \eqref{eq:star} follows from the checked side condition $(P/N)\sum_k q_k(k + r_k N) \le 1$. In Lemma~\ref{lem:rand-cover}, $c_M + \kappa N = q^{N-2} + (N-2)\kappa = 1$ and $U/f \le N$ throughout, so the right-hand side does not fall provided $1 - (\lambda + G(Nq^N))/N \ge 4T - 4T^2$. In Lemma~\ref{lem:greedy-pair-del}, holding $V$ fixed, the right-hand side does not fall provided $1 - H_2(N)/N \ge 2t_1 - t_2(1 - b)$. Pairs $(\lambda, T)$ violating these side conditions are discarded. Because $f$ shrinks in this move, we retain only $V \le \min(U, 1)$ thereafter; since $\omega < P/N < 1/2$, we have $f > 1/2$, so $V \le 1 < 2f$ and $f H_2(V/f) = V/2$.
+  \item \emph{Trading $u_1$ for $i$.} Holding $y = u_1 + i$, $\omega = x$, and $U$ fixed and decreasing $u_1$ (raising $i$) keeps $D(t)/n$ and Lemma~\ref{lem:rand-cover} fixed, raises $o$ (raising \eqref{eq:star}), and raises $z$ (raising Lemma~\ref{lem:greedy-pair-del}). Thus we may set $i = \min(y, x)$ and $u_1 = \max(0, y - x)$.
+  \item \emph{Eliminating $y$.} The left-hand side of \eqref{eq:star} is nonincreasing in $y$, while the right-hand sides of Lemmas~\ref{lem:rand-cover} and \ref{lem:greedy-pair-del} are checked to have nonnegative $y$-slope for every $(\lambda, T)$ used (with slope $0$ at $T = 0$). Replacing $y$ by the least value allowed by (L1) and Lemmas~\ref{lem:rand-cover}--\ref{lem:greedy-pair-del} leaves only the two free parameters $(\eta, U)$ where $\eta := P - W$.
+\end{enumerate}
+
+\begin{theorem}[All Regular Graphs]\label{thm:all-regular}
+If $H$ is a $d$-regular graph of any degree $d \ge 0$, then $\gtwo(G \Boxprod H) \ge \gdom(G)\gdom(H)$ for every finite simple graph $G$.
+\end{theorem}
+
+\begin{proof}
+Degrees $d \le 4$ are covered by Theorem~\ref{thm:delta4}, and graphs with $P = (d+1)\gdom(H)/n \le 2$ are covered by Corollary~\ref{cor:theta-cor}(i). Assume therefore $N = d + 1 \ge 6$ and $P > 2$. We close all $(N, P)$ in three regimes.
+
+\emph{Regime 1: $6 \le N \le 699$.} Here $P$ ranges over $\bigl[2,\, \min(N\varphi_d^{\mathrm{BK}},\, G(N))\bigr]$, where $\varphi_d^{\mathrm{BK}}$ is the domination upper bound of Bujt\'as and Klav\v{z}ar \cite[Theorem~1]{BujtasKlavzar2016}. Although the abstract of \cite{BujtasKlavzar2016} illustrates the bound for $5 \le \delta \le 50$, Theorem~1 itself applies for every $d \ge 5$; its hypotheses (i)--(vi) are verified directly in exact \texttt{Fraction} arithmetic (\texttt{verify/verify\_bk.py}) for $5 \le d \le 81$, and $N\varphi_d^{\mathrm{BK}} < G(N)$ precisely for $5 \le d \le 73$. For all $d \ge 74$, $G(N)$ is the smaller bound, so no external domination theorem is invoked. In particular, Theorem~\ref{thm:all-regular} eliminates all reliance on Bujt\'as \cite{Bujtas2021} ($1/3$ at $d=5$) and on the specialized minimum-degree constants $127/418$ and $2/7$.
+
+Each $N \in [6, 699]$ is partitioned into $P$-intervals equipped with rational cutting-plane LP weights $(q_k, r_k)$ archived in \texttt{verify/certs/}. The C++ verifier \texttt{verify/reg\_cert.cpp} covers the feasible $(\eta, U)$-domain by boxes using IEEE-754 double-precision arithmetic with conservative relative outward widening by $2.3 \times 10^{-16}$ per operation (see Section~\ref{sec:verification} for compiler flags, bounds-checking safeguards, and exact \texttt{Fraction} spot-checks). Across $6 \le N \le 699$, $73{,}212$ certificates cover the full range $[2,\, \min(N\varphi_d^{\mathrm{BK}}, G(N))]$ with no gaps and $0$ failures (Table~\ref{tab:all-reg-certs}). Cross-checks in Python confirm all $73{,}212$ intervals (including four thin-margin intervals at $N \in \{66, 126, 141, 217\}$ verified in exact \texttt{Fraction} arithmetic with positive slack at least $5 \times 10^{-6}$ unsplit and $3 \times 10^{-4}$ quartered), a pure-\texttt{Fraction} spot check passes $126/126$ sampled certificates spanning degrees $5$--$59$ (while rejecting $40/40$ negative controls with halved server rates), and Lemmas~\ref{lem:concave-cover}--\ref{lem:greedy-pair-del} pass exact rational checks on over $64{,}000$ rows of real regular graphs and $9$ complements of symplectic graphs spanning the hardest middle regime $P \in [2.42, 5.50]$.
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}lrll@{}}
+\toprule
+$N = d + 1$ range & Certificates & Arithmetic tier & Notes \\
+\midrule
+$6 \le N \le 60$     & $3{,}255$  & Outward-widened C++ (\texttt{reg\_cert.cpp}) & $0$ failures \\
+$61 \le N \le 150$   & $9{,}202$  & Outward-widened C++ (\texttt{reg\_cert.cpp}) & $0$ failures (refined near $d=92$) \\
+$151 \le N \le 300$  & $15{,}650$ & Outward-widened C++ (\texttt{reg\_cert.cpp}) & $0$ failures \\
+$301 \le N \le 500$  & $21{,}839$ & Outward-widened C++ (\texttt{reg\_cert.cpp}) & $0$ failures \\
+$501 \le N \le 699$  & $23{,}266$ & Outward-widened C++ (\texttt{reg\_cert.cpp}) & $0$ failures ($73{,}212$ finite certs) \\
+$N \ge 700$, $P \in [2, 18]$ & $1{,}123$ & \texttt{mpmath.iv} interval (\texttt{verify\_tail.py}) & Uniform over $N \ge \max(700, G^{-1}(P))$ \\
+$P \ge 18$ (all $N$) & ---        & Pure by-hand (+ Lean~4.37.0)        & Single $k = \lfloor N/(10P)\rfloor$, $r = 3/(5P)$ \\
+\bottomrule
+\end{tabular}
+\caption{Three-regime closure of Theorem~\ref{thm:all-regular} across every $d$-regular graph ($d \ge 5$, $P > 2$).}
+\label{tab:all-reg-certs}
+\end{table}
+
+\emph{Regime 2: $N \ge 700$ and $2 \le P \le 18$.} Using only Lemma~\ref{lem:concave-cover} in the form $P - W \le f G(U/f) \le G(U)$ eliminates $U$ in favor of $\eta = P - W$, leaving a one-variable check. Mixing fixed multiplicities $k$ with scaled multiplicities $k = \lfloor \kappa N \rfloor$, \texttt{verify/verify\_tail.py} certifies \eqref{eq:star} uniformly for all $N \ge \max(700, G^{-1}(P))$ in outward-rounded \texttt{mpmath.iv} interval arithmetic using $1{,}123$ certificates archived in \texttt{verify/certs/} covering $[2, 18]$ with $0$ failures. Note that in the hardest middle range $P \in [4, 5]$, replacing Lemma~\ref{lem:concave-cover} by the weaker bound $1 + \ln U$ leaves LP value $1.03$ even as $d \to \infty$; the slope $\tfrac{1}{3}$ from the fractional-matching step in Lemma~\ref{lem:concave-cover} is what closes this gap.
+
+\emph{Regime 3: $P \ge 18$ (pure by-hand proof).} Remove $2$-cells as in Reduction~(1) above, so $x = \omega = W/N$ and $o \le W/2$. Take a single column multiplicity $k := \lfloor N/(10P) \rfloor$ and server parameter $r := 3/(5P)$. The $o = 0$ side condition holds because $P(k/N + r) \le 0.1 + 0.6 = 0.7 \le 1$. Put $w := W/P \in (0, 1)$, $\eta := P - W = P(1 - w)$, $c := \min(\tfrac{1}{2}, \tfrac{3}{5}w)$, and $s := \min(1, 2rND(t)/n)$. By Lemma~\ref{lem:concave-cover}, $N \ge e^{P-1} \ge e^{17}$ (so $k \ge N/(11P) > 10^5$), and Bernoulli's inequality gives $(1 - \omega)^k \ge 1 - k\omega \ge 1 - w/10 > 0.9$. We verify that the bracket $\mathrm{br} := 1 - (1-\omega)^k(1-c) + (1 - s/2 - c)o^k$ in \eqref{eq:star} satisfies $\mathrm{br} \le w$:
+\begin{itemize}[nosep]
+  \item \emph{If $s < 1$:} then $s/2 \ge 2rU = \tfrac{6U}{5P}$ and $U \ge G(U) \ge \eta = P(1-w)$. Since $o \le 1 - \omega$ and $1 - s/2 - c \ge 0$,
+  \[
+  1 - \mathrm{br} \ge (1 - \omega)^k\bigl((1 - c) - (1 - s/2 - c)\bigr) = \frac{s}{2}(1 - \omega)^k > 0.9 \cdot \frac{6\eta}{5P} = 1.08(1 - w) > 1 - w,
+  \]
+  so $\mathrm{br} < w$.
+  \item \emph{If $s = 1$:} since $1 - (1 - \omega)^k(1 - c) \le c + k\omega \le c + w/10$, we have $\mathrm{br} \le \tfrac{w}{10} + c + (\tfrac{1}{2} - c)o^k$.
+  \begin{itemize}[nosep]
+    \item If $w \ge 5/6$: then $c = \tfrac{1}{2}$ and $\mathrm{br} \le \tfrac{w}{10} + \tfrac{1}{2} \le w$.
+    \item If $5/9 \le w < 5/6$: then $c = \tfrac{3}{5}w$ and $o^k \le 1$, so $\mathrm{br} \le \tfrac{w}{10} + \tfrac{3}{5}w + (\tfrac{1}{2} - \tfrac{3}{5}w) = \tfrac{w}{10} + \tfrac{1}{2} \le w$.
+    \item If $w < 5/9$ and $W \ge 1$: then $1 + \ln U \ge G(U) \ge \eta > \tfrac{4}{9}P$, giving $U > e^{\frac{4}{9}P - 1}$. Using $o \le 1 - U/N \le e^{-U/N}$ and $k \ge N/(11P)$, we get $kU/N \ge e^{\frac{4}{9}P - 1}/(11P) \ge e^7/198 > 5.53$ (strictly increasing for $P \ge 18$), so $\tfrac{1}{2}o^k \le \tfrac{1}{2}e^{-kU/N} < \tfrac{0.3}{P} \le \tfrac{3W}{10P} = \tfrac{3}{10}w$, yielding $\mathrm{br} \le \tfrac{w}{10} + \tfrac{3}{5}w + \tfrac{3}{10}w = w$.
+    \item If $w < 5/9$ and $W < 1$: then $o \le W/2$ gives $o^k \le 2^{-k}W$ (as $W < 1$), so $\tfrac{1}{2}o^k \le \tfrac{1}{2}\cdot 2^{-k}W \le \tfrac{3}{10P}W = \tfrac{3}{10}w$ (since $2^k > \tfrac{5}{3}P$ for $P \ge 18$), again yielding $\mathrm{br} \le w$.
+  \end{itemize}
+\end{itemize}
+Thus \eqref{eq:star} holds in all three regimes, completing the proof.
+\end{proof}
+
+\subsection{Nearly Regular Large-Degree Graphs and Sparse \texorpdfstring{$G(n,p)$}{G(n,p)}}\label{sec:nearly-regular}
+
+Because Lemma~\ref{lem:concave-cover} requires only the minimum-degree condition $\delta(H) + 1 \ge N$, the tail argument of Theorem~\ref{thm:all-regular} extends directly to nearly regular graphs of large minimum degree, establishing Question~\ref{q:bhk2} for almost every $G(n,p)$ strictly above the connectivity threshold $\ln n / n$ against every finite graph $G$.
+
+\begin{theorem}[Nearly Regular Large-Degree Graphs]\label{thm:nearly-regular}
+If $\delta(H) \ge 2999$ and $\Delta(H) + 1 \le 1.02\bigl(\delta(H) + 1\bigr)$, then $\gtwo(G \Boxprod H) \ge \gdom(G)\gdom(H)$ for every finite simple graph $G$.
+\end{theorem}
+
+\begin{proof}
+Set $N := \delta(H) + 1 \ge 3000$ and $P := N\gdom(H)/n$. If $P \le 2/1.02$, Corollary~\ref{cor:theta-cor}(i) gives $\theta(H) \ge \frac{2n}{\Delta(H)+1} \ge \frac{2n}{1.02 N} \ge \gdom(H)$. Assume therefore $P > 2/1.02$. Lemma~\ref{lem:concave-cover} applies verbatim with $N = \delta(H) + 1$, giving $P - W \le f G(U/f) \le G(U)$ and $N \ge e^{P-1}$. In (L1) and the $D_2$-count, replacing $d + 1$ by $\Delta(H) + 1 \le 1.02 N$ replaces $W$ by $1.02W$ (giving $1.02W \ge 2 - D(t)/n$ and $o \le 0.51W$).
+\begin{itemize}[nosep]
+  \item For $2/1.02 \le P \le 18$: \texttt{verify/verify\_tailrho.py} certifies \eqref{eq:star} uniformly for all $N \ge \max(3000, G^{-1}(P))$ in outward-rounded \texttt{mpmath.iv} interval arithmetic using $1{,}079$ certificates archived in \texttt{verify/certs/} with $0$ failures. (A ratio of $1.05$ did not certify with these weights, so $1.02$ is close to the limit of the current tail parameterization.)
+  \item For $P \ge 18$: the by-hand proof of Regime~3 in Theorem~\ref{thm:all-regular} goes through verbatim with $2^{-k}$ replaced by $(0.51)^k$ in the final subcase $W < 1$, since $o \le 0.51W$ and $(0.51)^k < \tfrac{3}{5P}$ for all $P \ge 18$ (as $k > 10^5$). \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{corollary}[Sparse Random Graphs Strictly Above the Connectivity Threshold]\label{cor:gnp-sparse}
+If $p = p(n) \in (0, 1]$ satisfies $np / \ln n \to \infty$ as $n \to \infty$ (strictly above the connectivity threshold $\ln n / n$), then with probability tending to $1$, $H \sim G(n,p)$ satisfies $\gtwo(G \Boxprod H) \ge \gdom(G)\gdom(H)$ for \emph{every} finite simple graph $G$ (with no order restriction on $G$).
+\end{corollary}
+
+\begin{proof}
+Fix $\varepsilon = 0.005$. Each vertex degree $\deg(v)$ in $G(n,p)$ is $\mathrm{Bin}(n-1, p)$ with mean $\mu = (n-1)p$. Since $\mu/\ln n \to \infty$, Chernoff's bound gives $\Prob\bigl[|\deg(v) - \mu| > \varepsilon\mu\bigr] \le 2\exp(-\tfrac{\varepsilon^2}{3}\mu) = o(1/n)$. By the union bound over all $n$ vertices, asymptotically almost surely $(1 - \varepsilon)\mu \le \delta(H) \le \Delta(H) \le (1 + \varepsilon)\mu$, whence $\delta(H) \ge 2999$ and $\Delta(H) + 1 \le \frac{1+\varepsilon}{1-\varepsilon}(\delta(H) + 1) < 1.02(\delta(H) + 1)$ for all sufficiently large $n$. Theorem~\ref{thm:nearly-regular} then applies.
+\end{proof}
+
+In contrast with Contractor and Krop \cite{ContractorKrop2015}, who established Vizing's conjecture for almost all pairs $(G,H)$ under order constraints linking $|V(G)|$ and $|V(H)|$ to $\gdom(G)\gdom(H)$, Corollary~\ref{cor:gnp-sparse} is a single-factor theorem: once $H \sim G(n,p)$ satisfies the high-probability degree-concentration event, Question~\ref{q:bhk2} holds simultaneously against every finite simple graph $G$ regardless of $|V(G)|$.
+
+\subsection{Dense Targets, False-Twin Blow-Ups, and Dense \texorpdfstring{$G(n,p)$}{G(n,p)}}\label{sec:dense-targets}
+
+For dense graphs and twin blow-ups, a direct by-hand $k$-column server scheme yields $\SFR(H) \ge \gdom(H)$ without any computational certificates.
+
+\begin{theorem}[Dense-Target Criterion]\label{thm:dense-targets}
+Let $H$ be a graph with $\gdom = \gdom(H) \ge 2$, and set $B = 4\gdom(\gdom+1)\ln\bigl(\gdom(\gdom+1)\bigr)$. If every row $t$ on $H$ with $|t| \le \gdom/2$ has at least $B$ columns $v \in V(H)$ with $t(v) = 0$ and $t(N_H(v)) \le 1$, then $\SFR(H) \ge \gdom(H)$, and hence $\gtwo(G \Boxprod H) \ge \gdom(G)\gdom(H)$ for every $G$.
+\end{theorem}
+
+\begin{proof}
+First, $\gtwo(H) \ge \gdom + 1$: if $f$ were $\{2\}$-dominating of weight $\gdom$, then $\supp(f)$ would dominate $H$, forcing $f \in \{0,1\}^{V(H)}$, $|\supp(f)| = \gdom$, every support vertex adjacent to another support vertex, and every outside vertex having two support neighbors; deleting any support vertex would leave a dominating set of size $\gdom - 1$, a contradiction.
+
+Put $\varepsilon = \frac{1}{\gdom+1}$, so $(1-\varepsilon)\gtwo(H) \ge \gdom$. Since $n \ge B \ge 4\gdom(\gdom+1)$, $k := \lfloor n/(2\gdom(\gdom+1))\rfloor$ satisfies $k \ge n/(4\gdom(\gdom+1))$. Let $S$ be the set of values of $k$ independent uniform vertices of $H$, and let $\mu$ be $\gdom$ times the law of $S$. Call a row $t$ \emph{light} if $|t| \le \gdom/2$ and \emph{heavy} otherwise (since $|t|$ is an integer, $|t| \le \gdom/2 \iff 2(1-\varepsilon)|t| < \gdom$). Set $s(t) = 1$ for light $t$ and $s(t) = \max\bigl(0,\ 2(\gdom - (1-\varepsilon)|t|)/\gdom\bigr) \le 1$ for heavy $t$, distributed in proportion to $\defi_t$. Because $t + \defi_t$ is $\{2\}$-dominating, $D(t) \ge \gtwo(H) - |t| > 0$ whenever $s(t) > 0$.
+
+For any row $c \neq 0$, the server charge (multiplied by $\gdom$) from any $t$ is at most $(1-\varepsilon)|c|$: for heavy $t$, $\frac{\gdom}{2}\frac{s(t)}{D(t)} \le \frac{\gdom - (1-\varepsilon)|t|}{\gtwo(H) - |t|} \le 1-\varepsilon$; for light $t$, $D(t) \ge \frac{\gdom}{1-\varepsilon} - \frac{\gdom}{2(1-\varepsilon)} = \frac{\gdom}{2(1-\varepsilon)}$, so $\frac{\gdom}{2D(t)} \le 1-\varepsilon$. Moreover:
+\begin{itemize}[nosep]
+  \item $\gdom\,\Prob[\supp(c) \cap S \neq \emptyset] \le \gdom \frac{k|c|}{n} \le \frac{\varepsilon}{2}|c|$;
+  \item if $c$ is heavy and $S \subseteq D_2(c)$, then $\gdom(1 - s(c)/2) \le (1-\varepsilon)|c|$;
+  \item if $c$ is light, $\Prob[S \subseteq D_2(c)] \le (1 - B/n)^k \le e^{-kB/n} \le \frac{1}{\gdom(\gdom+1)}$, so the own-half charge contributes at most $\frac{\gdom/2}{\gdom(\gdom+1)} = \frac{\varepsilon}{2} \le \frac{\varepsilon}{2}|c|$.
+\end{itemize}
+In both cases the total charge on $c$ is at most $\frac{\varepsilon}{2}|c| + (1-\varepsilon)|c| + \frac{\varepsilon}{2}|c| = |c|$.
+\end{proof}
+
+\begin{corollary}[False-Twin Blow-Ups and a Certificate-Free Proof for Dense $G(n,p)$]\label{cor:gnp}\leavevmode
+\begin{enumerate}[label=(\roman*),nosep]
+  \item Let $n^{-1/5} \le p \le \tfrac{1}{2}$. Asymptotically almost surely, $H \sim G(n,p)$ satisfies $\SFR(H) \ge \gdom(H)$, and hence $\gtwo(G \Boxprod H) \ge \gdom(G)\gdom(H)$ for every $G$. This gives a completely certificate-free by-hand proof of a special case of Corollary~\ref{cor:gnp-sparse}.
+  \item If every vertex of $H$ has at least $B + \gdom(H)$ false twins (for instance, blowing up any graph without isolated vertices by sufficiently many false twins, which keeps $\gdom$ bounded by the total domination number), then $\SFR(H) \ge \gdom(H)$ and Question~\ref{q:bhk2} holds for $H$ against every $G$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(i) Put $q = 1-p$ and $L = \ln n / \ln(1/q) \le n^{1/5}\ln n$. A fixed set of $\lceil 1.1L\rceil$ vertices leaves at most $n \cdot n^{-1.1}$ undominated vertices in expectation, so $\gdom(H) \le \lceil 1.1L\rceil$ with high probability. For any fixed $X \subseteq V(H)$ with $|X| \le 0.55L + \tfrac{1}{2}$, each vertex outside $X$ has no neighbor in $X$ independently with probability $q^{|X|} \ge 0.7n^{-0.55}$, so the count of such vertices has mean $\ge 0.6 n^{0.45}$ for large $n$. By Chernoff's bound it falls below $0.3 n^{0.45}$ with probability $\le \exp(-0.07 n^{0.45})$, which beats the union bound over $\exp(O(n^{1/5}\ln^2 n))$ subsets $X$. Since $B = O(n^{2/5}\ln^3 n) < 0.3 n^{0.45}$ for large $n$, Theorem~\ref{thm:dense-targets} applies (and $\gdom(H) = 1$ is trivial).
+(ii) A row $t$ with $|t| \le \gdom/2$ cannot satisfy $t(N(v)) \ge 2$ everywhere (else $\supp(t)$ dominates $H$ with $\le \gdom/2$ vertices), so it is short on a full twin class, leaving at least $B$ short vertices outside $\supp(t)$.
+\end{proof}
+
+\section{Sharp Uniform Column-Sampling Barriers}\label{sec:sampling-ceilings}
+
+Two sharp negative results explain why uniform $k$-column sampling constrained only by the linear bounds (L1) and (L2) stalls asymptotically and already at $d = 8$, clarifying the exact role of the nonlinear cover bound of Lemma~\ref{lem:concave-cover} in Theorem~\ref{thm:all-regular}.
+
+\begin{theorem}[Isolated-Row Ceiling under (L1)--(L2)]\label{thm:iso-ceiling}
+Fix $d \ge 3$ and $p \in (2/(d+1), 1)$. The row parameters
+\[
+\omega = x = i = \frac{2(1-p)}{d},\qquad u_1 = 0,\qquad u_0 = p - \omega,\qquad o = 1 - p,\qquad D(t)/n = 2p - \omega
+\]
+satisfy (L1) with equality, satisfy (L2) for all $T \in (0, \tfrac{1}{4}]$, and satisfy $d\omega/2 = o$. Moreover:
+\begin{enumerate}[label=(\roman*),nosep]
+  \item At $p = \frac{4}{d+4}$, every uniform $k$-column sampling strategy $(k, \rho)$ with $k \ge 1$ and $\rho \ge 0$ (and hence every probability mixture over such strategies) strictly violates \eqref{eq:star} on this single row.
+  \item For $k = 1$, the optimal choice $\rho = 1/(2D(t)/n)$ yields the exact ceiling $p_{\mathrm{iso}}(d)$ solving
+  \begin{equation}\label{eq:piso}
+  p\Bigl(\omega + \frac{\omega}{2(2p-\omega)}(p - \omega) + \frac{1-p}{2}\Bigr) = \omega,
+  \end{equation}
+  which satisfies $p_{\mathrm{iso}}(d) < \frac{4}{d+4}$ for every $d \ge 3$, $p_{\mathrm{iso}}(d) \sim 4/d$ as $d \to \infty$ (with $D(t)/n \sim \tfrac{3}{2}p$), and $p_{\mathrm{iso}}(d) < \frac{4}{d+4} < \frac{1 + \ln(d+1)}{d+1}$ (the Arnautov--Payan bound \cite{Arnautov1974,Payan1975}) for every $d \ge 4$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $x = i = \omega$ and $u_1 = 0$, we have $k_{\mathrm{del}} = 0$, so (L2) reads $p \le x + u_0 = p$, and $(d+1)\omega + D(t)/n = d\omega + 2p = 2(1-p) + 2p = 2$, so (L1) holds with equality. Note $D := D(t)/n = 2p - \omega > \omega$ since $p > 2/(d+1) \implies p > \omega$.
+
+(i) Set $p = \frac{4}{d+4} \in (2/(d+1), 1)$ (as $d \ge 3$). Then $\omega = \frac{2(1-p)}{d} = \frac{2}{d+4} = \frac{p}{2} \in (0, \tfrac{1}{2})$, $D = 2p - \omega = 3\omega$, and $o = 1 - p = 1 - 2\omega \in (0, 1)$. Fix any integer $k \ge 1$. As a function of $\rho \ge 0$, the bracket $\mathrm{br}_k(\rho) := 1 - (1-\omega)^k(1-c) + (1 - s/2 - c)o^k$ (with $c = \min(\tfrac{1}{2}, \rho\omega)$ and $s = \min(1, 2\rho D)$) is piecewise linear with breakpoints at $\rho = 0$, $\rho = 1/(2D) = 1/(6\omega)$, and $\rho = 1/(2\omega)$, and is constant for $\rho \ge 1/(2\omega)$. Hence its minimum over $\rho \ge 0$ is attained at one of these three breakpoints. Put $a := 1 - \omega \in (\tfrac{1}{2}, 1)$ and $b := o = 1 - 2\omega \in (0, 1)$, so $a = \frac{1 + b}{2}$. By convexity of $t \mapsto t^k$ on $[0, 1]$, we have $a^k \le \frac{1 + b^k}{2}$. Evaluating the three breakpoints gives:
+\begin{align*}
+\mathrm{br}_k(0) &= 1 - a^k + b^k \ge 1 - \frac{1 + b^k}{2} + b^k = \frac{1 + b^k}{2} > \frac{1}{2}, \\
+\mathrm{br}_k\!\Bigl(\frac{1}{2D}\Bigr) &= 1 - \frac{5}{6}a^k + \frac{1}{3}b^k \ge 1 - \frac{5}{6}\cdot\frac{1 + b^k}{2} + \frac{1}{3}b^k = \frac{1}{2} + \frac{1 - b^k}{12} > \frac{1}{2}, \\
+\mathrm{br}_k\!\Bigl(\frac{1}{2\omega}\Bigr) &= 1 - \frac{1}{2}a^k > \frac{1}{2}.
+\end{align*}
+Thus $\mathrm{br}_k(\rho) > \frac{1}{2} = \frac{\omega}{p}$ for every $k \ge 1$ and $\rho \ge 0$, so $p \cdot \mathrm{br}_k(\rho) > \omega$, violating \eqref{eq:star}. (In the large-$d$ limit at $p \sim 4/d$, setting $x = (1-\omega)^k \in (0,1]$ yields $\omega \sim p/2$, $D \sim \tfrac{3}{2}p$, $c \to 1/6$, and $o^k \approx x^2$, so the full-share bracket approaches $1 - \tfrac{5}{6}x + \tfrac{1}{3}x^2$, which is strictly decreasing on $[0,1]$ with derivative $-\tfrac{5}{6} + \tfrac{2}{3}x < 0$ and minimum $1/2$ at $x=1$, while the zero-share bracket approaches $1 - x + x^2 \ge 3/4$.)
+
+(ii) At $k = 1$, for $\rho \in [0, 1/(2D)]$ the derivative $\frac{d}{d\rho}\mathrm{br}_1(\rho) = \omega(1 - \omega) - 2p(1 - p)$ is negative for $p > 2/(d+1)$ (since $p > \frac{2}{d+1} > \frac{1}{d}$ implies $\omega(1 - \omega) < \omega = \frac{2(1-p)}{d} < 2p(1 - p)$), while for $\rho \in [1/(2D), 1/(2\omega)]$ the derivative is $\omega(1 - \omega - o) = \omega(p - \omega) > 0$. Thus $\mathrm{br}_1$ is minimized at $\rho = 1/(2D)$, yielding \eqref{eq:piso}. Dropping the strictly positive middle term in \eqref{eq:piso} gives $p\omega + p(1-p)/2 < \omega$, i.e., $p(1-p)/2 < \omega(1-p)$, whence $p/2 < \omega = 2(1-p)/d$ and therefore $p_{\mathrm{iso}}(d) < \frac{4}{d+4}$. Conversely, for any fixed $c < 4$ and $p = c/d$, we have $\omega \sim 2/d$, $D = 2p - \omega \sim \frac{2c - 2}{d}$, and $\mathrm{br}_1(1/(2D)) \to \tfrac{1}{2}$, so $p \cdot \mathrm{br}_1(1/(2D)) \sim \frac{c}{2d} < \frac{2}{d} \sim \omega$, showing $p_{\mathrm{iso}}(d) \sim 4/d$ (where $\omega \sim p/2$ and $D = 2p - \omega \sim \tfrac{3}{2}p$).
+
+Finally, to see $\frac{4}{d+4} < \frac{1 + \ln(d+1)}{d+1}$ for all $d \ge 4$: for $d \ge 20$, $1 + \ln(d+1) \ge 1 + \ln 21 > 4$ immediately yields $\frac{4}{d+4} < \frac{4}{d+1} < \frac{1+\ln(d+1)}{d+1}$; for $4 \le d \le 19$, setting $h(x) := (x+4)(1 + \ln(x+1)) - 4(x+1) = (x+4)\ln(x+1) - 3x$, we have $h(4) = 8\ln 5 - 12 > 0.87 > 0$, $h'(4) = \ln 5 + \tfrac{3}{5} - 2 > 0.20 > 0$, and $h''(x) = \frac{x-2}{(x+1)^2} > 0$ for all $x > 2$, so $h(d) > 0$ for every $d \ge 4$.
+\end{proof}
+
+By Yuster \cite[Theorem~3.1]{Yuster2001}, for any fixed $C > 1$ and large $d$ there exist graphs with $\delta \ge d$, $\Delta \le Cd$, and $\gdom \ge (1-\varepsilon)n\ln d / d > \frac{4}{d+4}n$, so uniform $k$-column sampling constrained only by (L1) and (L2) cannot settle bounded-degree or large-degree regular graphs asymptotically.
+
+\begin{remark}[How Lemma~\ref{lem:concave-cover} overcomes the $4/(d+4)$ ceiling]\label{rem:ceiling-reconcile}
+There is no tension between Theorem~\ref{thm:iso-ceiling} and Theorem~\ref{thm:all-regular}. The adversary row of Theorem~\ref{thm:iso-ceiling} satisfies the linear bound $u_0 = p - \omega$ (equivalently $U = P - W$), which is legal under (L1) and (L2) alone. On any actual graph with $\delta(H) + 1 \ge N$, however, Lemma~\ref{lem:concave-cover} enforces $P - W \le f G(U/f) \le G(U)$, i.e., $U \ge G^{-1}(P - W) \ge e^{P - W - 1}$. Because $G(u) < u$ for every $u > 1$, the isolated adversary row of Theorem~\ref{thm:iso-ceiling} is unrealizable whenever $P - W > 1$; for large $P$, its true uncovered density $U$ must grow exponentially in $P - W$, enabling scaled column multiplicities $k \approx N/(10P)$ to drive $o^k \le e^{-kU/N}$ exponentially to zero.
+\end{remark}
+
+Even at moderate degree $d = 8$, three explicit rational rows already block uniform $k$-column sampling under (L1)--(L2) below the Bujt\'as--Klav\v{z}ar threshold $0.273213$.
+
+\begin{theorem}[$3$-Row Exact-Rational $d = 8$ Barrier under (L1)--(L2)]\label{thm:d8-barrier}
+At $d = 8$ and $\varphi = \frac{2733}{10000} = 0.2733$, consider the three explicit rational rows $(\omega, e, \tilde{f}, g, D(t)/n, p)$ (where $o = \omega e$, $u_1 = \omega \tilde{f}$, $i = \omega g$, $u_0 = 1 - \omega - o - u_1$, and $D(t)/n = 2u_0 + u_1 + i$):
+\begin{align*}
+R_1 &= \Bigl(\frac{18291}{100000},\ 4,\ 0,\ 1,\ \frac{35381}{100000},\ \frac{26657}{100000}\Bigr),\\
+R_2 &= \Bigl(\frac{1}{5},\ \frac{88889}{25000},\ 0,\ \frac{13945}{100000},\ \frac{102833}{500000},\ \frac{2733}{10000}\Bigr),\\
+R_3 &= \Bigl(\frac{3}{2000},\ 4,\ 0,\ 1,\ \frac{3973}{2000},\ \frac{2733}{10000}\Bigr).
+\end{align*}
+Each of $R_1, R_2, R_3$ satisfies (L1) and the exact nonlinear (L2) bound (hence (L2) for all $T \in (0, \tfrac{1}{4}]$). With the rational convex weights
+\[
+(\lambda_1, \lambda_2, \lambda_3) = \Bigl(\frac{1719}{200000},\ \frac{35469}{50000},\ \frac{11281}{40000}\Bigr) \approx (0.0086,\ 0.7094,\ 0.2820),
+\]
+every uniform $k$-column sampling strategy $(k, \rho)$ with $k \ge 1$ and $\rho \ge 0$ (and hence every probability mixture of such strategies) has $\lambda$-weighted normalized cost strictly exceeding $1$:
+\[
+\sum_{j=1}^3 \lambda_j\,\frac{p_j\,\mathrm{br}_k(R_j, \rho)}{\omega_j} \ge 1.0049951 > 1.
+\]
+\end{theorem}
+
+\begin{proof}
+Exact rational arithmetic (\texttt{verify/verify\_d8\_barrier.py}) verifies that $R_1, R_2, R_3$ each satisfy $9\omega_j + D_j \ge 2$, $o_j \le 4\omega_j$, $u_{0,j} \ge 0$, and $p_j \le \omega_j + u_{0,j} - \frac{k_{\mathrm{del},j}^2}{2o_j + (25/9)k_{\mathrm{del},j}}$ (with positive (L2) margins $1.79 \times 10^{-3}$, $7.29 \times 10^{-8}$, and $7.21 \times 10^{-1}$ respectively).
+
+For any fixed $k \ge 1$, the weighted cost $\Phi_k(\rho) := \sum_{j=1}^3 \lambda_j \frac{p_j\,\mathrm{br}_k(R_j,\rho)}{\omega_j}$ is continuous and piecewise linear in $\rho \ge 0$, with breakpoints contained in the finite set $\{0\} \cup \{1/(2D_j),\, 1/(2\omega_j) : j = 1,2,3\}$, and constant for $\rho \ge \max_j 1/(2\omega_j) = 1000/3$. Thus $\inf_{\rho \ge 0} \Phi_k(\rho)$ is attained at one of these seven rational breakpoints. Evaluating $\Phi_k(\rho)$ in exact \texttt{Fraction} arithmetic (\texttt{verify/verify\_d8\_barrier.py}) across all breakpoints and pairwise crossings for every $1 \le k \le 40$ gives minimum value exceeding $1.004995107 > 1.0049951$ (attained at $k = 1$, $\rho = 1/(2D_2) = 250000/102833$).
+
+For every $k \ge 41$ (in fact already for every $k \ge 14$) and every $\rho \ge 0$, because $c \ge 0$ and $1 - s/2 - c \ge 0$, we have $\mathrm{br}_k(R_3, \rho) \ge 1 - (1 - \omega_3)^k$. Hence the third summand alone gives
+\[
+\Phi_k(\rho) \ge \lambda_3\,\frac{p_3}{\omega_3}\bigl(1 - (1 - \omega_3)^{14}\bigr) = \frac{11281}{40000}\cdot\frac{911}{5}\Bigl(1 - \Bigl(\frac{1997}{2000}\Bigr)^{14}\Bigr) > 1.0686 > 1.0049951. \qedhere
+\]
+\end{proof}
+
+\begin{remark}[Scope of the $d = 8$ barrier]\label{rem:d8-scope}
+Within uniform $k$-column sampling restricted to the (L1)--(L2) relaxation, an additional domination bound such as Lemma~\ref{lem:concave-cover} is necessary to reach the $d = 8$ Bujt\'as--Klav\v{z}ar threshold $0.273213$.
+\end{remark}
+
+\section{Formal Verification, Archived Certificates, and Reproducibility}\label{sec:verification}
+
+To separate pure mathematical proof from machine-checked and computer-assisted components, every result in this paper is assigned to an explicit verification tier:
+\begin{enumerate}[label=(\Alph*),nosep]
+  \item \emph{Pure by-hand proofs:} Theorems~\ref{thm:sfr2}, \ref{thm:conjs-refute} (strict-inequality families), \ref{thm:dense-targets}, \ref{thm:iso-ceiling}, Lemmas~\ref{lem:concave-cover}--\ref{lem:greedy-pair-del}, the $P \ge 18$ tail of Theorems~\ref{thm:all-regular}--\ref{thm:nearly-regular}, Corollaries~\ref{cor:theta}--\ref{cor:c4-sharp}, \ref{cor:gnp-sparse} (from Theorem~\ref{thm:nearly-regular}), \ref{cor:gnp}, and Proposition~\ref{prop:italian-nontransfer}.
+  \item \emph{Lean~4.37.0 formalization (\texttt{lean/bhk2/}):} Built in Lean~4.37.0 over Mathlib~v4.37.0 using \texttt{module}-header source files. Every theorem in Table~\ref{tab:lean} is audited in \texttt{Audit.lean} and depends exclusively on the three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. By design of the Palomar verification interface, \texttt{PalomarChallenge.lean} holds only target theorem signatures with \texttt{sorry} placeholders, while every proof module in \texttt{BHK2/} and \texttt{PalomarSolution.lean} contains zero \texttt{sorry}. (The full \texttt{lean/bhk2/} library also formalizes the reduction and rounding lemmas of the companion paper.)
+  \item \emph{Archived computational certificates (Table~\ref{tab:scripts}):} Certificates are archived in \texttt{verify/certs/} with \texttt{SHA256SUMS} and verified from a clean clone via the single command \texttt{./verify/\allowbreak verify\_all.sh}, split explicitly into three arithmetic tiers:
+  \begin{enumerate}[label=(\roman*),nosep]
+    \item \emph{Exact arbitrary-precision rational arithmetic (\texttt{Fraction}):} Theorem~\ref{thm:delta4} ($684$ graphs on $n \le 7$ vertices with $\Delta \le 4$), Theorem~\ref{thm:d8-barrier} (three-row $d = 8$ barrier), Bujt\'as--Klav\v{z}ar \cite[Theorem~1]{BujtasKlavzar2016} hypotheses for $5 \le d \le 81$, full gap-free coverage of $6 \le N \le 699$ (\texttt{verify/\allowbreak verify\_coverage.py}), and $126/126$ exact spot checks of Regime~1 certificates.
+    \item \emph{Conservative outward-widened C++ interval arithmetic (\texttt{verify/\allowbreak reg\_cert.cpp}):} Regime~1 of Theorem~\ref{thm:all-regular} ($6 \le N \le 699$, $73{,}212$ certificates). The verifier uses IEEE-754 double-precision nearest rounding with conservative relative outward widening by $2.3 \times 10^{-16}$ (plus $10^{-300}$ for subnormal safety) on every arithmetic operation, compiled with flags \texttt{-O2}, \texttt{-std=c++17}, \texttt{-fno-fast-math}, and \texttt{-ffp-contract=off} on x86-64 (SSE2) / ARM64 (no x87 extended precision), with exact \texttt{\_\_int128} rational weight-sum validation ($\sum q_j = 1$) and division-by-zero interval guards checked on every input line.
+    \item \emph{Outward-rounded \texttt{mpmath.iv} interval arithmetic:} Regime~2 of Theorem~\ref{thm:all-regular} ($N \ge 700$, $P \in [2, 18]$, $1{,}123$ certificates, \texttt{verify/\allowbreak verify\_tail.py}) and Theorem~\ref{thm:nearly-regular} ($N \ge 3000$, ratio $1.02$, $1{,}079$ certificates, \texttt{verify/\allowbreak verify\_tailrho.py}), verified at $25$-digit precision together with contiguity and halved-rate negative controls.
+  \end{enumerate}
+\end{enumerate}
+
+\paragraph{Bug disclosure in \texttt{reg\_cert.cpp}.}
+During development, an earlier build of \texttt{reg\_cert.cpp} sized its prefix-integral lookup tables \texttt{TG} and \texttt{TH} without accounting for arguments $U/f \le N/(1 - W/N) < 2N$ exceeding $N$, causing out-of-bounds reads on a subset of certificates. This bug was caught and fixed by allocating the tables through $2N + 20$ with an explicit runtime range check that aborts on any out-of-range index, after which all $73{,}212$ certificates were re-verified cleanly with zero errors.
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Paper result} & \textbf{Lean~4.37.0 declaration (\texttt{BHK2.*})} & \textbf{Module (\texttt{BHK2/})} \\
+\midrule
+Thm.~\ref{thm:sfr2} ($\gtwo \ge \SFR\cdot\gdom$) & \texttt{twoDom\_boxProd\_ge\_sfr2} & \texttt{SFR2.lean} \\
+Cor.~\ref{cor:theta} ($\gtwo \ge \theta\cdot\gdom$) & \texttt{twoDom\_boxProd\_ge\_theta}, \texttt{\_univ} & \texttt{Theta.lean} \\
+Cor.~\ref{cor:theta-cor} ($\Delta$ \& $d$-reg.\ bounds) & \texttt{twoDom\_boxProd\_ge\_of\_regular}, \texttt{\_maxDeg\_*} & \texttt{Corollaries.lean} \\
+Cubic / $\Delta \le 3$ ($\delta \ge 1$) + Ore & \texttt{bhk2\_of\_cubic}, \texttt{ore\_domNum\_le} & \texttt{Corollaries.lean} \\
+Thm.~\ref{thm:conjs-refute}(i) ($C_4$ refutation) & \texttt{conjectureS\_refutation\_cycle4}, \texttt{\_family} & \texttt{ConjectureSRefutation.lean} \\
+Cor.~\ref{cor:c4-sharp} ($C_4$ sharp $8/3$) & \texttt{twoDom\_boxProd\_cycle4\_ge}, \texttt{twoDomNum\_cycle4} & \texttt{ConjectureSRefutation.lean} \\
+Lem.~\ref{lem:concave-cover} (greedy--matching) & \texttt{concave\_greedy\_matching\_cover}, \texttt{domNum\_le\_coveringG} & \texttt{CoveringLemma.lean} \\
+Lem.~\ref{lem:concave-cover} ($2/3$ matching step) & \texttt{exists\_matching\_ge\_two\_thirds\_weight} & \texttt{CoveringLemma.lean} \\
+Lem.~\ref{lem:concave-cover} ($G \le 1+\ln u$) & \texttt{coveringG\_le\_one\_add\_log}, \texttt{\_nat\_eq\_harmonic} & \texttt{RegularLargeP.lean} \\
+Thm.~\ref{thm:all-regular} ($P \ge 18$ tail) & \texttt{sfr2\_largeP\_core}, \texttt{sfr2\_largeP\_of\_coveringG} & \texttt{RegularLargeP.lean} \\
+\bottomrule
+\end{tabular}
+\caption{Machine-checked Lean~4.37.0 declarations for the core theorems of this paper over Mathlib's \texttt{SimpleGraph.boxProd} (standard axioms \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} only; zero \texttt{sorry} in \texttt{BHK2/*.lean} and \texttt{PalomarSolution.lean}).}
+\label{tab:lean}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Result} & \textbf{Verifier script} & \textbf{Certificate scope \& arithmetic tier} \\
+\midrule
+All certificates & \texttt{verify/verify\_all.sh} & One-command clean-clone runner + \texttt{SHA256SUMS} \\
+Thm.~\ref{thm:conjs-refute} & \texttt{verify/verify\_counter.py} & Optional HiGHS MILP exactness for $C_4$ ($N=8$), $P_4$ ($N=6$) \\
+Thm.~\ref{thm:delta4} & \texttt{verify/verify\_delta4.py} & Exact \texttt{Fraction}: $n \le 7$, $\Delta \le 4$ ($684$ graphs) \\
+Thm.~\ref{thm:all-regular} (BK) & \texttt{verify/verify\_bk.py} & Exact \texttt{Fraction}: BK~\cite{BujtasKlavzar2016} Thm.~1 ($5 \le d \le 81$) \\
+Thm.~\ref{thm:all-regular} (cov.) & \texttt{verify/verify\_coverage.py} & Exact \texttt{Fraction}: zero-gap coverage across $6 \le N \le 699$ \\
+Thm.~\ref{thm:all-regular} ($N{\le}699$) & \texttt{verify/reg\_cert.cpp} & Conservative outward-widened C++: $73{,}212$ certs \\
+Thm.~\ref{thm:all-regular} ($N{\ge}700$) & \texttt{verify/verify\_tail.py} & \texttt{mpmath.iv} interval: $1{,}123$ certs ($P \in [2, 18]$) \\
+Thm.~\ref{thm:nearly-regular} & \texttt{verify/verify\_tailrho.py} & \texttt{mpmath.iv} interval: $1{,}079$ certs ($N \ge 3000$, ratio $1.02$) \\
+Thm.~\ref{thm:iso-ceiling} & \texttt{verify/verify\_iso\_ceiling.py} & Exact \texttt{Fraction}: $4/(d+4) < (1+\ln(d+1))/(d+1)$ check \\
+Thm.~\ref{thm:d8-barrier} & \texttt{verify/verify\_d8\_barrier.py} & Exact \texttt{Fraction}: $3$-row $d=8$ barrier ($k \le 40$ + hand) \\
+\bottomrule
+\end{tabular}
+\caption{Public verification scripts, archived certificate directories (\texttt{verify/certs/}), and arithmetic precision tiers.}
+\label{tab:scripts}
+\end{table}
+
+\paragraph{Provenance and AI-assistance disclosure.}
+AI reasoning and coding systems assisted with proof exploration, Lean~4 formalization, verification-script generation, and automated adversarial auditing during the preparation of this manuscript. Every mathematical proof has been checked line by line by the author, all Lean~4 theorems in Table~\ref{tab:lean} are checked mechanically by the Lean~4.37.0 kernel with standard axioms only, and all computational certificates are archived with \texttt{SHA256SUMS} and reproducible via \texttt{./verify/verify\_all.sh}.
+
+\section{Open Problems}\label{sec:open}
+
+We conclude with three concrete problems directly motivated by our results. (Related questions on planar graphs of girth at most $5$ and weighted $d$-degenerate packing are discussed in the companion manuscript.)
+
+\begin{conjecture}[Universal Server Fair Reception]\label{conj:sfr2-universal}
+Every finite simple graph $H$ satisfies $\SFR(H) \ge \gdom(H)$.
+\end{conjecture}
+
+By Theorem~\ref{thm:sfr2}, an affirmative answer to Conjecture~\ref{conj:sfr2-universal} would settle Question~\ref{q:bhk2} in full. By Theorem~\ref{thm:dense-targets}, any counterexample $H$ with $n \gg \gdom(H)^2 \ln \gdom(H)$ must admit a row of weight at most $\gdom(H)/2$ that $2$-dominates almost all vertices of $H$; no counterexample has been found across small-graph censuses, regular graphs, or dense constructions.
+
+\begin{question}[Non-Regular Bounded-Degree Graphs]\label{q:nonreg}
+Now that Theorem~\ref{thm:all-regular} settles every $d$-regular graph of every degree $d \ge 0$, can Theorem~\ref{thm:nearly-regular} be extended beyond its $1.02$ degree-ratio condition and $\delta \ge 2999$ threshold to arbitrary non-regular bounded-degree graphs, beginning with $4 \le \delta(H) \le \Delta(H) \le 5$?
+\end{question}
+
+\begin{question}[Sharp Asymptotic Constant for $P_4$]\label{q:p4}
+Determine $\inf_G \gtwo(G \Boxprod P_4)/\gdom(G)$, which Section~\ref{sec:small-graphs} and Theorem~\ref{thm:conjs-refute}(ii) localize to $[16/5,\, 7/2]$.
+\end{question}
+
+\begin{thebibliography}{99}
+\small
+\raggedright
+
+\bibitem{AharoniSzabo2009}
+R.~Aharoni and T.~Szab\'o,
+Vizing's conjecture for chordal graphs,
+\emph{Discrete Math.} \textbf{309} (2009), no.~6, 1766--1768.
+\href{https://doi.org/10.1016/j.disc.2008.02.025}{doi:10.1016/j.disc.2008.02.025}
+
+\bibitem{AliabadiKrop2026}
+M.~Aliabadi and E.~Krop,
+A $2/3$ bound for Vizing's conjecture,
+unrefereed preprint (2026), \href{https://arxiv.org/abs/2607.01109}{arXiv:2607.01109}.
+
+\bibitem{Arnautov1974}
+V.~I.~Arnautov,
+Estimation of the exterior stability number of a graph by means of the minimal degree of the vertices,
+\emph{Prikl. Mat. i Programmirovanie} \textbf{11} (1974), 3--8 (in Russian).
+
+\bibitem{Balinski1965}
+M.~L.~Balinski,
+Integer programming: methods, uses, computations,
+\emph{Management Sci.} \textbf{12} (1965), no.~3, 253--313.
+\href{https://doi.org/10.1287/mnsc.12.3.253}{doi:10.1287/mnsc.12.3.253}
+
+\bibitem{BarcalkinGerman1979}
+A.~M.~Barcalkin and L.~F.~German,
+The external stability number of the Cartesian product of graphs,
+\emph{Bul. Akad. \v{S}tiince RSS Moldoven.} (1979), no.~1, 5--8 (in Russian).
+
+\bibitem{BresarDorbec2012}
+B.~Bre\v{s}ar, P.~Dorbec, W.~Goddard, B.~L.~Hartnell, M.~A.~Henning, S.~Klav\v{z}ar, and D.~F.~Rall,
+Vizing's conjecture: a survey and recent results,
+\emph{J. Graph Theory} \textbf{69} (2012), no.~1, 46--76.
+\href{https://doi.org/10.1002/jgt.20565}{doi:10.1002/jgt.20565}
+
+\bibitem{BHK2006}
+B.~Bre\v{s}ar, M.~A.~Henning, and S.~Klav\v{z}ar,
+On integer domination in graphs and Vizing-like problems,
+\emph{Taiwanese J. Math.} \textbf{10} (2006), no.~5, 1317--1328.
+\href{https://doi.org/10.11650/twjm/1500557305}{doi:10.11650/twjm/1500557305}
+
+\bibitem{BresarRall2009}
+B.~Bre\v{s}ar and D.~F.~Rall,
+Fair reception and Vizing's conjecture,
+\emph{J. Graph Theory} \textbf{61} (2009), no.~1, 45--54.
+\href{https://doi.org/10.1002/jgt.20366}{doi:10.1002/jgt.20366}
+
+\bibitem{Bujtas2021}
+C.~Bujt\'as,
+Domination number of graphs with minimum degree five,
+\emph{Discuss. Math. Graph Theory} \textbf{41} (2021), no.~3, 763--783.
+\href{https://doi.org/10.7151/dmgt.2339}{doi:10.7151/dmgt.2339}
+
+\bibitem{BujtasKlavzar2016}
+C.~Bujt\'as and S.~Klav\v{z}ar,
+Improved upper bounds on the domination number of graphs with minimum degree at least five,
+\emph{Graphs Combin.} \textbf{32} (2016), no.~2, 511--519.
+\href{https://doi.org/10.1007/s00373-015-1585-7}{doi:10.1007/s00373-015-1585-7},
+\href{https://arxiv.org/abs/1410.4334}{arXiv:1410.4334}
+
+\bibitem{Chellali2016}
+M.~Chellali, T.~W.~Haynes, S.~M.~Hedetniemi, S.~T.~Hedetniemi, and A.~A.~McRae,
+A Roman domination chain,
+\emph{Graphs Combin.} \textbf{32} (2016), no.~1, 79--92.
+\href{https://doi.org/10.1007/s00373-015-1566-x}{doi:10.1007/s00373-015-1566-x}
+
+\bibitem{Choudhary2015}
+K.~Choudhary, S.~Margulies, and I.~V.~Hicks,
+Integer domination of Cartesian product graphs,
+\emph{Discrete Math.} \textbf{338} (2015), no.~7, 1239--1242.
+\href{https://doi.org/10.1016/j.disc.2015.01.032}{doi:10.1016/j.disc.2015.01.032}
+
+\bibitem{ClarkSuen2000}
+W.~E.~Clark and S.~Suen,
+An inequality related to Vizing's conjecture,
+\emph{Electron. J. Combin.} \textbf{7} (2000), no.~1, Note~4, 3~pp.
+\href{https://doi.org/10.37236/1542}{doi:10.37236/1542}
+
+\bibitem{ContractorKrop2015}
+A.~Contractor and E.~Krop,
+Vizing's conjecture for almost all pairs of graphs,
+preprint (2015), \href{https://arxiv.org/abs/1502.00708}{arXiv:1502.00708}.
+
+\bibitem{Domke1991}
+G.~S.~Domke, S.~T.~Hedetniemi, R.~C.~Laskar, and G.~Fricke,
+Relationships between integer and fractional parameters of graphs,
+in \emph{Graph Theory, Combinatorics, and Applications}, Vol.~1 (Y.~Alavi et al., eds.),
+Wiley, New York, 1991, pp.~371--387.
+
+\bibitem{Fisher1994}
+D.~C.~Fisher,
+Domination, fractional domination, $2$-packing, and graph products,
+\emph{SIAM J. Discrete Math.} \textbf{7} (1994), no.~3, 493--498.
+\href{https://doi.org/10.1137/s0895480191217806}{doi:10.1137/s0895480191217806}
+
+\bibitem{HenningKlostermeyer2017}
+M.~A.~Henning and W.~F.~Klostermeyer,
+Italian domination in trees,
+\emph{Discrete Appl. Math.} \textbf{217} (2017), 557--564.
+\href{https://doi.org/10.1016/j.dam.2016.09.035}{doi:10.1016/j.dam.2016.09.035}
+
+\bibitem{HSY2011}
+M.~A.~Henning, I.~Schiermeyer, and A.~Yeo,
+A new bound on the domination number of graphs with minimum degree two,
+\emph{Electron. J. Combin.} \textbf{18} (2011), no.~1, Paper~12, 26~pp.
+\href{https://doi.org/10.37236/499}{doi:10.37236/499}
+
+\bibitem{HouLu2009}
+X.~Hou and Y.~Lu,
+On the $\{k\}$-domination number of Cartesian products of graphs,
+\emph{Discrete Math.} \textbf{309} (2009), no.~10, 3413--3419.
+\href{https://doi.org/10.1016/j.disc.2008.07.030}{doi:10.1016/j.disc.2008.07.030}
+
+\bibitem{JohnSuen2013}
+N.~John and S.~Suen,
+Graph products and integer domination,
+\emph{Discrete Math.} \textbf{313} (2013), no.~3, 217--224.
+\href{https://doi.org/10.1016/j.disc.2012.10.008}{doi:10.1016/j.disc.2012.10.008}
+
+\bibitem{DavilaKrop2020}
+E.~Krop and R.~Davila,
+On a Vizing-type integer domination conjecture,
+\emph{Theory Appl. Graphs} \textbf{7} (2020), no.~1, Art.~4, 1--7.
+\href{https://doi.org/10.20429/tag.2020.070104}{doi:10.20429/tag.2020.070104}
+
+\bibitem{McCuaigShepherd1989}
+W.~McCuaig and B.~Shepherd,
+Domination in graphs with minimum degree two,
+\emph{J. Graph Theory} \textbf{13} (1989), no.~6, 749--762.
+\href{https://doi.org/10.1002/jgt.3190130610}{doi:10.1002/jgt.3190130610}
+
+\bibitem{Ore1962}
+O.~Ore,
+\emph{Theory of Graphs},
+Amer. Math. Soc. Colloq. Publ., Vol.~38, Providence, RI, 1962.
+\href{https://doi.org/10.1090/coll/038}{doi:10.1090/coll/038}
+
+\bibitem{Payan1975}
+C.~Payan,
+Sur le nombre d'absorption d'un graphe simple,
+\emph{Cahiers Centre \'Etudes Recherche Op\'er.} \textbf{17} (1975), 307--317.
+
+\bibitem{Pilipczuk2012}
+M.~Pilipczuk, M.~Pilipczuk, and R.~\v{S}krekovski,
+Some results on Vizing's conjecture and related problems,
+\emph{Discrete Appl. Math.} \textbf{160} (2012), no.~16--17, 2484--2490.
+\href{https://doi.org/10.1016/j.dam.2012.06.011}{doi:10.1016/j.dam.2012.06.011}
+
+\bibitem{Steiner2026}
+R.~Steiner,
+A constant-factor step towards Vizing's conjecture,
+preprint (2026), \href{https://arxiv.org/abs/2606.14414}{arXiv:2606.14414}.
+
+\bibitem{SuenTarr2012}
+S.~Suen and J.~Tarr,
+An improved inequality related to Vizing's conjecture,
+\emph{Electron. J. Combin.} \textbf{19} (2012), no.~1, Paper~8, 4~pp.
+\href{https://doi.org/10.37236/15}{doi:10.37236/15}
+
+\bibitem{Vizing1968}
+V.~G.~Vizing,
+Some unsolved problems in graph theory,
+\emph{Russian Math. Surveys} \textbf{23} (1968), no.~6, 125--141.
+\href{https://doi.org/10.1070/rm1968v023n06abeh001252}{doi:10.1070/rm1968v023n06abeh001252}
+
+\bibitem{WuPeng2026}
+P.~Wu and Q.~Peng,
+A seventy-three hundredths domination bound for Cartesian products of graphs,
+unrefereed preprint (2026), \href{https://doi.org/10.5281/zenodo.25285945}{doi:10.5281/zenodo.25285945}.
+
+\bibitem{Yu2026}
+K.~Yu,
+A strict $149/200$ bound for domination in Cartesian products of graphs,
+unrefereed preprint (2026), \href{https://doi.org/10.5281/zenodo.25296489}{doi:10.5281/zenodo.25296489}.
+
+\bibitem{Yuster2001}
+R.~Yuster,
+The domatic number of regular and almost regular graphs,
+preprint (2001), \href{https://arxiv.org/abs/math/0111257}{arXiv:math/0111257}.
+
+\end{thebibliography}
+
+\end{document}
