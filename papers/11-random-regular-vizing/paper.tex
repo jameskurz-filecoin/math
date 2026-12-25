@@ -1,0 +1,1125 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{question}[theorem]{Question}
+
+\newcommand{\Boxprod}{\mathbin{\square}}
+\newcommand{\gdom}{\gamma}
+\newcommand{\CFR}{\mathrm{CFR}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Exp}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\calA}{\mathcal{A}}
+\newcommand{\calB}{\mathcal{B}}
+\newcommand{\calE}{\mathcal{E}}
+\newcommand{\calG}{\mathcal{G}}
+\newcommand{\calH}{\mathcal{H}}
+\newcommand{\calJ}{\mathcal{J}}
+\newcommand{\calL}{\mathcal{L}}
+\newcommand{\calO}{\mathcal{O}}
+\newcommand{\calP}{\mathcal{P}}
+\newcommand{\calR}{\mathcal{R}}
+\newcommand{\Prd}{\Prob_d}
+\newcommand{\Expd}{\Exp_d}
+\newcommand{\bfA}{\mathbf{A}}
+\newcommand{\bfB}{\mathbf{B}}
+
+\title{\textbf{Two-Point Concentration of the Domination Number and Exact Vizing's Conjecture for Random Regular Graphs}}
+
+\author{James Kurz\thanks{Independent Researcher. Email: \texttt{james.kurz@gmail.com}. ORCID: \href{https://orcid.org/0009-0005-1784-7675}{0009-0005-1784-7675}. Verification scripts and companion Lean~4.37.0 formalizations are available at \url{https://github.com/jameskurz-filecoin/math} (\nolinkurl{papers/11-random-regular-vizing/} and \nolinkurl{lean/random-vizing/}).}}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Fix $\varepsilon \in (0, 1/4)$ and let $G_{n,d}$ be the uniform simple $d$-regular graph on $n$ vertices with $n^\varepsilon \le d = d(n) \le n^{1/2-\varepsilon}$ and $dn$ even. We prove that $\gdom(G_{n,d})$ is concentrated on two consecutive integers: letting $X_t$ count dominating $t$-sets and $s = s(n,d)$ be the least integer with $\Exp_{G_{n,d}} X_t \ge (\ln n)^{1/8}$, we have $\Prob[\gdom(G_{n,d}) \in \{s-1,\, s\}] \to 1$ as $n \to \infty$. Combining this concentration with single-set cover-free reception establishes Vizing's conjecture $\gdom(G \Boxprod H) \ge \gdom(G)\gdom(H)$ for every finite graph $G$, with high probability for $H \sim G_{n,d}$: for every $(n,d)$ with $n^{1/3}(\ln n)^2 \le d \le n^{1/2-\varepsilon}$, and across all $n^\varepsilon \le d \le n^{1/2-\varepsilon}$ whenever $\ln \Exp_{G_{n,d}} X_{s-1} \le -\ln\ln\binom{n}{s-1} - \omega'(n)$ for any $\omega'(n) \to \infty$. The engine is a tangent-line concavity inequality for four-stratum half-edge sampling in the pairing model, paired with domination-preserving switchings, a bipartite exposure bound, and a ten-piece simplicity decomposition cancelling the unbounded weight $W = \exp((\frac{1}{2}+o(1))daz)$ between pairs and singles. All probabilistic theorems are proved on paper; companion Lean~4.37.0 files verify the deterministic reception criteria, and Python scripts cross-check the finite inequalities and cancellations.
+\end{abstract}
+
+% =====================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+% =====================================================================
+
+For a finite simple graph $H$, write $N_H(v)$ and $N_H[v] = N_H(v) \cup \{v\}$ for the open and closed neighborhoods of $v \in V(H)$, and $N_H[T] = \bigcup_{u \in T} N_H[u]$ for $T \subseteq V(H)$. Let $R(T) := V(H) \setminus N_H[T]$ denote the set of vertices not dominated by $T$. A subset $T \subseteq V(H)$ is \emph{dominating} if $R(T) = \emptyset$, and $\gdom(H)$ is the minimum size of a dominating set. Vizing's conjecture \cite{Vizing1968,BresarDorbec2012} asserts that for all finite simple graphs $G$ and $H$, the Cartesian product $G \Boxprod H$ satisfies
+\begin{equation}\label{eq:vizing}
+\gdom(G \Boxprod H) \ge \gdom(G)\gdom(H).
+\end{equation}
+Universal constant-factor bounds date back to Clark and Suen \cite{ClarkSuen2000} ($\frac{1}{2}$), while Bre\v{s}ar and Rall \cite{BresarRall2009} introduced fair reception as a single-graph criterion implying \eqref{eq:vizing} against every partner graph $G$.
+
+On binomial random graphs $G(n,p)$, two-point concentration of $\gdom(G(n,p))$ was established for fixed $p$ by Wieland and Godbole \cite{WielandGodbole2001}, extended to $p \gg (\ln^2 n)/\sqrt{n}$ by Glebov, Liebenau, and Szab\'o \cite{GLS2015}, and pushed to its sharp threshold $p \ge (\ln n)^3 n^{-2/3}$ by Bohman, Warnke, and Zhu \cite{BWZ2024}, who also showed that two-point concentration fails below $n^{-2/3}$ because total edge-count fluctuations shift $\gdom(G(n,p))$ across many integers. Matching this barrier, Chen \cite{Chen2026} introduced uniform paired palettes and proved that $H \sim G(n,p)$ satisfies \eqref{eq:vizing} for every finite graph $G$ with high probability (whp, meaning with probability tending to $1$ as $n \to \infty$) whenever $n^{-2/3}(\log n)^2 \ll p \le 1 - \varepsilon$. In companion work \cite{Kurz10}, we showed that conditioning on the edge count restores two-point concentration of $\gdom(G(n,m))$ down to $m \ge n^{5/4}(\ln n)^3$ (the domination analogue of Bohman and Hofstad's theorem \cite{BohmanHofstad2024} for $\alpha(G(n,m))$) and, via single-set cover-free reception ($\CFR$), pushed exact Vizing's conjecture for $G(n,p)$ down to $p \ge (\ln n)^3 n^{-3/4}$.
+
+In $G(n,m)$, the threshold $m \asymp n^{5/4}$ (average degree $n^{1/4}$) is a genuine second-moment barrier driven by fluctuations in the empirical degree variance. Regular graphs eliminate both edge-count and degree-variance fluctuations completely, raising the natural question of how far two-point concentration of $\gdom$ and exact Vizing's conjecture extend in the uniform simple $d$-regular graph $G_{n,d}$. At the same time, working in $G_{n,d}$ introduces two structural obstacles absent from $G(n,p)$ and $G(n,m)$: half-edges are globally coupled by the pairing model, and conditioning on simplicity produces an unbounded conditional weight $W = \calP(\textup{simple} \mid A_T)/\calP(\textup{simple}) = \exp((\frac{1}{2}+o(1))daz) = \exp(\Theta((\ln n)^3))$ that cannot be ignored and must cancel accurately between pairs and single dominating sets.
+
+\subsection{Statements of Main Results}
+
+Fix $\varepsilon \in (0, 1/4)$. Throughout this paper, $d = d(n)$ satisfies
+\[
+n^\varepsilon \le d \le n^{1/2-\varepsilon}
+\]
+with $dn$ even, $L := \ln n$, $G_{n,d}$ is the uniform simple $d$-regular graph on $V = [n]$, and $X_t$ denotes the number of dominating $t$-sets in $G_{n,d}$.
+
+\begin{theorem}[Two-point concentration of $\gdom(G_{n,d})$]\label{thm:two-point}
+Fix $\varepsilon \in (0, 1/4)$ and let $n^\varepsilon \le d = d(n) \le n^{1/2-\varepsilon}$ with $dn$ even. Let $s = s(n,d)$ be the least integer $t$ with $\Exp_{G_{n,d}} X_t \ge L^{1/8}$. Then
+\[
+\Prob\bigl[\gdom(G_{n,d}) \in \{s - 1,\, s\}\bigr] \to 1 \qquad \text{as } n \to \infty.
+\]
+\end{theorem}
+
+Theorem~\ref{thm:two-point} establishes two-point concentration of $\gdom(G_{n,d})$ down to average degree $n^\varepsilon$, well below both the $n^{1/3}$ threshold of $G(n,p)$ and the $n^{1/4}$ degree-variance barrier of $G(n,m)$. Combining Theorem~\ref{thm:two-point} and its companion near-domination and pinned-pair estimates with the deterministic single-set $\CFR$ criteria from \cite{Kurz10} yields exact Vizing's conjecture \eqref{eq:vizing} for $G_{n,d}$.
+
+\begin{theorem}[Exact Vizing's conjecture for $G_{n,d}$]\label{thm:vizing-reg}
+Fix $\varepsilon \in (0, 1/4)$ and let $n^\varepsilon \le d = d(n) \le n^{1/2-\varepsilon}$ with $dn$ even. Set $\sigma := s - 1$ and $\varphi_\sigma(n,d) := \ln \Exp_{G_{n,d}} X_\sigma$. With probability tending to $1$ as $n \to \infty$, $H \sim G_{n,d}$ satisfies
+\[
+\gdom(G \Boxprod H) \ge \gdom(G)\gdom(H) \qquad \text{for every finite graph } G,
+\]
+in each of the following cases:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item for every pair $(n,d)$ with $n^{1/3} L^2 \le d \le n^{1/2-\varepsilon}$;
+\item for every pair $(n,d)$ with $n^\varepsilon \le d \le n^{1/2-\varepsilon}$ lying in the explicit pin-free set
+\[
+\varphi_\sigma(n,d) \le -\ln\ln\binom{n}{\sigma} - \omega'(n),
+\]
+for any fixed function $\omega'(n) \to \infty$.
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:comparison} situates Theorems~\ref{thm:two-point} and~\ref{thm:vizing-reg} alongside prior random-graph concentration and Vizing theorems.
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Work / Result} & \textbf{Model \& Range} & \textbf{Conclusion} & \textbf{Core Method} \\
+\midrule
+Wieland--Godbole \cite{WielandGodbole2001} & $G(n,p)$, fixed $p$ & 2-pt conc.\ of $\gdom$ & 2nd moment \\
+Glebov--Liebenau--Szab\'o \cite{GLS2015} & $G(n,p)$, $p \gg L^2/\sqrt{n}$ & 2-pt conc.\ of $\gdom$ & 2nd moment \\
+Bohman--Warnke--Zhu \cite{BWZ2024} & $G(n,p)$, $p \ge L^3 n^{-2/3}$ & 2-pt conc.; anti-conc.\ below & Intersections / Janson \\
+Bohman--Hofstad \cite{BohmanHofstad2024} & $G(n,m)$, $m > n^{5/4+\varepsilon}$ & 2-pt conc.\ of $\alpha(G(n,m))$ & Tilt / 2nd moment \\
+Chen \cite{Chen2026} & $G(n,p)$, $n^{-2/3} L^2 \ll p \le 1-\varepsilon$ & Exact Vizing ($\forall G$) & 2-set paired palettes \\
+Kurz \cite{Kurz10} & $G(n,m), G(n,p)$, $p \ge L^3 n^{-3/4}$ & 2-pt ($G(n,m)$); Vizing & Real tilt + 1-set $\CFR$ \\
+\midrule
+\textbf{Theorem~\ref{thm:two-point}} & $G_{n,d}$, $n^\varepsilon \le d \le n^{1/2-\varepsilon}$ & \textbf{2-pt conc.\ of $\gdom(G_{n,d})$} & Strat.\ conc.\ + 10-piece $S(c)$ \\
+\textbf{Theorem~\ref{thm:vizing-reg}(a)} & $G_{n,d}$, $n^{1/3} L^2 \le d \le n^{1/2-\varepsilon}$ & \textbf{Exact Vizing ($\forall G$)} & 1-set $\CFR$ (pinned Thm.~$\mathrm{E}$) \\
+\textbf{Theorem~\ref{thm:vizing-reg}(b)} & $G_{n,d}$, $n^\varepsilon \le d \le n^{1/2-\varepsilon}$ (pin-free) & \textbf{Exact Vizing ($\forall G$)} & 1-set $\CFR$ (pin-free Thm.~$\mathrm{E}_0$) \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of prior random-graph domination and Vizing results with Theorems~\ref{thm:two-point} and~\ref{thm:vizing-reg}. Here $L = \ln n$.}
+\label{tab:comparison}
+\end{table}
+
+\subsection{Overview of Methods and Organization}
+
+The proof rests on two complementary ideas. First, inside the pairing model $\calP$, reveal which half-edges are matched into a first dominating set $T_1$. Conditioned on that pattern, the half-edges matched into a second set $T_2$ form a uniform \emph{stratified} sample across four strata whose sampling fractions are nearly equal. A single tangent-line concavity inequality (Lemma~\ref{lem:stratified}) bounds the probability that a stratified sample hits every vertex block by $(1 + o(1))$ times the unstratified probability times $\exp(4z^* \sum_j s_j (f_j - f)^2)$. Crucially, the block compositions $c_{vj}$ cancel identically in the tangent-line step, so the bound holds uniformly for every pattern left by $T_1$ and to all orders in $z^*$.
+
+Second, conditioning on simplicity multiplies pairing-model events by $S(c)/S$, where $S(c)$ is the product of simplicity probabilities across the pieces of a vertex partition. Even for a single dominating set $T$, domination suppresses the variance of class degrees and creates a large factor $W = \Exp_{\calP}[S(c) \mid A_T]/S = \exp((\frac{1}{2}+o(1))daz) = \exp(\Theta(L^3))$. For a pair $(T_1, T_2)$ we partition $V$ into $(I, \bfA, \bfB, O)$ with $I = T_1 \cap T_2$, analyze all ten induced/bipartite pieces using McKay--Wormald \cite{McKayWormald1991}, Greenhill--McKay--Wang \cite{GreenhillMcKayWang2006}, and a direct six-line exposure bound (Lemma~\ref{lem:bip-expose}) on the sparse cut $I\text{--}O$ (where Greenhill--McKay--Wang breaks down above $d \approx n^{2/5}$), and show that all nine leading quadratic terms cancel identically to $0 \cdot a^2$ across typical overlaps (Lemma~\ref{lem:weights-cancel}).
+
+To eliminate all forward references, the paper is structured in strict logical order:
+\begin{itemize}[nosep]
+\item Section~\ref{sec:prelim} records the McKay--Wormald and Greenhill--McKay--Wang enumeration theorems, proves the crude transfer inequality (Lemma~\ref{lem:crude}) showing that the bulk piece $S_O(c)$ carries almost all of $S$, and establishes the prescribed-edges switching lemma (Lemma~\ref{lem:prescribed}).
+\item Section~\ref{sec:stratified} develops the standalone pairing-model engine: the Fourier Poisson-binomial point-probability bound (Lemma~\ref{lem:fourier}), the single-stratum hitting formula (Lemma~\ref{lem:one-stratum}), the four-stratum concavity inequality with sharpened constant $4z^*$ (Lemma~\ref{lem:stratified}), the marked-pair inequality (Lemma~\ref{lem:marked-pairs}), and log-concave pair tails (Lemma~\ref{lem:pair-tails}).
+\item Section~\ref{sec:switchings} develops domination-preserving switchings directly in simple $G_{n,d}$ (Lemmas~\ref{lem:switch-deg}--\ref{lem:priv-nbr}), locates the threshold $s$ and proves $\gdom(G_{n,d}) \ge s - 1$ whp (Proposition~\ref{prop:R1a}), and proves the near-domination small-set tail \eqref{eq:G2} (Proposition~\ref{prop:G2}).
+\item Section~\ref{sec:first-moment} defines $K$-good sets and proves the sharp first moment and typicality estimate \eqref{eq:R1b} (Proposition~\ref{prop:R1b}).
+\item Section~\ref{sec:second-moment} executes the second-moment method over all overlaps: Proposition~\ref{prop:A} (pairing-model small overlap), Lemmas~\ref{lem:bip-expose} and~\ref{lem:weights-cancel} (bipartite exposure and ten-piece simplicity cancellation), Ranges~A, BC, and~D (Propositions~\ref{prop:rangeA}--\ref{prop:rangeD}), and the proof of Theorem~\ref{thm:two-point}.
+\item Section~\ref{sec:vizing} proves the pinned-pair estimate \eqref{eq:R3} (Proposition~\ref{prop:R3}), restates verbatim the deterministic single-set $\CFR$ criteria Theorem~$\mathrm{E}_0$ and Theorem~$\mathrm{E}$ from \cite{Kurz10}, verifies structural properties (C1)--(C4) in $G_{n,d}$, and proves Theorem~\ref{thm:vizing-reg}(a) and~(b).
+\item Section~\ref{sec:verify} summarizes our standalone computational verification receipts, the companion Lean~4.37.0 formalization scope, and the open boundaries of the method.
+\end{itemize}
+
+% =====================================================================
+\section{Enumeration Theorems, Notation, and Crude Transfer}
+\label{sec:prelim}
+% =====================================================================
+
+\subsection{The Two Enumeration Theorems}
+
+For a degree sequence $\mathbf{k} = (k_1, \dots, k_m)$, write $M_r := \sum_i [k_i]_r$ where $[x]_r := x(x-1)\cdots(x-r+1)$, and $M := M_1$. For a bipartite degree sequence pair $(\mathbf{s}, \mathbf{t})$ with common sum $S := \sum_i s_i = \sum_j t_j$, write $S_r := \sum_i [s_i]_r$ and $T_r := \sum_j [t_j]_r$. Throughout, $\Prob[\text{simple}]$ refers to a uniform pairing of the corresponding half-edges.
+
+\begin{theorem}[McKay--Wormald {\cite[Theorem~5.2]{McKayWormald1991}}, \textup{(MW)}]\label{thm:MW}
+If $1 \le k_{\max} = o(M^{1/3})$, then uniformly as $M \to \infty$,
+\[
+\Prob[\textup{simple}] = \exp\biggl(-\frac{M_2}{2M} - \frac{M_2^2}{4M^2} - \frac{M_2^2 M_3}{2M^4} + \frac{M_2^4}{4M^5} + \frac{M_3^2}{6M^3} + O\Bigl(\frac{k_{\max}^3}{M}\Bigr)\biggr).
+\]
+\end{theorem}
+
+\begin{theorem}[Greenhill--McKay--Wang {\cite[Theorem~1.3]{GreenhillMcKayWang2006}}, \textup{(GMW)}]\label{thm:GMW}
+If $S \to \infty$ and $1 \le s_{\max} t_{\max} = o(S^{2/3})$, then
+\begin{align*}
+\Prob[\textup{simple}] = \exp\biggl(&-\frac{S_2 T_2}{2S^2} - \frac{S_2 T_2}{2S^3} + \frac{S_3 T_3}{3S^3} - \frac{S_2 T_2(S_2 + T_2)}{4S^4} \\
+&- \frac{S_2^2 T_3 + S_3 T_2^2}{2S^4} + \frac{S_2^2 T_2^2}{2S^5} + O\Bigl(\frac{s_{\max}^3 t_{\max}^3}{S^2}\Bigr)\biggr),
+\end{align*}
+where the implicit constant in $O(\cdot)$ depends only on the rate function chosen for $o(S^{2/3})$.
+\end{theorem}
+
+For the $d$-regular sequence on $n$ vertices ($M = dn$, $M_2/M = d - 1$, $M_3/M = (d-1)(d-2)$), Theorem~\ref{thm:MW} gives
+\begin{equation}\label{eq:S-reg}
+S := \calP(\text{simple}) = \exp\biggl(-\frac{d^2 - 1}{4} - \frac{d^3}{12n} + O\Bigl(\frac{d^2}{n}\Bigr)\biggr).
+\end{equation}
+Notice that the cubic term $-d^3/(12n)$ is unbounded whenever $d \gg n^{1/3}$; it cancels against the bulk simplicity piece in Lemma~\ref{lem:crude} below, but cannot be dropped.
+
+In every application of Theorem~\ref{thm:GMW} in this paper, we have either ($s_{\max} \le d$, $t_{\max} \le J := L^2$, $S \ge cn$) or ($s_{\max}, t_{\max} \le J$, $S \ge n^{1/2}$). Because $S_r \le s_{\max}^{r-1} S$ and $T_r \le t_{\max}^{r-1} S$, every term in the exponent after the first is $O(d^2 J^2/n)$ or $O(J^4/\sqrt{n})$, both of which are at most $n^{-2\varepsilon} L^{O(1)} = o(1)$. Hence Theorem~\ref{thm:GMW} simplifies uniformly in both regimes to
+\begin{equation}\label{eq:gmw-one}
+\Prob[\text{simple}] = \exp\biggl(-\frac{S_2 T_2}{2S^2} + o(1)\biggr).
+\end{equation}
+
+\subsection{Standing Notation and Partition Factorization}
+
+Fix $\varepsilon \in (0, 1/4)$, and let $n^\varepsilon \le d = d(n) \le n^{1/2-\varepsilon}$ with $dn$ even. Write $L := \ln n$ and $J := L^2$. Observe that $\varepsilon L \le \ln d \le (\frac{1}{2} - \varepsilon)L$, and $d^2 L^C \le n^{1-2\varepsilon} L^C$ for every constant $C > 0$. Throughout, $c, C > 0$ denote positive constants depending only on $\varepsilon$, which may change from line to line.
+
+For a $t$-subset $T \subseteq V = [n]$, put
+\begin{gather*}
+U := V \setminus T, \qquad \rho := \frac{t}{n}, \qquad a := \rho d, \qquad z = z_t := (1 - \rho)^d = e^{-a + O(a^2/d)}, \\
+c_w := |N(w) \cap T| \quad (w \in U), \qquad y_u := |N(u) \cap T| \quad (u \in T), \\
+e := e(T), \qquad k := td - 2e = e(T, U), \qquad N_j := |\{w \in U : c_w = j\}|, \\
+R(T) := \{w \in U : c_w = 0\}, \qquad A_T := \{R(T) = \emptyset\}.
+\end{gather*}
+Let $\calP$ denote the pairing (configuration) model, namely a uniform perfect matching of $M := dn$ half-edges ($d$ at each vertex), and let $\Prd$ and $\Expd$ refer to $G_{n,d}$ (i.e., $\calP$ conditioned on producing a simple graph).
+
+Given any partition of $V$, let $c$ be the matrix of class degrees (the number of half-edges at each vertex matched into each class), and set $S(c) := \calP(\text{simple} \mid c)$. Conditioned on $c$, the uniform pairing splits into independent uniform pairings, one on each class and one bipartite pairing between each pair of distinct classes; therefore $S(c)$ is the product of the simplicity probabilities of these pieces. In particular, for every $c$-measurable event $F$,
+\begin{equation}\label{eq:partition-transfer}
+\Prd[F] = \frac{\Exp_{\calP}[\mathbf{1}_F \, S(c)]}{S}.
+\end{equation}
+
+\subsection{Crude Transfer and Prescribed Edges}
+
+\begin{lemma}[Crude transfer from $\calP$ to $G_{n,d}$]\label{lem:crude}
+Let $V = P \sqcup O$ with $|P| \le n/10$. For $w \in O$, let $C_w := |N(w) \cap P|$ (counting half-edges), put $k' := \sum_{w \in O} C_w$, and set
+\[
+X := \frac{dk' - \sum_{w \in O} C_w^2}{|O|d - k'}.
+\]
+Let $S_O(c)$ be the simplicity probability of the pairing piece on $O$. Then uniformly in $c$:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item $\ln\bigl(S_O(c)/S\bigr) = \frac{1}{2}dX - \frac{1}{4}X^2 + O\bigl((1 + X)d^2/n + d^3|P|/n^2\bigr)$, and $0 \le X \le Cd|P|/n$;
+\item for every partition refining $(P, O)$ in which $O$ is one class, and every $c$-measurable event $F$,
+\[
+\Prd[F] \le C \exp\Bigl(\frac{C d^2 |P|}{n}\Bigr) \cdot \calP(F).
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The induced degrees on $O$ are $g_w = d - C_w \le d$, with total degree sum $M_1 = |O|d - k' \ge (|O| - |P|)d \ge 0.8 nd$. Since $d = o((nd)^{1/3})$, Theorem~\ref{thm:MW} applies on $O$ with error $O(d^2/n)$. Observe that
+\[
+\frac{M_2}{M_1} = \frac{\sum_{w \in O} (d - C_w)(d - C_w - 1)}{|O|d - k'} = d - 1 - \frac{\sum_{w \in O} C_w(d - C_w)}{M_1} = d - 1 - X
+\]
+identically. Similarly, $M_3/M_1 = \sum_{w \in O} (g_w/M_1)(d - 1 - C_w)(d - 2 - C_w) = d^2 + O(d(1 + X))$. Because $0 \le C_w \le d$ and $k' \le |P|d$, we have $0 \le X \le d k'/M_1 \le Cd|P|/n$.
+
+Substituting into Theorem~\ref{thm:MW}, the first two terms give $-\lambda - \lambda^2$ with $\lambda + \frac{1}{2} = (d - X)/2$, which equals $\frac{1}{4} - (d - X)^2/4 = -(d^2 - 1)/4 + dX/2 - X^2/4$. The last three terms equal
+\[
+\frac{1}{M_1}\Bigl(-\frac{d^4}{12}\Bigr)\Bigl(1 + O\Bigl(\frac{1 + X}{d}\Bigr)\Bigr) = -\frac{d^3}{12n} + O\Bigl(\frac{(1 + X)d^2}{n} + \frac{d^3|P|}{n^2}\Bigr),
+\]
+using $1/M_1 = (1 + O(|P|/n))/(nd)$. Subtracting \eqref{eq:S-reg} proves~(a). For~(b), note that $S(c) \le S_O(c)$ by factorization, while $dX/2 \le Cd^2|P|/n$ and all error terms in~(a) are $O(1 + d^2|P|/n)$; applying \eqref{eq:partition-transfer} finishes the proof.
+\end{proof}
+
+Notice why Lemma~\ref{lem:crude}(b) is decisive: for $|P| = O(nL/d)$, the transfer cost is $\exp(O(dL))$ rather than $\exp(d^2/4)$, making crude tail bounds inexpensive since $d^2 L^{O(1)} \ll n$.
+
+\begin{lemma}[Few prescribed edges]\label{lem:prescribed}
+Let $H$ be a uniform simple graph with a degree sequence of maximum degree at most $d$ and degree sum $M_1 \ge nd/2$, and let $F$ be a set of at most $nd/20$ vertex pairs. Then
+\[
+\Prob\bigl[F \subseteq E(H)\bigr] \le \Bigl(\frac{4d}{n}\Bigr)^{|F|}\bigl(1 + o(1)\bigr)^{|F|}.
+\]
+\end{lemma}
+
+\begin{proof}
+Order the pairs of $F$ as $f_1, \dots, f_m$ and condition on $\{f_1, \dots, f_{i-1} \subseteq E(H)\}$. Given a graph containing $f_i = xy$, choose an ordered edge $(v, w)$ outside $\{f_1, \dots, f_i\}$ with $v \notin N[x]$ and $w \notin N[y]$, and replace $\{xy, vw\}$ by $\{xv, yw\}$. The neighborhood exclusions force $v \ne x, y$, $w \ne x, y$, and $xv, yw \notin E(H)$, so the switching produces a simple graph containing $f_1, \dots, f_{i-1}$ and not $f_i$. At least $M_1 - 2m - 2d(d+1) \ge (1 - o(1))\frac{2}{5}nd$ ordered edges are available. Conversely, each resulting graph arises from at most $d^2$ choices (choose $v \in N(x)$ and $w \in N(y)$). Thus the conditional probability of $f_i \in E(H)$ is at most $(1 + o(1)) \frac{2.5 d^2}{nd} \le (1 + o(1))\frac{4d}{n}$. Multiplying over $i = 1, \dots, m$ yields the lemma.
+\end{proof}
+
+We also collect three standard facts used repeatedly below.
+
+\begin{proposition}[Standard pairing and extension facts]\label{prop:standard}
+Under $\calP$, conditioned on $e = e(T)$, the $k = td - 2e$ half-edges of $U$ matched into $T$ (``hits'') form a uniform $k$-subset of the $(n - t)d$ half-edges of $U$. Consequently:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item The hit indicators are negatively associated \cite{JoagDevProschan1983}, and hence so are the events $\{w \text{ is unhit}\}$ for $w \in U$. In particular, $\calP(A_T \mid e) \le \prod_{w \in U} \calP(w \text{ hit} \mid e)$, and standard Chernoff bounds hold for $|R(T)|$.
+\item Whenever $\frac{1}{2}\ln d \le a \le \ln d$, we have $\calP(e > td/L^2) \le e^{-cn}$.
+\item On every finite graph on $n$ vertices and for every $1 \le t \le n$, $(n - t + 1)X_{t-1} \le t X_t$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(i) is immediate from Joag-Dev and Proschan \cite{JoagDevProschan1983} for sampling without replacement. For~(ii), choosing $2m$ half-edges inside $T$ and matching them yields
+\[
+\calP(e \ge m) \le \binom{td}{2m}(2m - 1)!! \cdot (nd - 4m)^{-m} \le \Bigl(\frac{C td \cdot \rho}{m}\Bigr)^m;
+\]
+evaluating at $m = \lceil td/L^2 \rceil$ gives $(CL^2 \rho)^{an/L^2} \le e^{-cn}$ since $\rho \le L/d$ and $a \ln d \ge c L^2$. For~(iii), every dominating $(t-1)$-set lies in $n - t + 1$ dominating $t$-sets, and each dominating $t$-set contains at most $t$ dominating $(t-1)$-sets.
+\end{proof}
+
+% =====================================================================
+\section{Stratified Sampling and Marked-Pair Inequalities}
+\label{sec:stratified}
+% =====================================================================
+
+In this section we establish the self-contained probabilistic tools for hitting blocks and marking pairs in the pairing model. Placing them here ensures that Sections~\ref{sec:switchings}--\ref{sec:second-moment} proceed without any forward references.
+
+\begin{lemma}[Fourier bound for Poisson-binomial point probabilities]\label{lem:fourier}
+Let $S = \sum_{i=1}^{m} \xi_i$ be a sum of independent $\mathrm{Bernoulli}(p_i)$ random variables with variance $V := \sum_{i=1}^{m} p_i(1 - p_i) > 0$. Then
+\[
+\max_{k \in \mathbb{Z}} \Prob[S = k] \le e^{-V} I_0(V) = \frac{1 + O(1/V)}{\sqrt{2\pi V}},
+\]
+where $I_0$ is the modified Bessel function of order $0$.
+\end{lemma}
+
+\begin{proof}
+For every $p \in [0, 1]$ and $t \in \mathbb{R}$, $|1 - p + p e^{it}|^2 = 1 - 2p(1-p)(1 - \cos t) \le \exp(-2p(1-p)(1 - \cos t))$. By Fourier inversion, for every $k \in \mathbb{Z}$,
+\[
+\Prob[S = k] = \frac{1}{2\pi}\int_{-\pi}^{\pi} e^{-ikt} \prod_{i=1}^{m}(1 - p_i + p_i e^{it})\,dt \le \frac{1}{2\pi}\int_{-\pi}^{\pi} e^{-V(1 - \cos t)}\,dt = e^{-V} I_0(V),
+\]
+and the standard asymptotic $e^{-V}I_0(V) = (1 + O(1/V))/\sqrt{2\pi V}$ finishes the proof.
+\end{proof}
+
+\subsection{Single-Stratum and Four-Stratum Hitting Probabilities}
+
+Consider $N$ vertex blocks, each containing $d$ half-edges, and let $F_1(k)$ be the probability that a uniform $k$-subset of the $Nd$ half-edges hits every block. Set $f := k/(Nd)$, and assume $a/2 \le fd \le 2a$ (where $a = \rho d \to \infty$ and $f \le 1/2$). Since $g \mapsto g/(1 - (1-g)^d)$ strictly increases from $1/d$ to $1$ on $(0, 1)$, there is a unique $f^* \in (0, f)$ solving
+\[
+f^* = f(1 - z^*), \qquad z^* := (1 - f^*)^d.
+\]
+Define
+\[
+\hat{G}(k) := N \ln(1 - z^*) + Nd \cdot \KL(f \| f^*), \qquad \KL(x \| y) := x\ln\frac{x}{y} + (1 - x)\ln\frac{1 - x}{1 - y}.
+\]
+
+\begin{lemma}[Single-stratum hitting formula]\label{lem:one-stratum}
+Suppose $N \ge n/2$ and $\frac{1}{2}\ln d \le a \le \ln d$ with $a/2 \le fd \le 2a$. Then
+\begin{equation}\label{eq:one-stratum}
+F_1(k) = \bigl(1 + O(1/a) + o(1)\bigr) e^{\hat{G}(k)}.
+\end{equation}
+Moreover, treating $k$ as continuous,
+\[
+\hat{G}'(k) = \theta(k) := \ln\frac{1 - f^*}{(1 - z^*)(1 - f)} = z^*\bigl(1 + o(1)\bigr) > 0, \qquad |\hat{G}''(k)| \le \frac{4 z^*}{n}.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $\pi$ hit each of the $Nd$ half-edges independently with probability $f^*$. Then
+\[
+F_1(k) = \frac{\pi(\text{all hit})\,\pi(\text{total} = k \mid \text{all hit})}{\pi(\text{total} = k)}, \qquad \pi(\text{total} = k) = \Bin(Nd, f)(k)\,e^{-Nd\cdot\KL(f \| f^*)},
+\]
+where $\Bin(m, p)(x) := \binom{m}{x} p^x (1 - p)^{m-x}$. Hence
+\[
+F_1(k) = e^{\hat{G}(k)} \cdot \frac{\pi(\text{total} = k \mid \text{all hit})}{\Bin(Nd, f)(k)},
+\]
+and by Stirling's formula the denominator equals $(1 + O(1/k))/\sqrt{2\pi Nd f(1 - f)}$.
+
+For the numerator, reveal in each block $v \in [N]$ the position $J_v \in \{1, \dots, d\}$ of its first hit. The half-edges after $J_v$ remain untouched and independent $\mathrm{Bernoulli}(f^*)$ variables, so conditioned on $(J_v)$ the total hit count is $N + \Bin(m, f^*)$ with $m := Nd - \sum_{v=1}^{N} J_v$. Conditioned on the block being hit, $J_v$ is stochastically dominated by $\mathrm{Geom}(f^*)$, so $\Exp[J_v] \le 1/f^*$, $\Exp[J_v^2] \le 2/(f^*)^2$, and by a standard moment-generating-function bound $\sum_{v=1}^{N} J_v \le 2N/f^*$ except with probability $e^{-cN}$. Hence $m \ge (1 - O(1/a))Nd$ outside an event of probability $e^{-cN}$.
+\begin{itemize}[nosep]
+\item \emph{Upper bound.} By Lemma~\ref{lem:fourier}, $\max_x \Bin(m, f^*)(x) \le (1 + O(1/(mf^*)))/\sqrt{2\pi m f^*(1 - f^*)}$, giving $\pi(\text{total} = k \mid \text{all hit}) \le e^{-cN} + (1 + O(1/a))/\sqrt{2\pi Nd f(1 - f)}$.
+\item \emph{Lower bound.} The unconditioned conditional mean of the total given all blocks hit is $Nd f^*/(1 - z^*) = k$. Conditioned on $(J_v)$, the mean of $N + \Bin(m, f^*)$ differs from $k$ by a centered random variable $D$ with $\Exp[D] = 0$ and $\Exp[D^2] \le (f^*)^2 \cdot N \cdot 2/(f^*)^2 = 2N$. Truncating on $|D| \le \sqrt{Na}$ (which fails with probability at most $2/a$ by Chebyshev) and applying the local limit theorem to $\Bin(m, f^*)$ with $e^{-x} \ge 1 - x$ gives
+\[
+\pi(\text{total} = k \mid \text{all hit}) \ge \frac{1 - o(1)}{\sqrt{2\pi Nd f^*(1 - f^*)}}\Bigl(1 - O\Bigl(\frac{\Exp[D^2]}{Nd f^*}\Bigr) - O\Bigl(\frac{1}{a}\Bigr)\Bigr) = \frac{1 - O(1/a) - o(1)}{\sqrt{2\pi Nd f(1 - f)}}.
+\]
+\end{itemize}
+Combining upper and lower bounds proves \eqref{eq:one-stratum}.
+
+Finally, $f^*$ is the stationary point in $g$ of $N \ln(1 - (1-g)^d) + Nd\,\KL(f \| g)$, since the stationarity equation is $f/g = 1/(1 - (1-g)^d)$. By the envelope theorem, $\hat{G}'(k)$ equals the partial derivative with respect to $k$, namely $\theta(k) = \ln((1 - f^*)/((1 - z^*)(1 - f)))$. Since $f - f^* = f z^*$ and $dz^*/df = -(1 + o(1))d z^*$, we have $\theta(k) = z^*(1 + o(1))$ and $|d\theta/dk| \le (1 + o(1)) d z^*/(Nd) \le 4z^*/n$.
+\end{proof}
+
+\begin{lemma}[Stratified-sample concavity]\label{lem:stratified}
+Split the $Nd$ half-edges of $N$ blocks of size $d$ into at most four strata of sizes $s_j$. Hit a uniform $h_j$-subset of stratum $j$, independently over $j$, and let $F(h)$ be the probability that every block is hit. Put $f_j := h_j/s_j$, $k := \sum_j h_j$, $f := k/(Nd)$, and let $f^*, z^*, \hat{G}$ belong to $(N, k)$. If all $f_j \le \frac{1}{2}$, then
+\begin{equation}\label{eq:stratified}
+F(h) \le \Theta \cdot e^{\hat{G}(k)} \cdot \exp\biggl(4 z^* \sum_j s_j (f_j - f)^2\biggr), \qquad \Theta \le n^C.
+\end{equation}
+Moreover, $\Theta \le 1 + o(1)$ if $a = (1 - o(1))\ln d$, the strata are $\beta_1, \beta_2$ (partitioning the half-edges of a block set $\calA$) and $\beta_3, \beta_4$ (partitioning those of the remaining blocks $\calO$), every block has at most $J = L^2$ half-edges in $\beta_1 \cup \beta_3$, all $f_j \in [\rho/2, 2\rho]$, $s_2 \ge |\calA|d/2$, $s_4 \ge |\calO|d/2$, $s_1 \ge |\calA|/2$, $s_3 \ge |\calO|/2$, $|\calA| \ge n^{1/2}$, $|\calA|\rho \ge n^c$, $|\calO| \ge n^{1/2}$, and $|\calO|\rho \ge n^c$.
+\end{lemma}
+
+\begin{proof}
+Set $g_j := f_j(1 - z^*)$ and let $\pi_g$ hit each half-edge of stratum $j$ independently with probability $g_j$. As in Lemma~\ref{lem:one-stratum},
+\[
+F(h) = \pi_g(\text{all hit}) \cdot \exp\biggl(\sum_j s_j \KL(f_j \| g_j)\biggr) \cdot \Theta, \qquad \Theta := \frac{\pi_g(\text{counts} = h \mid \text{all hit})}{\prod_j \Bin(s_j, f_j)(h_j)}.
+\]
+
+\emph{(i) Entropy.} Write $\KL(y \| (1 - v)y) = y\ln\frac{1}{1-v} + \varphi_2(y)$, where $\varphi_2(y) := (1 - y)\ln\frac{1 - y}{1 - (1 - v)y}$ has second derivative
+\[
+\varphi_2''(y) = \frac{v^2}{(1 - y)(1 - (1 - v)y)^2}.
+\]
+For $y \in [0, 1/2]$ and $v = z^* \in (0, 1)$, both $1 - y$ and $1 - (1 - v)y$ are at least $1/2$, so $\varphi_2''(y) \le 8(z^*)^2$. Since $\sum_j s_j f_j = Nd f$, the linear terms agree with those of one stratum, and Taylor's theorem around $f$ gives
+\[
+\sum_j s_j \KL(f_j \| g_j) - Nd \cdot \KL(f \| f^*) \le 4(z^*)^2 \sum_j s_j (f_j - f)^2.
+\]
+
+\emph{(ii) Hitting probability via tangent-line concavity.} Let block $v$ contain $c_{vj}$ half-edges of stratum $j$. Under $\pi_g$, block $v$ is missed with probability $\prod_j (1 - g_j)^{c_{vj}} = z^* e^{\eta_v}$, where
+\[
+\eta_v := \sum_j c_{vj} \ln\frac{1 - g_j}{1 - f^*}.
+\]
+If any block has $z^* e^{\eta_v} = 1$, then $F(h) = 0$ and \eqref{eq:stratified} holds trivially. Otherwise $z^* e^{\eta_v} \in (0, 1)$ for every block $v$. The function $\eta \mapsto \ln(1 - z^* e^\eta)$ is strictly concave on $\{z^* e^\eta < 1\}$ (its second derivative is $-z^* e^\eta/(1 - z^* e^\eta)^2 < 0$), so its tangent line at $\eta = 0$ yields
+\[
+\sum_{v=1}^{N} \ln(1 - z^* e^{\eta_v}) \le N \ln(1 - z^*) - \frac{z^*}{1 - z^*}\sum_{v=1}^{N} \eta_v.
+\]
+Crucially, summing over $v$ eliminates the block compositions $c_{vj}$ completely:
+\[
+\sum_{v=1}^{N} \eta_v = \sum_j s_j \ln\frac{1 - g_j}{1 - f^*} = \sum_j s_j \ln(1 - x_j), \qquad x_j := \frac{g_j - f^*}{1 - f^*}.
+\]
+Because $g_j \le \frac{1}{2}$ and $f^* > 0$, we have $x_j \le \frac{1}{2}$ for all $j$. The elementary inequality $\ln(1 - x) \ge -x - x^2$ holds for all $x \in (-\infty, 1/2]$ (as $\frac{d}{dx}(\ln(1-x) + x + x^2) = x(1 - 2x)/(1 - x)$ has the same sign as $x$ on $(-\infty, 1/2]$). Since $\sum_j s_j x_j = ((1 - z^*)k - Nd f^*)/(1 - f^*) = 0$ and $1 - f^* \ge 1/2$,
+\[
+-\frac{z^*}{1 - z^*}\sum_{v=1}^{N} \eta_v \le \frac{z^*}{1 - z^*}\sum_j s_j x_j^2 = \frac{z^*(1 - z^*)}{(1 - f^*)^2}\sum_j s_j (f_j - f)^2 \le 4 z^*(1 - z^*)\sum_j s_j (f_j - f)^2.
+\]
+Adding~(i) and~(ii) gives $4(z^*)^2 + 4z^*(1 - z^*) = 4z^*$ globally for every $z^* \in (0, 1)$.
+
+\emph{(iii) Point-probability ratio $\Theta$.} In general the numerator is at most $1$ and each denominator factor satisfies $\Bin(s_j, f_j)(h_j) \ge c/\sqrt{h_j + 1}$, so $\Theta \le n^C$.
+
+In the special regime, reveal the first hit in each block by scanning $\beta_2$ before $\beta_1$ inside every block of $\calA$, and $\beta_4$ before $\beta_3$ inside every block of $\calO$. Let $\calR_j$ be the number of revealed half-edges in stratum $j$. Conditioned on the block being hit, the number of half-edges revealed in $\beta_4$ is stochastically dominated by $\mathrm{Geom}(g_4)$ (as $(A - B)/(1 - B) \le A$ for $0 \le B \le A \le 1$), so $\calR_4 \le 2|\calO|/g_4$ except with probability $e^{-c|\calO|}$, giving $\calR_4/s_4 = O(1/a)$; symmetrically $\calR_2/s_2 = O(1/a)$ outside probability $e^{-c|\calA|}$. A half-edge of $\beta_3$ is revealed only if its block has no hit in $\beta_4$, which occurs with conditional probability at most $2(1 - g_4)^{d - J} \le d^{-1/3}$ (since $a = (1 - o(1))\ln d$ and $g_4 \ge (1 - o(1))\rho/2$). By Chernoff, $\calR_3 \le 2J|\calO|d^{-1/3} = o(s_3)$ and $\calR_1 \le 2J|\calA|d^{-1/3} = o(s_1)$, each except with probability $e^{-n^c}$ (using $|\calA|, |\calO| \ge n^{1/2}$).
+
+Conditioned on the revealed positions, the four stratum counts are fixed constants plus independent $\Bin(s_j - \calR_j, g_j)$ variables. Applying Lemma~\ref{lem:fourier} to each stratum bounds the numerator by $e^{-n^c} + \prod_{j=1}^{4}(1 + O(1/a) + o(1))(2\pi s_j g_j(1 - g_j))^{-1/2}$. Because every $s_j g_j \ge n^c$ (from $|\calA|\rho, |\calO|\rho \ge n^c$) and $g_j = (1 - o(1))f_j$, Stirling's formula on the denominator gives $\Theta \le 1 + o(1)$.
+\end{proof}
+
+\subsection{Marked Pairs and Log-Concave Pair Tails}
+
+For $\tau \in (0, 1)$, consider $\Exp_{\calP}[\tau^{e(T)}]$. Equivalently, fix the pairing of $M = dn$ half-edges into $M/2$ pairs and mark a uniform subset of $td$ half-edges; $e(T)$ is the number of doubly marked pairs.
+
+\begin{lemma}[Marked pairs across four strata]\label{lem:marked-pairs}
+Let $1 - \tau = O(L^2/d)$. Split the $M = dn$ half-edges into four strata $\alpha_1, \alpha_2, \alpha_3, \alpha_4$ so that every pair joins $\alpha_1\text{--}\alpha_1$, $\alpha_2\text{--}\alpha_3$, or $\alpha_4\text{--}\alpha_4$. Mark a uniform $\mu_j$-subset of $\alpha_j$, independently over $j$, with $\sum_j \mu_j = td$ and $\rho_j := \mu_j/|\alpha_j| \le \frac{1}{2}$. Let $e_2$ be the number of doubly marked pairs and put $\Delta := \sum_j |\alpha_j|(\rho_j - \rho)^2$. Then
+\[
+\Exp[\tau^{e_2}] \le \Theta' \cdot \Exp_{\calP}[\tau^{e(T)}] \cdot \exp\bigl(C(1 - \tau)\Delta\bigr),
+\]
+where $\Theta' \le n^C$ always, and $\Theta' \le 1 + o(1)$ if every $\mu_j \ge n^c$ and $\rho_j \le 2\rho$.
+\end{lemma}
+
+\begin{proof}
+Mark half-edges independently with probability $g$ and weight each doubly marked pair by $\tau$, so each pair carries total weight $1 - (1 - \tau)g^2$. Let $P_{\tau, g}$ be the normalized law. Setting $m := td$,
+\[
+\Exp_{\calP}[\tau^{e(T)}] = \bigl(1 - (1 - \tau)g^2\bigr)^{M/2} \cdot \exp\bigl(M \cdot \KL(\rho \| g)\bigr) \cdot \frac{P_{\tau, g}(\text{count} = m)}{\Bin(M, \rho)(m)}.
+\]
+Choose $g = \kappa\rho$ so that the $P_{\tau, g}$-mean of the total mark count is $m$; explicitly,
+\[
+\kappa = \frac{1 - (1 - \tau)g^2}{1 - (1 - \tau)g} = 1 + O\bigl((1 - \tau)\rho\bigr).
+\]
+For each pair, the generating polynomial $1 + 2x + \tau x^2$ has real non-positive roots (as $\tau \in (0,1)$), so the total mark count under $P_{\tau, g}$ is a sum of $M$ independent Bernoulli random variables with variance $(1 + o(1))M\rho(1 - \rho)$, and the local limit theorem gives $P_{\tau, g}(\text{count} = m)/\Bin(M, \rho)(m) = 1 + o(1)$.
+
+For the stratified law, set $g_j := \kappa\rho_j$. The entropy difference is $\sum_j |\alpha_j|(\varphi_2(\rho_j) - \varphi_2(\rho))$ with $\varphi_2(y) = (1 - y)\ln\frac{1-y}{1-\kappa y}$ and $\varphi_2''(y) = \frac{(\kappa - 1)^2}{(1 - y)(1 - \kappa y)^2}$. Since $\kappa = 1 + o(1)$ and $y \in [0, 1/2]$, we have $(1 - y)(1 - \kappa y)^2 \ge \frac{1}{8} - o(1) > \frac{1}{10}$ for large $n$, so Taylor expansion around $\rho$ yields
+\[
+\sum_j |\alpha_j|\KL(\rho_j \| g_j) - M\cdot\KL(\rho \| g) \le 5(\kappa - 1)^2 \Delta = O\bigl((1 - \tau)^2 \rho^2 \Delta\bigr).
+\]
+By concavity of $x \mapsto \ln(1 - (1 - \tau)x)$, the change in log pair weights is at most
+\[
+-\frac{1 - \tau}{1 - (1 - \tau)g^2}\,\kappa^2 \sum_{\text{pairs}}(\rho_j \rho_{j'} - \rho^2).
+\]
+Writing $\rho_j \rho_{j'} - \rho^2 = (\rho_j - \rho)(\rho_{j'} - \rho) + \rho(\rho_j - \rho) + \rho(\rho_{j'} - \rho)$, the linear terms sum to $\rho \sum_j |\alpha_j|(\rho_j - \rho) = 0$, while by AM--GM the quadratic sum is at least $-\frac{1}{2}\sum_{\text{pairs}}((\rho_j - \rho)^2 + (\rho_{j'} - \rho)^2) = -\Delta/2$. Combining both parts yields the exponent $C(1 - \tau)\Delta$.
+
+Finally, for the point-probability ratio $\Theta'$: the mark counts in $\alpha_1$ and $\alpha_4$ are each sums of independent Bernoulli variables; the count in $\alpha_3$ is binomial, and conditioned on the marks in $\alpha_3$, the marks in $\alpha_2$ are independent Bernoulli variables (with probability $g_2$ or $g_2\tau/(1 - g_2 + g_2\tau)$). Under the stated conditions $\mu_j \ge n^c$ and $\rho_j \le 2\rho$, each of the four conditional mark counts has variance $(1 + o(1))\mu_j(1 - \rho_j) \ge c n^c$, so Lemma~\ref{lem:fourier} bounds every point probability by $(1 + o(1))/\sqrt{2\pi \mu_j(1 - \rho_j)}$, matching $\Bin(|\alpha_j|, \rho_j)(\mu_j)$ to $1 + o(1)$. Always $\Theta' \le n^C$.
+\end{proof}
+
+\begin{lemma}[Log-concave tails of doubly marked pairs]\label{lem:pair-tails}
+For $\tau \in (0, 1]$ and each of the three pair types ($\alpha_1\text{--}\alpha_1$, $\alpha_2\text{--}\alpha_3$, $\alpha_4\text{--}\alpha_4$) in Lemma~\ref{lem:marked-pairs}, let $P(e) \propto \Prob(e)\tau^e$ be the $\tau$-tilted distribution of its doubly marked pair count $e$, and let $\bar{e}$ denote its mode. Then $P$ is log-concave and satisfies
+\begin{equation}\label{eq:pair-tails}
+P\bigl(|e - \bar{e}| > y\bigr) \le C n \exp\biggl(-c \min\Bigl(\frac{y^2}{\bar{e} + 1},\, y\Bigr)\biggr) \qquad \text{for all } y > 0.
+\end{equation}
+Moreover, writing $p, q$ for the mark fractions at the two ends of the pair stratum and $\varpi$ for the fraction of doubly marked pairs at the mode $\bar{e}$, we have
+\begin{equation}\label{eq:pair-mode}
+\varpi - pq = -(1 - \tau)(p - \varpi)(q - \varpi) + O\bigl(1/\textup{stratum size}\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $\mu$ marks among $m'$ half-edges forming $m'/2$ pairs (type $\alpha_1\text{--}\alpha_1$ or $\alpha_4\text{--}\alpha_4$),
+\[
+\frac{P(e + 1)}{P(e)} = \frac{\tau(\mu - 2e)(\mu - 2e - 1)}{4(e + 1)(m'/2 - \mu + e + 1)},
+\]
+and for $\mu_2, \mu_3$ marks among $k'$ pairs of type $\alpha_2\text{--}\alpha_3$,
+\[
+\frac{P(e + 1)}{P(e)} = \frac{\tau(\mu_2 - e)(\mu_3 - e)}{(e + 1)(k' - \mu_2 - \mu_3 + e + 1)}.
+\]
+In both cases the ratio $R(e) := P(e+1)/P(e)$ decreases strictly in $e$, with $R(e + 1)/R(e) \le (e + 1)/(e + 2) \le e^{-1/(2(e+1))}$ for all $e \ge 0$. Thus $P$ is log-concave, and multiplying $R(e)$ away from the mode $\bar{e}$ (where $R(\bar{e} - 1) \ge 1 \ge R(\bar{e})$) yields \eqref{eq:pair-tails}. Setting $R(\bar{e}) = 1 + O(1/\text{stratum size})$ rearranges to $\varpi(1 - p - q + \varpi) = \tau(p - \varpi)(q - \varpi) + O(1/\text{stratum size})$, which is \eqref{eq:pair-mode}.
+\end{proof}
+
+% =====================================================================
+\section{Domination-Preserving Switchings, Threshold Location, and Small-Set Tails}
+\label{sec:switchings}
+% =====================================================================
+
+In Lemmas~\ref{lem:switch-deg}--\ref{lem:priv-nbr}, we assume $\frac{1}{2}\ln d \le a \le \ln d$ and fix a subset $K \subseteq U$ with $|K| \le n/L^2$.
+
+\begin{lemma}[Degree switchings preserving domination]\label{lem:switch-deg}
+For $j \ge 2$ and $w \in U \setminus K$,
+\[
+\Prd\bigl[c_w = j,\, R(T) = K\bigr] \le \bigl(1 + o(1)\bigr)\frac{a}{j}\,\Prd\bigl[c_w = j - 1,\, R(T) = K\bigr],
+\]
+and for $j \ge 1$ and $u \in T$,
+\[
+\Prd\bigl[y_u = j,\, R(T) = K\bigr] \le \bigl(1 + o(1)\bigr)\frac{a}{j}\,\Prd\bigl[y_u = j - 1,\, R(T) = K\bigr],
+\]
+with $o(1)$ uniform in $j$. Consequently, conditioned on $\{R(T) = K\}$, all $c_w$ and $y_u$ are at most $J = L^2$ with $\Prd$-probability at least $1 - e^{-L^2}$.
+\end{lemma}
+
+\begin{proof}
+\emph{First claim.} Given a simple $d$-regular graph with $c_w = j$ and $R(T) = K$, choose $u \in N(w) \cap T$ ($j$ ways) and an ordered edge $(x, y)$ inside $U$ with $y \notin K$, $x \notin N[w]$, and $y \notin N[u]$, and replace $\{wu, xy\}$ by $\{wx, uy\}$. Then $c_w$ drops to $j - 1 \ge 1$, $c_y$ increases by $1$ (from at least $1$), and all other $c$-values are unchanged, so $R(T) = K$ is preserved; the neighborhood exclusions prevent loops, double edges, and $y = w$ (as $w \in N(u)$). There are at least $(n - 2t)d$ ordered edges inside $U$, and at most $|K|d + 2d(d + 1) = o(nd)$ are excluded, leaving at least $(1 - o(1))jnd$ forward switchings. In reverse, choose $x \in N(w) \cap U$ (at most $d$ ways) and an edge $uy$ with $u \in T, y \in U$ (at most $td$ ways). The ratio is at most $td^2/((1 - o(1))jnd) = (1 + o(1))a/j$.
+
+\emph{Second claim.} Choose $v \in N(u) \cap T$ ($j$ ways) and an ordered edge $(x, y)$ inside $U$ with $x, y \notin K$, $x \notin N(u)$, and $y \notin N(v)$, and replace $\{uv, xy\}$ by $\{ux, vy\}$. Then $y_u$ drops to $j - 1$ while $c_x, c_y$ each rise by $1$, preserving $R(T) = K$. Again there are at least $(1 - o(1))jnd$ forward choices and at most $d \cdot td$ reverse choices.
+
+\emph{Tail bound.} Iterating uniformly over $j \ge J$ yields
+\[
+\Prd\bigl[c_w \ge J \mid R(T) = K\bigr] \le \sum_{j \ge J} \frac{(2a)^{j-1}}{j!} \le e^{-2L^2},
+\]
+and likewise for $y_u$. A union bound over all $n$ vertices finishes the proof.
+\end{proof}
+
+\begin{lemma}[Crude typicality given $R(T) = K$]\label{lem:crude-typ}
+Conditioned on $\{R(T) = K\}$, with $\Prd$-probability at least $1 - e^{-cn/d}$ we have $e(T) \le td/L^2$ and $\frac{1}{2}naz \le N_1 \le 2naz$.
+\end{lemma}
+
+\begin{proof}
+Under $\calP$, conditioned on $\{R(T) = K\}$ and $e \le td/L^2$, the hits are $k$ points in $N = n - t - |K|$ blocks with every block hit. Equivalently, $(c_w)_{w \in U \setminus K}$ are i.i.d.\ $\Bin(d, g)$ variables conditioned to be positive and conditioned on their sum equaling $k$, where $g$ is chosen so the conditioned sum has mean $k$. By Lemma~\ref{lem:one-stratum}, the sum equals $k$ with probability at least $c/\sqrt{an}$. Since $g = \rho(1 + O(L^{-2}))$, we have $(1 - g)^d = (1 + O(1/L))z$ and $\Exp[N_1] = (1 + o(1))naz$. By Chernoff,
+\[
+\calP\bigl(N_1 \notin [\tfrac{1}{2}naz,\, 2naz],\, e \le td/L^2 \mid R(T) = K\bigr) \le C\sqrt{an}\,e^{-cnaz}.
+\]
+Applying Lemma~\ref{lem:crude}(b) with $P = T$ and Proposition~\ref{prop:standard}(ii),
+\[
+\Prd\bigl[R(T) = K,\; (N_1 \text{ bad or } e > td/L^2)\bigr] \le e^{CdL}\bigl(e^{-cn/d}\calP(R(T) = K) + e^{-cn}\bigr),
+\]
+using $naz \ge cnL/d$.
+
+It remains to lower bound $\Prd[R(T) = K]$. Put $e_0' := \rho^2 M/2 = \Theta(at)$. For $0 \le e \le td/L^2$, $\calP(R(T) = K \mid e) = v_K(k) F_1(k)$, where $v_K(k - 2)/v_K(k) = e^{O(|K|/n)} = e^{O(L^{-2})}$ and by Lemma~\ref{lem:one-stratum} $F_1(k)/F_1(k_0') = O(1)\exp(O(z_{\max}^* |e - e_0'|))$. Thus on $e \le td/L^2$ the event $\{R(T) = K\}$ tilts the law of $e$ by at most $O(1)\exp(o(1)|e - e_0'|)$, while $\{e > td/L^2\}$ has unconditional probability at most $e^{-cn} \ll e^{-O(n/L)} \le \calP(R(T) = K)$ (since $\calP(R(T) = K) \ge \exp(-C|K|L - Cnz - CL) \ge e^{-O(n/L)}$ by Lemma~\ref{lem:one-stratum}, using $|K| \le n/L^2$ and $z \le d^{-1/2+o(1)}$). By Lemma~\ref{lem:pair-tails} (at $\tau = 1$), $e_0'/2 \le e \le 2e_0'$ holds with $\calP(\cdot \mid R(T) = K)$-probability $1 - o(1)$ (since $\calP(e = \lfloor e_0' \rfloor) \ge c/\sqrt{e_0'}$ while the tilted tail over $|e - e_0'| > e_0'/2$ is at most $n e^{-ce_0'/8} \ll 1/\sqrt{e_0'}$). Moreover, conditioned on $R(T) = K$ and $e \in [e_0'/2, 2e_0']$, $(c_w)_{w \in U \setminus K}$ are i.i.d.\ positive $\Bin(d, g)$ variables conditioned on their sum being $k$ (costing $O(\sqrt{an})$ by Lemma~\ref{lem:one-stratum}, while $\Prob[\Bin(d, g) \ge J] \le e^{-L^2}$) and the half-edges inside $T$ form a uniform $2e$-subset of $td$ half-edges (so $y_u$ is hypergeometric with mean $O(a)$ and $\Prob[y_u \ge J] \le e^{-L^2}$); by a union bound over $n$ vertices, all $c_w, y_u \le J$ holds with $\calP(\cdot \mid R(T) = K)$-probability $1 - o(1)$.
+
+On this event of conditional probability at least $\frac{1}{2}$, Lemma~\ref{lem:crude}(a) gives $S_U/S \ge e^{-o(1)}$ (as $dX/2 \ge X^2/4$ for $X \le 2d$), \eqref{eq:gmw-one} gives $S_{TU} \ge e^{-dJ}$, and Theorem~\ref{thm:MW} gives $S_T \ge e^{-CJ^2}$. Hence $\Prd[R(T) = K] \ge e^{-CdL^2}\calP(R(T) = K)$. Since $dL^2 \ll n/d$ and $e^{-cn} \ll e^{-O(n/L)} \le \calP(R(T) = K)$, dividing yields the claim.
+\end{proof}
+
+\begin{lemma}[Near-domination switching]\label{lem:near-dom}
+For $1 \le b \le n/L^2$,
+\[
+\Prd\bigl[|R(T)| = b\bigr] \le \frac{(7nz)^b}{b!}\,\Prd[A_T] + e^{-cn}.
+\]
+\end{lemma}
+
+\begin{proof}
+Fix $K \subseteq U$ with $|K| = b$ and $w \in K$, and take a simple graph with $R(T) = K$ and $e(T) \le td/L^2$. Choose $x \in N(w)$ ($d$ ways; all neighbors of $w$ lie in $U$) and an edge $uy$ with $u \in T$, $y \in U$, $c_y \ge 2$, and $y \notin N[x]$, and replace $\{wx, uy\}$ by $\{wu, xy\}$. Then $R(T) = K \setminus \{w\}$ and $c_w = 1$; the conditions $w \in R(T)$, $c_y \ge 2$, and $y \notin N[x]$ prevent all collisions. There are at least $d(k - N_1 - 2d^2) \ge d \cdot an/3$ forward choices (as $N_1 \le n$ and $k = (1 - o(1))an$), and in reverse $u$ is uniquely determined as the sole $T$-neighbor of $w$, while $(x, y)$ is an ordered edge (at most $nd$ ways). Thus
+\[
+\Prd[R(T) = K] \le \frac{3}{a}\,\Prd\bigl[R(T) = K \setminus \{w\},\, c_w = 1\bigr] + e^{-cn}\binom{n}{b}^{-1},
+\]
+where the error absorbs $\{e(T) > td/L^2\}$ via Lemma~\ref{lem:crude}(b) and Proposition~\ref{prop:standard}(ii) (using $\binom{n}{b} \le e^{o(n)}$ for $b \le n/L^2$). Summing over all $K$ of size $b$ and $w \in K$, and applying Lemma~\ref{lem:crude-typ},
+\[
+b\,\Prd\bigl[|R(T)| = b\bigr] \le \frac{3}{a}\,\Expd\bigl[N_1;\, |R(T)| = b - 1\bigr] + b e^{-cn} \le 7nz\,\Prd\bigl[|R(T)| = b - 1\bigr] + b e^{-cn}.
+\]
+Iterating from $b$ down to $0$ (with $e^{7nz} = e^{o(n)}$ absorbed into $e^{-cn}$) gives the lemma.
+\end{proof}
+
+\begin{lemma}[Private neighbors]\label{lem:priv-nbr}
+Fix $R(T) = K$ and condition on all degrees $(c_w)_{w \in U}$ and $(y_u)_{u \in T}$. Suppose all $c_w, y_u \le J$, $e(T) \le td/L^2$, $\frac{1}{2}naz \le N_1 \le 2naz$, $adz^2 L^4 \to 0$, and $azL^4 \to 0$. For $A \subseteq T$, let $m_A$ be the number of $w \in U$ with $c_w = 1$ whose unique neighbor in $T$ lies in $A$. Then
+\[
+\Prd\bigl[m_A \le |A|dz/4 \mid (c_w), (y_u)\bigr] \le 2 e^{-|A|dz/16}.
+\]
+\end{lemma}
+
+\begin{proof}
+Given $(c_w)$ and $(y_u)$, the bipartite graph between $T$ and $U$ is uniform simple with left degrees $s_u = d - y_u$ and right degrees $c_w$. Set $U_1 := \{w \in U : c_w = 1\}$ and let $r_u$ be the number of neighbors of $u \in T$ in $U_1$. Given $r = (r_u)$, the edges to $U_1$ can be wired in $N_1!/\prod_u r_u!$ ways, and the remaining bipartite graph has left degrees $s_u - r_u$, right degrees $c_w \ge 2$, and $S' := k - N_1 \ge an/2$ edges. By \eqref{eq:gmw-one}, the probability of $r$ is proportional to
+\[
+\bigl(1 + o(1)\bigr)\prod_{u \in T} \binom{s_u}{r_u} \cdot \exp\biggl(-\beta \sum_{u \in T}(s_u - r_u)^2\biggr), \qquad \beta := \frac{\sum_{c_w \ge 2} c_w(c_w - 1)}{2(S')^2} \le \frac{J}{an},
+\]
+since $\sum_u (s_u - r_u) = S'$ is fixed. Let $P_0$ be the multivariate hypergeometric law proportional to $\prod_u \binom{s_u}{r_u}$. Expanding $(s_u - r_u)^2$ and using $\sum_u s_u r_u = d N_1 - \sum_u y_u r_u$, the exponent equals a constant plus $f(r) := -2\beta \sum_u y_u r_u - \beta \sum_u r_u^2 \le 0$. Hence $e^{f(r)} \le 1$, and by Jensen's inequality $\Exp_0[e^f] \ge e^{\Exp_0[f]}$. Since $\Exp_0[r_u] = s_u N_1/k \le 3dz$, we have
+\[
+-\Exp_0[f] \le \frac{J}{an}\bigl(2J \cdot 2naz + 2naz + t(3dz)^2\bigr) \le C(J^2 z + J dz^2) \to 0,
+\]
+so $\Exp_0[e^f] = 1 - o(1)$ and the conditional probability is at most $(1 + o(1)) P_0(m_A \le |A|dz/4)$. Under $P_0$, $m_A = \sum_{u \in A} r_u$ is hypergeometric with mean $N_1 \sum_{u \in A} s_u / k \ge (1 - o(1))\frac{1}{2}|A|dz$. The standard hypergeometric lower-tail bound $e^{-(x\ln x - x + 1)\cdot \text{mean}}$ at $x = \frac{1}{2} + o(1)$ yields exponent $-(1 - \ln 2)/4 + o(1) < -1/16$, completing the proof.
+\end{proof}
+
+\subsection{Threshold Location \texorpdfstring{\eqref{eq:R1a}}{(R1a)} and Small-Set Tail \texorpdfstring{\eqref{eq:G2}}{(G2)}}
+
+Write $\Lambda_t := \ln \binom{n}{t}$.
+
+\begin{proposition}[Threshold location \eqref{eq:R1a} and lower bound $\gdom \ge s - 1$]\label{prop:R1a}
+For all $t$ with $\ln d - 3\ln\ln d \le a \le \ln d$,
+\begin{equation}\label{eq:R1a}
+\ln \Prd[A_T] = -\bigl(1 + O(L^4/d)\bigr)nz + O(dL^2).
+\tag{R1a}
+\end{equation}
+Consequently, the threshold $s = s(n,d)$ lies in this window, and for every $t \in \{s - 2, s - 1, s\}$:
+\[
+nz_t = \bigl(1 + O(n^{-c})\bigr)\Lambda_t, \qquad a = \ln d - 2\ln\ln d + O(1), \qquad nz_t = \Theta\Bigl(\frac{nL^2}{d}\Bigr), \qquad dz_t \ge c_\varepsilon L^2.
+\]
+Moreover, $\Expd X_{s-2} \to 0$, and hence $\gdom(G_{n,d}) \ge s - 1$ whp.
+\end{proposition}
+
+\begin{proof}
+\emph{Upper bound.} Given $e$, Proposition~\ref{prop:standard}(i) gives $\calP(A_T \mid e) \le \exp(-\sum_{w \in U} \calP(w \text{ unhit} \mid e))$, and since $k \le td$, $\calP(w \text{ unhit} \mid e) \ge (1 - t/(n - t - 1))^d \ge (1 - O(a^2/d))z$. Lemma~\ref{lem:crude}(b) gives the upper bound in \eqref{eq:R1a}.
+
+\emph{Lower bound.} For $e \le \rho^2 M$, Lemma~\ref{lem:one-stratum} gives $\calP(A_T \mid e) \ge \frac{1}{2}(1 - z^*)^{n-t}$ with $z^* = z(1 + O(a^2/d + az))$. Transferring to $\Prd$ exactly as in the proof of Lemma~\ref{lem:crude-typ} gives the lower bound in \eqref{eq:R1a}.
+
+\emph{Location of $s$.} Here $\Lambda_t = t(\ln(n/t) + 1 + o(1)) = \Theta(nL^2/d)$. At $a = \ln d - 3\ln\ln d$, $nz \ge cnL^3/d \gg \Lambda_t$; at $a = \ln d$, $nz \le 2n/d \ll \Lambda_t$. By Proposition~\ref{prop:standard}(iii), $\Expd X_t$ is nondecreasing for $t < n/2$, so $s$ lies in the window. From $\Expd X_s \ge L^{1/8} \ge 1$ we get $nz_s \le \Lambda_s(1 + O(n^{-c}))$, from $\Expd X_{s-1} < L^{1/8}$ we get $nz_{s-1} \ge \Lambda_{s-1}(1 - O(n^{-c}))$, and $z_{t-1}/z_t = 1 + O(d/n)$. Hence $dz_t = (1 + o(1))d\Lambda_t/n = (1 + o(1))a\ln(n/t) \ge c_\varepsilon L^2$.
+
+\emph{Lower bound on $\gdom$.} By Proposition~\ref{prop:standard}(iii), $\Expd X_{s-2} \le \frac{s-1}{n - s + 2}\Expd X_{s-1} \le \frac{2L}{d}\cdot L^{1/8} \to 0$, so $\gdom(G_{n,d}) \ge s - 1$ whp.
+\end{proof}
+
+\begin{proposition}[Small-set tail \eqref{eq:G2}]\label{prop:G2}
+Let $A \ge 1$ be any constant and set $\sigma := s - 1$. Whp in $G_{n,d}$, every subset $T \subseteq V$ with $|T| = \sigma - i$, $i \ge 1$, and $|T| \ge \frac{3}{4}s$ satisfies
+\begin{equation}\label{eq:G2}
+|R(T)| > Ai, \qquad \text{and} \qquad |R(T)| > 32 i L^{3/2} \quad \text{whenever } i \ge \frac{n}{40d}.
+\tag{G2}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+\emph{Case 1: $1 \le i \le \sigma L^{-0.6}$.} For every $t' \in [\sigma - i, \sigma]$, we have $z_{t'} \le z_\sigma e^{CL^{0.4}} \le d^{-1+o(1)}$, so Lemmas~\ref{lem:switch-deg}--\ref{lem:priv-nbr} apply. Counting pairs $(T, u)$ with $|T| = t'$, $u \in T$, and both $T$ and $T \setminus \{u\}$ dominating,
+\[
+(n - t' + 1)\Expd X_{t'-1} \le \binom{n}{t'}\sum_{u \in T} \Prd\bigl[A_T,\, m_{\{u\}} = 0\bigr].
+\]
+By Lemmas~\ref{lem:switch-deg}, \ref{lem:crude-typ}, and~\ref{lem:priv-nbr}, each summand is bounded by $(2e^{-dz_{t'}/16} + 2e^{-L^2})\Prd[A_T]$, which is at most $e^{-2c_1 L^2}\Prd[A_T]$ for a constant $c_1 = c_1(\varepsilon) > 0$. Iterating over $t' = \sigma, \sigma - 1, \dots, \sigma - i + 1$ gives $\Expd X_{\sigma - i} \le e^{-c_1 i L^2} L^{1/8}$. By Lemma~\ref{lem:near-dom} with $z' := z_{\sigma - i}$, for $b \le \min(n/L^2, 7nz')$ the expected number of $(\sigma - i)$-sets with $|R(T)| \le b$ is at most
+\[
+e^{-c_1 i L^2} L^{1/8}(b + 1)\max\Bigl(1,\, \frac{7e nz'}{b}\Bigr)^b + e^{-cn},
+\]
+since $(7nz')^{b'}/b'!$ increases up to $b' \le 7nz'$. When $b = Ai$, the logarithm is at most $-c_1 i L^2 + O(iL)$. When $b = 32 i L^{3/2}$ and $i \ge n/(40d)$, we have $b \le 32 n L^{1.9}/d \ll \min(n/L^2, 7nz')$ and $nz'/b \le L^C e^{CL^{0.4}}$, so the logarithm is at most $-c_1 i L^2 + O(i L^{1.9})$. Summing over $i$ yields $o(1)$.
+
+\emph{Case 2: $\sigma L^{-0.6} < i \le s/4$.} Here $nz' \ge nz_\sigma e^{cL^{0.4}} \gg t L^3$. By Proposition~\ref{prop:standard}(i) (since $k \le t'd$ for every $e$) and Lemma~\ref{lem:crude}(b), $\Prd[|R(T)| \le nz'/2] \le e^{CdL} e^{-nz'/20}$, which beats the $n^t$ choices of $T$, while $32 i L^{3/2} \le nz'/2$.
+\end{proof}
+
+% =====================================================================
+\section{Good Sets and the Sharp First Moment \texorpdfstring{\eqref{eq:R1b}}{(R1b)}}
+\label{sec:first-moment}
+% =====================================================================
+
+Fix $t \in \{\sigma, s\}$ and $K \subseteq V$ with $|K| \le 1$; write $A_T^K := \{R(T) = K\}$ (so $A_T^\emptyset = A_T$) and $N := n - t - |K|$. Let $e_0$ be a fixed point of the map sending $e_0$ to the mean of $e(T)$ under the law proportional to $\calP(e)\tau_0^e$, where $\tau_0 := e^{-2\theta_0}$, $\theta_0 := \theta(k_0)$, and $k_0 := td - 2e_0$. Because this map continuously sends $[\rho^2 M/4, \rho^2 M]$ into itself, a solution $e_0$ exists by the intermediate value theorem, and satisfies $e_0 = (1 + o(1))\rho^2 M/2 = \Theta(at)$. Let $\upsilon$ be the probability that a uniform $k_0$-subset of $(N + |K|)d$ half-edges avoids the block of $K$ ($\upsilon = 1$ if $K = \emptyset$), and set
+\[
+Q_K^* := \upsilon \cdot e^{\hat{G}(k_0)} \cdot \tau_0^{-e_0} \cdot \Exp_{\calP}\bigl[\tau_0^{e(T)}\bigr], \qquad p_j := \frac{\Prob[\Bin(d, f^*) = j]}{1 - z^*} \quad (j \ge 1,\ \text{at } k = k_0).
+\]
+
+\begin{definition}[$K$-good sets]\label{def:good}
+A $t$-set $T \subseteq V \setminus K$ is \emph{$K$-good} if $R(T) = K$ and
+\begin{enumerate}[label=\textup{(g\arabic*)},nosep]
+\item $c_w \le J = L^2$ for all $w \in U$ and $y_u \le J$ for all $u \in T$;
+\item $|e(T) - e_0| \le L^2 \sqrt{e_0}$;
+\item $|N_j - N p_j| \le \sqrt{n}\,L^4$ for all $1 \le j \le J$;
+\item $|\sum_{u \in T} y_u(y_u - 1) - \varpi_0| \le \sqrt{t}\,L^8$, where $\varpi_0 := t d(d - 1)(2e_0/(td))^2$.
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}[Sharp first moment and typicality \eqref{eq:R1b}]\label{prop:R1b}
+There exists $W = W(n, d, t)$ such that $S(c)/S = (1 + o(1))W$ uniformly over all $K$-good sets $T$ ($|K| \le 1$). Moreover,
+\begin{equation}\label{eq:R1b}
+\calP(R(T) = K) = \bigl(1 + o(1)\bigr) Q_K^*, \qquad \Prd[R(T) = K] = \bigl(1 + o(1)\bigr) W Q_K^*,
+\tag{R1b}
+\end{equation}
+$\Prd[T \text{ is not } K\text{-good} \mid R(T) = K] \le e^{-cL^2}$, and $|\ln W| \le CdL^4$.
+\end{proposition}
+
+\begin{proof}
+\emph{Simplicity weights.} Put $T_2 := \sum_{w \in U} c_w(c_w - 1)$ and $\vartheta := T_2/k$. By Lemma~\ref{lem:crude}(a), \eqref{eq:gmw-one}, and Theorem~\ref{thm:MW}, whenever (g1) holds and $e_0/2 \le e \le td/L^2$,
+\begin{equation}\label{eq:single-weight}
+\ln\frac{S(c)}{S} = \frac{dx}{2} - \frac{x^2}{4} - \frac{1}{2}\biggl(\frac{\sum_{u \in T}(d - y_u)(d - y_u - 1)}{k}\biggr)\vartheta - \lambda_T - \lambda_T^2 + o(1),
+\end{equation}
+where $x := (dk - T_2 - k)/((n - t)d - k)$ and $\lambda_T := \sum_{u \in T} y_u(y_u - 1)/(4e)$. Over $K$-good sets, $k$ varies by $O(L^2\sqrt{e_0}) = O(L^3\sqrt{n/d})$, $T_2$ varies by $O(\sqrt{n}L^{10})$, and $\sum_u y_u(y_u - 1)$ varies by $O(\sqrt{t}L^8)$. Thus the right-hand side of \eqref{eq:single-weight} varies by at most $L^C(\sqrt{d/n} + d/\sqrt{n} + 1/\sqrt{t}) \to 0$. Defining $W = W(n, d, t)$ as the center value gives $S(c)/S = (1 + o(1))W$ uniformly for $|K| \le 1$, and $|\ln W| \le CdL^4$ is immediate from \eqref{eq:single-weight}. (At the center value, $\vartheta = (d - 1)f(1 - z^*)$ and $x = (d - 1 - \vartheta)f/(1 - f) = (d - 1)f + (d - 1)f^2 z^*/(1 - f)$, while $\sum_u (d - y_u)(d - y_u - 1)/k_0 = d - 1 - a + O(a/d)$ and $\lambda_T = a/2 + o(1)$; substituting into \eqref{eq:single-weight} cancels both the $O(a)$ and $O(a^2)$ terms identically and yields $\ln W = \frac{1}{2}daz^*(1 + o(1)) = (\frac{1}{2} + o(1))daz = \Theta(L^3)$.)
+
+\emph{Pairing-model probability.} Conditioned on $e$, $\calP(R(T) = K \mid e) = \upsilon(k) F_1(k)$. By Lemma~\ref{lem:one-stratum} with $k - k_0 = -2(e - e_0)$, for all $e \le td/L^2$ this equals
+\[
+\bigl(1 + o(1)\bigr)\upsilon e^{\hat{G}(k_0)} \tau_0^{e - e_0}\exp\biggl(O\Bigl(\frac{z(e - e_0)^2}{n}\Bigr) + O\Bigl(\frac{|e - e_0|}{n}\Bigr)\biggr).
+\]
+Summing against $\calP(e)$, Lemma~\ref{lem:pair-tails} gives tilted tails $\exp(-c\min(y^2/e_0, y))$, against which $zy^2/n$ and $y/n$ are negligible (as $ze_0/n = o(1)$ and $y \le td$). On $|e - e_0| \le L^2\sqrt{e_0}$ the corrections are $O(z L^4 e_0/n) \to 0$, while $\calP(e > td/L^2) \le e^{-cn} \ll e^{-o(n)} \le Q_K^*$. Hence $\calP(R(T) = K) = (1 + o(1))Q_K^*$, and (g2) fails with conditional $\calP$-probability at most $e^{-cL^4}$.
+
+\emph{Bad sets under $\Prd$.} By Lemma~\ref{lem:switch-deg}, (g1) fails with $\Prd[\cdot \mid R(T) = K] \le e^{-L^2}$; by Lemma~\ref{lem:crude}(b) and Proposition~\ref{prop:standard}(ii), $\{e > td/L^2\}$ contributes at most $e^{-cn}$. Suppose now that (g1) holds, $e \le td/L^2$, and one of (g2)--(g4) fails. Bound the inside piece $S_T \le 1$, which costs only $e^{\lambda_T + \lambda_T^2} = e^{O(L^2)}$ relative to $W$ (avoiding any lower bound on $e$). In \eqref{eq:single-weight}, $\sum_u (d - y_u)(d - y_u - 1)/k = d - 1 - 2ed/k + O(eJ/k)$ and $eJ\vartheta/k \le 2L^2$ (as $\vartheta \le J$). Writing $\zeta := T_2 - \vartheta_0 k$ where $\vartheta_0$ is the center value of $T_2/k$, \eqref{eq:single-weight} deviates from $\ln W$ by at most $C(L^2 + L^2|e - e_0|/t + d|\zeta|/(an))$, so
+\[
+\frac{S(c)}{S} \le W \cdot \exp\biggl(CL^2 + \frac{CL^2|e - e_0|}{t} + \frac{Cd|\zeta|}{an}\biggr).
+\]
+Under $\calP(\cdot \mid R(T) = K, e)$, the $c_w$ are i.i.d.\ positive $\Bin(d, g)$ variables conditioned on their sum being $k$, costing $O(\sqrt{an})$ by Lemma~\ref{lem:one-stratum}. On (g1), the summands of $T_2$ are at most $L^4$ and the conditional mean of $\zeta$ given $e$ is $O(L^2|e - e_0| + 1)$. Bernstein's inequality therefore gives, for $y \ge CL^2|e - e_0| + \sqrt{n}L^5$,
+\[
+\calP\bigl(|\zeta| > y \mid R(T) = K,\, e\bigr) \le n^C \exp\biggl(-c\min\Bigl(\frac{y^2}{n L^8},\, \frac{y}{L^4}\Bigr)\biggr).
+\]
+Because $d \le n^{1/2-\varepsilon}$, $dy/(an)$ is negligible against this exponent, and $L^2|e - e_0|/t$ is negligible against $\min(|e - e_0|^2/e_0, |e - e_0|)$ once $|e - e_0| \ge L^2\sqrt{e_0}$ (and is $o(1)$ otherwise). Applying Cauchy--Schwarz separates the weight factor $e^{Cd|\zeta|/(an)}$ (whose moments are $e^{O(L^2)}$) from each bad event, replacing the following $\calP(\cdot \mid R(T) = K)$-failure probabilities by their square roots times $e^{O(L^2)}$: (g2) fails with probability at most $e^{-cL^4}$ by Lemma~\ref{lem:pair-tails}; given (g2), (g3) fails with probability at most $n^C e^{-cL^8}$ by Bernstein (as $Np_j$ moves by $O(L^{O(1)}\sqrt{n/d})$ across (g2)); and (g4) fails with probability at most $e^{-cL^8}$, because given $e$ the hits inside $T$ form a uniform $2e$-subset of $td$ half-edges with $y_u \le J$ and mean moving by $O(\sqrt{t}L^5)$ across (g2). Thus $\Prd[T \text{ not } K\text{-good} \mid R(T) = K] \le e^{-cL^2}$, which in turn yields $\Prd[R(T) = K] = (1 + o(1))W Q_K^*$.
+\end{proof}
+
+Writing $\tilde{X}_t$ for the number of $\emptyset$-good $t$-sets, Proposition~\ref{prop:R1b} immediately gives
+\begin{equation}\label{eq:tilde-first}
+\Expd \tilde{X}_t = \bigl(1 + o(1)\bigr)\Expd X_t \qquad \text{for } t \in \{\sigma, s\}.
+\end{equation}
+
+% =====================================================================
+\section{Second Moment, Simplicity Cancellation, and Proof of Theorem~\ref{thm:two-point}}
+\label{sec:second-moment}
+% =====================================================================
+
+Fix $t \in \{\sigma, s\}$ and $K \subseteq V$ with $|K| \le 1$. Consider an ordered pair of $t$-sets $T_1 = I \cup \bfA$ and $T_2 = I \cup \bfB$ disjoint from $K$, where $I := T_1 \cap T_2$, $|I| = r$, $|\bfA| = |\bfB| = u := t - r$, and $O := V \setminus (T_1 \cup T_2)$. Set
+\[
+\mu := \frac{t^2}{n} = \Theta\Bigl(\frac{nL^2}{d^2}\Bigr) \ge n^{2\varepsilon}, \qquad \delta := r - \mu, \qquad h_r := \Prob\bigl[|T_1 \cap T_2| = r\bigr], \qquad r_A := \frac{t}{L^{12}},
+\]
+where $h_r$ refers to a uniform $t$-set $T_2$. Superscripts $1, 2$ refer to $T_1, T_2$.
+
+\subsection{Pairing-Model Bound for Small Overlaps}
+
+\begin{proposition}[Small-overlap pairing-model bound]\label{prop:A}
+Fix a $K$-good pattern of $T_1$ and an overlap $r \le r_A$. Averaging over a uniform $t$-set $T_2 \subseteq V \setminus K$ with $|T_1 \cap T_2| = r$,
+\[
+\calP\bigl(T_2 \text{ is } K\text{-good} \mid \text{pattern of } T_1\bigr) \le \Theta'' \cdot Q_K^* \cdot \exp\biggl(\frac{Cza\delta^2}{\mu}\biggr),
+\]
+where $\Theta'' \le 1 + o(1)$ if $|\delta| \le \mu/20$, and $\Theta'' \le n^C$ always.
+\end{proposition}
+
+\begin{proof}
+Let $\calL$ be the set of half-edges matched into $T_1$. Conditioned on $\calL$, the uniform pairing splits into a uniform pairing of $\alpha_1 := T_1 \cap \calL$ (size $m_1 = 2e^1$), a uniform bijection between $\alpha_2 := T_1 \setminus \calL$ and $\alpha_3 := \calL \setminus T_1$ (each of size $k^1$), and a uniform pairing of $\alpha_4 := (V \setminus T_1) \setminus \calL$ (size $m_4$).
+
+\emph{Step 1: Marks.} Mark the half-edges of $T_2$. Putting $i_1 := |I \cap \calL|$ and $b_1 := |\bfB \cap \calL|$, the mark counts in $\alpha_1, \alpha_2, \alpha_3, \alpha_4$ are $i_1$, $rd - i_1$, $b_1$, $ud - b_1$. Write $i_1 = 2e^1 r/t + \delta_i$ and $b_1 = k^1 u/(n - t) + \delta_b$. Then $\rho_1 = r/t + \delta_i/m_1$, $\rho_2 = r/t - \delta_i/k^1$, $\rho_3 = u/(n - t) + \delta_b/k^1$, and $\rho_4 = u/(n - t) - \delta_b/m_4$ (for $|K| = 1$, drawing $\bfB$ from $n - t - 1$ vertices shifts these by relative $O(1/n)$). Since $r/t - \rho = \delta/t$ and $u/(n - t) - \rho = -\delta/(n - t)$,
+\begin{equation}\label{eq:Delta-bound}
+\Delta = \sum_{j=1}^{4} |\alpha_j|(\rho_j - \rho)^2 \le C\Bigl(\frac{d\delta^2}{t} + \frac{\delta_i^2}{m_1} + \frac{\delta_b^2}{k^1} + 1\Bigr), \qquad \frac{d\delta^2}{t} = \frac{a\delta^2}{\mu}
+\end{equation}
+(the $+1$ term is $O(d/n)$ and arises only when $|K| = 1$). Because $I$ is a uniform $r$-subset of $T_1$ and $\bfB$ is a uniform $u$-subset of $V \setminus (T_1 \cup K)$ with vertex weights $y_v, c_v \in [0, J]$, Serfling's inequality \cite{Serfling1974} shows that $\delta_i^2/m_1$ and $\delta_b^2/k^1$ exceed $x$ with probability at most $2e^{-cxat/(rJ^2)}$ and $2e^{-cxan/(tJ^2)}$. Hence, for any constant $C_1 > 0$, $\Exp[\exp(C_1 z\Delta)] \le (1 + o(1))\exp(C_1' za\delta^2/\mu)$ since $z L^4 \to 0$. Also all $\rho_j \le \frac{1}{2}$ deterministically for $r \le r_A$, as $i_1 \le rJ \le m_1/L^8$.
+
+\emph{Step 2: Hits.} Let $e_{II}, e_{I\bfB}, e_{\bfB\bfB}$ count the doubly marked pairs in $\alpha_1\text{--}\alpha_1$, $\alpha_2\text{--}\alpha_3$, and $\alpha_4\text{--}\alpha_4$; they are mutually independent and sum to $e^2 = e(T_2)$. Conditioned on them, the half-edges outside $T_2$ matched into $T_2$ form independent uniform subsets of the four strata $\beta_1 := \bfA \cap \calL$, $\beta_2 := \bfA \setminus \calL$, $\beta_3 := O \cap \calL$, $\beta_4 := O \setminus \calL$, with sizes
+\[
+s_1 = m_1 - i_1, \qquad s_2 = k^1 - rd + i_1, \qquad s_3 = k^1 - b_1, \qquad s_4 = m_4 - ud + b_1,
+\]
+and hit counts $h_1 = i_1 - 2e_{II}$, $h_2 = b_1 - e_{I\bfB}$, $h_3 = rd - i_1 - e_{I\bfB}$, $h_4 = ud - b_1 - 2e_{\bfB\bfB}$. When $K = \{w\}$, $w$'s block lies entirely in $\beta_4$ (since $R(T_1) = \{w\}$) and must be avoided; this has probability $(1 - f_4 + O(L/(nd)))^d(1 + o(1))$, which is at most $(1 + o(1))\upsilon$ for $r \le 2\mu$ and at most $C\upsilon$ for $r \le r_A$ (since $d|f_4 - f| = O(dr/n + o(1))$ on $e^2 \le 2e_0$). Deleting $w$'s block leaves $N$ blocks of size $d$ to be hit by $k = td - 2e^2$ half-edges. Every block has at most $J$ half-edges in $\calL = \beta_1 \cup \beta_3$ by (g1) for $T_1$, and all $f_j \le \frac{1}{2}$ deterministically for $r \le r_A$, so Lemma~\ref{lem:stratified} applies.
+
+\emph{Step 3: Bounding $\sum_j s_j (f_j - f)^2 \le C(\Delta + \Xi)$.} Let $p, q$ be the mark fractions at the two ends of a pair stratum and $\hat{\varpi}$ its realized fraction of doubly marked pairs. Each hit fraction $f_j$ has the form $(q - \hat{\varpi})/(1 - p) = q - (\hat{\varpi} - pq)/(1 - p)$. At the mode of the $\tau_0$-tilted law, \eqref{eq:pair-mode} gives $\varpi - pq = Y_0(p, q) := -(1 - \tau_0)(p - \varpi)(q - \varpi) + O(1/s_j)$, and $Y_0(p, q)/(1 - p)$ is Lipschitz with constant $O(1 - \tau_0) \le 1$. Setting $\rho' := \rho - Y_0(\rho, \rho)/(1 - \rho)$, we obtain $|f_j - \rho'| \le 2|p - \rho| + 2|q - \rho| + 4|e_j - \bar{e}_j|/s_j + O(1/s_j)$, where $e_j \in \{e_{II}, e_{I\bfB}, e_{\bfB\bfB}\}$ is the relevant pair count. Because $f$ is the $s_j$-weighted mean of the $f_j$,
+\[
+\sum_{j=1}^{4} s_j (f_j - f)^2 \le \sum_{j=1}^{4} s_j (f_j - \rho')^2 \le C(\Delta + \Xi), \qquad \Xi := \sum_{j} \frac{(e_j - \bar{e}_j)^2}{s_j} + O\Bigl(\frac{1}{\min s_j}\Bigr).
+\]
+
+\emph{Step 4: Combining the bounds.} Since $T_2$ good implies $|e^2 - e_0| \le L^2\sqrt{e_0}$, Lemma~\ref{lem:one-stratum} gives $\hat{G}(k) \le \hat{G}(k_0) + (e^2 - e_0)\ln\tau_0 + o(1)$, so Lemma~\ref{lem:stratified} yields
+\[
+\calP\bigl(T_2 \text{ good} \mid \calL, T_2\bigr) \le \bigl(1 + o(1)\bigr)\upsilon e^{\hat{G}(k_0)}\tau_0^{-e_0} \cdot \Exp\bigl[\tau_0^{e^2}\,\Theta\,e^{Cz(\Delta + \Xi)}\bigr].
+\]
+Under the $\tau_0$-tilted law, Lemma~\ref{lem:pair-tails} gives $\Exp_{\tau_0}[e^{Cz\Xi}] = 1 + o(1)$: for $|e_j - \bar{e}_j| \le L\sqrt{\bar{e}_j + 1} + L^2$ the exponent is $O(zL^4) = o(1)$, and beyond that $Cz y^2/s_j \le Czy$ is negligible against $c\min(y^2/(\bar{e}_j + 1), y) \ge cL^2$. Applying Lemma~\ref{lem:marked-pairs} bounds the conditional probability by $\Theta\Theta' Q_K^* e^{Cz\Delta}$.
+
+When $|\delta| \le \mu/20$, outside an exception event of probability $e^{-n^c}$ over $T_2$ we have all $\rho_j \in [0.9\rho, 1.1\rho]$ and all mark counts $\mu_j \ge n^c$. On that good event, $e_{II} \le i_1/8$, $e_{I\bfB} \le \min(b_1, rd)/8$, and $e_{\bfB\bfB} \le (ud - b_1)/8$ except with tilted probability at most $(C\rho)^{n^c}$, ensuring all $f_j \in [\rho/2, 2\rho]$. Moreover, $s_1 \ge at/2$, $s_2 \ge td/2$, $s_3 \ge an/2$, $s_4 \ge nd/2$, $|\bfA| \ge t/2 \ge n^{1/2}$, $|\bfA|\rho \ge n^{2\varepsilon}$, $|O| \ge 0.9n$, and $|O|\rho \ge n^{1/2}$, so both Lemma~\ref{lem:stratified} and Lemma~\ref{lem:marked-pairs} deliver $\Theta, \Theta' \le 1 + o(1)$. Averaging over $T_2$ using Step~1 (and separating the $e^{-n^c}$ exception over $T_2$ from $n^C e^{Cz\Delta}$ by Cauchy--Schwarz, using $\Exp[e^{2Cz\Delta}] \le (1 + o(1))e^{C'za\delta^2/\mu}$) proves the proposition.
+\end{proof}
+
+\subsection{Bipartite Exposure Bound and Ten-Piece Simplicity Cancellation}
+
+Let $S(c)$ now refer to the four-part partition $(I, \bfA, \bfB, O)$, and for $w \in O$ let $c_I, c_\bfA, c_\bfB$ denote its class degrees into $I, \bfA, \bfB$. Both events $\{T_i \text{ is } K\text{-good}\}$ ($i = 1, 2$) are $c$-measurable. Because the sparse cut $I\text{--}O$ has only $\approx nL^2/d$ edges, Theorem~\ref{thm:GMW} cannot cover it above $d \approx n^{2/5}$; the following six-line exposure bound replaces it across the entire range $d \le n^{1/2-\varepsilon}$.
+
+\begin{lemma}[Bipartite exposure bound]\label{lem:bip-expose}
+Consider a uniform bipartite pairing with left degrees $d_v \le d$, right degrees $x_w$, and $\calE$ edges. Put $\calH := \{w : x_w \ge 2\}$, $h := \sum_{w \in \calH} x_w$, and $S_2 := \sum_v d_v(d_v - 1)$. Then
+\[
+\Prob[\textup{simple}] \le \exp\biggl(-\frac{|\calH|(S_2 - 2dh)}{\calE^2}\biggr).
+\]
+\end{lemma}
+
+\begin{proof}
+Expose the partners of the right half-edges of $\calH$, vertex by vertex. When vertex $w \in \calH$ is processed, at most $h$ left half-edges have already been matched. Let $d_v'$ be the remaining unmatched left degrees and $\calE' \le \calE$ their sum. The first two half-edges of $w$ collide at the same left vertex with probability
+\[
+\frac{\sum_v d_v'(d_v' - 1)}{\calE'(\calE' - 1)} \ge \frac{S_2 - 2dh}{\calE^2},
+\]
+because removing one left half-edge lowers $\sum_v d_v(d_v - 1)$ by at most $2d$. Thus $w$ avoids a collision among its first two half-edges with probability at most $1 - (S_2 - 2dh)/\calE^2 \le \exp(-(S_2 - 2dh)/\calE^2)$. Multiplying over all $w \in \calH$ completes the proof.
+\end{proof}
+
+\begin{lemma}[Ten-piece simplicity cancellation]\label{lem:weights-cancel}
+There is a constant $C_0 > 0$ such that for all $r \le r_A$, whenever $T_1, T_2$ are both $K$-good, $S(c)/S \le W^2 e^\Omega$ with $\Omega \le C_0 L^4(1 + r/\mu)$. Moreover, when $|\delta| \le \mu/2$, there is an event $\calG$ on which $\Omega \le o(1)$, and such that averaging over ordered pairs $(T_1, T_2)$ with $|T_1 \cap T_2| = r$,
+\[
+\calP\bigl(T_1, T_2 \text{ both } K\text{-good},\, \calG^c\bigr) \le e^{-L^9}(Q_K^*)^2 \exp\biggl(\frac{Cza\delta^2}{\mu}\biggr).
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{Deterministic expansion of the ten pieces.} Write $E_{XY}$ for the number of edges between classes $X$ and $Y$. By (g1), every $v \in I$ has at most $2J$ neighbors in $T_1 \cup T_2$, so $E_{IO} = rd(1 + O(J/d))$ and $E_{I\bfA}, E_{I\bfB} \le rJ$. Since every $v \in \bfA$ has a neighbor in $T_2$ (domination), $u - rJ \le E_{\bfA\bfB} \le uJ$. Define
+\begin{gather*}
+D_1 := \sum_{O} c_\bfA c_I, \qquad D_2 := \sum_{O} c_\bfB c_I, \qquad D_3 := \sum_{O} c_I(c_I - 1), \qquad D_4 := \sum_{O} c_\bfA c_\bfB, \\
+D_5 := \sum_{O} c_I(c_I - 1)(c_I - 2), \qquad P_\bfB := \sum_{w \in \bfB} c_w^1(c_w^1 - 1), \qquad P_\bfA := \sum_{w \in \bfA} c_w^2(c_w^2 - 1),
+\end{gather*}
+and let $\vartheta := T_2^{\text{center}}/k_0 = a + o(1/L)$ be the center value of $T_2/k$ from Proposition~\ref{prop:R1b}. Using $r/t \le L^{-12}$, we bound all ten pieces; every neglected error below is $o(1)$ plus at most $o(r/\mu)$ (needed only for $r > 2\mu$):
+\begin{itemize}[nosep]
+\item \emph{$O\text{--}O$.} By Lemma~\ref{lem:crude}(a), $\ln(S_{OO}/S) = dX/2 - X^2/4 + o(1)$. Here $k_O = k^1 + k^2 - E_{IO} - 2E_{\bfA\bfB} - E_{I\bfA} - E_{I\bfB}$ and $\sum_O (c_I + c_\bfA + c_\bfB)^2 = \sum_O (c^1)^2 + \sum_O (c^2)^2 + 2D_4 - \sum_O c_I^2$, while $1/(|O| - k_O/d) = (1 + 4\rho + O(r/n + \rho^2 L))/n$ against $(1 + 2\rho + O(\rho^2 L))/n$ for a single set. Letting $x_1, x_2$ denote the values of $x$ in \eqref{eq:single-weight} for $T_1, T_2$,
+\[
+\frac{dX}{2} - \frac{dx_1}{2} - \frac{dx_2}{2} = 2a^2 - \frac{d E_{IO}}{2n} - \frac{d E_{\bfA\bfB}}{n} - \frac{D_4}{n} + o(1), \qquad \frac{X^2}{4} - \frac{x_1^2}{4} - \frac{x_2^2}{4} = \frac{a^2}{2} + o(1).
+\]
+\item \emph{$\bfA\text{--}O$ and $\bfB\text{--}O$.} Equation~\eqref{eq:gmw-one} applies (degrees at most $d$ and $J$, at least $an/2$ edges). Every vertex of $\bfA$ has at most $2J$ neighbors outside $O$, on average $\bar{y}^1 + E_{\bfA\bfB}/t + o(1/L)$ where $\bar{y}^1 = 2e^1/t$. Also $\sum_O c_\bfA(c_\bfA - 1) = T_2^1 - P_\bfB - 2D_1 - D_3$ and $E_{\bfA O} = k^1 - E_{IO} - E_{\bfA\bfB} - E_{I\bfB}$. Expanding the quotient to first order (the second-order error is $O(dL^2(r/t + L^2/d)^2) = o(1) + o(r/\mu)$) and subtracting the $T_1\text{--}U_1$ cut term yields
+\[
+\ln S_{\bfA O} - \ln S_{T_1 U_1} = \frac{d}{2k_0}\bigl(2D_1 + D_3 - \vartheta E_{IO} + P_\bfB\bigr) + \frac{1}{2}\vartheta E_{\bfA\bfB}\Bigl(\frac{1}{t} - \frac{d}{k_0}\Bigr) + o(1).
+\]
+Because $k_0 = td - 2e_0 < td$, the middle term satisfies $\frac{1}{2}\vartheta E_{\bfA\bfB}(1/t - d/k_0) \le 0$ (and has magnitude $O(L^4/d) = o(1)$ uniformly across all good sets, even with $E_{\bfA\bfB} \le uJ$). Symmetrically for $\bfB\text{--}O$ with $D_2$ and $P_\bfA$.
+\item \emph{$I\text{--}O$.} Apply Lemma~\ref{lem:bip-expose} with $S_2/E_{IO} \ge d - 1 - 2J$, $h \le 2D_3$, and $|\calH| \ge \frac{1}{2}(D_3 - D_5)$ (using $\mathbf{1}[x \ge 2] \ge \frac{1}{2}x(x-1) - \frac{1}{2}x(x-1)(x-2)$ for all integers $x \ge 0$). Thus
+\[
+\ln S_{IO} \le -\frac{1}{2}\biggl(d - 1 - 2J - \frac{4d D_3}{E_{IO}}\biggr)\frac{D_3 - D_5}{E_{IO}},
+\]
+and $\ln S_{IO} \le 0$ always.
+\item \emph{$\bfA\text{--}\bfA$ and $\bfB\text{--}\bfB$.} Theorem~\ref{thm:MW} applies (degrees at most $J$, at least $at/2$ half-edges). The degree moments differ from those of $T_1$ (resp.\ $T_2$) by $O(rJ^2)$, so these pieces match the inside pieces of $T_1, T_2$ up to $O(L \cdot rJ^2/t) = o(1)$.
+\item \emph{$\bfA\text{--}\bfB$.} Equation~\eqref{eq:gmw-one} applies (degrees at most $J$, at least $t/2$ edges), giving $\ln S_{\bfA\bfB} = -\frac{1}{2}P_\bfA P_\bfB / E_{\bfA\bfB}^2 + O(rJ^3/t) + o(1)$.
+\item \emph{$I\text{--}I$, $I\text{--}\bfA$, $I\text{--}\bfB$.} Each simplicity probability is at most $1$.
+\end{itemize}
+Because $d/k_0 = (1 + O(a/d))/t$, summing all ten pieces gives $S(c)/S \le W^2 e^\Omega$ with
+\begin{align}\label{eq:Omega}
+\Omega \le \frac{3a^2}{2} - \frac{d E_{IO}}{2n} - \frac{d E_{\bfA\bfB}}{n} - \frac{D_4}{n}
+&+ \frac{1}{2t}\bigl(2D_1 + 2D_2 + 2D_3 - 2\vartheta E_{IO} + P_\bfA + P_\bfB\bigr) \nonumber \\
+&+ \ln S_{IO} - \frac{P_\bfA P_\bfB}{2 E_{\bfA\bfB}^2} + o(1) + o(r/\mu).
+\end{align}
+
+\emph{Crude bound.} Since $D_1, D_2, D_3 \le J E_{IO} \le Jrd$, $rd/t = ar/\mu$, and $P_\bfA, P_\bfB \le tJ^2$, \eqref{eq:Omega} gives $\Omega \le C_0 L^4(1 + r/\mu)$ for all $r \le r_A$.
+
+\emph{Exact cancellation on typical overlaps.} Let $r = \mu(1 + x)$ with $|x| \le \frac{1}{2}$. Define $\calG$ to be the event that each of $E_{IO}, E_{\bfA\bfB}, D_1, D_2, D_3, D_4, P_\bfA, P_\bfB$ lies within a multiplicative factor $1 + O(L^{-4})$ of the typical value in Table~\ref{tab:cancel-10}, and that $D_5 \le 2\Exp[D_5] + L^{20}$ (the additive $L^{20}$ is essential because $\Exp[D_5] = \Theta(a^6 n/d^3) \to 0$ when $d \gg n^{1/3}$).
+
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Statistic} & \textbf{Typical value} & \textbf{Contribution to $\Omega$ in \eqref{eq:Omega}} \\
+\midrule
+Constant ($O\text{--}O$) & --- & $+\frac{3}{2}a^2$ \\
+$E_{IO} = rd$ & $\mu(1+x)d$ & $-\frac{1}{2}a^2(1+x)$ from $O\text{--}O$, and $-a^2(1+x)$ from $-\vartheta E_{IO}/t$ \\
+$E_{\bfA\bfB}$ & $at$ & $-a^2$ \\
+$D_4$ & $a^2 n$ & $-a^2$ \\
+$D_1, D_2$ & $(r/t)a^2 n$ each & $+2a^2(1+x)$ \\
+$D_3$ & $(r/t)^2 a^2 n$ & $+O(a^3/d)$ from $D_3/t$, and $-\frac{1}{2}a^2(1+x)$ from $\ln S_{IO}$ \\
+$P_\bfA, P_\bfB$ & $ta^2$ each & $+a^2$ from $(P_\bfA + P_\bfB)/(2t)$, and $-\frac{1}{2}a^2$ from $\bfA\text{--}\bfB$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact nine-term cancellation in $\Omega$ on $\calG$ for every $r = \mu(1 + x)$ with $|x| \le \frac{1}{2}$.}
+\label{tab:cancel-10}
+\end{table}
+
+Summing the right-hand column of Table~\ref{tab:cancel-10} gives
+\[
+a^2\Bigl[\frac{3}{2} - \frac{1}{2}(1+x) - (1+x) - 1 - 1 + 2(1+x) - \frac{1}{2}(1+x) + 1 - \frac{1}{2}\Bigr] = 0
+\]
+identically for every $x \in [-1/2, 1/2]$. In $\ln S_{IO}$, $4d D_3/E_{IO} = O(a^2)$ contributes $O(a^4/d) = o(1)$, and $D_5$ contributes $O(d D_5/E_{IO}) = O(a^4/d + L^{20}/\mu) = o(1)$ (as $\mu \ge n^{2\varepsilon}$). Hence $\Omega \le o(1)$ on $\calG$.
+
+\emph{Probability of $\calG^c$.} We verify each condition in $\calG$ via a union bound:
+\begin{itemize}[nosep]
+\item \emph{$P_\bfB$ and $b_1$ (hence $E_{\bfA\bfB}$).} Note $E_{\bfA\bfB} = b_1 - E_{I\bfB} = b_1 + O(rJ)$. Given $T_1$'s pattern, $\bfB$ is a uniform $u$-subset of $V \setminus (T_1 \cup K)$, so by Serfling's inequality \cite{Serfling1974} both $b_1$ and $P_\bfB$ lie within $\sqrt{t}L^{10}$ of their means $k^1 u/(n - t)$ and $T_2^1 u/(n - t)$, except with probability at most $e^{-L^{10}}$. Combining this tail with Proposition~\ref{prop:A}'s bound $n^C Q_K^* e^{Cz\Delta}$ by Cauchy--Schwarz (using Step~1 of Proposition~\ref{prop:A}) gives failure probability at most $e^{-L^9/2} (Q_K^*)^2 e^{Cza\delta^2/\mu}$.
+\item \emph{$P_\bfA$.} Exchanging the roles of $T_1$ and $T_2$ (since we average over ordered pairs) reduces $P_\bfA$ to the identical event for $P_\bfB$.
+\item \emph{$D_1, \dots, D_5$.} Condition on the good-$(b_1, P_\bfB)$ event just established, fix $T_1$'s pattern, $T_2$, and the pair counts $e_j$ as in Proposition~\ref{prop:A}. On the good-$b_1$ event, $e_{I\bfB} \le r L^4$ and $e_{\bfB\bfB} \le n L^4/d$ hold except with tilted probability at most $e^{-n^c}$ (as in Step~4 of Proposition~\ref{prop:A}). In the proof of Lemma~\ref{lem:stratified}, replacing $\{\text{all hit}\}$ by $\{\text{all hit},\, D_i \text{ atypical}\}$ multiplies the bound by $\pi_g(D_i \text{ atypical} \mid \text{all hit}) \cdot n^C$. Under $\pi_g(\cdot \mid \text{all hit})$ the blocks $w \in O$ are independent: block $w$ has $c = c_w^1$ half-edges in $\calL$ and $d - c$ outside, hit with probabilities $g_3 = (r/t)(1 + O(L^4/d))$ and $g_4 = \rho(1 + O(L^4/d))$ (as $|\delta|/n \le \mu/n = \rho^2$). Writing $z_w := (1 - g_3)^c (1 - g_4)^{d-c}$, the conditional expectations given $c$ are
+\begin{align*}
+\Exp[c_I c_\bfA \mid \text{hit}] &= \frac{c(c-1)g_3(1 - g_3)}{1 - z_w}, &
+\Exp[c_I c_\bfB \mid \text{hit}] &= \frac{c(d - c)g_3 g_4}{1 - z_w}, \\
+\Exp[c_\bfA c_\bfB \mid \text{hit}] &= \frac{c(d - c)(1 - g_3)g_4}{1 - z_w}, &
+c(c-1)g_3^2 &\le \Exp[c_I(c_I - 1) \mid \text{hit}] \le \frac{c(c-1)g_3^2}{1 - z_w},
+\end{align*}
+because every positive value of these products forces block $w$ to be hit. Using $\sum_O c(c - 1) = (1 + o(L^{-4}))a^2 n$ and $\sum_O c = (1 + o(L^{-4}))an$ from (g1)--(g3), summing over $w \in O$ reproduces every entry in Table~\ref{tab:cancel-10}. Since $T_2$ is good, we may cap $c_\bfB$ at $J$ (this leaves the event unchanged and alters the means of $D_2, D_4$ by a factor $1 - O(e^{-L^2})$). Then every summand lies in $[0, J^3] = [0, L^6]$, and $\Exp[D_1], \dots, \Exp[D_4]$ are each at least $n^{2\varepsilon}$. Bernstein's inequality yields relative deviations $O(n^{-c})$ for $D_1, \dots, D_4$ except with probability $e^{-L^{10}}$, and for $D_5$ (variance at most $L^6 \Exp[D_5]$) gives $D_5 \le 2\Exp[D_5] + L^{20}$ except with probability $\exp(-\frac{3}{8} L^{14})$.
+\end{itemize}
+Absorbing all polynomial factors $n^C$ into $e^{-L^9}$ completes the proof.
+\end{proof}
+
+\subsection{Ranges A, BC, and D, and Proof of Theorem~\ref{thm:two-point}}
+
+\begin{proposition}[Range A: $0 \le r \le r_A$]\label{prop:rangeA}
+For $t \in \{\sigma, s\}$ and $|K| \le 1$,
+\[
+\sum_{r \le r_A} \sum_{|T_1 \cap T_2| = r} \Prd\bigl[T_1, T_2 \text{ both } K\text{-good}\bigr] \le C_K \cdot \bigl(\Expd \#\{K\text{-good } t\text{-sets}\}\bigr)^2,
+\]
+with $C_\emptyset = 1 + o(1)$ and $C_K = O(1)$ for $|K| = 1$.
+\end{proposition}
+
+\begin{proof}
+By \eqref{eq:partition-transfer}, Proposition~\ref{prop:R1b}, Proposition~\ref{prop:A}, and Lemma~\ref{lem:weights-cancel}, the contribution at overlap $r$ divided by $(\Expd \#\{K\text{-good } t\text{-sets}\})^2 = (1 + o(1))\binom{n-|K|}{t}^2 (W Q_K^*)^2$ is at most $C_K' h_r$ (with $C_\emptyset' = 1 + o(1)$ and $C_K' = O(1)$ for $|K| = 1$) times:
+\begin{itemize}[nosep]
+\item $(1 + o(1))e^{Cza\delta^2/\mu} + e^{3C_0 L^4 - L^9 + Cza\delta^2/\mu}$ for $|\delta| \le \mu/20$;
+\item $n^C e^{CL^4 + Cza\delta^2/\mu}$ for $\mu/20 < |\delta| \le \mu$;
+\item $n^C \exp(CL^4(1 + r/\mu) + Czar^2/\mu)$ for $2\mu < r \le r_A$.
+\end{itemize}
+By Hoeffding \cite{Hoeffding1963}, $h_r \le 2e^{-c\delta^2/\mu}$ for $r \le 2\mu$ and $h_r \le e^{-cr}$ for $r > 2\mu$. Since $za = L^{O(1)}/d \to 0$, we have $\sum_{|\delta| \le \mu/20} h_r e^{Cza\delta^2/\mu} \le 1 + o(1)$. The middle subrange sums to at most $n^C e^{CL^4 - c\mu} \to 0$ (as $\mu \ge n^{2\varepsilon}$). In the third subrange, $L^4 r/\mu = o(r)$ and $za r^2/\mu \le r \cdot za r_A/\mu = r \cdot zd/L^{12} = o(r)$, so the sum is $o(1)$.
+\end{proof}
+
+\begin{proposition}[Range BC: $r_A < r \le t - t/L^{3/2}$]\label{prop:rangeBC}
+For $t \in \{\sigma, s\}$ and $|K| \le 1$,
+\[
+\sum_{r_A < r \le t - t/L^{3/2}} \sum_{|T_1 \cap T_2| = r} \Prd\bigl[T_1, T_2 \text{ both } K\text{-good}\bigr] \le e^{-n^c}(\Expd X_t)^2.
+\]
+\end{proposition}
+
+\begin{proof}
+Set $x := r/t$ and $v := 1 - x = u/t \in [L^{-3/2}, 1 - L^{-12}]$. By Lemma~\ref{lem:crude}(b) with $P = T_1 \cup T_2$, $\Prd[T_1 \text{ good},\, R(T_2) = K] \le e^{CdL} \calP(T_1 \text{ good},\, R(T_2) = K)$. Using the strata of Proposition~\ref{prop:A}, ask only that all blocks of $O \setminus K$ be hit, and apply negative association (Proposition~\ref{prop:standard}(i)). At most $rd$ of the $k^1 - b_1 \ge td(1 - O(L^3/d))$ half-edges of $\beta_3$ are hit, and at most $ud$ of the $(1 - O(L/d))nd$ half-edges of $\beta_4$ are hit. Because $1 - x \ge L^{-3/2}$, each block $w \in O \setminus K$ is missed with probability at least $(1 - L^C/d)(1 - x)^{c_w^1} e^{-av}$. By (g3) for $T_1$,
+\[
+\sum_{w \in O \setminus K} (1 - x)^{c_w^1} \ge \sum_{j=1}^{J} N p_j (1 - x)^j - \sqrt{n}L^6 - |\bfB|(1 - x) \ge (1 - \eta)n\bigl(e^{-ax} - e^{-a}\bigr),
+\]
+using $\sum_{j \ge 1} p_j (1 - x)^j = ((1 - f^* x)^d - z^*)/(1 - z^*)$, with relative error
+\[
+\eta := O\biggl(\frac{t(1 - x) + \sqrt{n}L^6}{n(e^{-ax} - e^{-a})} + \frac{L^C}{d}\biggr).
+\]
+Since $e^{-ax} - e^{-a} \ge \max(e^{-a} av,\, \frac{1}{2}e^{-ax}\min(1, av))$, we obtain $\eta = O(1/(dz)) = O(L^{-2})$ uniformly, and $\eta = O(n^{-c})$ whenever $v \ge \frac{1}{2}$. Hence $\calP(R(T_2) = K \mid T_1\text{'s pattern}) \le \exp(-(1 - \eta)nz(1 - e^{-av}))$.
+
+Dividing by $\Prd[A_T]^2$ (losing $e^{CdL^4}$ for $W$ and $n^C$ for $K$) and using $Q^* \ge \exp(-(1 + L^C/d)nz)$ and $nz = (1 + O(n^{-c}))\Lambda_t$ (Proposition~\ref{prop:R1a}), the ratio is at most $\exp(\Lambda_t(e^{-av} + 2\eta) + CdL^4)$. Put $Y := \ln(n/t) = \Theta(L)$, so $\Lambda_t = t(Y + O(1))$. Since $h_r \le \binom{t}{r}\rho^r$, we have $\ln h_r \le t(H(v) - (1 - v)Y)$, where $H(v) := -v\ln v - (1 - v)\ln(1 - v)$. Also $dL^4/t \le d^2 L^4/n = O(n^{-\varepsilon})$. Thus
+\[
+\frac{1}{t}\ln(h_r \cdot \text{ratio}) \le H(v) - (1 - v)Y + \bigl(Y + O(1)\bigr)(e^{-av} + 2\eta) + O(n^{-\varepsilon}).
+\]
+\begin{itemize}[nosep]
+\item \emph{$L^{-3/2} \le v \le \frac{1}{2}$.} If $av \le 1$, then $e^{-av} \le 1 - av/2$, giving at most $-Y(av/2 - v) + H(v) + O(1) \le -c L^{1/2}$ (since $Yav \ge c L^{1/2}$ and $H(v) \le v\ln(e/v) = o(Yav)$). If $av \ge 1$, the bound is at most $-Y(\frac{1}{2} - e^{-1}) + O(1) \le -cL$.
+\item \emph{$v > \frac{1}{2}$.} Now $x \ge L^{-12}$, both $e^{-av} \le e^{-a/2}$ and $\eta$ are $O(n^{-c})$, and $H(v) = H(x) \le x\ln(e/x) \le x(1 + 12\ln L)$, giving at most $-xY/2 \le -c L^{-11}$.
+\end{itemize}
+Because $t \ge n^{1/2}$, summing over $r$ gives at most $e^{-n^c}$.
+\end{proof}
+
+\begin{proposition}[Range D: $1 \le u = t - r \le t/L^{3/2}$]\label{prop:rangeD}
+For $t \in \{\sigma, s\}$ and $|K| \le 1$,
+\[
+\sum_{1 \le u \le t/L^{3/2}} \sum_{|T_1 \cap T_2| = t - u} \Prd\bigl[T_1, T_2 \text{ both } K\text{-good}\bigr] \le e^{-cL^2} \cdot \Expd \#\{K\text{-good } t\text{-sets}\}.
+\]
+\end{proposition}
+
+\begin{proof}
+Fix $T_1$ and condition on its good degree sequence $(c_w), (y_u)$ (so $N_1 \ge \frac{1}{2}naz$ by (g3)). Fix $\bfA \subseteq T_1$ and $\bfB \subseteq U \setminus K$ with $|\bfA| = |\bfB| = u$. By Lemma~\ref{lem:priv-nbr}, $m_\bfA \ge udz/4$ except with probability at most $2e^{-udz/16}$. On this event, every $w \in U \setminus (K \cup \bfB)$ whose sole $T_1$-neighbor lies in $\bfA$ has no neighbor in $I$ and therefore must have a neighbor in $\bfB$ for $T_2$ to satisfy $R(T_2) = K$. There are at least $udz/4 - u \ge q := \lceil udz/5 \rceil$ such vertices (none lies in $K$, since $c_w = 1$). Conditioned on $(c_w), (y_u)$ and the bipartite graph between $T_1$ and $U$, the induced graph on $U$ is uniform simple with degrees $d - c_w$ (sum $\ge nd/2$). Since $q \le nd/20$, Lemma~\ref{lem:prescribed} and a union bound over choices of one neighbor in $\bfB$ per vertex bound the conditional probability by $(u \cdot 5d/n)^q \le (5a L^{-3/2})^q \le (5 L^{-1/2})^q$.
+
+There are at most $n^{2u}$ choices of $(\bfA, \bfB)$. Because $dz \ge c_\varepsilon L^2$ by Proposition~\ref{prop:R1a}, summing over $u \ge 1$ gives
+\[
+\sum_{u \ge 1} n^{2u}\bigl(2e^{-udz/16} + (5L^{-1/2})^{udz/5}\bigr) \le e^{-cL^2},
+\]
+since in both terms the exponent per unit of $u$ is at most $-c L^2$ against $2L$.
+\end{proof}
+
+\begin{corollary}[Second moment \eqref{eq:R2}]\label{cor:R2}
+For $t \in \{\sigma, s\}$,
+\begin{equation}\label{eq:R2}
+\Expd[\tilde{X}_t^2] \le \bigl(1 + o(1)\bigr)(\Expd \tilde{X}_t)^2 + \bigl(1 + o(1)\bigr)\Expd \tilde{X}_t.
+\tag{R2}
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Combine Propositions~\ref{prop:rangeA}, \ref{prop:rangeBC}, and~\ref{prop:rangeD} with $K = \emptyset$ and add the diagonal $r = t$ ($\Expd \tilde{X}_t$).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:two-point}]
+By Proposition~\ref{prop:R1a}, $\gdom(G_{n,d}) \ge s - 1$ whp. By \eqref{eq:tilde-first}, $\Expd \tilde{X}_s = (1 + o(1))\Expd X_s \ge (1 - o(1))L^{1/8} \to \infty$. Therefore Corollary~\ref{cor:R2} and Chebyshev's inequality give $\Prd[\tilde{X}_s = 0] \le \Var_d(\tilde{X}_s)/(\Expd \tilde{X}_s)^2 \to 0$, so $\gdom(G_{n,d}) \le s$ whp.
+\end{proof}
+
+% =====================================================================
+\section{Pins, Deterministic Reception Criteria, and Proof of Theorem~\ref{thm:vizing-reg}}
+\label{sec:vizing}
+% =====================================================================
+
+We now deduce Theorem~\ref{thm:vizing-reg} from our $G_{n,d}$ moment bounds and the deterministic single-set $\CFR$ criteria from \cite{Kurz10}.
+
+\begin{proposition}[Pinned pairs \eqref{eq:R3}]\label{prop:R3}
+Let $\calB$ be the family of $\sigma$-sets $T$ with $|R(T)| = 1$, let $m_w := |\{T \in \calB : R(T) = \{w\}\}|$, and let $\tilde{m}_w$ count the $\{w\}$-good $\sigma$-sets. Then
+\begin{equation}\label{eq:R3}
+\Expd |\calB| \le 8 n z_\sigma \Expd X_\sigma \le 9 \Lambda_\sigma e^{\varphi_\sigma}, \qquad \Expd \sum_{w \in V} \tilde{m}_w(\tilde{m}_w - 1) \le \frac{L^C n}{d^2} + e^{-cL^2},
+\tag{R3}
+\end{equation}
+and whp $\tilde{m}_w = m_w$ simultaneously for every $w \in V$.
+\end{proposition}
+
+\begin{proof}
+The first inequality follows from Lemma~\ref{lem:near-dom} with $b = 1$ and Proposition~\ref{prop:R1a}; the error $\binom{n}{\sigma} e^{-cn}$ is absorbed because $\varphi_\sigma \ge -o(n)$ by Proposition~\ref{prop:R1a}. By Proposition~\ref{prop:R1b}, the expected number of sets $T \in \calB$ that are not $\{w\}$-good (for their missed vertex $w$) is at most $e^{-cL^2} \cdot 9\Lambda_\sigma L^{1/8} \to 0$ (since $\Lambda_\sigma \le n$), so whp $\tilde{m}_w = m_w$ for every $w \in V$.
+
+For the second inequality, apply Propositions~\ref{prop:rangeA}, \ref{prop:rangeBC}, and~\ref{prop:rangeD} with $t = \sigma$ and $K = \{w\}$, and sum over $w \in V$. By symmetry in $w$ and Lemma~\ref{lem:near-dom}, $\Prd[R(T) = \{w\}] \le 8 z_\sigma \Prd[A_T]$. Range~A therefore contributes at most $n \cdot C (8 z_\sigma \Expd X_\sigma)^2 \le L^C n/d^2$ (since $z_\sigma = O(L^2/d)$ and $\Expd X_\sigma \le L^{1/8}$), Range~BC is negligible, and Range~D contributes at most $e^{-cL^2} \Expd |\calB| \le e^{-c'L^2}$.
+\end{proof}
+
+\subsection{Deterministic Single-Set Reception Criteria}
+
+For a finite simple graph $H$ on $n$ vertices with $\gdom = \gdom(H)$ and maximum degree $\Delta$, set $b_v := d_H(v) + 2$, $b := \Delta + 2$, and for $T \subseteq V(H)$ define the number of blocked neighbors and neighborhood overlap:
+\[
+k(T) := \bigl|\{v \in N_H(T) \setminus T : N_H[v] \subseteq N_H[T]\}\bigr|, \qquad m(T) := \sum_{v \in N_H(T) \setminus T}\bigl(|N_H(v) \cap T| - 1\bigr).
+\]
+Call $w \in V(H)$ a \emph{pin} if there exists a $(\gdom - 1)$-set $T$ with $R(T) = \{w\}$. Let $W$ denote the set of all pins, and for each $w \in W$ put $T^w := \bigcup\{T : |T| = \gdom - 1,\ R(T) = \{w\}\}$.
+
+To keep the present paper self-contained, we restate verbatim the two deterministic single-set $\CFR$ criteria proved in companion work \cite{Kurz10} (machine-checked in Lean~4.37.0 inside \nolinkurl{lean/random-vizing/}, in \texttt{TheoremE0.lean} and \texttt{LemmaEPrime.lean}).
+
+\begin{theorem}[Pin-free criterion, Theorem~$\mathrm{E}_0$ {\cite[Theorem~4.2]{Kurz10}}]\label{thm:E0}
+Let $H$ be a graph on $n$ vertices with $\gdom = \gdom(H) \ge 2$, $b = \Delta(H) + 2$, and let $\rho' \in (0, 1/40]$. Suppose:
+\begin{enumerate}[label=\textup{(A\arabic*)},nosep]
+\setcounter{enumi}{1}
+\item $\gdom b \ge 80n$;
+\setcounter{enumi}{3}
+\item $|N_H[x] \cup N_H[y]| \ge 1.2 b$ for all distinct $x, y \in V(H)$;
+\item \emph{(No pins)} $|R(T)| \ge 2$ whenever $|T| = \gdom - 1$;
+\item $|R(T)| \ge 4(\gdom - |T|)/\rho'$ whenever $2 \le \gdom - |T| \le \gdom/5$;
+\item $|R(T)| \ge 8\gdom/\rho'$ whenever $\gdom/10 < |T| \le 4\gdom/5$;
+\item $|R(T)| \ge (2\gdom/\rho')\ln(8\gdom/\rho')$ whenever $1 \le |T| \le \gdom/10$;
+\item $k(T) \le m(T) + \rho' b|T|/8$ whenever $1 \le |T| \le \gdom/10$.
+\end{enumerate}
+Then $\gdom(G \Boxprod H) \ge \gdom(G)\gdom(H)$ for every finite graph $G$.
+\end{theorem}
+
+\begin{theorem}[Pinned criterion, Theorem~$\mathrm{E}$ {\cite[Theorem~4.3]{Kurz10}}]\label{thm:E}
+Let $H$ be a graph on $n$ vertices with $\gdom = \gdom(H)$, $b_v = d_H(v) + 2$, $b = \Delta(H) + 2$. Let $\rho' \in (0, 1/40]$ and let $\calJ, t_1 \ge 1$ be integers. Suppose:
+\begin{enumerate}[label=\textup{(E\arabic*)},nosep]
+\item $b_v \ge (1 - \rho')b$ for every $v \in V(H)$;
+\item $\gdom b \ge 80n$;
+\item $|W| \le \gdom/(80\rho')$;
+\item $|N_H[R']| \ge 1.2\,j\,b$ for every $R' \subseteq V(H)$ with $|R'| = 2j$, $1 \le j \le \calJ$;
+\item $|R(T)| \ge 2(\gdom - |T|)$ whenever $2 \le \gdom - |T| \le \calJ$;
+\item $|R(T)| \ge 16(\gdom - |T|)/\rho'$ whenever $\calJ < \gdom - |T| \le \gdom/5$;
+\item $|R(T) \setminus W| \ge 8\gdom/\rho'$ whenever $\gdom/10 < |T| \le 4\gdom/5$;
+\item for every $T \subseteq V(H)$ with $|T| \le \gdom/10$ (including $T = \emptyset$), both $|R(T) \setminus W|$ and $|R(T) \setminus (W \cup T^w)|$ (for all $w \in W$) are at least $2\gdom(t_1 + 3)\ln(n + 1)/\rho'$ if $|T| < t_1$, and at least $6\gdom\ln(n + 1)/\rho'$ if $|T| \ge t_1$;
+\item for every $T$ with $1 \le |T| \le \gdom/10$: $k(T) \le m(T)$ if $|T| < t_1$, and $k(T) < m(T)$ if $|T| \ge t_1$.
+\end{enumerate}
+Then $\gdom(G \Boxprod H) \ge \gdom(G)\gdom(H)$ for every finite graph $G$.
+\end{theorem}
+
+\subsection{Structural Properties of \texorpdfstring{$G_{n,d}$}{G\_\{n,d\}} and Proof of Theorem~\ref{thm:vizing-reg}}
+
+Set $b := d + 2$. By Theorem~\ref{thm:two-point} and Proposition~\ref{prop:R1a}, whp $\gdom \in \{\sigma, s\}$ and $\gdom = (1 + o(1))na/d$.
+
+\begin{lemma}[Structural properties (C1)--(C4) in $G_{n,d}$]\label{lem:C1-C4}
+Whp $H \sim G_{n,d}$ satisfies:
+\begin{enumerate}[label=\textup{(C\arabic*)},nosep]
+\item $\gdom b \ge 80n$, and all vertices have degree $d$;
+\item all codegrees are at most $\lceil 2/\varepsilon \rceil$, so $|N_H[x] \cup N_H[y]| \ge 1.2b$ for all $x \ne y$;
+\item $|R(T)| \ge n d^{-0.81}$ for all $|T| \le 4\gdom/5$, and $|R(T)| \ge n d^{-0.11}$ for all $|T| \le \gdom/10$;
+\item $k(T) < |T|$ for all $1 \le |T| \le \gdom/10$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Property~(C1) holds because $\gdom b = (1 + o(1))na$ and $a \to \infty$.
+
+For~(C2), set $m := \lceil 2/\varepsilon \rceil$. By Lemma~\ref{lem:prescribed}, the probability that two distinct vertices share $m$ common neighbors is at most $n^2 \cdot n^m (4.1 d/n)^{2m}/m! \le n^2(17 n^{-2\varepsilon})^m \to 0$.
+
+For~(C3), under $\calP$ we have $\Exp_{\calP}|R(T)| \ge (1 - o(1))n z_{|T|}$, with $z_{|T|} \ge d^{-0.8 - o(1)}$ for $|T| \le 4\gdom/5$ and $z_{|T|} \ge d^{-0.1 - o(1)}$ for $|T| \le \gdom/10$. By negative association (Proposition~\ref{prop:standard}(i)) and Lemma~\ref{lem:crude}(b) with $P = T$, the failure probability for a fixed $T$ is at most $\exp(CdL - cn d^{-0.805})$, which beats the $\exp(O(nL^2/d))$ choices of $T$.
+
+For~(C4), exclude sets violating (C3). If $k(T) \ge |T| = v$, there exists $V' \subseteq N_H(T) \setminus T$ with $|V'| = v$ and no edge between $V'$ and $R(T)$. This event is measurable for the partition $(T, V', V \setminus (T \cup V'))$. Under $\calP$, reveal the partners of the half-edges of $T$ first. At least $vd/2$ half-edges of $V'$ remain unmatched into $T$, except with probability at most $2^{vd}(3v/n)^{vd/2} = e^{-cvd\ln d}$. Matching these remaining half-edges one by one, each of at least $vd/4$ steps lands in $R(T)$ with probability at least $(|R(T)|d - vd)/(nd) \ge |R(T)|/(2n)$ (since $v \le Ln/d \ll |R(T)|$). Hence the probability of no edge between $V'$ and $R(T)$ is at most $\exp(-vd \cdot d^{-0.11}/8)$. Multiplying by the Lemma~\ref{lem:crude}(b) transfer cost $\exp(Cd^2 v/n + C)$ beats the $n^{2v}$ choices of $(T, V')$, proving (C4).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:vizing-reg}(b)]
+We verify the hypotheses of Theorem~\ref{thm:E0} with $\rho' = 1/40$. Conditions (A2) and (A4) are (C1) and (C2). For (A5), if $\gdom = \sigma$ use \eqref{eq:G2} with $i = 1$; if $\gdom = s$, then $|T| = \sigma$ and Proposition~\ref{prop:R3} gives $\Expd|\calB| \le 9\Lambda_\sigma e^{\varphi_\sigma} \le 9 e^{-\omega'} \to 0$, so $\calB = \emptyset$ whp. For (A6), if $2 \le j := \gdom - |T| \le \gdom/5$ and $|T| = \sigma - i$, then $i \ge 1$, $j \le 2i$, and $|T| \ge \frac{3}{4}s$, so \eqref{eq:G2} with $A = 320$ gives $|R(T)| > 320i \ge 160j = 4j/\rho'$. Conditions (A7) and (A8) require $320\gdom$ and $80\gdom \ln(320\gdom)$, both $O(nL^2/d)$, which follow immediately from (C3). Finally, (A9) follows from (C4), since $\rho' b|T|/8 = (d+2)|T|/320 \ge |T|$. Theorem~\ref{thm:E0} therefore applies whp.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:vizing-reg}(a)]
+Assume $n^{1/3} L^2 \le d \le n^{1/2-\varepsilon}$. We verify hypotheses (E1)--(E9) of Theorem~\ref{thm:E} with
+\[
+\rho' := L^{-3/2}, \qquad \calJ := \Bigl\lfloor \frac{n}{20d} \Bigr\rfloor, \qquad t_1 := \Bigl\lceil \frac{2100 Ln}{d^2} \Bigr\rceil \to \infty.
+\]
+\begin{itemize}[nosep]
+\item \emph{(E1) and (E2).} All degrees are equal to $d$, and (E2) is (C1).
+\item \emph{(E3).} If $\gdom = \sigma$, then $W = \emptyset$ by \eqref{eq:G2}. If $\gdom = s$, then $|W| \le |\calB|$, and Proposition~\ref{prop:R3} gives $\Expd|\calB| \le 9\Lambda_\sigma L^{1/8} \le 9\sigma L^{9/8}$. By Markov's inequality, whp $|W| \le \sigma L^{5/4} \le \gdom L^{3/2}/80 = \gdom/(80\rho')$.
+\item \emph{(E4).} Fix $R' \subseteq V$ with $|R'| = 2j$, $1 \le j \le \calJ$. Under $\calP$, match the $2jd$ half-edges of $R'$ sequentially. Call a step a failure if its partner lies in $R'$ or in a vertex already reached; this occurs with probability at most $(2jd \cdot d + 2jd)/(nd - 4jd) \le 0.11$. If $f$ steps fail, at least $2jd - 2f$ new vertices are reached (accounting for $R'\text{--}R'$ pairs). We need $f \le 0.39jd$, whereas $\Exp[f] \le 0.22jd$. Chernoff gives failure probability $e^{-cjd}$, which beats both $n^{2j}$ and the Lemma~\ref{lem:crude}(b) transfer cost $e^{Cd^2 j/n + C}$.
+\item \emph{(E5) and (E6).} Notice $\calJ \le \gdom/5$. For (E5), $2j \le 4i$ follows from \eqref{eq:G2} with $A = 4$. For (E6), $j > \calJ$ implies $i \ge j/2 \ge n/(40d)$, so the second part of \eqref{eq:G2} gives $|R(T)| > 32 i L^{3/2} \ge 16 j L^{3/2} = 16j/\rho'$.
+\item \emph{(E7).} By (C3) and (E3), $|R(T) \setminus W| \ge n d^{-0.81} - nL^3/d \ge 8\gdom L^{3/2}$.
+\item \emph{Size of $T^w$.} By Proposition~\ref{prop:R3} and Markov's inequality,
+\[
+\Prd\Bigl[\max_{w \in V} m_w > \frac{d^{0.88}}{L}\Bigr] \le o(1) + \frac{L^C n}{d^{2 + 1.76}} \to 0,
+\]
+because $d \ge n^{1/3}$ and $3.76/3 > 1$. Hence whp $|T^w| \le \sigma m_w \le n d^{-0.12}$ for every $w \in W$.
+\item \emph{(E8).} For $t_1 \le |T| \le \gdom/10$, subtracting $|W| + |T^w| \le n d^{-0.12} + nL^3/d$ from (C3) leaves at least $\frac{1}{2}n d^{-0.11} \gg 6\gdom\ln(n+1)L^{3/2} = O(n L^{3.5}/d)$. For $|T| < t_1$, deterministically $|R(T)| \ge n - |T|(d+1) \ge n - O(nL/d)$, leaving at least $0.9n$ vertices after removing $W \cup T^w$; meanwhile $2\gdom(t_1 + 3)\ln(n + 1)L^{3/2} = O(n^2 L^{4.5}/d^3) = O(n L^{-1.5}) = o(n)$ since $d \ge n^{1/3} L^2$.
+\item \emph{(E9), Case $|T| < t_1$: $k(T) = 0$.} If $k(T) \ge 1$, some $v \in N_H(T) \setminus T$ has no neighbor in $R(T)$ (where $|R(T)| \ge 0.9n$). Using the partition $(T, \{v\}, V \setminus (T \cup \{v\}))$ under $\calP$, at least $d/2$ half-edges of $v$ are not matched into $T$ except with probability $2^d(3|T|/n)^{d/2}$, and each of at least $d/4$ steps misses $R(T)$ with probability at most $0.2$. Thus the failure probability is at most $e^{-cd}$, with Lemma~\ref{lem:crude}(b) transfer cost $e^{Cd^2 t_1/n + C} = e^{O(L)}$. This beats the $n^{t_1 + 1}$ choices of $(T, v)$ because $t_1 L = O(n L^2/d^2 + L) = o(d)$ for $d \ge n^{1/3} L^2$.
+\item \emph{(E9), Case $t_1 \le |T| = v \le \gdom/10$: $k(T) < m(T)$.} By (C4), it suffices that $m(T) \ge v$. Under $\calP$, match the $vd$ half-edges of $T$ one by one. During the first $\lceil \min(vd, n)/20 \rceil$ steps, a step lands in $T$ or in an already-reached vertex with probability at most $1/10$, so at least $h_0 := \lfloor \min(vd, n)/40 \rfloor$ distinct vertices of $N(T) \setminus T$ are reached except with probability $e^{-c\min(vd, n)}$. In each of at least $vd/3$ subsequent steps, the partner lands in one of these $h_0$ vertices with probability at least $(h_0 d - vd)/(nd) \ge h_0/(2n)$ (using $v \le \gdom/10 = O(nL/d) \ll h_0/2$), and each such hit adds $1$ to $m(T)$. The expected number of such hits is at least $vd \min(vd, n)/(250n) \ge 8.4 vL$ (if $vd \le n$, because $vd^2 \ge t_1 d^2 \ge 2100 Ln$; if $vd > n$, because $d \gg L$). Hence $\calP(m(T) < v) \le e^{-8.4 vL + v\ln(25L)} + e^{-c\min(vd, n)} \le 2 e^{-8vL}$, which beats $n^v$ and the transfer cost $e^{Cd^2 v/n + C}$.
+\end{itemize}
+Therefore Theorem~\ref{thm:E} holds whp, completing the proof of Theorem~\ref{thm:vizing-reg}(a).
+\end{proof}
+
+% =====================================================================
+\section{Verification Receipts and Open Boundaries}
+\label{sec:verify}
+% =====================================================================
+
+\subsection{Deterministic Computational Verification and Companion Formalization}
+
+To independently stress-test all finite inequalities, asymptotic cancellations, and boundary constants in Sections~\ref{sec:prelim}--\ref{sec:vizing}, we include four standalone Python verification scripts executed by \texttt{verify\_all.sh} in \texttt{papers/11-random-regular-vizing/}:
+\begin{enumerate}[nosep]
+\item \emph{Exact finite checks} (\nolinkurl{scripts/check_exact_finite.py}). Computes exact 2D-convolution hitting probabilities for Lemma~\ref{lem:stratified} across $(N, d) \in \{(40, 12), (60, 16), (60, 24), (80, 24)\}$ ($0$ violations even against $4z^*$), exact three-stratum marked-pair expectations for Lemma~\ref{lem:marked-pairs}, and exact simple-graph counts for Lemma~\ref{lem:crude}(a) on $n \in \{16, 18, 20, 22, 24\}$.
+\item \emph{High-precision large-$n$ simplicity cancellation} (\nolinkurl{scripts/check_large_n_cancellation.py}). Evaluates $\ln(S_U/S)$, $\ln W$, $daz/2$, $\Omega$ at $r = \mu$, and the pairing-model exponent excess at $r = \mu + \sqrt{\mu}$ in arbitrary precision (up to $720$ digits) using \texttt{mpmath}; selected rows appear in Table~\ref{tab:large-n}. In every row, $\ln W$ matches $daz/2$ to full leading accuracy while $\Omega$ cancels to $o(1)$ and the excess at $r = \mu$ is below $10^{-100}$.
+\item \emph{Simple regular-graph switchings} (\nolinkurl{scripts/check_regular_switchings_mc.py}). Samples uniform simple $G_{n,d}$ graphs at $(n, d, t) \in \{(40, 8, 9), (60, 12, 10), (100, 10, 24)\}$ to check the switching ratios of Lemmas~\ref{lem:switch-deg} and~\ref{lem:near-dom}, and exhaustively verifies $(n - t + 1)X_{t-1} \le t X_t$ on $60$ graphs ($n = 16, d = 4$, $0$ violations).
+\item \emph{Six-suite adversarial audit} (\nolinkurl{scripts/check_adversarial_audit.py}). Independently verifies the exact identity $M_2/M_1 = d - 1 - X$ in Lemma~\ref{lem:crude}(a) on bimodal irregular cuts; tests Lemma~\ref{lem:stratified} across over $1{,}700$ adversarial four-stratum configurations (including pure-stratum blocks and $f_j \in \{0, 0.5\}$) plus $2{,}358$ exact four-stratum DP tuples against the sharpened $4z^*$ constant ($0$ violations); verifies the entropy constant $5(\kappa - 1)^2$ and the Fourier Poisson-binomial bound $e^{-V}I_0(V)$ of Lemma~\ref{lem:fourier} across $100$ random laws; checks Lemma~\ref{lem:bip-expose} against exact bipartite pairing probabilities; evaluates the full ten-piece cancellation of Lemma~\ref{lem:weights-cancel} using the actual Lemma~\ref{lem:bip-expose} bound and the $L^{20}$ patch on $D_5$ across $d = n^{0.05}, n^{0.34}, n^{0.45}, n^{0.49}$ up to $n = 10^{300}$ (cancellation to $136$ digits without $L^{20}$ at $n = 10^{300}, d = n^{0.49}$, and $44$ digits with the $L^{20}$ patch at $n = 10^{300}, d = n^{0.34}$); and checks Theorem~\ref{thm:vizing-reg}(a)'s boundary margins at $d = n^{1/3} L^2$.
+\end{enumerate}
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+$n$ & $d$ & $\ln(S_U/S)$ & $\ln W$ & $daz/2$ & $\Omega$ at $r = \mu$ & Excess at $\mu + \sqrt{\mu}$ \\
+\midrule
+$10^{100}$ & $n^{0.05}$ & $3.59 \times 10^{5}$ & $273.6171$ & $273.6171$ & $-3.54 \times 10^{-2}$ & $1.50 \times 10^{-5}$ \\
+$10^{100}$ & $n^{0.10}$ & $8.57 \times 10^{10}$ & $3108.814$ & $3108.814$ & $-1.01 \times 10^{-5}$ & $1.93 \times 10^{-13}$ \\
+$10^{100}$ & $n^{0.20}$ & $1.93 \times 10^{21}$ & $32376.25$ & $32376.25$ & $-2.44 \times 10^{-14}$ & $2.10 \times 10^{-31}$ \\
+$10^{100}$ & $n^{0.30}$ & $3.04 \times 10^{31}$ & $121858.3$ & $121858.3$ & $-1.46 \times 10^{-23}$ & $2.97 \times 10^{-50}$ \\
+$10^{100}$ & $n^{0.40}$ & $4.16 \times 10^{41}$ & $306918.5$ & $306918.5$ & $-5.05 \times 10^{-33}$ & $1.88 \times 10^{-69}$ \\
+$10^{100}$ & $n^{0.45}$ & $4.72 \times 10^{46}$ & $446460.1$ & $446460.1$ & $-8.35 \times 10^{-38}$ & $3.99 \times 10^{-79}$ \\
+$10^{300}$ & $n^{0.05}$ & $1.39 \times 10^{16}$ & $12398.12$ & $12398.12$ & $-6.66 \times 10^{-10}$ & $3.07 \times 10^{-22}$ \\
+$10^{300}$ & $n^{0.25}$ & $8.12 \times 10^{76}$ & $2225428$ & $2225428$ & $-7.19 \times 10^{-67}$ & $9.91 \times 10^{-138}$ \\
+$10^{300}$ & $n^{0.40}$ & $1.33 \times 10^{122}$ & $9550138$ & $9550138$ & $-5.05 \times 10^{-111}$ & $1.82 \times 10^{-226}$ \\
+\bottomrule
+\end{tabular}
+\caption{High-precision evaluation of the non-trivial single-set simplicity weight $W \approx e^{daz/2}$, the ten-piece pair cancellation $\Omega$ at $r = \mu$, and the pairing-model exponent excess at $r = \mu + \sqrt{\mu}$ (bounded by $4z^*\Delta$).}
+\label{tab:large-n}
+\end{table}
+
+\subsection{Open Boundaries}
+
+\begin{remark}[Boundaries of the present method]\label{rem:boundaries}
+Three sharp boundaries remain open for future work:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item \emph{Lower degree boundary ($d < n^\varepsilon$).} The condition $d \ge n^\varepsilon$ enters through $\ln d \ge \varepsilon L$, specifically because Proposition~\ref{prop:G2} and Proposition~\ref{prop:rangeD} require $dz_t \asymp (\ln d)^2 \gg \ln n$ to beat the $n^{2u}$ union bound over near-diagonal swaps. Consequently, plain second-moment and private-neighbor estimates on $X_t$ hit a natural barrier below $d = \exp(\sqrt{2\ln n})$ (where $(\ln d)^2 \lesssim \ln n$); extending Theorem~\ref{thm:two-point} down to $\exp(C\sqrt{\ln n})$ or into the sparser regime $d \ll \exp(\sqrt{2\ln n})$ remains open.
+\item \emph{Upper degree boundary ($d \ge n^{1/2-o(1)}$).} The bound $d^2 L^C \ll n$ is used in the $O(d^2/n)$ error of Theorem~\ref{thm:MW}, the $O(d^2 J^2/n)$ error of \eqref{eq:gmw-one}, and the crude transfer $d L^C \ll n/d$. Crossing $d \asymp n^{1/2}$ requires denser regular-graph enumeration asymptotics beyond McKay--Wormald \cite{McKayWormald1991}.
+\item \emph{The pin window below $d = n^{1/3} L^2$.} In Theorem~\ref{thm:vizing-reg}(b), the excluded window $-\ln\Lambda_\sigma - \omega' < \varphi_\sigma < \frac{1}{8}\ln L$ has width $O(L)$ inside a period of width $\Theta(L^2)$ in $\varphi$. Proving exact Vizing's conjecture \eqref{eq:vizing} for all $(n, d)$ with $n^\varepsilon \le d < n^{1/3} L^2$ inside this pin window remains open.
+\end{enumerate}
+\end{remark}
+
+\section*{Acknowledgements and Methodological Disclosure}
+
+This work used AI-assisted mathematical exploration, proof checking, and computational verification. All asymptotic probabilistic theorems in this paper (Theorems~\ref{thm:two-point} and~\ref{thm:vizing-reg}) are proved on paper, whereas the deterministic single-set $\CFR$ reception criteria (Theorem~\ref{thm:E0} and the probability-free core Lemma~$\mathrm{E}'$ of Theorem~\ref{thm:E}) are machine-checked in Lean~4.37.0 with standard axioms only in the companion formalization \texttt{lean/random-vizing/}, and all finite inequalities and asymptotic cancellations are cross-checked by the deterministic Python scripts archived in \texttt{papers/11-random-regular-vizing/}.
+
+% =====================================================================
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt plus 1pt}
+
+\bibitem{BohmanHofstad2024}
+T.~Bohman and J.~Hofstad,
+Two-point concentration of the independence number of the random graph $G_{n,m}$,
+preprint (2024), \href{https://arxiv.org/abs/2410.05420}{arXiv:2410.05420}.
+
+\bibitem{BWZ2024}
+T.~Bohman, L.~Warnke, and E.~Zhu,
+Two-point concentration of the domination number of random graphs,
+preprint (2024), \href{https://arxiv.org/abs/2401.10486}{arXiv:2401.10486}.
+
+\bibitem{BresarDorbec2012}
+B.~Bre\v{s}ar, P.~Dorbec, W.~Goddard, B.~L.~Hartnell, M.~A.~Henning, S.~Klav\v{z}ar, and D.~F.~Rall,
+Vizing's conjecture: a survey and recent results,
+\emph{J. Graph Theory} \textbf{69} (2012), no.~1, 46--76.
+
+\bibitem{BresarRall2009}
+B.~Bre\v{s}ar and D.~F.~Rall,
+Fair reception and Vizing's conjecture,
+\emph{J. Graph Theory} \textbf{61} (2009), no.~1, 45--54.
+
+\bibitem{Chen2026}
+S.~Chen,
+Uniform paired palettes for Vizing's conjecture: symplectic, Paley, dense strongly regular, and random graphs,
+preprint (December 22, 2026), Hexagon Math \href{https://hexagonmath.org/2612.05891}{2612.05891}; Zenodo \href{https://doi.org/10.5281/zenodo.25517805}{doi:10.5281/zenodo.25517805}.
+
+\bibitem{ClarkSuen2000}
+W.~E.~Clark and S.~Suen,
+An inequality related to Vizing's conjecture,
+\emph{Electron. J. Combin.} \textbf{7} (2000), no.~1, Note~4, 3~pp.
+
+\bibitem{GLS2015}
+R.~Glebov, A.~Liebenau, and T.~Szab\'o,
+On the concentration of the domination number of the random graph,
+\emph{SIAM J. Discrete Math.} \textbf{29} (2015), no.~3, 1186--1206.
+
+\bibitem{GreenhillMcKayWang2006}
+C.~Greenhill, B.~D.~McKay, and X.~Wang,
+Asymptotic enumeration of sparse $0$-$1$ matrices with irregular row and column sums,
+\emph{J. Combin. Theory Ser. A} \textbf{113} (2006), no.~2, 291--324.
+
+\bibitem{Hoeffding1963}
+W.~Hoeffding,
+Probability inequalities for sums of bounded random variables,
+\emph{J. Amer. Statist. Assoc.} \textbf{58} (1963), no.~301, 13--30.
+
+\bibitem{JoagDevProschan1983}
+K.~Joag-Dev and F.~Proschan,
+Negative association of random variables, with applications,
+\emph{Ann. Statist.} \textbf{11} (1983), no.~1, 286--295.
+
+\bibitem{Kurz10}
+J.~Kurz,
+Exact Vizing's conjecture for random graphs down to $(\ln n)^3 n^{-3/4}$ and two-point concentration of $\gdom(G(n,m))$,
+preprint (December 2026), \url{https://github.com/jameskurz-filecoin/math}.
+
+\bibitem{McKayWormald1991}
+B.~D.~McKay and N.~C.~Wormald,
+Asymptotic enumeration by degree sequence of graphs with degrees $o(n^{1/2})$,
+\emph{Combinatorica} \textbf{11} (1991), no.~4, 369--382.
+
+\bibitem{Serfling1974}
+R.~J.~Serfling,
+Probability inequalities for the sum in sampling without replacement,
+\emph{Ann. Statist.} \textbf{2} (1974), no.~1, 39--48.
+
+\bibitem{Vizing1968}
+V.~G.~Vizing,
+Some unsolved problems in graph theory,
+\emph{Russian Math. Surveys} \textbf{23} (1968), no.~6, 125--141.
+
+\bibitem{WielandGodbole2001}
+B.~Wieland and A.~P.~Godbole,
+On the domination number of a random graph,
+\emph{Electron. J. Combin.} \textbf{8} (2001), no.~1, \#R37, 13~pp.
+
+\end{thebibliography}
+
+\end{document}
