@@ -68,4 +68,4 @@ jobs:
       request_id: preflightbh1
       mode: full
       execution_profile: palomar-standard-v1
-      options: '{"project_path":"lean/bhk2","formalization_metadata_path":"lean/bhk2/bhk2/formalization.yaml","comparator_config_path":"lean/bhk2/comparator_bhk2.json","authorization_relationship":"I am a responsible author or maintainer"}'
+      options: '{"project_path":"lean/bhk2","formalization_metadata_path":"lean/bhk2/formalization.yaml","comparator_config_path":"lean/bhk2/comparator_bhk2.json","authorization_relationship":"I am a responsible author or maintainer"}'
