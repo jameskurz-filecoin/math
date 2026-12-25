@@ -2,25 +2,38 @@
 version: "v0.4"
 
 project:
-  name: "Half-Integral Metric TSP on Degree-Cut Graphs and Cubic Line Graphs (187/128, 7/6, 17/15, and 39-City Obstruction)"
+  name: "Half-Integral Metric TSP on Degree-Cut Graphs and Cubic Line Graphs (187/128, 7/6, 17/15, and 39-Vertex Tour-Cost Certificate)"
   description: >-
     Four machine-checked Lean 4 theorems for half-integral Held-Karp points of
-    Metric TSP on degree-cut 4-regular graphs and cubic line graphs: (1)
-    Graph.degreeCut187 proves that every degree-cut 4-regular graph on n >= 5
-    vertices has integrality gap at most 187/128 = 1.4609375 for all nonnegative
-    edge costs, conditional on the explicit PolytopeFacts interface (Edmonds'
-    matching polytope theorem, max-entropy spanning-tree transfer matrix, and
+    Metric TSP on degree-cut 4-regular multigraphs and line graphs of
+    3-edge-connected loopless cubic multigraphs: (1) Graph.degreeCut187 proves
+    that every degree-cut 4-regular multigraph on n >= 5 vertices has
+    integrality gap at most 187/128 = 1.4609375 for all nonnegative edge costs,
+    conditional on the explicit PolytopeFacts interface (Edmonds' matching
+    polytope theorem, max-entropy spanning-tree transfer matrix, and
     Edmonds-Johnson T-join dominant); (2) Graph.Cubic.sevenSixths proves the
-    zero-doubling weighted integrality-gap bound 7/6 on the line graph of every
-    3-edge-connected cubic graph (conditional on Edmonds and Cographic); (3)
-    Graph.Cubic.seventeenFifteenths improves this bound to 17/15 for cyclically
-    5-edge-connected cubic graphs; and (4) Diamonds.metricPrices unconditionally
-    constructs an explicit 39-city positive metric on a bridgeless cubic line
-    graph with OPT/LP >= 391/327 > 7/6, proving the sharp connectivity jump
-    from kappa' = 2 to kappa' = 3. All four theorems are proved in Lean 4 using
-    only standard axioms [propext, Classical.choice, Quot.sound] and zero sorry.
-    All classical polyhedral hypotheses are explicitly packaged as structure
-    parameters in the theorem statements rather than asserted as global axioms.
+    zero-doubling weighted integrality-gap bound 7/6 on C.line, the multigraph
+    line graph of any 3-edge-connected loopless cubic multigraph H under the
+    common-endpoint convention (one edge of C.line for each corner of H, i.e.,
+    each incident pair of edges at a vertex of H — coinciding with the ordinary
+    line graph when H is a simple cubic graph, and producing a 4-regular
+    doubled triangle on the 2-vertex 3-parallel-edge multigraph), conditional
+    on Edmonds and Cographic; (3) Graph.Cubic.seventeenFifteenths improves this
+    bound to 17/15 for cyclically 5-edge-connected loopless cubic multigraphs
+    under the same common-endpoint line-graph convention; and (4)
+    Diamonds.metricPrices unconditionally proves the graph-level edge-cost
+    certificate on the explicit 39-vertex, 78-edge diamond graph
+    (Diamonds.graph) with explicit edge weights (Diamonds.weights): the scaled
+    and shifted half-vector cost satisfies 16 * cost weights half + 39 = 327,
+    every spanning Eulerian tour H on Diamonds.graph satisfies
+    391 <= 16 * cost weights H + 39, and (7/6) * 327 < 391. The companion
+    manuscript supplies the shortest-path positive metric on K_39, Held-Karp
+    optimality, the transfer of this graph-level tour lower bound to the
+    complete metric TSP counterexample OPT/LP >= 391/327 > 7/6, and the sharp
+    4/3 supremum over bridgeless cubic line graphs. All four theorems are
+    proved in Lean 4 using only standard axioms [propext, Classical.choice,
+    Quot.sound] and zero sorry, with all classical polyhedral hypotheses
+    explicitly packaged as structure parameters.
   authors:
     - James Kurz
   responsible_maintainers:
@@ -47,11 +60,16 @@ sources:
     author_endorsement: participated
     note: >-
       Preprint by James Kurz (ORCID 0009-0005-1784-7675). The Lean 4 theorems
-      formalize the four headline graph-level bounds and explicit 39-city
-      counterexample; the arbitrary-degree 3-connected line-graph 7/6 Graphic
-      TSP / 2-ECSS theorem and modular 4/3 gluing results are proved on paper
-      with deterministic verification scripts in
-      papers/07-degree-cut-and-line-graph-tsp/.
+      formalize the three graph-level integrality-gap upper bounds (187/128,
+      7/6, 17/15) and the 39-vertex graph-level edge-cost certificate
+      Diamonds.metricPrices (scaled/shifted half-vector cost 327 vs. tour lower
+      bound >= 391 on Diamonds.graph). The companion manuscript supplies the
+      shortest-path positive metric on K_39, Held-Karp optimality, transfer to
+      the complete metric TSP counterexample OPT/LP >= 391/327 > 7/6, the sharp
+      4/3 supremum over bridgeless cubic line graphs, the arbitrary-degree
+      3-connected line-graph 7/6 Graphic TSP / 2-ECSS theorem, and the modular
+      4/3 gluing results (with deterministic verification scripts in
+      papers/07-degree-cut-and-line-graph-tsp/).
   - title: "Dual charging for half-integral TSP"
     authors:
       - Nathan Klein
@@ -99,10 +117,17 @@ status:
     polytope, max-entropy spanning-tree transfer matrix, Edmonds-Johnson T-join
     dominant, and cographic removable-edge decomposition) are passed explicitly
     as hypotheses (`PolytopeFacts`, `Edmonds`, `Cographic`) to theorems (1)-(3).
-    Theorem (4) (`Diamonds.metricPrices`) is completely unconditional. The
-    companion manuscript's arbitrary-degree 3-connected line-graph 7/6 Graphic
-    TSP / simple 2-ECSS theorem and modular 4/3 gluing theorems are proved on
-    paper outside Lean.
+    Theorems (2)-(3) apply to the multigraph line graph `C.line` of any
+    3-edge-connected loopless cubic multigraph under the common-endpoint corner
+    convention (coinciding with the ordinary line graph for simple cubic base
+    graphs). Theorem (4) (`Diamonds.metricPrices`) unconditionally certifies the
+    graph-level scaled/shifted edge-cost inequality (half-vector cost 327 vs.
+    every spanning Eulerian tour cost >= 391, with (7/6)*327 < 391) on
+    `Diamonds.graph`. The shortest-path positive metric construction on K_39,
+    Held-Karp LP optimality, transfer to the complete metric TSP counterexample,
+    the sharp 4/3 supremum, the arbitrary-degree 3-connected line-graph 7/6
+    Graphic TSP / simple 2-ECSS theorem, and modular 4/3 gluing theorems are
+    proved on paper in Paper 07 outside Lean.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -139,31 +164,31 @@ status:
       literature_dependencies: []
 
 alignment:
-  - informal_claim: "Every degree-cut 4-regular graph on n >= 5 vertices satisfies Gap <= 187/128 for all nonnegative costs"
+  - informal_claim: "Every degree-cut 4-regular multigraph on n >= 5 vertices satisfies Gap <= 187/128 for all nonnegative edge costs"
     declaration: PalomarTsp187.Graph.degreeCut187
     module: PalomarTsp187Challenge
     status: proved
     note: "Proved explicitly modulo Graph.PolytopeFacts (matching polytope, max-entropy transfer matrix, T-join dominant)."
-  - informal_claim: "Weighted line graphs of simple 3-edge-connected cubic graphs satisfy zero-doubling Gap <= 7/6"
+  - informal_claim: "Weighted multigraph line graphs C.line of 3-edge-connected loopless cubic multigraphs (and in particular ordinary line graphs of simple 3-edge-connected cubic graphs) satisfy zero-doubling Gap <= 7/6"
     declaration: PalomarTsp187.Graph.Cubic.sevenSixths
     module: PalomarTsp187Challenge
     status: proved
-    note: "Proved explicitly modulo Graph.Edmonds and Graph.Cographic."
-  - informal_claim: "Weighted line graphs of cyclically 5-edge-connected cubic graphs satisfy zero-doubling Gap <= 17/15"
+    note: "Uses the common-endpoint corner convention for C.line; proved explicitly modulo Graph.Edmonds and Graph.Cographic."
+  - informal_claim: "Weighted multigraph line graphs C.line of cyclically 5-edge-connected loopless cubic multigraphs (and in particular simple cyclically 5-edge-connected cubic graphs) satisfy zero-doubling Gap <= 17/15"
     declaration: PalomarTsp187.Graph.Cubic.seventeenFifteenths
     module: PalomarTsp187Challenge
     status: proved
-    note: "Proved explicitly modulo Graph.Edmonds and Graph.Cographic."
-  - informal_claim: "An explicit 39-city positive metric on a bridgeless cubic line graph has OPT/LP >= 391/327 > 7/6"
+    note: "Uses the common-endpoint corner convention for C.line; proved explicitly modulo Graph.Edmonds and Graph.Cographic."
+  - informal_claim: "On the explicit 39-vertex, 78-edge diamond graph Diamonds.graph with edge weights Diamonds.weights, the scaled/shifted half-vector cost is 327, every spanning Eulerian tour has scaled/shifted cost >= 391, and (7/6) * 327 < 391"
     declaration: PalomarTsp187.Diamonds.metricPrices
     module: PalomarTsp187Challenge
     status: proved
-    note: "Completely unconditional Lean 4 proof."
-  - informal_claim: "Every simple graph G (|E(G)| >= 4) with 3-connected line graph L(G) admits a Graphic TSP tour and simple 2-ECSS of size <= (7/6)|V(L(G))|"
+    note: "Unconditional Lean 4 proof of the graph-level tour-cost certificate; the shortest-path metric on K_39, Held-Karp optimality, transfer to complete metric TSP, and sharp 4/3 supremum are proved in Paper 07."
+  - informal_claim: "Shortest-path positive metric on K_39 with OPT/LP >= 391/327 > 7/6, sharp 4/3 supremum over bridgeless cubic line graphs, arbitrary-degree 3-connected line-graph 7/6 Graphic TSP / simple 2-ECSS theorem, and modular 4/3 gluing"
     declaration: ""
     module: ""
     status: not-formalized
-    note: "Proved on paper in Paper 07 (papers/07-degree-cut-and-line-graph-tsp/paper.pdf); not part of this Lean formalization."
+    note: "Proved on paper in Paper 07 (papers/07-degree-cut-and-line-graph-tsp/paper.pdf); outside this Lean formalization."
 
 automation:
   methods:
