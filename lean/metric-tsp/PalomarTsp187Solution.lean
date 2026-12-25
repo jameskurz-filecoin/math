@@ -257,7 +257,10 @@ def seg (i : Fin 3) : Fin 6 → Finset E :=
 
 def weights (e : E) : ℝ := ∑ i : Fin 3, ∑ j : Fin 6, bit (seg i j) e
 
-/-- Explicit 39-city positive metric on a bridgeless cubic line graph witnessing `391/327 > 7/6`. -/
+/-- Graph-level tour-cost certificate on the explicit 39-vertex weighted diamond graph `Diamonds.graph`:
+proves scaled/shifted half-vector cost `327`, spanning Eulerian tour lower bound `≥ 391`, and `(7/6) * 327 < 391`.
+The shortest-path positive metric on $K_{39}$, Held–Karp LP optimality, and transfer to complete metric TSP
+are established in the companion manuscript. -/
 theorem metricPrices {H : E → ℕ} (h : graph.Tour H) :
     16 * cost weights half + 39 = 327 ∧
     391 ≤ 16 * cost weights (fun e => ↑(H e)) + 39 ∧

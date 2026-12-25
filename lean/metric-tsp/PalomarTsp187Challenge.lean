@@ -4,14 +4,14 @@ public import Mathlib.Tactic
 public import Mathlib.Analysis.Matrix.PosDef
 
 /-!
-# Degree-Cut Half-Integral TSP (187/128), Cubic Line Graphs (7/6, 17/15), and 39-City Diamond Obstruction
+# Degree-Cut Half-Integral TSP (187/128), Cubic Line Graphs (7/6, 17/15), and 39-Vertex Tour-Cost Certificate
 
 Comparator Challenge for James Kurz, *Half-Integral Metric TSP on Degree-Cut Graphs and Line Graphs:
 Formalized Integrality Gaps, Universal 7/6 Bounds for 3-Connected Line Graphs, and Modular 4/3 Gluing*.
 Imports only Mathlib and states:
-- `degreeCut187`: $\mathrm{Gap} \le 187/128$ on all degree-cut $4$-regular graphs ($n \ge 5$),
-- `Cubic.sevenSixths` and `Cubic.seventeenFifteenths`: $\mathrm{Gap} \le 7/6$ ($3$-EC) and $17/15$ (cyc-$5$-EC) on cubic line graphs,
-- `Diamonds.metricPrices`: explicit $39$-city positive metric witnessing $\mathrm{OPT}/\mathrm{LP} \ge 391/327 > 7/6$ on a bridgeless cubic line graph.
+- `degreeCut187`: $\mathrm{Gap} \le 187/128$ on all degree-cut $4$-regular multigraphs ($n \ge 5$),
+- `Cubic.sevenSixths` and `Cubic.seventeenFifteenths`: $\mathrm{Gap} \le 7/6$ ($3$-EC) and $17/15$ (cyc-$5$-EC) on multigraph line graphs `C.line` of loopless cubic multigraphs under the common-endpoint corner convention (coinciding with ordinary line graphs for simple cubic base graphs),
+- `Diamonds.metricPrices`: graph-level tour-cost certificate on the explicit $39$-vertex, $78$-edge weighted graph `Diamonds.graph`, proving scaled/shifted half-vector cost `327`, spanning Eulerian tour lower bound `≥ 391`, and `(7/6) * 327 < 391`. (The companion manuscript supplies the shortest-path positive metric on $K_{39}$, Held–Karp LP optimality, transfer of this tour bound to the complete metric TSP counterexample $\mathrm{OPT}/\mathrm{LP} \ge 391/327 > 7/6$, and the sharp $4/3$ supremum.)
 -/
 
 @[expose] public section
@@ -182,7 +182,10 @@ def seg (i : Fin 3) : Fin 6 → Finset E :=
 
 def weights (e : E) : ℝ := ∑ i : Fin 3, ∑ j : Fin 6, bit (seg i j) e
 
-/-- Explicit 39-city positive metric on a bridgeless cubic line graph witnessing `391/327 > 7/6`. -/
+/-- Graph-level tour-cost certificate on the explicit 39-vertex weighted diamond graph `Diamonds.graph`:
+proves scaled/shifted half-vector cost `327`, spanning Eulerian tour lower bound `≥ 391`, and `(7/6) * 327 < 391`.
+The shortest-path positive metric on $K_{39}$, Held–Karp LP optimality, and transfer to complete metric TSP
+are established in the companion manuscript. -/
 theorem metricPrices {H : E → ℕ} (h : graph.Tour H) :
     16 * cost weights half + 39 = 327 ∧
     391 ≤ 16 * cost weights (fun e => ↑(H e)) + 39 ∧
