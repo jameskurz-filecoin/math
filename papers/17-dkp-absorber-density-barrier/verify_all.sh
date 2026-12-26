@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# End-to-end verification suite for Paper 17:
+# End-to-end verification suite for:
 #   "Complete Resolution of Delcourt-Kelly-Postle Conjecture 11.3:
 #    Exact K_q-Absorber Density d_abs(K_q) = q for Every q >= 3"
 #
@@ -10,7 +10,12 @@ set -euo pipefail
 export PYTHONDONTWRITEBYTECODE=1
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-LEAN_DIR="$(cd "$ROOT_DIR/../../lean/dkp-absorber-barrier" && pwd)"
+if [ -d "$ROOT_DIR/../../lean/dkp-absorber-barrier" ]; then
+  LEAN_DIR="$(cd "$ROOT_DIR/../../lean/dkp-absorber-barrier" && pwd)"
+else
+  echo "ERROR: Lean project directory not found at ../../lean/dkp-absorber-barrier." >&2
+  exit 1
+fi
 LAKE="${LAKE:-$(command -v lake || echo "$HOME/.elan/bin/lake")}"
 if [ ! -x "$LAKE" ]; then
   echo "ERROR: 'lake' executable not found on PATH or at \$HOME/.elan/bin/lake." >&2
@@ -20,7 +25,7 @@ fi
 START_TIME=$(python3 -c "import time; print(time.time())")
 
 echo "========================================================================"
-echo "Paper 17 Verification Suite (Python Verifiers + Lean 4.37.0)"
+echo "DKP Absorber Density Barrier Verification Suite (Python + Lean 4.37.0)"
 echo "========================================================================"
 
 echo "=== [1/6] Core Structural & Counterexample Gates ==="
@@ -49,10 +54,10 @@ trap 'rm -rf "$TEX_TMP"' EXIT
 cp "$TEX_SRC" "$TEX_TMP/paper.tex"
 if command -v tectonic >/dev/null 2>&1; then
   (cd "$TEX_TMP" && tectonic -X compile paper.tex >/dev/null 2>&1 || tectonic paper.tex >/dev/null)
-  echo "LaTeX temp-dir compilation PASSED via tectonic (tracked paper.pdf untouched)."
+  echo "LaTeX temp-dir compilation PASSED via tectonic (tracked PDF untouched)."
 elif command -v pdflatex >/dev/null 2>&1; then
   (cd "$TEX_TMP" && pdflatex -interaction=nonstopmode -halt-on-error paper.tex >/dev/null && pdflatex -interaction=nonstopmode -halt-on-error paper.tex >/dev/null)
-  echo "LaTeX temp-dir compilation PASSED via pdflatex (tracked paper.pdf untouched)."
+  echo "LaTeX temp-dir compilation PASSED via pdflatex (tracked PDF untouched)."
 else
   echo "WARNING: Neither tectonic nor pdflatex found on PATH; skipping temp-dir LaTeX build." >&2
 fi
@@ -91,11 +96,11 @@ for path in built_files:
         if re.search(tok, src, re.MULTILINE):
             raise SystemExit(f"ERROR: Forbidden token {tok} found in code of {path}!")
 
-print(f"Code hygiene & module-header audit PASSED: {len(all_files)}/15 files start with 'module'; "
+print(f"Code hygiene & module-header audit PASSED: {len(all_files)}/28 files start with 'module'; "
       f"0 sorry/admit/native_decide/custom axiom across {len(built_files)} built Lean files.")
 PYEOF
 
-  # 2. Execute Audit.lean and verify all 159 declarations use strictly standard axioms
+  # 2. Execute Audit.lean and verify all 203 declarations use strictly standard axioms
   AUDIT_OUT="$("$LAKE" env lean Audit.lean 2>&1)"
   python3 -B -W error - "$AUDIT_OUT" "$LEAN_DIR/comparator_dkp_absorber_barrier.json" <<'PYEOF'
 import json, re, sys
@@ -120,17 +125,17 @@ for m in re.finditer(r"'([^']+)' does not depend on any axioms", out):
     found[m.group(1)] = set()
 
 missing_pal = palomar_expected - set(found.keys())
-if len(found) != 159 or missing_pal:
+if len(found) != 203 or missing_pal:
     raise SystemExit(
-        f"ERROR: Expected 159 audited declarations (123 core + 36 Palomar), "
+        f"ERROR: Expected 203 audited declarations (179 core + 24 Palomar), "
         f"got {len(found)}; missing_pal={missing_pal}"
     )
 
-print(f"Axiom audit PASSED: {len(found)}/159 declarations use strictly standard axioms {sorted(allowed)}.")
+print(f"Axiom audit PASSED: {len(found)}/203 declarations use strictly standard axioms {sorted(allowed)}.")
 PYEOF
 
   # 3. Verify PalomarSolution.lean is pure term-mode (0 by/sorry/private/native_decide)
-  #    and matches PalomarChallenge.lean verbatim on all definitions and all 36 theorem statements
+  #    and matches PalomarChallenge.lean verbatim on all definitions and all 24 theorem statements
   python3 -B -W error - <<'PYEOF'
 import re
 
@@ -180,13 +185,13 @@ for k in sorted(c_defs):
     if c_defs[k] != s_defs[k]:
         raise SystemExit(f"ERROR: Definition {k} mismatch!\nCHAL: {c_defs[k]}\nSOL : {s_defs[k]}")
 
-if len(c_thms) != 36 or set(c_thms.keys()) != set(s_thms.keys()):
-    raise SystemExit(f"ERROR: Expected 36 theorem matches, got chal={len(c_thms)}, sol={len(s_thms)}")
+if len(c_thms) != 24 or set(c_thms.keys()) != set(s_thms.keys()):
+    raise SystemExit(f"ERROR: Expected 24 theorem matches, got chal={len(c_thms)}, sol={len(s_thms)}")
 for k in sorted(c_thms):
     if c_thms[k] != s_thms[k]:
         raise SystemExit(f"ERROR: Theorem {k} statement mismatch!\nCHAL: {c_thms[k]}\nSOL : {s_thms[k]}")
 
-print(f"Palomar verbatim & term-mode audit PASSED: {len(c_thms)}/36 theorems and "
+print(f"Palomar verbatim & term-mode audit PASSED: {len(c_thms)}/24 theorems and "
       f"{len(c_defs)}/{len(c_defs)} definitions match verbatim; 0 by/sorry/private/native_decide.")
 PYEOF
 )
@@ -194,5 +199,5 @@ PYEOF
 ELAPSED=$(python3 -c "import time; print(f'{time.time() - float($START_TIME):.2f}s')")
 echo ""
 echo "========================================================================"
-echo "ALL PAPER 17 VERIFICATION SUITES & LEAN 4.37.0 CHECKS PASSED IN ${ELAPSED}."
+echo "ALL DKP ABSORBER DENSITY BARRIER CHECKS PASSED IN ${ELAPSED}."
 echo "========================================================================"
