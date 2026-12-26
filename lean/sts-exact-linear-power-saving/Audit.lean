@@ -4,10 +4,12 @@ import StsExactLinear
 import PalomarSolution
 
 /-!
-# Axiom Audit for `StsExactLinear` (39 Core Theorems + 24 Palomar Twins = 63 Audited Declarations)
+# Axiom Audit for `StsExactLinear` (41 Core Theorems + 25 Palomar Twins = 66 Audited Declarations)
 
-Verifies that every theorem in `StsExactLinear` and `PalomarStsExactLinear` depends exclusively
-on the standard Lean 4 axioms `[propext, Classical.choice, Quot.sound]`, with no additional axioms.
+Prints the kernel axiom dependencies of every theorem in `StsExactLinear` and
+`PalomarStsExactLinear`. The companion verification script `verify_all.sh` parses this output
+to enforce the exact 66-declaration inventory and the standard-axiom allowlist
+`[propext, Classical.choice, Quot.sound]`.
 -/
 
 -- Pillar 1: TwoColoringCLL (11)
@@ -42,13 +44,15 @@ on the standard Lean 4 axioms `[propext, Classical.choice, Quot.sound]`, with no
 #print axioms StsExactLinear.cycle_closure_log_sum_bound
 #print axioms StsExactLinear.cycle_closure_log_bound
 
--- Pillar 4: ExponentBudgetLP (6)
-#print axioms StsExactLinear.lp_optimum_22_23_lower_bound
-#print axioms StsExactLinear.lp_optimum_22_23_witness
-#print axioms StsExactLinear.concrete_24_25_budget_certified
-#print axioms StsExactLinear.fallback_09995_budget_certified
-#print axioms StsExactLinear.lp_strict_cycle_gap
-#print axioms StsExactLinear.lp_factor_charge_identity
+-- Pillar 4: ExponentBudgetLP (8)
+#print axioms StsExactLinear.lp_optimum_6_7_lower_bound
+#print axioms StsExactLinear.lp_strict_cycle_gap_6_7
+#print axioms StsExactLinear.lp_cycle_margin_6_7_exact
+#print axioms StsExactLinear.lp_optimum_6_7_witness
+#print axioms StsExactLinear.concrete_43_50_budget_certified
+#print axioms StsExactLinear.lp_optimum_10_11_lower_bound
+#print axioms StsExactLinear.lp_strict_cycle_gap_10_11
+#print axioms StsExactLinear.fallback_10_11_witness
 
 -- Pillar 5: OpenCliqueRepair (7)
 #print axioms StsExactLinear.majority_pairing_contains_internal_pair
@@ -59,7 +63,7 @@ on the standard Lean 4 axioms `[propext, Classical.choice, Quot.sound]`, with no
 #print axioms StsExactLinear.reserve_completion_divisibility
 #print axioms StsExactLinear.repair_prefix_budget
 
--- Palomar Twins (24)
+-- Palomar Twins (25)
 #print axioms PalomarStsExactLinear.two_coloring_cell_encoding_injective
 #print axioms PalomarStsExactLinear.identity_extension_row_sum_eq
 #print axioms PalomarStsExactLinear.bregmanMean_mono
@@ -75,10 +79,11 @@ on the standard Lean 4 axioms `[propext, Classical.choice, Quot.sound]`, with no
 #print axioms PalomarStsExactLinear.relaxed_factor_count_identity
 #print axioms PalomarStsExactLinear.cycle_closure_entropy_step
 #print axioms PalomarStsExactLinear.cycle_closure_log_sum_bound
-#print axioms PalomarStsExactLinear.lp_optimum_22_23_lower_bound
-#print axioms PalomarStsExactLinear.lp_optimum_22_23_witness
-#print axioms PalomarStsExactLinear.concrete_24_25_budget_certified
-#print axioms PalomarStsExactLinear.fallback_09995_budget_certified
+#print axioms PalomarStsExactLinear.lp_optimum_6_7_lower_bound
+#print axioms PalomarStsExactLinear.lp_optimum_6_7_witness
+#print axioms PalomarStsExactLinear.concrete_43_50_budget_certified
+#print axioms PalomarStsExactLinear.lp_optimum_10_11_lower_bound
+#print axioms PalomarStsExactLinear.fallback_10_11_witness
 #print axioms PalomarStsExactLinear.majority_pairing_contains_internal_pair
 #print axioms PalomarStsExactLinear.asymmetric_pairing_escapes_bad
 #print axioms PalomarStsExactLinear.repair_phase1_cleaning_margin

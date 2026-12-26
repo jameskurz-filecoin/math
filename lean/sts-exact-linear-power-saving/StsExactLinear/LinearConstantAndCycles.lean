@@ -23,8 +23,7 @@ public import Mathlib.Tactic.Ring
 Author: James Kurz (`james.kurz@gmail.com`, ORCID: `0009-0005-1784-7675`), Independent Researcher.
 
 Formalizes the exact real-analytic identities determining the linear constant
-`c = 1/12 + (log 2)/2` and the cycle-closure entropy and Eulerian factor-count identities of
-Paper 18:
+`c = 1/12 + (log 2)/2` and the cycle-closure entropy and Eulerian factor-count identities:
 
 1. **Dense-packing correction & derivative** (`dense_correction_hasDerivAt`,
    `dense_correction_at_one`): for `f(t) = (t - log(1 + t))/2 - t^2 / 12`,
@@ -83,7 +82,7 @@ theorem dense_correction_at_one :
   norm_num
   ring
 
-/-- Linear coefficient in (8.6), `log 2 - 1/3 + f(1) = 1/12 + (log 2)/2`. -/
+/-- Linear coefficient in equation (8.8) of Lemma 8.6, `log 2 - 1/3 + f(1) = 1/12 + (log 2)/2`. -/
 theorem linear_constant_exact_identity :
     Real.log 2 - 1 / 3 + denseCorrection 1 = 1 / 12 + Real.log 2 / 2 := by
   rw [dense_correction_at_one]

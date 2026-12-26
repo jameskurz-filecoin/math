@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
-# End-to-end verification suite for Paper 18:
-#   "Exact Linear Term and Polynomial Power Saving for the Number of Steiner Triple Systems"
-#
 # Prerequisites: python3 (numpy, scipy, mpmath, sympy), ruby (for YAML parse check),
-# Lean 4.37.0 (run 'lake exe cache get' in ../../lean/sts-exact-linear-power-saving/
-# on a fresh clone), and tectonic or pdflatex.
+# and Lean 4.37.0 (run 'lake exe cache get' in the companion Lean directory on a fresh clone).
 set -euo pipefail
 export PYTHONDONTWRITEBYTECODE=1
-unset PYTHONOPTIMIZE  # Finite checks rely on assert statements.
+unset PYTHONOPTIMIZE  # The finite checks use assert.
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-LEAN_DIR="$(cd "$ROOT_DIR/../../lean/sts-exact-linear-power-saving" && pwd)"
+if [ -n "${LEAN_DIR:-}" ]; then
+  LEAN_DIR="$(cd "$LEAN_DIR" && pwd)"
+elif [ -d "$ROOT_DIR/../../lean/sts-exact-linear-power-saving" ]; then
+  LEAN_DIR="$(cd "$ROOT_DIR/../../lean/sts-exact-linear-power-saving" && pwd)"
+else
+  echo "ERROR: Companion Lean directory not found at ../../lean/sts-exact-linear-power-saving (override with LEAN_DIR=/path/to/lean-project)." >&2
+  exit 1
+fi
 LAKE="${LAKE:-$(command -v lake || echo "$HOME/.elan/bin/lake")}"
 if [ ! -x "$LAKE" ]; then
   echo "ERROR: 'lake' executable not found on PATH or at \$HOME/.elan/bin/lake." >&2
@@ -20,7 +23,7 @@ fi
 START_TIME=$(python3 -c "import time; print(time.time())")
 
 echo "========================================================================"
-echo "Paper 18 Verification Suite (python3 -B -W error + Lean 4.37.0)"
+echo "STS Exact Linear Term & Power Saving — Verification Suite (python3 -B -W error + Lean 4.37.0)"
 echo "========================================================================"
 
 echo "=== [1/4] Python Verification Suite ==="
@@ -30,26 +33,12 @@ python3 -B -W error "$ROOT_DIR/scripts/verify_open_clique_repair.py"
 python3 -B -W error "$ROOT_DIR/scripts/verify_link_paths.py"
 
 echo ""
-echo "=== [2/4] YAML Metadata Validation & Temp-Dir LaTeX Build ==="
+echo "=== [2/4] YAML Parse Check (formalization.yaml) ==="
 ruby -ryaml -e 'YAML.safe_load_file(ARGV[0])' "$LEAN_DIR/formalization.yaml"
-echo "YAML validation PASSED: formalization.yaml parsed cleanly."
-
-TEX_SRC="$ROOT_DIR/paper.tex"
-TEX_TMP="$(mktemp -d)"
-trap 'rm -rf "$TEX_TMP"' EXIT
-cp "$TEX_SRC" "$TEX_TMP/paper.tex"
-if command -v tectonic >/dev/null 2>&1; then
-  (cd "$TEX_TMP" && tectonic -X compile paper.tex >/dev/null 2>&1 || tectonic paper.tex >/dev/null)
-  echo "LaTeX temp-dir compilation PASSED via tectonic (tracked paper.pdf untouched)."
-elif command -v pdflatex >/dev/null 2>&1; then
-  (cd "$TEX_TMP" && pdflatex -interaction=nonstopmode -halt-on-error paper.tex >/dev/null && pdflatex -interaction=nonstopmode -halt-on-error paper.tex >/dev/null)
-  echo "LaTeX temp-dir compilation PASSED via pdflatex (tracked paper.pdf untouched)."
-else
-  echo "WARNING: Neither tectonic nor pdflatex found on PATH; skipping temp-dir LaTeX build." >&2
-fi
+echo "YAML check PASSED: formalization.yaml parses cleanly."
 
 echo ""
-echo "=== [3/4] Lean 4.37.0 Build (--wfail), Axiom Audit & Palomar Verbatim Audit ==="
+echo "=== [3/4] Lean 4.37.0 Build (--wfail), Axiom Audit & Palomar Verbatim Check ==="
 (
   cd "$LEAN_DIR"
   "$LAKE" build --wfail
@@ -68,7 +57,7 @@ all_files = sorted(glob.glob("StsExactLinear/*.lean")) + [
 ]
 for path in all_files:
     with open(path) as f:
-        first_line = f.readline().strip()
+        first_line = f.readline().rstrip("\n")
     if first_line != "module":
         raise SystemExit(f"ERROR: {path} does not start with 'module' (got {first_line!r})")
 
@@ -82,11 +71,16 @@ for path in built_files:
         if re.search(tok, src, re.MULTILINE):
             raise SystemExit(f"ERROR: Forbidden token {tok} found in code of {path}!")
 
+with open("PalomarChallenge.lean") as f:
+    chal_src = f.read()
+if "import StsExactLinear" in chal_src:
+    raise SystemExit("ERROR: PalomarChallenge.lean must be standalone Mathlib-only!")
+
 print(f"Code hygiene & module-header audit PASSED: {len(all_files)}/9 files start with 'module'; "
       f"0 sorry/admit/native_decide/custom axiom across {len(built_files)} built Lean files.")
 PYEOF
 
-  # 2. Execute Audit.lean and verify all 63 declarations use strictly standard axioms
+  # 2. Execute Audit.lean and verify all 66 declarations use strictly standard axioms
   AUDIT_OUT="$("$LAKE" env lean Audit.lean 2>&1)"
   python3 -B -W error - "$AUDIT_OUT" "$LEAN_DIR/comparator_sts_exact_linear.json" <<'PYEOF'
 import glob, json, re, sys
@@ -118,17 +112,16 @@ for path in glob.glob("StsExactLinear/*.lean"):
                     re.findall(r"^theorem (\w+)", f.read(), re.MULTILINE))
 if set(found) != core | palomar_expected:
     raise SystemExit(f"Audit inventory mismatch: {set(found) ^ (core | palomar_expected)}")
-if len(found) != 63 or missing_pal:
+if len(found) != 66 or missing_pal:
     raise SystemExit(
-        f"ERROR: Expected 63 audited declarations (39 core + 24 Palomar), "
+        f"ERROR: Expected 66 audited declarations (41 core + 25 Palomar), "
         f"got {len(found)}; missing_pal={missing_pal}"
     )
 
-print(f"Axiom audit PASSED: {len(found)}/63 declarations use strictly standard axioms {sorted(allowed)}.")
+print(f"Axiom audit PASSED: {len(found)}/66 declarations use strictly standard axioms {sorted(allowed)}.")
 PYEOF
 
-  # 3. Verify PalomarSolution.lean is pure term-mode (0 by/sorry/private/native_decide)
-  #    and matches PalomarChallenge.lean verbatim on all 11 definitions/instances and all 24 theorems
+  # 3. Verify PalomarSolution.lean is pure term-mode and matches PalomarChallenge.lean verbatim
   python3 -B -W error - <<'PYEOF'
 import re
 
@@ -181,13 +174,13 @@ for k in sorted(c_defs):
     if c_defs[k] != s_defs[k]:
         raise SystemExit(f"ERROR: Definition {k} mismatch!\nCHAL: {c_defs[k]}\nSOL : {s_defs[k]}")
 
-if len(c_thms) != 24 or set(c_thms.keys()) != set(s_thms.keys()):
-    raise SystemExit(f"ERROR: Expected 24 theorem matches, got chal={len(c_thms)}, sol={len(s_thms)}")
+if len(c_thms) != 25 or set(c_thms.keys()) != set(s_thms.keys()):
+    raise SystemExit(f"ERROR: Expected 25 theorem matches, got chal={len(c_thms)}, sol={len(s_thms)}")
 for k in sorted(c_thms):
     if c_thms[k] != s_thms[k]:
         raise SystemExit(f"ERROR: Theorem {k} statement mismatch!\nCHAL: {c_thms[k]}\nSOL : {s_thms[k]}")
 
-print(f"Palomar verbatim & term-mode audit PASSED: {len(c_thms)}/24 theorems and "
+print(f"Palomar verbatim & term-mode audit PASSED: {len(c_thms)}/25 theorems and "
       f"{len(c_defs)}/{len(c_defs)} definitions match verbatim; 0 by/sorry/private/native_decide.")
 PYEOF
 )
@@ -196,5 +189,5 @@ echo ""
 echo "=== [4/4] Summary ==="
 ELAPSED=$(python3 -c "import time; print(f'{time.time() - float($START_TIME):.2f}s')")
 echo "========================================================================"
-echo "ALL PAPER 18 VERIFICATION SUITES & LEAN 4.37.0 CHECKS PASSED IN ${ELAPSED}."
+echo "ALL VERIFICATION SUITES & LEAN 4.37.0 CHECKS PASSED IN ${ELAPSED}."
 echo "========================================================================"

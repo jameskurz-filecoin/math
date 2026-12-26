@@ -1,9 +1,9 @@
-"""Paper 18 Verification Script 2:
+"""STS Exact Linear Term & Power Saving — Verification Script 2:
 Random masked-host tests of the two-coloring CLL bound (Theorem 2.1, with unequal masks),
 Carlen-Lieb-Loss permanent inequality checks, non-trivial two-end exchangeability and
 entropy-inequality checks (Theorem 2.2), and bipartite trace-transfer splitting ratio <= 3
 tests (Theorem 2.4).
-Run with: python3 -W error verify_two_coloring_and_splitting.py
+Run with: python3 -B -W error verify_two_coloring_and_splitting.py
 """
 from collections import Counter
 from itertools import combinations, permutations

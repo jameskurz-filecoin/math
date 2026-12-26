@@ -1,5 +1,5 @@
-name = "sts_exact_linear_power_saving"
-version = "0.1.0"
+name = "sts_exact_linear"
+version = "0.2.0"
 defaultTargets = ["StsExactLinear", "PalomarSolution", "Audit"]
 
 [[require]]

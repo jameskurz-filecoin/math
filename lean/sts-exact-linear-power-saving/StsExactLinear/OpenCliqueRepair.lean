@@ -11,7 +11,7 @@ Author: James Kurz (`james.kurz@gmail.com`, ORCID: `0009-0005-1784-7675`), Indep
 
 Formalizes the finite combinatorial pigeonhole, quantitative helper-margin, operation/deficit
 accounting, and reserve-completion divisibility backbone of the deterministic open-clique repair
-lemma (Section on open-clique repair in Paper 18):
+lemma (Section 7 of the companion manuscript):
 
 1. **Majority pairing theorem** (`majority_pairing_contains_internal_pair`): in any perfect pairing
    (fixed-point-free involution `mate`) of a finite endpoint set `E`, any subset `P ⊆ E` with

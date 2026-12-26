@@ -17,13 +17,13 @@ public import Mathlib.GroupTheory.Perm.Basic
 import StsExactLinear
 
 /-!
-# Exact Linear Term and Polynomial Power Saving for Steiner Triple Systems — Palomar Solution
+# Exact Linear Term and `6/7 + ε` Power Saving for Steiner Triple Systems — Palomar Solution
 
 Author: James Kurz (`james.kurz@gmail.com`, ORCID: `0009-0005-1784-7675`), Independent Researcher.
 
-Discharges all 24 declarations of `PalomarChallenge` directly from `StsExactLinear` using pure
+Discharges all 25 declarations of `PalomarChallenge` directly from `StsExactLinear` using pure
 explicit term-mode forwarding wrappers, zero tactic blocks, zero `private` declarations,
-zero `native_decide`, zero unproven placeholders, and strictly standard Lean axioms
+zero unproven placeholders, and strictly standard Lean axioms
 `[propext, Classical.choice, Quot.sound]`.
 -/
 
@@ -185,74 +185,87 @@ theorem cycle_closure_log_sum_bound (h : ℕ) (u : ℝ) (hu : 1 ≤ u) :
       Real.log (Nat.factorial h : ℝ) + (u - 1) * ∑ k ∈ Finset.Icc 1 h, (1 / (k : ℝ)) :=
   StsExactLinear.cycle_closure_log_sum_bound h u hu
 
-/-! ### Pillar 4: Exact Rational LP Exponent Budget (4 Theorems) -/
+/-! ### Pillar 4: Exact Rational LP Exponent Budget `6/7`, `43/50`, `10/11` (5 Theorems) -/
 
-theorem lp_optimum_22_23_lower_bound (α σ t : ℚ)
+theorem lp_optimum_6_7_lower_bound (α σ t : ℚ)
     (h1 : 2 * α ≤ t)
     (h2 : 1 + 2 * σ - α ≤ t)
-    (h3 : 1 - σ / 5 ≤ t) :
-    (22 / 23 : ℚ) ≤ t :=
-  StsExactLinear.lp_optimum_22_23_lower_bound α σ t h1 h2 h3
+    (h3 : 1 - σ ≤ t) :
+    (6 / 7 : ℚ) ≤ t :=
+  StsExactLinear.lp_optimum_6_7_lower_bound α σ t h1 h2 h3
 
-theorem lp_optimum_22_23_witness (ε : ℚ) (hε0 : 0 < ε) (hε1 : ε ≤ 1 / 100) :
-    let α : ℚ := 11 / 23 + ε / 3
-    let σ : ℚ := 5 / 23 + ε / 10
-    let δ : ℚ := 3 / 20
-    let ξ : ℚ := 1 / 23
-    let β : ℚ := 2 / 23
-    let γ : ℚ := 1 / 4
-    let B : ℚ := 22 / 23 + 2 * ε / 3
-    (2 * α ≤ B ∧ 1 / 2 + 5 * β ≤ B ∧ 1 - α / 10 ≤ B ∧ 1 - β / 2 ≤ B ∧
-     1 - ξ ≤ B ∧ 3 / 2 + 3 * ξ - 3 * α / 2 ≤ B ∧ 1 + 11 * ξ / 4 - α / 2 ≤ B ∧
-     13 * ξ / 4 + 3 * α / 2 ≤ B ∧ 1 + 2 * σ - α ≤ B ∧ 1 - σ / 5 ≤ B ∧
-     9 * α / 5 ≤ B ∧ 1 - δ / 2 ≤ B ∧ 1 + δ + γ - α ≤ B) ∧
-    (1 + 2 * σ - α ≤ 2 * α - ε / 50 ∧
-     1 - σ / 5 ≤ 2 * α - ε / 50 ∧
-     9 * α / 5 ≤ 2 * α - ε / 50 ∧
-     1 - δ / 2 ≤ 2 * α - ε / 50 ∧
-     1 + δ + γ - α ≤ 2 * α - ε / 50) ∧
-    (σ < α ∧ δ < α ∧ (7 / 50 : ℚ) ≤ δ ∧ ξ < α / 2 ∧ α < 1 - β ∧ α < 1 / 2) :=
-  StsExactLinear.lp_optimum_22_23_witness ε hε0 hε1
+theorem lp_optimum_6_7_witness (ε : ℚ) (hε0 : 0 < ε) (hε1 : ε ≤ 1 / 100) :
+    let α : ℚ := 3 / 7 + ε / 3
+    let σ : ℚ := 1 / 7 + ε / 10
+    let δ : ℚ := 3 / 14
+    let ξ : ℚ := 3 / 14 - 1 / 1000
+    let β : ℚ := 1 / 6
+    let B : ℚ := 6 / 7 + 2 * ε / 3
+    (2 * α ≤ B ∧ 1 / 2 + 2 * β ≤ B ∧ 1 - α / 2 ≤ B ∧ 1 - β ≤ B ∧
+     1 - ξ ≤ B ∧ 1 - α / 2 ≤ B ∧ 1 / 2 + α / 2 ≤ B ∧ 3 * α / 2 ≤ B ∧
+     1 + 2 * σ - α ≤ B ∧ 1 - σ ≤ B ∧ 1 - α ≤ B ∧ 1 - δ ≤ B ∧ 1 + δ - α ≤ B) ∧
+    (1 + 2 * σ - α ≤ 2 * α - 23 * ε / 30 ∧
+     1 - σ ≤ 2 * α - 23 * ε / 30 ∧
+     1 - α ≤ 2 * α - 23 * ε / 30 ∧
+     1 - δ ≤ 2 * α - 23 * ε / 30 ∧
+     1 + δ - α ≤ 2 * α - 23 * ε / 30) ∧
+    ((1 / 3 : ℚ) < α ∧ α ≤ 12 / 25 ∧ 0 < σ ∧ σ < α ∧
+     0 < δ ∧ δ < 2 * α / 3 ∧ 0 < ξ ∧ ξ < α / 2 ∧
+     0 < β ∧ β < 1 / 2 ∧ α + β < 1 ∧
+     α + ξ < 1 ∧ 3 * α / 2 + ξ < 1) :=
+  StsExactLinear.lp_optimum_6_7_witness ε hε0 hε1
 
-theorem concrete_24_25_budget_certified :
-    let α : ℚ := 2397 / 5000
-    let σ : ℚ := 53 / 250
-    let δ : ℚ := 3 / 20
-    let ξ : ℚ := 41 / 1000
-    let β : ℚ := 21 / 250
-    let γ : ℚ := 1 / 4
-    (2 * α ≤ 959 / 1000 ∧ 1 / 2 + 5 * β ≤ 959 / 1000 ∧ 1 - α / 10 ≤ 959 / 1000 ∧
-     1 - β / 2 ≤ 959 / 1000 ∧ 1 - ξ ≤ 959 / 1000 ∧ 3 / 2 + 3 * ξ - 3 * α / 2 ≤ 959 / 1000 ∧
-     1 + 11 * ξ / 4 - α / 2 ≤ 959 / 1000 ∧ 13 * ξ / 4 + 3 * α / 2 ≤ 959 / 1000 ∧
-     1 + 2 * σ - α ≤ 959 / 1000 ∧ 1 - σ / 5 ≤ 959 / 1000 ∧ 9 * α / 5 ≤ 959 / 1000 ∧
-     1 - δ / 2 ≤ 959 / 1000 ∧ 1 + δ + γ - α ≤ 959 / 1000) ∧
-    (959 / 1000 : ℚ) < 24 / 25 ∧
-    (1 + 2 * σ - α ≤ 2 * α - 3 / 2500 ∧
-     1 - σ / 5 ≤ 2 * α - 3 / 2500 ∧
-     9 * α / 5 ≤ 2 * α - 3 / 2500 ∧
-     1 - δ / 2 ≤ 2 * α - 3 / 2500 ∧
-     1 + δ + γ - α ≤ 2 * α - 3 / 2500) :=
-  StsExactLinear.concrete_24_25_budget_certified
+theorem concrete_43_50_budget_certified :
+    let α : ℚ := 859 / 2000
+    let σ : ℚ := 57 / 400
+    let δ : ℚ := 107 / 500
+    let ξ : ℚ := 21 / 100
+    let β : ℚ := 1667 / 10000
+    (2 * α ≤ 859 / 1000 ∧ 1 / 2 + 2 * β ≤ 859 / 1000 ∧ 1 - α / 2 ≤ 859 / 1000 ∧
+     1 - β ≤ 859 / 1000 ∧ 1 - ξ ≤ 859 / 1000 ∧ 1 - α / 2 ≤ 859 / 1000 ∧
+     1 / 2 + α / 2 ≤ 859 / 1000 ∧ 3 * α / 2 ≤ 859 / 1000 ∧ 1 + 2 * σ - α ≤ 859 / 1000 ∧
+     1 - σ ≤ 859 / 1000 ∧ 1 - α ≤ 859 / 1000 ∧ 1 - δ ≤ 859 / 1000 ∧
+     1 + δ - α ≤ 859 / 1000) ∧
+    (859 / 1000 : ℚ) < 43 / 50 ∧
+    (1 + 2 * σ - α ≤ 2 * α - 3 / 2000 ∧
+     1 - σ ≤ 2 * α - 3 / 2000 ∧
+     1 - α ≤ 2 * α - 3 / 2000 ∧
+     1 - δ ≤ 2 * α - 3 / 2000 ∧
+     1 + δ - α ≤ 2 * α - 3 / 2000) ∧
+    ((1 / 3 : ℚ) < α ∧ α ≤ 12 / 25 ∧ 0 < σ ∧ σ < α ∧
+     0 < δ ∧ δ < 2 * α / 3 ∧ 0 < ξ ∧ ξ < α / 2 ∧
+     0 < β ∧ β < 1 / 2 ∧ α + β < 1 ∧
+     α + ξ < 1 ∧ 3 * α / 2 + ξ < 1) :=
+  StsExactLinear.concrete_43_50_budget_certified
 
-theorem fallback_09995_budget_certified :
-    let α : ℚ := 4995 / 10000
-    let σ : ℚ := 53 / 250
-    let δ : ℚ := 3 / 20
-    let ξ : ℚ := 41 / 1000
-    let β : ℚ := 21 / 250
-    let γ : ℚ := 1 / 4
-    (2 * α ≤ 999 / 1000 ∧ 1 / 2 + 5 * β ≤ 999 / 1000 ∧ 1 - α / 10 ≤ 999 / 1000 ∧
-     1 - β / 4 ≤ 999 / 1000 ∧ 1 - ξ ≤ 999 / 1000 ∧ 3 / 2 + 3 * ξ - 3 * α / 2 ≤ 999 / 1000 ∧
-     1 + 11 * ξ / 4 - α / 2 ≤ 999 / 1000 ∧ 13 * ξ / 4 + 3 * α / 2 ≤ 999 / 1000 ∧
-     1 + 2 * σ - α ≤ 999 / 1000 ∧ 1 - σ / 9 ≤ 999 / 1000 ∧ 17 * α / 9 ≤ 999 / 1000 ∧
-     1 - δ / 100 ≤ 999 / 1000 ∧ 1 + δ + γ - α ≤ 999 / 1000) ∧
-    (999 / 1000 : ℚ) < 9995 / 10000 ∧
-    (1 + 2 * σ - α ≤ 2 * α - 1 / 2000 ∧
-     1 - σ / 9 ≤ 2 * α - 1 / 2000 ∧
-     17 * α / 9 ≤ 2 * α - 1 / 2000 ∧
-     1 - δ / 100 ≤ 2 * α - 1 / 2000 ∧
-     1 + δ + γ - α ≤ 2 * α - 1 / 2000) :=
-  StsExactLinear.fallback_09995_budget_certified
+theorem lp_optimum_10_11_lower_bound (α σ t : ℚ)
+    (h1 : 2 * α ≤ t)
+    (h2 : 1 + 2 * σ - α ≤ t)
+    (h3 : 1 - σ / 2 ≤ t) :
+    (10 / 11 : ℚ) ≤ t :=
+  StsExactLinear.lp_optimum_10_11_lower_bound α σ t h1 h2 h3
+
+theorem fallback_10_11_witness (ε : ℚ) (hε0 : 0 < ε) (hε1 : ε ≤ 1 / 100) :
+    let α : ℚ := 5 / 11 + ε / 3
+    let σ : ℚ := 2 / 11 + ε / 10
+    let δ : ℚ := 1 / 5
+    let ξ : ℚ := 1 / 5
+    let β : ℚ := 1 / 6
+    let B : ℚ := 10 / 11 + 2 * ε / 3
+    (2 * α ≤ B ∧ 1 / 2 + 2 * β ≤ B ∧ 1 - α / 2 ≤ B ∧ 1 - β ≤ B ∧
+     1 - ξ ≤ B ∧ 1 - α / 2 ≤ B ∧ 1 / 2 + α / 2 ≤ B ∧ 3 * α / 2 ≤ B ∧
+     1 + 2 * σ - α ≤ B ∧ 1 - σ / 2 ≤ B ∧ 1 - α / 2 ≤ B ∧
+     1 - δ / 2 ≤ B ∧ 1 + δ - α ≤ B) ∧
+    (1 + 2 * σ - α ≤ 2 * α - 43 * ε / 60 ∧
+     1 - σ / 2 ≤ 2 * α - 43 * ε / 60 ∧
+     1 - α / 2 ≤ 2 * α - 43 * ε / 60 ∧
+     1 - δ / 2 ≤ 2 * α - 43 * ε / 60 ∧
+     1 + δ - α ≤ 2 * α - 43 * ε / 60) ∧
+    ((1 / 3 : ℚ) < α ∧ α ≤ 12 / 25 ∧ 0 < σ ∧ σ < α ∧
+     (7 / 50 : ℚ) < δ ∧ 2 * δ < α ∧ 0 < ξ ∧ ξ < α / 2 ∧
+     0 < β ∧ β < 1 / 2 ∧ α + β < 1 ∧
+     α + ξ < 1 ∧ 3 * α / 2 + ξ < 1) :=
+  StsExactLinear.fallback_10_11_witness ε hε0 hε1
 
 /-! ### Pillar 5: Open-Clique Reserve Repair Combinatorics (5 Theorems) -/
 

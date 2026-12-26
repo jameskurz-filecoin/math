@@ -22,7 +22,7 @@ public import Mathlib.Tactic.Ring
 Author: James Kurz (`james.kurz@gmail.com`, ORCID: `0009-0005-1784-7675`), Independent Researcher.
 
 Formalizes the finite combinatorial and analytic backbone of the two-coloring moment bound
-(Theorem 2.1 on `∑_U c(U)^2` and the two-end log-sum inequality in Paper 18):
+(Theorem 2.1 on `∑_U c(U)^2` and the two-end log-sum inequality):
 
 1. **Injective cell encoding** (`two_coloring_cell_encoding_injective`): decomposing a pair of
    `s`-colorings `(c₁, c₂)` on a common edge set into color-pair cells `M_{ij}` uniquely recovers

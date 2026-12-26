@@ -1,4 +1,4 @@
-"""Exact small-order checks of (5.6), (A.14) and (A.29) before truncation.
+"""Exact small-order checks of (5.6), (A.14) and (A.33) before truncation.
 
 Fix root 0. By relabelling this suffices for any specified root. Check path
 weights after clearing common powers of h, with positive integer ambient

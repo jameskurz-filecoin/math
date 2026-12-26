@@ -1,7 +1,8 @@
-"""Paper 18 Verification Script 3:
-Deterministic open-clique reserve repair (Phases 1 & 2), invariant verification,
-operation/deficit accounting, and exact backwards decoding.
-Run with: python3 -W error verify_open_clique_repair.py
+"""STS Exact Linear Term & Power Saving — Verification Script 3:
+Small-scale structural and modified-threshold stress tests of deterministic
+open-clique reserve repair (Phases 1 & 2), invariant checks, operation/deficit
+accounting, and exact recovery of the initial block set upon undoing operations.
+Run with: python3 -B -W error verify_open_clique_repair.py
 """
 import math
 import random
@@ -319,7 +320,7 @@ def verify_repair_instance(sys_obj, O_set, R_set, T_set, cap_s, label, min_corre
     assert len(ops) <= 30 * m_init
     assert corrs >= min_corrections, f"Expected >= {min_corrections} Phase-2 corrections, got {corrs}"
 
-    # Decode backwards and verify bit-for-bit equality with starting packing
+    # Undo recorded operations and verify exact recovery of the initial block set
     decode_repair(sys_obj, ops)
     sys_obj.verify_integrity()
     assert frozenset(sys_obj.blocks) == start_snapshot
@@ -333,7 +334,8 @@ def verify_repair_instance(sys_obj, O_set, R_set, T_set, cap_s, label, min_corre
 
 def run_repair_tests():
     rng = random.Random(20260030)
-    # 1. Small-scale structural tests on PG(k-1, 2) for k = 6, 7, 8 (n = 63, 127, 255).
+    # 1. Small-scale structural and modified-threshold tests on PG(k-1, 2) for k = 6, 7, 8 (n = 63, 127, 255).
+    # These finite instances lie below Lemma 7.1's asymptotic H_0 threshold; k = 7, 8 override cap_s.
     # In PG(k-1, 2), vertices {0, ..., 2^(k-1) - 2} form a projective subspace PG(k-2, 2) of size H = 2^(k-1) - 1.
     for k, n_damage, cap_override in [(6, 12, None), (7, 45, 16), (8, 120, 20)]:
         n, all_blocks = pg_sts(k)
@@ -351,11 +353,12 @@ def run_repair_tests():
         sys_obj.verify_integrity()
         m_init = 3 * n_damage
         cap_s = cap_override if cap_override is not None else math.ceil(math.sqrt(m_init + H))
-        verify_repair_instance(sys_obj, O_set, R_set, T_set, cap_s, "Structural repair")
+        lbl = "Structural repair" if cap_override is None else "Modified-threshold structural repair"
+        verify_repair_instance(sys_obj, O_set, R_set, T_set, cap_s, lbl)
 
-    # 2. Concentrated Phase-2 deficit-balancing stress test on PG(8, 2) (n = 511, H = 255):
-    # Delete triples incident to a single reserve point r0 in R \ T so that Phase 2 triggers
-    # >= 50 genuine deficit-reduction switches while keeping all deficits <= 10*cap_s.
+    # 2. Modified-threshold Phase-2 deficit-balancing stress tests on PG(8, 2) (n = 511, H = 255):
+    # Delete triples incident to a single reserve point r0 in R \ T with overridden cap_s so that
+    # Phase 2 triggers >= 50 genuine deficit-reduction switches while keeping all deficits <= 10*cap_s.
     n, all_blocks = pg_sts(9)
     H = (1 << 8) - 1
     R_set = set(range(H))
@@ -367,7 +370,7 @@ def run_repair_tests():
     r0_triples = [t for t in init_blocks if r0 in t and not (set(t) & T_set)]
     rng.shuffle(r0_triples)
     # Delete 110 triples through r0 (220 cross edges on r0, 110 ordinary edges; m = 330)
-    # with cap_s = 12 (threshold 10*cap_s = 120), forcing heavy Phase-2 deficit balancing on r0
+    # with modified threshold cap_s = 12 (10*cap_s = 120), forcing heavy Phase-2 deficit balancing on r0
     # while leaving ample helpers in T_set.
     removed = set(r0_triples[:110])
     start_blocks = [t for t in init_blocks if t not in removed]
@@ -375,18 +378,18 @@ def run_repair_tests():
     sys_obj.verify_integrity()
     verify_repair_instance(
         sys_obj, O_set, R_set, T_set, cap_s=12,
-        label="Phase-2 concentrated stress test (110 triples)", min_corrections=50
+        label="Modified-threshold Phase-2 stress test (110 triples)", min_corrections=50
     )
 
-    # Also test all 128 triples through r0 (256 cross edges on r0; m = 384) with cap_s = 14
-    # (threshold 10*cap_s = 140), triggering >= 55 Phase-2 deficit corrections.
+    # Also test all 128 triples through r0 (256 cross edges on r0; m = 384) with modified threshold
+    # cap_s = 14 (10*cap_s = 140), triggering >= 55 Phase-2 deficit corrections.
     removed2 = set(r0_triples[:128])
     start_blocks2 = [t for t in init_blocks if t not in removed2]
     sys_obj2 = PartialSTS(n, start_blocks2)
     sys_obj2.verify_integrity()
     verify_repair_instance(
         sys_obj2, O_set, R_set, T_set, cap_s=14,
-        label="Phase-2 concentrated stress test (128 triples)", min_corrections=55
+        label="Modified-threshold Phase-2 stress test (128 triples)", min_corrections=55
     )
 
 
