@@ -1,0 +1,239 @@
+module
+
+public import AlphaWallBreaker
+public import PalomarSolution
+
+/-!
+# Axiom and Signature Audit for `AlphaWallBreaker` and `PalomarAlphaWallBreaker`
+
+Author: James Kurz (james.kurz@gmail.com, ORCID: 0009-0005-1784-7675), Independent Researcher.
+
+Verifies exact type signatures and axiom dependencies for all 80 public theorems across the
+five finite proof-engine modules of `AlphaWallBreaker` together with all 26 Palomar-packaged twins
+in `PalomarAlphaWallBreaker` (106 audited declarations total). Every single declaration must depend
+strictly on `[propext, Classical.choice, Quot.sound]` with zero `sorry` and zero warnings.
+-/
+
+-- Pillar 1: AvoidanceAndTaylor (16 declarations)
+#check @AlphaWallBreaker.inv_one_add_geom_identity
+#print axioms AlphaWallBreaker.inv_one_add_geom_identity
+#check @AlphaWallBreaker.abs_inv_one_add_sub_geom_le
+#print axioms AlphaWallBreaker.abs_inv_one_add_sub_geom_le
+#check @AlphaWallBreaker.inv_one_add_sub_geom4_bounds
+#print axioms AlphaWallBreaker.inv_one_add_sub_geom4_bounds
+#check @AlphaWallBreaker.log_one_add_sub_taylor_deriv
+#print axioms AlphaWallBreaker.log_one_add_sub_taylor_deriv
+#check @AlphaWallBreaker.log_one_add_alternating_bounds
+#print axioms AlphaWallBreaker.log_one_add_alternating_bounds
+#check @AlphaWallBreaker.log_one_add_taylor4_sandwich
+#print axioms AlphaWallBreaker.log_one_add_taylor4_sandwich
+#check @AlphaWallBreaker.abs_log_one_add_sub_taylor4_le
+#print axioms AlphaWallBreaker.abs_log_one_add_sub_taylor4_le
+#check @AlphaWallBreaker.matchingWeights_factorization
+#print axioms AlphaWallBreaker.matchingWeights_factorization
+#check @AlphaWallBreaker.matchingAvg_center_eq_one
+#print axioms AlphaWallBreaker.matchingAvg_center_eq_one
+#check @AlphaWallBreaker.matchingAvg_zero_gradient
+#print axioms AlphaWallBreaker.matchingAvg_zero_gradient
+#check @AlphaWallBreaker.matchingAvg_exact_bilinear_expansion
+#print axioms AlphaWallBreaker.matchingAvg_exact_bilinear_expansion
+#check @AlphaWallBreaker.matchingAvg_bilinear_pp_neg
+#print axioms AlphaWallBreaker.matchingAvg_bilinear_pp_neg
+#check @AlphaWallBreaker.entropyG_scaling
+#print axioms AlphaWallBreaker.entropyG_scaling
+#check @AlphaWallBreaker.avoidancePotential_center_eq_zero
+#print axioms AlphaWallBreaker.avoidancePotential_center_eq_zero
+#check @AlphaWallBreaker.avoidancePotential_beta_hessian_neg
+#print axioms AlphaWallBreaker.avoidancePotential_beta_hessian_neg
+#check @AlphaWallBreaker.tenPiece_simplicity_and_diff_scale
+#print axioms AlphaWallBreaker.tenPiece_simplicity_and_diff_scale
+
+-- Pillar 2: TiltAndConcavity (18 declarations)
+#check @AlphaWallBreaker.entropyG_hasDerivAt_u
+#print axioms AlphaWallBreaker.entropyG_hasDerivAt_u
+#check @AlphaWallBreaker.entropyG_hasDerivAt_x
+#print axioms AlphaWallBreaker.entropyG_hasDerivAt_x
+#check @AlphaWallBreaker.avoidanceExp_deriv_DT_DP
+#print axioms AlphaWallBreaker.avoidanceExp_deriv_DT_DP
+#check @AlphaWallBreaker.trinomial_variational_stationarity
+#print axioms AlphaWallBreaker.trinomial_variational_stationarity
+#check @AlphaWallBreaker.coverage_saddle_stationarity
+#print axioms AlphaWallBreaker.coverage_saddle_stationarity
+#check @AlphaWallBreaker.coverage_slopes_pos
+#print axioms AlphaWallBreaker.coverage_slopes_pos
+#check @AlphaWallBreaker.avoidanceExp_exact_hessian
+#print axioms AlphaWallBreaker.avoidanceExp_exact_hessian
+#check @AlphaWallBreaker.avoidance_quad_young_absorption
+#print axioms AlphaWallBreaker.avoidance_quad_young_absorption
+#check @AlphaWallBreaker.bernstein_deltaT_dominance
+#print axioms AlphaWallBreaker.bernstein_deltaT_dominance
+#check @AlphaWallBreaker.bernstein_deltaP_dominance
+#print axioms AlphaWallBreaker.bernstein_deltaP_dominance
+#check @AlphaWallBreaker.bernstein_QP_dominance
+#print axioms AlphaWallBreaker.bernstein_QP_dominance
+#check @AlphaWallBreaker.bernstein_QT_dominance
+#print axioms AlphaWallBreaker.bernstein_QT_dominance
+#check @AlphaWallBreaker.bernstein_exponents_gD_dominance
+#print axioms AlphaWallBreaker.bernstein_exponents_gD_dominance
+#check @AlphaWallBreaker.psiSmModel_derivs
+#print axioms AlphaWallBreaker.psiSmModel_derivs
+#check @AlphaWallBreaker.psiSmModel_curvature_bound
+#print axioms AlphaWallBreaker.psiSmModel_curvature_bound
+#check @AlphaWallBreaker.psiSmModel_strictConcaveOn_Icc
+#print axioms AlphaWallBreaker.psiSmModel_strictConcaveOn_Icc
+#check @AlphaWallBreaker.psiSmModel_maximizer_unique
+#print axioms AlphaWallBreaker.psiSmModel_maximizer_unique
+#check @AlphaWallBreaker.psiSmModel_unbounded_near_zero
+#print axioms AlphaWallBreaker.psiSmModel_unbounded_near_zero
+
+-- Pillar 3: AnnealedCancellation (15 declarations)
+#check @AlphaWallBreaker.gAvoid_deriv_at_alphaTrial
+#print axioms AlphaWallBreaker.gAvoid_deriv_at_alphaTrial
+#check @AlphaWallBreaker.trial_point_base_identity
+#print axioms AlphaWallBreaker.trial_point_base_identity
+#check @AlphaWallBreaker.trial_point_combined_base
+#print axioms AlphaWallBreaker.trial_point_combined_base
+#check @AlphaWallBreaker.trial_point_poisson_moment
+#print axioms AlphaWallBreaker.trial_point_poisson_moment
+#check @AlphaWallBreaker.trial_point_fifth_order_cancellation
+#print axioms AlphaWallBreaker.trial_point_fifth_order_cancellation
+#check @AlphaWallBreaker.trial_point_dbar_zero_cancellation
+#print axioms AlphaWallBreaker.trial_point_dbar_zero_cancellation
+#check @AlphaWallBreaker.annealed_shift_conversion_identity
+#print axioms AlphaWallBreaker.annealed_shift_conversion_identity
+#check @AlphaWallBreaker.deltaT_cubic_cumulant_identity
+#print axioms AlphaWallBreaker.deltaT_cubic_cumulant_identity
+#check @AlphaWallBreaker.poisson_fourth_cumulant_cancellation
+#print axioms AlphaWallBreaker.poisson_fourth_cumulant_cancellation
+#check @AlphaWallBreaker.coverage_coupling_cancellation
+#print axioms AlphaWallBreaker.coverage_coupling_cancellation
+#check @AlphaWallBreaker.coupled_r_coverage_cancellation
+#print axioms AlphaWallBreaker.coupled_r_coverage_cancellation
+#check @AlphaWallBreaker.poissonKL_sub_quad_deriv
+#print axioms AlphaWallBreaker.poissonKL_sub_quad_deriv
+#check @AlphaWallBreaker.poisson_ld_quadratic_profile
+#print axioms AlphaWallBreaker.poisson_ld_quadratic_profile
+#check @AlphaWallBreaker.poisson_ld_quadratic_profile_two_sided
+#print axioms AlphaWallBreaker.poisson_ld_quadratic_profile_two_sided
+#check @AlphaWallBreaker.step4_r_term_cancellation
+#print axioms AlphaWallBreaker.step4_r_term_cancellation
+
+-- Pillar 4: SwitchingAndRigidity (16 declarations)
+#check @AlphaWallBreaker.finset_bipartite_double_counting
+#print axioms AlphaWallBreaker.finset_bipartite_double_counting
+#check @AlphaWallBreaker.finset_switching_double_counting
+#print axioms AlphaWallBreaker.finset_switching_double_counting
+#check @AlphaWallBreaker.graph_bipartite_degree_double_counting
+#print axioms AlphaWallBreaker.graph_bipartite_degree_double_counting
+#check @AlphaWallBreaker.halfEdge_stratum_conservation
+#print axioms AlphaWallBreaker.halfEdge_stratum_conservation
+#check @AlphaWallBreaker.rigidity_R1
+#print axioms AlphaWallBreaker.rigidity_R1
+#check @AlphaWallBreaker.rigidity_R2
+#print axioms AlphaWallBreaker.rigidity_R2
+#check @AlphaWallBreaker.rigidity_R3
+#print axioms AlphaWallBreaker.rigidity_R3
+#check @AlphaWallBreaker.rigidity_u_eq_one_impossible
+#print axioms AlphaWallBreaker.rigidity_u_eq_one_impossible
+#check @AlphaWallBreaker.rangeD_type_conservation
+#print axioms AlphaWallBreaker.rangeD_type_conservation
+#check @AlphaWallBreaker.rpow_div_le_exp_div_e
+#print axioms AlphaWallBreaker.rpow_div_le_exp_div_e
+#check @AlphaWallBreaker.pow_div_le_exp_div_e
+#print axioms AlphaWallBreaker.pow_div_le_exp_div_e
+#check @AlphaWallBreaker.typeV_per_edge_bound_81_div_4
+#print axioms AlphaWallBreaker.typeV_per_edge_bound_81_div_4
+#check @AlphaWallBreaker.typeV_binomial_exp_bound_81_div_4
+#print axioms AlphaWallBreaker.typeV_binomial_exp_bound_81_div_4
+#check @AlphaWallBreaker.abs_mul_le_half_sq_add_sq
+#print axioms AlphaWallBreaker.abs_mul_le_half_sq_add_sq
+#check @AlphaWallBreaker.involution_matching_sum_le
+#print axioms AlphaWallBreaker.involution_matching_sum_le
+#check @AlphaWallBreaker.matching_sum_cauchy_schwarz_reduction
+#print axioms AlphaWallBreaker.matching_sum_cauchy_schwarz_reduction
+
+-- Pillar 5: ScaleHierarchyAndCLT (15 declarations)
+#check @AlphaWallBreaker.wall_breaker_boundary_iff
+#print axioms AlphaWallBreaker.wall_breaker_boundary_iff
+#check @AlphaWallBreaker.all_error_exponents_strict_neg
+#print axioms AlphaWallBreaker.all_error_exponents_strict_neg
+#check @AlphaWallBreaker.r7_remainder_split_neg
+#print axioms AlphaWallBreaker.r7_remainder_split_neg
+#check @AlphaWallBreaker.conjecture15_refutation_exponent_gap
+#print axioms AlphaWallBreaker.conjecture15_refutation_exponent_gap
+#check @AlphaWallBreaker.sigma2_critical_and_ratio_identities
+#print axioms AlphaWallBreaker.sigma2_critical_and_ratio_identities
+#check @AlphaWallBreaker.log_pow_mul_rpow_tendsto_zero
+#print axioms AlphaWallBreaker.log_pow_mul_rpow_tendsto_zero
+#check @AlphaWallBreaker.stdNormalPDF_pos
+#print axioms AlphaWallBreaker.stdNormalPDF_pos
+#check @AlphaWallBreaker.stdNormalPDF_integral_eq_one
+#print axioms AlphaWallBreaker.stdNormalPDF_integral_eq_one
+#check @AlphaWallBreaker.stdNormalPDF_integrable
+#print axioms AlphaWallBreaker.stdNormalPDF_integrable
+#check @AlphaWallBreaker.stdNormalCDF_sub_eq_intervalIntegral
+#print axioms AlphaWallBreaker.stdNormalCDF_sub_eq_intervalIntegral
+#check @AlphaWallBreaker.stdNormalCDF_symm_interval_lt_one
+#print axioms AlphaWallBreaker.stdNormalCDF_symm_interval_lt_one
+#check @AlphaWallBreaker.stdNormalCDF_width_le_symm
+#print axioms AlphaWallBreaker.stdNormalCDF_width_le_symm
+#check @AlphaWallBreaker.stdNormalCDF_two_point_le_symm
+#print axioms AlphaWallBreaker.stdNormalCDF_two_point_le_symm
+#check @AlphaWallBreaker.stdNormalCDF_symm_interval_le_linear
+#print axioms AlphaWallBreaker.stdNormalCDF_symm_interval_le_linear
+#check @AlphaWallBreaker.stdNormalCDF_two_point_tendsto_zero
+#print axioms AlphaWallBreaker.stdNormalCDF_two_point_tendsto_zero
+
+-- Palomar Twins (26 declarations)
+#check @PalomarAlphaWallBreaker.abs_inv_one_add_sub_geom_le
+#print axioms PalomarAlphaWallBreaker.abs_inv_one_add_sub_geom_le
+#check @PalomarAlphaWallBreaker.abs_log_one_add_sub_taylor4_le
+#print axioms PalomarAlphaWallBreaker.abs_log_one_add_sub_taylor4_le
+#check @PalomarAlphaWallBreaker.matchingAvg_center_eq_one
+#print axioms PalomarAlphaWallBreaker.matchingAvg_center_eq_one
+#check @PalomarAlphaWallBreaker.matchingAvg_zero_gradient
+#print axioms PalomarAlphaWallBreaker.matchingAvg_zero_gradient
+#check @PalomarAlphaWallBreaker.avoidancePotential_center_eq_zero
+#print axioms PalomarAlphaWallBreaker.avoidancePotential_center_eq_zero
+#check @PalomarAlphaWallBreaker.avoidanceExp_deriv_DT_DP
+#print axioms PalomarAlphaWallBreaker.avoidanceExp_deriv_DT_DP
+#check @PalomarAlphaWallBreaker.avoidanceExp_exact_hessian
+#print axioms PalomarAlphaWallBreaker.avoidanceExp_exact_hessian
+#check @PalomarAlphaWallBreaker.avoidance_quad_young_absorption
+#print axioms PalomarAlphaWallBreaker.avoidance_quad_young_absorption
+#check @PalomarAlphaWallBreaker.bernstein_exponents_gD_dominance
+#print axioms PalomarAlphaWallBreaker.bernstein_exponents_gD_dominance
+#check @PalomarAlphaWallBreaker.psiSmModel_strictConcaveOn_Icc
+#print axioms PalomarAlphaWallBreaker.psiSmModel_strictConcaveOn_Icc
+#check @PalomarAlphaWallBreaker.trial_point_fifth_order_cancellation
+#print axioms PalomarAlphaWallBreaker.trial_point_fifth_order_cancellation
+#check @PalomarAlphaWallBreaker.annealed_shift_conversion_identity
+#print axioms PalomarAlphaWallBreaker.annealed_shift_conversion_identity
+#check @PalomarAlphaWallBreaker.deltaT_cubic_cumulant_identity
+#print axioms PalomarAlphaWallBreaker.deltaT_cubic_cumulant_identity
+#check @PalomarAlphaWallBreaker.coupled_r_coverage_cancellation
+#print axioms PalomarAlphaWallBreaker.coupled_r_coverage_cancellation
+#check @PalomarAlphaWallBreaker.poisson_ld_quadratic_profile_two_sided
+#print axioms PalomarAlphaWallBreaker.poisson_ld_quadratic_profile_two_sided
+#check @PalomarAlphaWallBreaker.finset_switching_double_counting
+#print axioms PalomarAlphaWallBreaker.finset_switching_double_counting
+#check @PalomarAlphaWallBreaker.rigidity_u_eq_one_impossible
+#print axioms PalomarAlphaWallBreaker.rigidity_u_eq_one_impossible
+#check @PalomarAlphaWallBreaker.rpow_div_le_exp_div_e
+#print axioms PalomarAlphaWallBreaker.rpow_div_le_exp_div_e
+#check @PalomarAlphaWallBreaker.typeV_binomial_exp_bound_81_div_4
+#print axioms PalomarAlphaWallBreaker.typeV_binomial_exp_bound_81_div_4
+#check @PalomarAlphaWallBreaker.matching_sum_cauchy_schwarz_reduction
+#print axioms PalomarAlphaWallBreaker.matching_sum_cauchy_schwarz_reduction
+#check @PalomarAlphaWallBreaker.all_error_exponents_strict_neg
+#print axioms PalomarAlphaWallBreaker.all_error_exponents_strict_neg
+#check @PalomarAlphaWallBreaker.conjecture15_refutation_exponent_gap
+#print axioms PalomarAlphaWallBreaker.conjecture15_refutation_exponent_gap
+#check @PalomarAlphaWallBreaker.sigma2_critical_and_ratio_identities
+#print axioms PalomarAlphaWallBreaker.sigma2_critical_and_ratio_identities
+#check @PalomarAlphaWallBreaker.log_pow_mul_rpow_tendsto_zero
+#print axioms PalomarAlphaWallBreaker.log_pow_mul_rpow_tendsto_zero
+#check @PalomarAlphaWallBreaker.stdNormalCDF_two_point_le_symm
+#print axioms PalomarAlphaWallBreaker.stdNormalCDF_two_point_le_symm
+#check @PalomarAlphaWallBreaker.stdNormalCDF_two_point_tendsto_zero
+#print axioms PalomarAlphaWallBreaker.stdNormalCDF_two_point_tendsto_zero

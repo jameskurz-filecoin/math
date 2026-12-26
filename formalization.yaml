@@ -655,3 +655,38 @@ papers:
         statement: "Zero-gap two-point concentration of chi(G(n,m)) and chi(G(n,p)) up to p = (2 - epsilon)/ln n, almost-everywhere one-point concentration, exact c* = 2 threshold breakdown, equitable chromatic concentration and three-point separation, fixed-m and conditional LLNs, Log-Normal CLT, and quiet planting"
         explicit_hypotheses: []
         scope: written_proof_and_deterministic_numerical_verifiers
+
+  - id: 14-alpha-gnm-wall-breaker-clt
+    title: "Concentration, Gaussian Limit Laws, and Non-Concentration of the Independence Number of G(n, m) and G(n, p) Below m = n^{5/4}"
+    lean_package: lean/alpha-wall-breaker
+    theorems:
+      - name: AlphaWallBreaker.abs_log_one_add_sub_taylor4_le
+        file: lean/alpha-wall-breaker/AlphaWallBreaker/AvoidanceAndTaylor.lean
+        statement: "Finite alternating Taylor remainders for ln(1 + x) and 1/(1 + x), matching avoidance unity S = 1, vanishing gradient and pure-bilinear Hessian, half-edge avoidance potential vanishing, and ten-piece simplicity a^2-coefficient cancellation"
+        explicit_hypotheses: []
+        scope: finite_engine_lean4
+      - name: AlphaWallBreaker.psiSmModel_strictConcaveOn_Icc
+        file: lean/alpha-wall-breaker/AlphaWallBreaker/TiltAndConcavity.lean
+        statement: "Avoidance slopes, coverage-saddle stationarity, 1/(4m) Hessian with Young absorption, all four (gD) Bernstein exponent margins, and strict concavity on [1, r_C] of psiSmModel"
+        explicit_hypotheses: []
+        scope: finite_engine_lean4
+      - name: AlphaWallBreaker.coupled_r_coverage_cancellation
+        file: lean/alpha-wall-breaker/AlphaWallBreaker/AnnealedCancellation.lean
+        statement: "Fifth-order trial-point cancellation (-dbar rho^5 + dbar rho^5 = 0), annealed shift conversion identity, fourth-cumulant identity S_4 - 3 S_2^2/n, coupled completion-of-squares cancellations, and Poisson large-deviation quadratic profile bounds"
+        explicit_hypotheses: []
+        scope: finite_engine_lean4
+      - name: AlphaWallBreaker.rigidity_u_eq_one_impossible
+        file: lean/alpha-wall-breaker/AlphaWallBreaker/SwitchingAndRigidity.lean
+        statement: "Finite-set switching double-counting, deterministic rigidity (R1)-(R3) excluding u = |T_1 \\ T_2| = 1, (u/a)^a <= exp(u/e) and Type (V) 81/4 witness bounds, and Cauchy-Schwarz matching-sum reduction"
+        explicit_hypotheses: []
+        scope: finite_engine_lean4
+      - name: AlphaWallBreaker.stdNormalCDF_two_point_tendsto_zero
+        file: lean/alpha-wall-breaker/AlphaWallBreaker/ScaleHierarchyAndCLT.lean
+        statement: "Simultaneous strict negativity of all seven downstream error exponents on 6/5 < eta < 4/3, polylogarithmic vanishing, Conjecture 15 refutation gap (eta - 1)/2 > 1/10, critical constant sqrt(2)/(16 c^2), and Gaussian two-point anti-concentration"
+        explicit_hypotheses: []
+        scope: finite_engine_lean4
+      - name: Asymptotic concentration, Gaussian CLTs, and non-concentration theorems (Theorems 1-3 and Corollary 2.1)
+        file: papers/14-alpha-gnm-wall-breaker-clt/verify_all.sh
+        statement: "Uniform two-point concentration of alpha(G(n, d)) across n^{6/5+eps} <= m <= n^{4/3-eps} (including G_{n,d}), Gaussian CLT for alpha(G(n, m)) below m = n^{5/4} ln n extending the refutation of Bohman-Hofstad Conjecture 15 to 6/5 < eta <= 5/4, and Gaussian CLT for alpha(G(n, p)) down to p = n^{-4/5+eps} settling Bohman-Hofstad Question 14 on -4/5 < gamma < -2/3"
+        explicit_hypotheses: []
+        scope: written_proof_and_deterministic_numerical_verifiers

@@ -124,3 +124,14 @@ jobs:
       mode: full
       execution_profile: palomar-standard-v1
       options: '{"project_path":"lean/chi-gnp-unified","formalization_metadata_path":"lean/chi-gnp-unified/formalization.yaml","comparator_config_path":"lean/chi-gnp-unified/comparator_chi_gnp_unified.json","authorization_relationship":"I am a responsible author or maintainer"}'
+
+  preflight-alphawall:
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@da3848c7ad9afbcc0b500209447885d2578bd38a
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: da3848c7ad9afbcc0b500209447885d2578bd38a
+      request_id: preflightaw1
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: '{"project_path":"lean/alpha-wall-breaker","formalization_metadata_path":"lean/alpha-wall-breaker/formalization.yaml","comparator_config_path":"lean/alpha-wall-breaker/comparator_alpha_wall_breaker.json","authorization_relationship":"I am a responsible author or maintainer"}'

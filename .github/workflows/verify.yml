@@ -416,6 +416,117 @@ jobs:
               PalomarChiGnpUnified.optimal_matching_three_m_le_row_plus_col
               PalomarChiGnpUnified.subregion_IIA_coupled_bound
               PalomarChiGnpUnified.subregion_IIB_N025_margin
+          - name: alpha-wall-breaker
+            dir: lean/alpha-wall-breaker
+            build_cmd: lake build --wfail
+            audit_cmd: lake env lean Audit.lean
+            required_decls: >-
+              AlphaWallBreaker.inv_one_add_geom_identity
+              AlphaWallBreaker.abs_inv_one_add_sub_geom_le
+              AlphaWallBreaker.inv_one_add_sub_geom4_bounds
+              AlphaWallBreaker.log_one_add_sub_taylor_deriv
+              AlphaWallBreaker.log_one_add_alternating_bounds
+              AlphaWallBreaker.log_one_add_taylor4_sandwich
+              AlphaWallBreaker.abs_log_one_add_sub_taylor4_le
+              AlphaWallBreaker.matchingWeights_factorization
+              AlphaWallBreaker.matchingAvg_center_eq_one
+              AlphaWallBreaker.matchingAvg_zero_gradient
+              AlphaWallBreaker.matchingAvg_exact_bilinear_expansion
+              AlphaWallBreaker.matchingAvg_bilinear_pp_neg
+              AlphaWallBreaker.entropyG_scaling
+              AlphaWallBreaker.avoidancePotential_center_eq_zero
+              AlphaWallBreaker.avoidancePotential_beta_hessian_neg
+              AlphaWallBreaker.tenPiece_simplicity_and_diff_scale
+              AlphaWallBreaker.entropyG_hasDerivAt_u
+              AlphaWallBreaker.entropyG_hasDerivAt_x
+              AlphaWallBreaker.avoidanceExp_deriv_DT_DP
+              AlphaWallBreaker.trinomial_variational_stationarity
+              AlphaWallBreaker.coverage_saddle_stationarity
+              AlphaWallBreaker.coverage_slopes_pos
+              AlphaWallBreaker.avoidanceExp_exact_hessian
+              AlphaWallBreaker.avoidance_quad_young_absorption
+              AlphaWallBreaker.bernstein_deltaT_dominance
+              AlphaWallBreaker.bernstein_deltaP_dominance
+              AlphaWallBreaker.bernstein_QP_dominance
+              AlphaWallBreaker.bernstein_QT_dominance
+              AlphaWallBreaker.bernstein_exponents_gD_dominance
+              AlphaWallBreaker.psiSmModel_derivs
+              AlphaWallBreaker.psiSmModel_curvature_bound
+              AlphaWallBreaker.psiSmModel_strictConcaveOn_Icc
+              AlphaWallBreaker.psiSmModel_maximizer_unique
+              AlphaWallBreaker.psiSmModel_unbounded_near_zero
+              AlphaWallBreaker.gAvoid_deriv_at_alphaTrial
+              AlphaWallBreaker.trial_point_base_identity
+              AlphaWallBreaker.trial_point_combined_base
+              AlphaWallBreaker.trial_point_poisson_moment
+              AlphaWallBreaker.trial_point_fifth_order_cancellation
+              AlphaWallBreaker.trial_point_dbar_zero_cancellation
+              AlphaWallBreaker.annealed_shift_conversion_identity
+              AlphaWallBreaker.deltaT_cubic_cumulant_identity
+              AlphaWallBreaker.poisson_fourth_cumulant_cancellation
+              AlphaWallBreaker.coverage_coupling_cancellation
+              AlphaWallBreaker.coupled_r_coverage_cancellation
+              AlphaWallBreaker.poissonKL_sub_quad_deriv
+              AlphaWallBreaker.poisson_ld_quadratic_profile
+              AlphaWallBreaker.poisson_ld_quadratic_profile_two_sided
+              AlphaWallBreaker.step4_r_term_cancellation
+              AlphaWallBreaker.finset_bipartite_double_counting
+              AlphaWallBreaker.finset_switching_double_counting
+              AlphaWallBreaker.graph_bipartite_degree_double_counting
+              AlphaWallBreaker.halfEdge_stratum_conservation
+              AlphaWallBreaker.rigidity_R1
+              AlphaWallBreaker.rigidity_R2
+              AlphaWallBreaker.rigidity_R3
+              AlphaWallBreaker.rigidity_u_eq_one_impossible
+              AlphaWallBreaker.rangeD_type_conservation
+              AlphaWallBreaker.rpow_div_le_exp_div_e
+              AlphaWallBreaker.pow_div_le_exp_div_e
+              AlphaWallBreaker.typeV_per_edge_bound_81_div_4
+              AlphaWallBreaker.typeV_binomial_exp_bound_81_div_4
+              AlphaWallBreaker.abs_mul_le_half_sq_add_sq
+              AlphaWallBreaker.involution_matching_sum_le
+              AlphaWallBreaker.matching_sum_cauchy_schwarz_reduction
+              AlphaWallBreaker.wall_breaker_boundary_iff
+              AlphaWallBreaker.all_error_exponents_strict_neg
+              AlphaWallBreaker.r7_remainder_split_neg
+              AlphaWallBreaker.conjecture15_refutation_exponent_gap
+              AlphaWallBreaker.sigma2_critical_and_ratio_identities
+              AlphaWallBreaker.log_pow_mul_rpow_tendsto_zero
+              AlphaWallBreaker.stdNormalPDF_pos
+              AlphaWallBreaker.stdNormalPDF_integral_eq_one
+              AlphaWallBreaker.stdNormalPDF_integrable
+              AlphaWallBreaker.stdNormalCDF_sub_eq_intervalIntegral
+              AlphaWallBreaker.stdNormalCDF_symm_interval_lt_one
+              AlphaWallBreaker.stdNormalCDF_width_le_symm
+              AlphaWallBreaker.stdNormalCDF_two_point_le_symm
+              AlphaWallBreaker.stdNormalCDF_symm_interval_le_linear
+              AlphaWallBreaker.stdNormalCDF_two_point_tendsto_zero
+              PalomarAlphaWallBreaker.abs_inv_one_add_sub_geom_le
+              PalomarAlphaWallBreaker.abs_log_one_add_sub_taylor4_le
+              PalomarAlphaWallBreaker.matchingAvg_center_eq_one
+              PalomarAlphaWallBreaker.matchingAvg_zero_gradient
+              PalomarAlphaWallBreaker.avoidancePotential_center_eq_zero
+              PalomarAlphaWallBreaker.avoidanceExp_deriv_DT_DP
+              PalomarAlphaWallBreaker.avoidanceExp_exact_hessian
+              PalomarAlphaWallBreaker.avoidance_quad_young_absorption
+              PalomarAlphaWallBreaker.bernstein_exponents_gD_dominance
+              PalomarAlphaWallBreaker.psiSmModel_strictConcaveOn_Icc
+              PalomarAlphaWallBreaker.trial_point_fifth_order_cancellation
+              PalomarAlphaWallBreaker.annealed_shift_conversion_identity
+              PalomarAlphaWallBreaker.deltaT_cubic_cumulant_identity
+              PalomarAlphaWallBreaker.coupled_r_coverage_cancellation
+              PalomarAlphaWallBreaker.poisson_ld_quadratic_profile_two_sided
+              PalomarAlphaWallBreaker.finset_switching_double_counting
+              PalomarAlphaWallBreaker.rigidity_u_eq_one_impossible
+              PalomarAlphaWallBreaker.rpow_div_le_exp_div_e
+              PalomarAlphaWallBreaker.typeV_binomial_exp_bound_81_div_4
+              PalomarAlphaWallBreaker.matching_sum_cauchy_schwarz_reduction
+              PalomarAlphaWallBreaker.all_error_exponents_strict_neg
+              PalomarAlphaWallBreaker.conjecture15_refutation_exponent_gap
+              PalomarAlphaWallBreaker.sigma2_critical_and_ratio_identities
+              PalomarAlphaWallBreaker.log_pow_mul_rpow_tendsto_zero
+              PalomarAlphaWallBreaker.stdNormalCDF_two_point_le_symm
+              PalomarAlphaWallBreaker.stdNormalCDF_two_point_tendsto_zero
     steps:
       - uses: actions/checkout@v4
       - name: Install elan
@@ -450,8 +561,24 @@ jobs:
       - name: Audit standard axioms (${{ matrix.name }})
         working-directory: ${{ matrix.dir }}
         run: |
-          REPORT="$(${{ matrix.audit_cmd }})"
-          printf '%s\n' "$REPORT"
-          for decl in ${{ matrix.required_decls }}; do
-            grep -Fxq "'${decl}' depends on axioms: [propext, Classical.choice, Quot.sound]" <<< "$REPORT"
-          done
+          TMP_REPORT="$(mktemp)"
+          trap 'rm -f "$TMP_REPORT"' EXIT
+          ${{ matrix.audit_cmd }} > "$TMP_REPORT"
+          cat "$TMP_REPORT"
+          python3 - "$TMP_REPORT" ${{ matrix.required_decls }} <<'PY'
+          import pathlib, re, sys
+          report = pathlib.Path(sys.argv[1]).read_text()
+          required = sys.argv[2:]
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          found = {}
+          for m in re.finditer(r"'([^']+)' depends on axioms: \[([^\]]*)\]", report, re.S):
+              decl = m.group(1)
+              axs = {a.strip() for a in m.group(2).split(",") if a.strip()}
+              if not axs.issubset(allowed):
+                  raise SystemExit(f"Disallowed axioms for {decl}: {sorted(axs)}")
+              found[decl] = axs
+          missing = [d for d in required if d not in found]
+          if missing:
+              raise SystemExit(f"Missing audited declarations ({len(missing)}): {missing[:10]}")
+          print(f"Verified {len(required)}/{len(required)} required declarations with strictly standard axioms.")
+          PY

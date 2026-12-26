@@ -1,0 +1,398 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Finite Combinatorial, Algebraic, and Real-Analytic Sub-Identities for Concentration, Gaussian Limit Laws, and Non-Concentration of the Independence Number of G(n, m) and G(n, p) Below m = n^{5/4}"
+  description: >-
+    Twenty-six Palomar-packaged flagship theorems selected from 80 audited
+    public theorems across 5 core modules (8 built proof, solution, and audit
+    files totaling 3,518 lines: 2,894 lines across the 5 core modules, 49 lines
+    in root AlphaWallBreaker.lean, 239 lines in Audit.lean, and 336 lines in
+    PalomarSolution.lean, with 106 declarations audited in Audit.lean, zero
+    sorry, zero warnings under `lake build --wfail`, zero native_decide, and
+    strictly standard axioms [propext, Classical.choice, Quot.sound],
+    accompanied by the 358-line Mathlib-only PalomarChallenge.lean stub which
+    intentionally contains 26 sorry placeholders by design as the unproved
+    challenge statement stub; 3,876 lines total across 9 Lean files).
+    Across the five core modules, this package verifies finite algebraic,
+    combinatorial, and real-analytic sub-identities and auxiliary inequalities
+    used in the companion preprint (with no random-graph probability space formalized):
+    (Pillar 1, AvoidanceAndTaylor, 16 decls, 5 Palomar twins) finite
+    alternating Taylor remainder bounds for ln(1 + x)
+    (|ln(1 + x) - (x - x^2/2 + x^3/3 - x^4/4)| <= x^5 / 5 on x >= 0) and
+    1 / (1 + x) (|1/(1 + x) - sum_{m < k} (-x)^m| <= x^k) (Lemma 3.3(3),
+    Steps 2 and 4), matching avoidance unity S(tau, tau, pi, pi; tau, pi) = 1,
+    weight factorization w_PP w_UU = w_PU^2, zero heterogeneous gradient,
+    pure-bilinear Hessian with strict negativity d^2 S / (d p_u d p_v) < 0
+    (Lemma 4.4), half-edge avoidance potential vanishing Phi(ctr) = 0 and
+    strict beta-concavity (Lemma 4.5), and the algebraic cancellation of
+    leading a^2-coefficients in the ten-piece simplicity sum (Lemma 4.9;
+    verifying the algebraic coefficient identity, with no random-graph
+    enumeration or probability space formalized);
+    (Pillar 2, TiltAndConcavity, 18 decls, 5 Palomar twins) avoidance linear
+    slopes -theta_T*, -theta_P*, trinomial and coverage-saddle variational
+    stationarity (Lemma 2.4(1), Section 3.1), closed-form Hessian with 1/(4m)
+    Taylor quadratic coefficients and Young absorption leaving only y^2/(4m)
+    (Lemma 3.2(4)), all four (gD) Bernstein exponent dominance margins
+    (200/33 > 6.06 > 5, 625/126 > 4.96 > 4.5, 200/33 > 6.06 > 5,
+    200/63 > 3.17 > 3), and strict concavity on [1, r_C] of the one-variable
+    model psiSmModel (with r_eff held fixed) for Psi_sm(r) with explicit
+    O(1/r + 1/L^2) curvature bound, maximizer uniqueness, and proof of
+    +infinity blowup as r -> 0+ (Lemma 3.2(5));
+    (Pillar 3, AnnealedCancellation, 15 decls, 5 Palomar twins) algebraic
+    cancellations and Poisson large-deviation bounds underlying Lemma 3.3(3)
+    and Section 3.1 (the probabilistic Steps 3--4 comparison argument remains
+    proved on paper): trial-point evaluation at alpha_0 = rho/(1 + rho),
+    theta_0 = -ln(1 - rho) including the -dbar rho^5 + dbar rho^5 = 0
+    fifth-order cancellation and conversion
+    (1/4) rho^6 n dbar^2 = (1/2)(ln(n/k) + 2)^2 sigma_2^2, fourth-cumulant
+    algebraic identity S_4 - 3 S_2^2 / n for the cubic shift in Delta_bar_T,
+    and unified completion-of-squares cancellation of +-(1/2) n a kbar^2,
+    +- 2 r^2 a / n, and +- 2 r a kbar (holding for all real r) together with
+    one-sided and two-sided Poisson large-deviation quadratic profile bounds
+    for (M + y) ln(1 + y/M) - y;
+    (Pillar 4, SwitchingAndRigidity, 16 decls, 5 Palomar twins) finite-set
+    bipartite and switching double-counting inequalities (Lemmas 2.2(1) and
+    3.2(2)), deterministic rigidity (R1)--(R3) on finite graphs and proof that
+    u = |T_1 \ T_2| = 1 is deterministically impossible (Lemma 4.1),
+    (u / a)^a <= exp(u / e) and Type (V) 81/4 witness bounds (Proposition 4.2),
+    and Cauchy--Schwarz matching-sum reduction
+    sum_{e in M_1} |delta(u_e) delta(v_e)| <= (1/2) sum_{v in P_1} delta(v)^2
+    (Lemma 4.7(2));
+    and (Pillar 5, ScaleHierarchyAndCLT, 15 decls, 6 Palomar twins) exponent
+    hierarchy proving simultaneous strict negativity of all seven downstream
+    error exponents across 6/5 < eta < 4/3, polylogarithmic vanishing
+    (ln x)^k x^gamma -> 0 for every gamma < 0, Conjecture 15 refutation gap
+    (eta - 1)/2 > 1/10 on 6/5 < eta < 5/4, critical threshold constant
+    sqrt(2)/(16 c^2) at m = c n^{5/4} ln n, standard normal PDF normalization
+    from Mathlib's integral_gaussian, anti-concentration maximization
+    Phi((a + 2)/sigma) - Phi(a/sigma) <= Phi(1/sigma) - Phi(-1/sigma) < 1, and
+    strict vanishing Phi(1/sigma) - Phi(-1/sigma) -> 0 as sigma -> infinity.
+    All 80 audited core theorems and all 26 Palomar-packaged twins are finite
+    combinatorial, algebraic, and real-analytic sub-identities proved from
+    Mathlib; no random-graph probability spaces G(n, m), G(n, p), or G(n, d)
+    are formalized, and sparse degree-sequence enumeration (McKay--Wormald,
+    Greenhill--McKay--Wang), local-CLT / Banach fixed-point / Holder
+    second-moment assemblies, and the full asymptotic Theorems 1, 2,
+    Corollary 2.1, and Theorem 3 remain proved on paper outside this Lean
+    package.
+  authors:
+    - James Kurz
+  responsible_maintainers:
+    - James Kurz
+  license: MIT
+
+classification:
+  arxiv:
+    - math.CO
+    - math.PR
+  msc2020:
+    - 05C69
+    - 05C80
+    - 60C05
+    - 60F05
+
+sources:
+  - title: "Concentration, Gaussian Limit Laws, and Non-Concentration of the Independence Number of G(n, m) and G(n, p) Below m = n^{5/4}"
+    authors:
+      - James Kurz
+    id: "alpha-gnm-wall-breaker-clt-preprint"
+    type: paper
+    location: "Preprint by James Kurz (ORCID 0009-0005-1784-7675, independent researcher) at https://github.com/jameskurz-filecoin/math (papers/14-alpha-gnm-wall-breaker-clt/); companion Lean 4.37.0 formalization in lean/alpha-wall-breaker/"
+    relationship: formalizes
+    author_endorsement: participated
+    note: >-
+      Preprint by James Kurz (ORCID 0009-0005-1784-7675, independent
+      researcher). This Lean 4.37.0 package verifies 80 finite algebraic,
+      combinatorial, and real-analytic sub-identities across 5 modules (26
+      flagship theorems packaged in PalomarChallenge.lean and
+      PalomarSolution.lean; 106 audited declarations in Audit.lean) with zero
+      sorry in all 8 built library/solution/audit files, zero warnings under
+      `lake build --wfail`, and strictly standard axioms [propext,
+      Classical.choice, Quot.sound]. No random-graph probability spaces
+      G(n, m), G(n, p), or G(n, d) are formalized; sparse degree-sequence
+      enumeration, local-CLT and Holder second-moment assemblies, and the full
+      asymptotic Theorems 1, 2, Corollary 2.1, and Theorem 3 remain proved on
+      paper outside this Lean package.
+  - title: "Two-point concentration of the independence number of the random graph"
+    authors:
+      - Tom Bohman
+      - Jakob Hofstad
+    id: "arXiv:2208.00117"
+    type: paper
+    location: "Forum Math. Sigma 12 (2024), Paper No. e24, doi:10.1017/fms.2024.6 (arXiv:2208.00117)"
+    relationship: background
+    note: "Two-point concentration of alpha(G(n, p)) for p > n^{-2/3+eps} and Conjecture 15 on non-concentration width n^{2 - 3 eta / 2 - eps} for alpha(G(n, m))."
+  - title: "A Note on Two-Point Concentration of the Independence Number of G_{n,m}"
+    authors:
+      - Tom Bohman
+      - Jakob Hofstad
+    id: "arXiv:2410.05420"
+    type: paper
+    location: "Preprint, arXiv:2410.05420 (2024)"
+    relationship: background
+    note: "Extended independent set configurations (T, P, M), two-point concentration of alpha(G(n, m)) above m = n^{5/4+eps}, and quantitative G(n, p) fluctuation scale sigma_1."
+  - title: "Asymptotic enumeration by degree sequence of graphs with degrees o(n^{1/2})"
+    authors:
+      - Brendan D. McKay
+      - Nicholas C. Wormald
+    id: "10.1007/BF01275671"
+    type: paper
+    location: "Combinatorica 11 (1991), no. 4, 369--382"
+    relationship: background
+    note: "Quadratic-regime simplicity asymptotic used in the asymptotic paper proof."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Partial formalization in Lean 4.37.0 verifying 80 finite algebraic,
+    combinatorial, and real-analytic sub-identities across five modules (26
+    flagship theorems packaged in PalomarChallenge.lean and
+    PalomarSolution.lean; 106 audited declarations in Audit.lean). All 8 built
+    library, solution, and audit files (3,518 lines; 2,894 lines across the 5
+    core modules, 49 lines in AlphaWallBreaker.lean, 239 lines in Audit.lean,
+    and 336 lines in PalomarSolution.lean; 3,876 lines including the 358-line
+    Mathlib-only PalomarChallenge.lean stub) compile with zero sorry, zero
+    warnings (`lake build --wfail`), zero native_decide, zero custom axioms,
+    and strictly standard Lean axioms [propext, Classical.choice, Quot.sound].
+    PalomarChallenge.lean intentionally contains 26 sorry placeholders by
+    design as the unproved challenge statement stub whose 26 theorem statements
+    and all 25 shared definitions are discharged character-for-character
+    verbatim in PalomarSolution.lean via pure term-mode forwarding wrappers
+    with zero sorry, zero tactic blocks (`by`), zero `private` declarations,
+    and zero `native_decide`. Every formalized declaration is a finite
+    combinatorial, algebraic, or real-analytic sub-identity proved from Mathlib
+    (in particular, tenPiece_simplicity_and_diff_scale verifies the algebraic
+    cancellation of leading a^2-coefficients, with no random-graph probability
+    spaces formalized); the random-graph models G(n, m), G(n, p), and G(n, d),
+    sparse degree-sequence enumeration, local-CLT / Banach fixed-point / Holder
+    second-moment assemblies, and the full asymptotic Theorems 1, 2,
+    Corollary 2.1, and Theorem 3 remain proved on paper outside this Lean
+    package.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  main_results:
+    - declaration: PalomarAlphaWallBreaker.abs_inv_one_add_sub_geom_le
+      file: lean/alpha-wall-breaker/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/alpha-wall-breaker/comparator_alpha_wall_breaker.json
+      literature_dependencies: []
+    - declaration: PalomarAlphaWallBreaker.abs_log_one_add_sub_taylor4_le
+      file: lean/alpha-wall-breaker/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/alpha-wall-breaker/comparator_alpha_wall_breaker.json
+      literature_dependencies: []
+    - declaration: PalomarAlphaWallBreaker.matchingAvg_center_eq_one
+      file: lean/alpha-wall-breaker/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/alpha-wall-breaker/comparator_alpha_wall_breaker.json
+      literature_dependencies: []
+    - declaration: PalomarAlphaWallBreaker.matchingAvg_zero_gradient
+      file: lean/alpha-wall-breaker/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/alpha-wall-breaker/comparator_alpha_wall_breaker.json
+      literature_dependencies: []
+    - declaration: PalomarAlphaWallBreaker.avoidancePotential_center_eq_zero
+      file: lean/alpha-wall-breaker/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/alpha-wall-breaker/comparator_alpha_wall_breaker.json
+      literature_dependencies: []
+    - declaration: PalomarAlphaWallBreaker.avoidanceExp_deriv_DT_DP
+      file: lean/alpha-wall-breaker/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/alpha-wall-breaker/comparator_alpha_wall_breaker.json
+      literature_dependencies: []
+    - declaration: PalomarAlphaWallBreaker.avoidanceExp_exact_hessian
+      file: lean/alpha-wall-breaker/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/alpha-wall-breaker/comparator_alpha_wall_breaker.json
+      literature_dependencies: []
+    - declaration: PalomarAlphaWallBreaker.avoidance_quad_young_absorption
+      file: lean/alpha-wall-breaker/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/alpha-wall-breaker/comparator_alpha_wall_breaker.json
+      literature_dependencies: []
+    - declaration: PalomarAlphaWallBreaker.bernstein_exponents_gD_dominance
+      file: lean/alpha-wall-breaker/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/alpha-wall-breaker/comparator_alpha_wall_breaker.json
+      literature_dependencies: []
+    - declaration: PalomarAlphaWallBreaker.psiSmModel_strictConcaveOn_Icc
+      file: lean/alpha-wall-breaker/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/alpha-wall-breaker/comparator_alpha_wall_breaker.json
+      literature_dependencies: []
+    - declaration: PalomarAlphaWallBreaker.trial_point_fifth_order_cancellation
+      file: lean/alpha-wall-breaker/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/alpha-wall-breaker/comparator_alpha_wall_breaker.json
+      literature_dependencies: []
+    - declaration: PalomarAlphaWallBreaker.annealed_shift_conversion_identity
+      file: lean/alpha-wall-breaker/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/alpha-wall-breaker/comparator_alpha_wall_breaker.json
+      literature_dependencies: []
+    - declaration: PalomarAlphaWallBreaker.deltaT_cubic_cumulant_identity
+      file: lean/alpha-wall-breaker/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/alpha-wall-breaker/comparator_alpha_wall_breaker.json
+      literature_dependencies: []
+    - declaration: PalomarAlphaWallBreaker.coupled_r_coverage_cancellation
+      file: lean/alpha-wall-breaker/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/alpha-wall-breaker/comparator_alpha_wall_breaker.json
+      literature_dependencies: []
+    - declaration: PalomarAlphaWallBreaker.poisson_ld_quadratic_profile_two_sided
+      file: lean/alpha-wall-breaker/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/alpha-wall-breaker/comparator_alpha_wall_breaker.json
+      literature_dependencies: []
+    - declaration: PalomarAlphaWallBreaker.finset_switching_double_counting
+      file: lean/alpha-wall-breaker/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/alpha-wall-breaker/comparator_alpha_wall_breaker.json
+      literature_dependencies: []
+    - declaration: PalomarAlphaWallBreaker.rigidity_u_eq_one_impossible
+      file: lean/alpha-wall-breaker/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/alpha-wall-breaker/comparator_alpha_wall_breaker.json
+      literature_dependencies: []
+    - declaration: PalomarAlphaWallBreaker.rpow_div_le_exp_div_e
+      file: lean/alpha-wall-breaker/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/alpha-wall-breaker/comparator_alpha_wall_breaker.json
+      literature_dependencies: []
+    - declaration: PalomarAlphaWallBreaker.typeV_binomial_exp_bound_81_div_4
+      file: lean/alpha-wall-breaker/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/alpha-wall-breaker/comparator_alpha_wall_breaker.json
+      literature_dependencies: []
+    - declaration: PalomarAlphaWallBreaker.matching_sum_cauchy_schwarz_reduction
+      file: lean/alpha-wall-breaker/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/alpha-wall-breaker/comparator_alpha_wall_breaker.json
+      literature_dependencies: []
+    - declaration: PalomarAlphaWallBreaker.all_error_exponents_strict_neg
+      file: lean/alpha-wall-breaker/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/alpha-wall-breaker/comparator_alpha_wall_breaker.json
+      literature_dependencies: []
+    - declaration: PalomarAlphaWallBreaker.conjecture15_refutation_exponent_gap
+      file: lean/alpha-wall-breaker/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/alpha-wall-breaker/comparator_alpha_wall_breaker.json
+      literature_dependencies: []
+    - declaration: PalomarAlphaWallBreaker.sigma2_critical_and_ratio_identities
+      file: lean/alpha-wall-breaker/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/alpha-wall-breaker/comparator_alpha_wall_breaker.json
+      literature_dependencies: []
+    - declaration: PalomarAlphaWallBreaker.log_pow_mul_rpow_tendsto_zero
+      file: lean/alpha-wall-breaker/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/alpha-wall-breaker/comparator_alpha_wall_breaker.json
+      literature_dependencies: []
+    - declaration: PalomarAlphaWallBreaker.stdNormalCDF_two_point_le_symm
+      file: lean/alpha-wall-breaker/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/alpha-wall-breaker/comparator_alpha_wall_breaker.json
+      literature_dependencies: []
+    - declaration: PalomarAlphaWallBreaker.stdNormalCDF_two_point_tendsto_zero
+      file: lean/alpha-wall-breaker/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/alpha-wall-breaker/comparator_alpha_wall_breaker.json
+      literature_dependencies: []
+
+alignment:
+  - informal_claim: "Lemma 3.3(3) Steps 2 and 4: Exact finite alternating Taylor remainders |ln(1 + x) - (x - x^2/2 + x^3/3 - x^4/4)| <= x^5 / 5 and |1/(1 + x) - sum_{m < k} (-x)^m| <= x^k on x >= 0."
+    declaration: PalomarAlphaWallBreaker.abs_log_one_add_sub_taylor4_le
+    module: PalomarChallenge
+    status: proved
+    note: "Accompanied by abs_inv_one_add_sub_geom_le (plus inv_one_add_geom_identity, inv_one_add_sub_geom4_bounds, log_one_add_sub_taylor_deriv, log_one_add_alternating_bounds, and log_one_add_taylor4_sandwich in AlphaWallBreaker.AvoidanceAndTaylor)."
+  - informal_claim: "Lemma 4.4 & Lemma 4.5(1)--(2): Exact all-orders matching avoidance unity S(tau, tau, pi, pi; tau, pi) = 1, zero heterogeneous gradient, weight factorization w_PP w_UU = w_PU^2, pure-bilinear Hessian d^2 S / (d p_u d p_v) < 0, and exact half-edge avoidance potential vanishing Phi(ctr) = 0."
+    declaration: PalomarAlphaWallBreaker.matchingAvg_center_eq_one
+    module: PalomarChallenge
+    status: proved
+    note: "Accompanied by matchingAvg_zero_gradient and avoidancePotential_center_eq_zero (plus matchingWeights_factorization, matchingAvg_exact_bilinear_expansion, matchingAvg_bilinear_pp_neg, entropyG_scaling, avoidancePotential_beta_hessian_neg, and tenPiece_simplicity_and_diff_scale in AlphaWallBreaker.AvoidanceAndTaylor)."
+  - informal_claim: "Section 3.1 and Lemma 3.2(4)--(5): Exact avoidance slopes -theta_T*, -theta_P*, exact 1/(4m) Hessian and Young absorption leaving y^2/(4m), all four (gD) Bernstein exponent margins (6.06 > 5, 4.96 > 4.5, 6.06 > 5, 3.17 > 3), and strict concavity on [1, r_C] of the one-variable model psiSmModel (with r_eff held fixed) for Psi_sm(r) with O(1/r + 1/L^2) curvature and +infinity blowup near 0."
+    declaration: PalomarAlphaWallBreaker.psiSmModel_strictConcaveOn_Icc
+    module: PalomarChallenge
+    status: proved
+    note: "Accompanied by avoidanceExp_deriv_DT_DP, avoidanceExp_exact_hessian, avoidance_quad_young_absorption, and bernstein_exponents_gD_dominance (plus trinomial_variational_stationarity, coverage_saddle_stationarity, psiSmModel_curvature_bound, psiSmModel_maximizer_unique, and psiSmModel_unbounded_near_zero in AlphaWallBreaker.TiltAndConcavity)."
+  - informal_claim: "Lemma 3.3(3) and Section 3.1 (algebraic cancellations and Poisson LD bounds): Exact fifth-order trial-point cancellation (-dbar rho^5 + dbar rho^5 = 0) and conversion (1/4) rho^6 n dbar^2 = (1/2)(ln(n/k) + 2)^2 sigma_2^2, exact S_4 - 3 S_2^2 / n fourth-cumulant identity, unified cancellation of +-(1/2) n a kbar^2, +- 2 r^2 a / n, and +- 2 r a kbar (holding for all real r), and two-sided Poisson large-deviation quadratic profile bound."
+    declaration: PalomarAlphaWallBreaker.coupled_r_coverage_cancellation
+    module: PalomarChallenge
+    status: proved
+    note: "Accompanied by trial_point_fifth_order_cancellation, annealed_shift_conversion_identity, deltaT_cubic_cumulant_identity, and poisson_ld_quadratic_profile_two_sided (plus gAvoid_deriv_at_alphaTrial, trial_point_base_identity, trial_point_combined_base, trial_point_poisson_moment, poisson_fourth_cumulant_cancellation, and poisson_ld_quadratic_profile in AlphaWallBreaker.AnnealedCancellation)."
+  - informal_claim: "Lemma 3.2(2), Lemma 4.1, Proposition 4.2, and Lemma 4.7(2): Finite-set switching double-counting, deterministic rigidity (R1)--(R3) and u = 1 impossibility, exact (u / a)^a <= exp(u / e) and Type (V) 81/4 witness bounds, and Cauchy--Schwarz matching-sum reduction <= (1/2) sum delta_v^2 <= 35 r_1 dbar."
+    declaration: PalomarAlphaWallBreaker.rigidity_u_eq_one_impossible
+    module: PalomarChallenge
+    status: proved
+    note: "Accompanied by finset_switching_double_counting, rpow_div_le_exp_div_e, typeV_binomial_exp_bound_81_div_4, and matching_sum_cauchy_schwarz_reduction (plus rigidity_R1, rigidity_R2, rigidity_R3, rangeD_type_conservation, typeV_per_edge_bound_81_div_4, and involution_matching_sum_le in AlphaWallBreaker.SwitchingAndRigidity)."
+  - informal_claim: "Standing Scales, Theorem 2(3), Corollary 2.1 & Theorem 3(2): Simultaneous strict negativity of all seven downstream error exponents across 6/5 < eta < 4/3, polylogarithmic vanishing (ln x)^k x^gamma -> 0, Conjecture 15 refutation gap (eta - 1)/2 > 1/10 on 6/5 < eta < 5/4, critical scale sqrt(2)/(16 c^2) at m = c n^{5/4} ln n, and Gaussian two-point non-concentration Phi((a + 2)/sigma) - Phi(a/sigma) <= Phi(1/sigma) - Phi(-1/sigma) -> 0 as sigma -> infinity."
+    declaration: PalomarAlphaWallBreaker.stdNormalCDF_two_point_tendsto_zero
+    module: PalomarChallenge
+    status: proved
+    note: "Accompanied by all_error_exponents_strict_neg, conjecture15_refutation_exponent_gap, sigma2_critical_and_ratio_identities, log_pow_mul_rpow_tendsto_zero, and stdNormalCDF_two_point_le_symm (plus wall_breaker_boundary_iff, r7_remainder_split_neg, stdNormalPDF_integral_eq_one, stdNormalCDF_width_le_symm, and stdNormalCDF_symm_interval_le_linear in AlphaWallBreaker.ScaleHierarchyAndCLT)."
+  - informal_claim: "Asymptotic random-graph proofs: random-graph models G(n, d), G(n, m), and G(n, p), sparse degree-sequence enumeration (McKay--Wormald 1991 and Greenhill--McKay--Wang 2006), local-CLT / Banach fixed-point / Holder second-moment assemblies, and the full asymptotic Theorems 1, 2, Corollary 2.1, and Theorem 3"
+    declaration: ""
+    module: ""
+    status: not-formalized
+    note: "Proved on paper in the companion manuscript outside this Lean 4.37.0 formalization; this package verifies the 80 finite algebraic, combinatorial, and real-analytic sub-identities (26 packaged in PalomarChallenge.lean and PalomarSolution.lean) with no random-graph probability spaces formalized in Lean."
+
+automation:
+  methods:
+    - method: agent
+      models:
+        - Anthropic Claude
+        - Google Gemini
+      tool_setup: >-
+        Human-directed proof architecture, Lean 4 formalization, refactoring,
+        and adversarial auditing orchestrated by James Kurz across coding and
+        reasoning agents with local Lean 4 kernel verification.
+      notes: >-
+        James Kurz directed the research program, selected theorem statements
+        and verification boundaries, reviewed the definitions and main results,
+        and takes full responsibility for the formalization and companion
+        manuscript.
+
+review:
+  status: self-assessed
+  notes: >-
+    Verified mechanically by the Lean 4 kernel (v4.37.0, zero sorry in all 8
+    built library, solution, and audit files -- while PalomarChallenge.lean
+    intentionally contains 26 sorrys by design as the unproved challenge stub --
+    zero warnings under `lake build --wfail`, zero native_decide, strictly
+    [propext, Classical.choice, Quot.sound]) and checked for definition
+    alignment and scope honesty. Not externally peer-reviewed.

@@ -1,0 +1,38 @@
+{
+  "challenge_module": "PalomarChallenge",
+  "solution_module": "PalomarSolution",
+  "definition_names": [],
+  "theorem_names": [
+    "PalomarAlphaWallBreaker.abs_inv_one_add_sub_geom_le",
+    "PalomarAlphaWallBreaker.abs_log_one_add_sub_taylor4_le",
+    "PalomarAlphaWallBreaker.matchingAvg_center_eq_one",
+    "PalomarAlphaWallBreaker.matchingAvg_zero_gradient",
+    "PalomarAlphaWallBreaker.avoidancePotential_center_eq_zero",
+    "PalomarAlphaWallBreaker.avoidanceExp_deriv_DT_DP",
+    "PalomarAlphaWallBreaker.avoidanceExp_exact_hessian",
+    "PalomarAlphaWallBreaker.avoidance_quad_young_absorption",
+    "PalomarAlphaWallBreaker.bernstein_exponents_gD_dominance",
+    "PalomarAlphaWallBreaker.psiSmModel_strictConcaveOn_Icc",
+    "PalomarAlphaWallBreaker.trial_point_fifth_order_cancellation",
+    "PalomarAlphaWallBreaker.annealed_shift_conversion_identity",
+    "PalomarAlphaWallBreaker.deltaT_cubic_cumulant_identity",
+    "PalomarAlphaWallBreaker.coupled_r_coverage_cancellation",
+    "PalomarAlphaWallBreaker.poisson_ld_quadratic_profile_two_sided",
+    "PalomarAlphaWallBreaker.finset_switching_double_counting",
+    "PalomarAlphaWallBreaker.rigidity_u_eq_one_impossible",
+    "PalomarAlphaWallBreaker.rpow_div_le_exp_div_e",
+    "PalomarAlphaWallBreaker.typeV_binomial_exp_bound_81_div_4",
+    "PalomarAlphaWallBreaker.matching_sum_cauchy_schwarz_reduction",
+    "PalomarAlphaWallBreaker.all_error_exponents_strict_neg",
+    "PalomarAlphaWallBreaker.conjecture15_refutation_exponent_gap",
+    "PalomarAlphaWallBreaker.sigma2_critical_and_ratio_identities",
+    "PalomarAlphaWallBreaker.log_pow_mul_rpow_tendsto_zero",
+    "PalomarAlphaWallBreaker.stdNormalCDF_two_point_le_symm",
+    "PalomarAlphaWallBreaker.stdNormalCDF_two_point_tendsto_zero"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}
