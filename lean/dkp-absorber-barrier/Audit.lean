@@ -1,0 +1,358 @@
+module
+
+public import DKPAbsorberBarrier
+public import PalomarSolution
+
+/-!
+# Axiom and Signature Audit for `DKPAbsorberBarrier` and `PalomarDKPAbsorberBarrier`
+
+Author: James Kurz (james.kurz@gmail.com, ORCID: 0009-0005-1784-7675), Independent Researcher.
+
+Verifies exact type signatures and axiom dependencies for 159 audited declarations
+(123 selected core declarations across the eleven modules of `DKPAbsorberBarrier`
+plus 36 Palomar solution twins in `PalomarDKPAbsorberBarrier`). Every declaration
+must depend strictly on `[propext, Classical.choice, Quot.sound]` with zero `sorry`, zero
+`native_decide`, and zero warnings.
+-/
+
+-- Module 1: Basic (29 declarations)
+#check @DKPAbsorberBarrier.mem_cliqueEdges_iff
+#print axioms DKPAbsorberBarrier.mem_cliqueEdges_iff
+#check @DKPAbsorberBarrier.pair_mem_cliqueEdges_iff
+#print axioms DKPAbsorberBarrier.pair_mem_cliqueEdges_iff
+#check @DKPAbsorberBarrier.card_cliqueEdges
+#print axioms DKPAbsorberBarrier.card_cliqueEdges
+#check @DKPAbsorberBarrier.isSimpleEdgeSet_cliqueEdges
+#print axioms DKPAbsorberBarrier.isSimpleEdgeSet_cliqueEdges
+#check @DKPAbsorberBarrier.isSimpleEdgeSet_of_decomp
+#print axioms DKPAbsorberBarrier.isSimpleEdgeSet_of_decomp
+#check @DKPAbsorberBarrier.edge_eq_pair
+#print axioms DKPAbsorberBarrier.edge_eq_pair
+#check @DKPAbsorberBarrier.mem_vertsOf_iff
+#print axioms DKPAbsorberBarrier.mem_vertsOf_iff
+#check @DKPAbsorberBarrier.vertsOf_subset_of_subset
+#print axioms DKPAbsorberBarrier.vertsOf_subset_of_subset
+#check @DKPAbsorberBarrier.vertsOf_union
+#print axioms DKPAbsorberBarrier.vertsOf_union
+#check @DKPAbsorberBarrier.card_edges_of_decomp
+#print axioms DKPAbsorberBarrier.card_edges_of_decomp
+#check @DKPAbsorberBarrier.unique_clique_of_mem_edges
+#print axioms DKPAbsorberBarrier.unique_clique_of_mem_edges
+#check @DKPAbsorberBarrier.card_inter_le_one_of_decomp
+#print axioms DKPAbsorberBarrier.card_inter_le_one_of_decomp
+#check @DKPAbsorberBarrier.cliqueEdges_filter_mem_card
+#print axioms DKPAbsorberBarrier.cliqueEdges_filter_mem_card
+#check @DKPAbsorberBarrier.degOf_eq_mul_incCliques
+#print axioms DKPAbsorberBarrier.degOf_eq_mul_incCliques
+#check @DKPAbsorberBarrier.degOf_union_disjoint
+#print axioms DKPAbsorberBarrier.degOf_union_disjoint
+#check @DKPAbsorberBarrier.handshaking_simple
+#print axioms DKPAbsorberBarrier.handshaking_simple
+#check @DKPAbsorberBarrier.degOf_eq_zero_of_not_mem_vertsOf
+#print axioms DKPAbsorberBarrier.degOf_eq_zero_of_not_mem_vertsOf
+#check @DKPAbsorberBarrier.degOf_pos_of_mem_vertsOf
+#print axioms DKPAbsorberBarrier.degOf_pos_of_mem_vertsOf
+#check @DKPAbsorberBarrier.incCliques_pos_of_mem_vertsOf
+#print axioms DKPAbsorberBarrier.incCliques_pos_of_mem_vertsOf
+#check @DKPAbsorberBarrier.mem_vertsOf_of_mem_clique
+#print axioms DKPAbsorberBarrier.mem_vertsOf_of_mem_clique
+#check @DKPAbsorberBarrier.active_trade_of_absorber
+#print axioms DKPAbsorberBarrier.active_trade_of_absorber
+#check @DKPAbsorberBarrier.active_new_verts_nonempty
+#print axioms DKPAbsorberBarrier.active_new_verts_nonempty
+#check @DKPAbsorberBarrier.incCliques_eq_and_ge_two
+#print axioms DKPAbsorberBarrier.incCliques_eq_and_ge_two
+#check @DKPAbsorberBarrier.absorber_new_vert_incCliques
+#print axioms DKPAbsorberBarrier.absorber_new_vert_incCliques
+#check @DKPAbsorberBarrier.closedTrade_incCliques_ge_two
+#print axioms DKPAbsorberBarrier.closedTrade_incCliques_ge_two
+#check @DKPAbsorberBarrier.cliqueAdj_symm
+#print axioms DKPAbsorberBarrier.cliqueAdj_symm
+#check @DKPAbsorberBarrier.closedTrade_minimal_iff_edgeConnected
+#print axioms DKPAbsorberBarrier.closedTrade_minimal_iff_edgeConnected
+#check @DKPAbsorberBarrier.bipCircEdges_properties
+#print axioms DKPAbsorberBarrier.bipCircEdges_properties
+#check @DKPAbsorberBarrier.doubling_reduction
+#print axioms DKPAbsorberBarrier.doubling_reduction
+
+-- Module 2: TriangleBarrier (25 declarations)
+#check @DKPAbsorberBarrier.list_exists_snoc
+#print axioms DKPAbsorberBarrier.list_exists_snoc
+#check @DKPAbsorberBarrier.pathEdges_append_cons
+#print axioms DKPAbsorberBarrier.pathEdges_append_cons
+#check @DKPAbsorberBarrier.pathEdges_length
+#print axioms DKPAbsorberBarrier.pathEdges_length
+#check @DKPAbsorberBarrier.cycPairs_length
+#print axioms DKPAbsorberBarrier.cycPairs_length
+#check @DKPAbsorberBarrier.mem_of_mem_pathEdges
+#print axioms DKPAbsorberBarrier.mem_of_mem_pathEdges
+#check @DKPAbsorberBarrier.mem_of_mem_cycPairs
+#print axioms DKPAbsorberBarrier.mem_of_mem_cycPairs
+#check @DKPAbsorberBarrier.pathEdges_reverse
+#print axioms DKPAbsorberBarrier.pathEdges_reverse
+#check @DKPAbsorberBarrier.edgeLbl_swap
+#print axioms DKPAbsorberBarrier.edgeLbl_swap
+#check @DKPAbsorberBarrier.pathEdges_reverse_edgeLbl
+#print axioms DKPAbsorberBarrier.pathEdges_reverse_edgeLbl
+#check @DKPAbsorberBarrier.pathEdges_map_edgeLbl_congr
+#print axioms DKPAbsorberBarrier.pathEdges_map_edgeLbl_congr
+#check @DKPAbsorberBarrier.cycPairs_rotate_multiset
+#print axioms DKPAbsorberBarrier.cycPairs_rotate_multiset
+#check @DKPAbsorberBarrier.cycPairs_reverse_edgeLbl
+#print axioms DKPAbsorberBarrier.cycPairs_reverse_edgeLbl
+#check @DKPAbsorberBarrier.rotate_cyc_to_pair
+#print axioms DKPAbsorberBarrier.rotate_cyc_to_pair
+#check @DKPAbsorberBarrier.card_image_merge_comp
+#print axioms DKPAbsorberBarrier.card_image_merge_comp
+#check @DKPAbsorberBarrier.glue_one_edge_step
+#print axioms DKPAbsorberBarrier.glue_one_edge_step
+#check @DKPAbsorberBarrier.hasGirthGe_four_of_triangleFree
+#print axioms DKPAbsorberBarrier.hasGirthGe_four_of_triangleFree
+#check @DKPAbsorberBarrier.cycPairs_eq_ofFn
+#print axioms DKPAbsorberBarrier.cycPairs_eq_ofFn
+#check @DKPAbsorberBarrier.closed_trail_ge_girth
+#print axioms DKPAbsorberBarrier.closed_trail_ge_girth
+#check @DKPAbsorberBarrier.single_triangle_state
+#print axioms DKPAbsorberBarrier.single_triangle_state
+#check @DKPAbsorberBarrier.attach_and_glue_triangle
+#print axioms DKPAbsorberBarrier.attach_and_glue_triangle
+#check @DKPAbsorberBarrier.glue_connected_triangles
+#print axioms DKPAbsorberBarrier.glue_connected_triangles
+#check @DKPAbsorberBarrier.closed_k3_trade_euler_bound
+#print axioms DKPAbsorberBarrier.closed_k3_trade_euler_bound
+#check @DKPAbsorberBarrier.k3_absorber_sharp_barrier
+#print axioms DKPAbsorberBarrier.k3_absorber_sharp_barrier
+#check @DKPAbsorberBarrier.unrooted_counterexample_c6
+#print axioms DKPAbsorberBarrier.unrooted_counterexample_c6
+#check @DKPAbsorberBarrier.exists_unrooted_counterexample_c6
+#print axioms DKPAbsorberBarrier.exists_unrooted_counterexample_c6
+
+-- Module 3: UniversalBarrier (7 declarations)
+#check @DKPAbsorberBarrier.local_degree_forcing_full
+#print axioms DKPAbsorberBarrier.local_degree_forcing_full
+#check @DKPAbsorberBarrier.local_degree_forcing
+#print axioms DKPAbsorberBarrier.local_degree_forcing
+#check @DKPAbsorberBarrier.universal_discharging_nat
+#print axioms DKPAbsorberBarrier.universal_discharging_nat
+#check @DKPAbsorberBarrier.closedTrade_universal_density_bound
+#print axioms DKPAbsorberBarrier.closedTrade_universal_density_bound
+#check @DKPAbsorberBarrier.universal_kq_absorber_barrier
+#print axioms DKPAbsorberBarrier.universal_kq_absorber_barrier
+#check @DKPAbsorberBarrier.universal_bound_strictly_beats_dkp
+#print axioms DKPAbsorberBarrier.universal_bound_strictly_beats_dkp
+#check @DKPAbsorberBarrier.gridTrade_tightness
+#print axioms DKPAbsorberBarrier.gridTrade_tightness
+
+-- Module 4: ConnectivityAndSplitGrid (4 declarations)
+#check @DKPAbsorberBarrier.closedTrade_four_connected
+#print axioms DKPAbsorberBarrier.closedTrade_four_connected
+#check @DKPAbsorberBarrier.splitGrid2_properties
+#print axioms DKPAbsorberBarrier.splitGrid2_properties
+#check @DKPAbsorberBarrier.four_separator_nontrivial_infinitesimal_flex
+#print axioms DKPAbsorberBarrier.four_separator_nontrivial_infinitesimal_flex
+#check @DKPAbsorberBarrier.rigidity_patching_deficit_ge_six
+#print axioms DKPAbsorberBarrier.rigidity_patching_deficit_ge_six
+
+-- Module 5: MasterReduction (6 declarations)
+#check @DKPAbsorberBarrier.isV2Type1_iff_s_eq_one
+#print axioms DKPAbsorberBarrier.isV2Type1_iff_s_eq_one
+#check @DKPAbsorberBarrier.v2_ge2_neighbors_in_V3
+#print axioms DKPAbsorberBarrier.v2_ge2_neighbors_in_V3
+#check @DKPAbsorberBarrier.v2_1_apices_unique
+#print axioms DKPAbsorberBarrier.v2_1_apices_unique
+#check @DKPAbsorberBarrier.v2_adjacent_same_apices
+#print axioms DKPAbsorberBarrier.v2_adjacent_same_apices
+#check @DKPAbsorberBarrier.master_v3_identity
+#print axioms DKPAbsorberBarrier.master_v3_identity
+#check @DKPAbsorberBarrier.closedTrade_strict_gt_qv_of_no_v2_1
+#print axioms DKPAbsorberBarrier.closedTrade_strict_gt_qv_of_no_v2_1
+
+-- Module 6: MultisetTradeBase (3 headline declarations)
+#check @DKPAbsorberBarrier.MultisetTrade.open_twin_merge_step
+#print axioms DKPAbsorberBarrier.MultisetTrade.open_twin_merge_step
+#check @DKPAbsorberBarrier.MultisetTrade.closed_twin_merge_step
+#print axioms DKPAbsorberBarrier.MultisetTrade.closed_twin_merge_step
+#check @DKPAbsorberBarrier.MultisetTrade.simpleTrade_to_minimalClosed
+#print axioms DKPAbsorberBarrier.MultisetTrade.simpleTrade_to_minimalClosed
+
+-- Module 7: MultisetTradeQ4 (9 declarations)
+#check @DKPAbsorberBarrier.MultisetTrade.q4_no_low_in_residual
+#print axioms DKPAbsorberBarrier.MultisetTrade.q4_no_low_in_residual
+#check @DKPAbsorberBarrier.MultisetTrade.q4_residual_charge_ineq
+#print axioms DKPAbsorberBarrier.MultisetTrade.q4_residual_charge_ineq
+#check @DKPAbsorberBarrier.MultisetTrade.q4_open_slack_ge_seven
+#print axioms DKPAbsorberBarrier.MultisetTrade.q4_open_slack_ge_seven
+#check @DKPAbsorberBarrier.MultisetTrade.multiset_simultaneous_q4
+#print axioms DKPAbsorberBarrier.MultisetTrade.multiset_simultaneous_q4
+#check @DKPAbsorberBarrier.MultisetTrade.multiset_closed_bound_q4
+#print axioms DKPAbsorberBarrier.MultisetTrade.multiset_closed_bound_q4
+#check @DKPAbsorberBarrier.MultisetTrade.multiset_open_bound_q4
+#print axioms DKPAbsorberBarrier.MultisetTrade.multiset_open_bound_q4
+#check @DKPAbsorberBarrier.MultisetTrade.closed_k4_trade_sharp_bound
+#print axioms DKPAbsorberBarrier.MultisetTrade.closed_k4_trade_sharp_bound
+#check @DKPAbsorberBarrier.MultisetTrade.k4_absorber_sharp_barrier
+#print axioms DKPAbsorberBarrier.MultisetTrade.k4_absorber_sharp_barrier
+#check @DKPAbsorberBarrier.MultisetTrade.k4_absorber_strict_gt_four
+#print axioms DKPAbsorberBarrier.MultisetTrade.k4_absorber_strict_gt_four
+
+-- Module 8: MultisetTradeQ5 (8 declarations)
+#check @DKPAbsorberBarrier.MultisetTrade.q5_low_structure
+#print axioms DKPAbsorberBarrier.MultisetTrade.q5_low_structure
+#check @DKPAbsorberBarrier.MultisetTrade.q5_two_lows_unique_partner
+#print axioms DKPAbsorberBarrier.MultisetTrade.q5_two_lows_unique_partner
+#check @DKPAbsorberBarrier.MultisetTrade.q5_three_lows_classification
+#print axioms DKPAbsorberBarrier.MultisetTrade.q5_three_lows_classification
+#check @DKPAbsorberBarrier.MultisetTrade.compFamily_boundary_formula
+#print axioms DKPAbsorberBarrier.MultisetTrade.compFamily_boundary_formula
+#check @DKPAbsorberBarrier.MultisetTrade.pair_graph_bipartite
+#print axioms DKPAbsorberBarrier.MultisetTrade.pair_graph_bipartite
+#check @DKPAbsorberBarrier.MultisetTrade.pair_graph_step
+#print axioms DKPAbsorberBarrier.MultisetTrade.pair_graph_step
+#check @DKPAbsorberBarrier.MultisetTrade.small_dense_bipartite_cases
+#print axioms DKPAbsorberBarrier.MultisetTrade.small_dense_bipartite_cases
+#check @DKPAbsorberBarrier.MultisetTrade.replacement_preserves_open_and_minimal
+#print axioms DKPAbsorberBarrier.MultisetTrade.replacement_preserves_open_and_minimal
+
+-- Module 9: MultisetTradeQ5Close (13 declarations)
+#check @DKPAbsorberBarrier.MultisetTrade.pairComp_invariants
+#print axioms DKPAbsorberBarrier.MultisetTrade.pairComp_invariants
+#check @DKPAbsorberBarrier.MultisetTrade.exists_pairComp_of_three_low
+#print axioms DKPAbsorberBarrier.MultisetTrade.exists_pairComp_of_three_low
+#check @DKPAbsorberBarrier.MultisetTrade.all_or_none_four_blocks_at_fresh
+#print axioms DKPAbsorberBarrier.MultisetTrade.all_or_none_four_blocks_at_fresh
+#check @DKPAbsorberBarrier.MultisetTrade.q5_small_dense_replacement_step
+#print axioms DKPAbsorberBarrier.MultisetTrade.q5_small_dense_replacement_step
+#check @DKPAbsorberBarrier.MultisetTrade.pairComp_charge_bound
+#print axioms DKPAbsorberBarrier.MultisetTrade.pairComp_charge_bound
+#check @DKPAbsorberBarrier.MultisetTrade.pairComp_blocks_disjoint_or_eq
+#print axioms DKPAbsorberBarrier.MultisetTrade.pairComp_blocks_disjoint_or_eq
+#check @DKPAbsorberBarrier.MultisetTrade.q5_charging_no_small_dense
+#print axioms DKPAbsorberBarrier.MultisetTrade.q5_charging_no_small_dense
+#check @DKPAbsorberBarrier.MultisetTrade.multiset_simultaneous_q5
+#print axioms DKPAbsorberBarrier.MultisetTrade.multiset_simultaneous_q5
+#check @DKPAbsorberBarrier.MultisetTrade.multiset_closed_bound_q5
+#print axioms DKPAbsorberBarrier.MultisetTrade.multiset_closed_bound_q5
+#check @DKPAbsorberBarrier.MultisetTrade.multiset_open_bound_q5
+#print axioms DKPAbsorberBarrier.MultisetTrade.multiset_open_bound_q5
+#check @DKPAbsorberBarrier.MultisetTrade.closed_k5_trade_sharp_bound
+#print axioms DKPAbsorberBarrier.MultisetTrade.closed_k5_trade_sharp_bound
+#check @DKPAbsorberBarrier.MultisetTrade.k5_absorber_sharp_barrier
+#print axioms DKPAbsorberBarrier.MultisetTrade.k5_absorber_sharp_barrier
+#check @DKPAbsorberBarrier.MultisetTrade.k5_absorber_strict_gt_five
+#print axioms DKPAbsorberBarrier.MultisetTrade.k5_absorber_strict_gt_five
+
+-- Module 10: RankAndUpperBound (12 declarations)
+#check @DKPAbsorberBarrier.RankAndUpperBound.ker_bipIncTranspose_edge_eq
+#print axioms DKPAbsorberBarrier.RankAndUpperBound.ker_bipIncTranspose_edge_eq
+#check @DKPAbsorberBarrier.RankAndUpperBound.finrank_ker_bipIncTranspose_le_one
+#print axioms DKPAbsorberBarrier.RankAndUpperBound.finrank_ker_bipIncTranspose_le_one
+#check @DKPAbsorberBarrier.RankAndUpperBound.bipLaplacian_eq_offDiag
+#print axioms DKPAbsorberBarrier.RankAndUpperBound.bipLaplacian_eq_offDiag
+#check @DKPAbsorberBarrier.RankAndUpperBound.rank_fromBlocks_offDiag
+#print axioms DKPAbsorberBarrier.RankAndUpperBound.rank_fromBlocks_offDiag
+#check @DKPAbsorberBarrier.RankAndUpperBound.rank_diagonal_mul_eq
+#print axioms DKPAbsorberBarrier.RankAndUpperBound.rank_diagonal_mul_eq
+#check @DKPAbsorberBarrier.RankAndUpperBound.weighted_bipartite_rank_bound
+#print axioms DKPAbsorberBarrier.RankAndUpperBound.weighted_bipartite_rank_bound
+#check @DKPAbsorberBarrier.RankAndUpperBound.concatenation_preserves_density
+#print axioms DKPAbsorberBarrier.RankAndUpperBound.concatenation_preserves_density
+#check @DKPAbsorberBarrier.RankAndUpperBound.star_transformer_rooted_bound
+#print axioms DKPAbsorberBarrier.RankAndUpperBound.star_transformer_rooted_bound
+#check @DKPAbsorberBarrier.RankAndUpperBound.star_transformer_ordinary_bound_le_one_root
+#print axioms DKPAbsorberBarrier.RankAndUpperBound.star_transformer_ordinary_bound_le_one_root
+#check @DKPAbsorberBarrier.RankAndUpperBound.bridge_gadget_density_ge_five
+#print axioms DKPAbsorberBarrier.RankAndUpperBound.bridge_gadget_density_ge_five
+#check @DKPAbsorberBarrier.RankAndUpperBound.four_degenerate_card_bound
+#print axioms DKPAbsorberBarrier.RankAndUpperBound.four_degenerate_card_bound
+#check @DKPAbsorberBarrier.RankAndUpperBound.upper_density_arbitrarily_close_to_q
+#print axioms DKPAbsorberBarrier.RankAndUpperBound.upper_density_arbitrarily_close_to_q
+
+-- Module 11: DAbsEndToEnd (7 declarations)
+#check @DKPAbsorberBarrier.bipCircLeaveNat_exists
+#print axioms DKPAbsorberBarrier.bipCircLeaveNat_exists
+#check @DKPAbsorberBarrier.admissible_gt_three
+#print axioms DKPAbsorberBarrier.admissible_gt_three
+#check @DKPAbsorberBarrier.admissible_gt_four
+#print axioms DKPAbsorberBarrier.admissible_gt_four
+#check @DKPAbsorberBarrier.admissible_gt_five
+#print axioms DKPAbsorberBarrier.admissible_gt_five
+#check @DKPAbsorberBarrier.dAbs_ge_three
+#print axioms DKPAbsorberBarrier.dAbs_ge_three
+#check @DKPAbsorberBarrier.dAbs_ge_four
+#print axioms DKPAbsorberBarrier.dAbs_ge_four
+#check @DKPAbsorberBarrier.dAbs_ge_five
+#print axioms DKPAbsorberBarrier.dAbs_ge_five
+
+-- Palomar Twins (36 declarations)
+#check @PalomarDKPAbsorberBarrier.active_trade_of_absorber
+#print axioms PalomarDKPAbsorberBarrier.active_trade_of_absorber
+#check @PalomarDKPAbsorberBarrier.closedTrade_minimal_iff_edgeConnected
+#print axioms PalomarDKPAbsorberBarrier.closedTrade_minimal_iff_edgeConnected
+#check @PalomarDKPAbsorberBarrier.bipCircEdges_properties
+#print axioms PalomarDKPAbsorberBarrier.bipCircEdges_properties
+#check @PalomarDKPAbsorberBarrier.doubling_reduction
+#print axioms PalomarDKPAbsorberBarrier.doubling_reduction
+#check @PalomarDKPAbsorberBarrier.hasGirthGe_four_of_triangleFree
+#print axioms PalomarDKPAbsorberBarrier.hasGirthGe_four_of_triangleFree
+#check @PalomarDKPAbsorberBarrier.closed_k3_trade_euler_bound
+#print axioms PalomarDKPAbsorberBarrier.closed_k3_trade_euler_bound
+#check @PalomarDKPAbsorberBarrier.k3_absorber_sharp_barrier
+#print axioms PalomarDKPAbsorberBarrier.k3_absorber_sharp_barrier
+#check @PalomarDKPAbsorberBarrier.exists_unrooted_counterexample_c6
+#print axioms PalomarDKPAbsorberBarrier.exists_unrooted_counterexample_c6
+#check @PalomarDKPAbsorberBarrier.local_degree_forcing
+#print axioms PalomarDKPAbsorberBarrier.local_degree_forcing
+#check @PalomarDKPAbsorberBarrier.closedTrade_universal_density_bound
+#print axioms PalomarDKPAbsorberBarrier.closedTrade_universal_density_bound
+#check @PalomarDKPAbsorberBarrier.universal_kq_absorber_barrier
+#print axioms PalomarDKPAbsorberBarrier.universal_kq_absorber_barrier
+#check @PalomarDKPAbsorberBarrier.universal_bound_strictly_beats_dkp
+#print axioms PalomarDKPAbsorberBarrier.universal_bound_strictly_beats_dkp
+#check @PalomarDKPAbsorberBarrier.gridTrade_tightness
+#print axioms PalomarDKPAbsorberBarrier.gridTrade_tightness
+#check @PalomarDKPAbsorberBarrier.closedTrade_four_connected
+#print axioms PalomarDKPAbsorberBarrier.closedTrade_four_connected
+#check @PalomarDKPAbsorberBarrier.splitGrid2_properties
+#print axioms PalomarDKPAbsorberBarrier.splitGrid2_properties
+#check @PalomarDKPAbsorberBarrier.four_separator_nontrivial_infinitesimal_flex
+#print axioms PalomarDKPAbsorberBarrier.four_separator_nontrivial_infinitesimal_flex
+#check @PalomarDKPAbsorberBarrier.rigidity_patching_deficit_ge_six
+#print axioms PalomarDKPAbsorberBarrier.rigidity_patching_deficit_ge_six
+#check @PalomarDKPAbsorberBarrier.v2_ge2_neighbors_in_V3
+#print axioms PalomarDKPAbsorberBarrier.v2_ge2_neighbors_in_V3
+#check @PalomarDKPAbsorberBarrier.master_v3_identity
+#print axioms PalomarDKPAbsorberBarrier.master_v3_identity
+#check @PalomarDKPAbsorberBarrier.closedTrade_strict_gt_qv_of_no_v2_1
+#print axioms PalomarDKPAbsorberBarrier.closedTrade_strict_gt_qv_of_no_v2_1
+#check @PalomarDKPAbsorberBarrier.multiset_closed_bound_q4
+#print axioms PalomarDKPAbsorberBarrier.multiset_closed_bound_q4
+#check @PalomarDKPAbsorberBarrier.closed_k4_trade_sharp_bound
+#print axioms PalomarDKPAbsorberBarrier.closed_k4_trade_sharp_bound
+#check @PalomarDKPAbsorberBarrier.k4_absorber_strict_gt_four
+#print axioms PalomarDKPAbsorberBarrier.k4_absorber_strict_gt_four
+#check @PalomarDKPAbsorberBarrier.multiset_closed_bound_q5
+#print axioms PalomarDKPAbsorberBarrier.multiset_closed_bound_q5
+#check @PalomarDKPAbsorberBarrier.closed_k5_trade_sharp_bound
+#print axioms PalomarDKPAbsorberBarrier.closed_k5_trade_sharp_bound
+#check @PalomarDKPAbsorberBarrier.k5_absorber_strict_gt_five
+#print axioms PalomarDKPAbsorberBarrier.k5_absorber_strict_gt_five
+#check @PalomarDKPAbsorberBarrier.weighted_bipartite_rank_bound
+#print axioms PalomarDKPAbsorberBarrier.weighted_bipartite_rank_bound
+#check @PalomarDKPAbsorberBarrier.concatenation_preserves_density
+#print axioms PalomarDKPAbsorberBarrier.concatenation_preserves_density
+#check @PalomarDKPAbsorberBarrier.star_transformer_rooted_bound
+#print axioms PalomarDKPAbsorberBarrier.star_transformer_rooted_bound
+#check @PalomarDKPAbsorberBarrier.four_degenerate_card_bound
+#print axioms PalomarDKPAbsorberBarrier.four_degenerate_card_bound
+#check @PalomarDKPAbsorberBarrier.admissible_gt_three
+#print axioms PalomarDKPAbsorberBarrier.admissible_gt_three
+#check @PalomarDKPAbsorberBarrier.admissible_gt_four
+#print axioms PalomarDKPAbsorberBarrier.admissible_gt_four
+#check @PalomarDKPAbsorberBarrier.admissible_gt_five
+#print axioms PalomarDKPAbsorberBarrier.admissible_gt_five
+#check @PalomarDKPAbsorberBarrier.dAbs_ge_three
+#print axioms PalomarDKPAbsorberBarrier.dAbs_ge_three
+#check @PalomarDKPAbsorberBarrier.dAbs_ge_four
+#print axioms PalomarDKPAbsorberBarrier.dAbs_ge_four
+#check @PalomarDKPAbsorberBarrier.dAbs_ge_five
+#print axioms PalomarDKPAbsorberBarrier.dAbs_ge_five

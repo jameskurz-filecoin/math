@@ -1,0 +1,838 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.96in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{placeins}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\arabic{maintheorem}}
+\newtheorem{maincorollary}[maintheorem]{Corollary}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{construction}[theorem]{Construction}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\dabs}{d_{\mathrm{abs}}}
+\newcommand{\girth}{\operatorname{girth}}
+\newcommand{\calA}{\mathcal{A}}
+\newcommand{\calB}{\mathcal{B}}
+\newcommand{\calC}{\mathcal{C}}
+\newcommand{\calD}{\mathcal{D}}
+\newcommand{\calE}{\mathcal{E}}
+\newcommand{\calF}{\mathcal{F}}
+\newcommand{\calG}{\mathcal{G}}
+\newcommand{\calH}{\mathcal{H}}
+\newcommand{\calL}{\mathcal{L}}
+\newcommand{\calM}{\mathcal{M}}
+\newcommand{\calP}{\mathcal{P}}
+\newcommand{\calQ}{\mathcal{Q}}
+\newcommand{\calR}{\mathcal{R}}
+\newcommand{\calS}{\mathcal{S}}
+\newcommand{\calT}{\mathcal{T}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\aff}{\operatorname{aff}}
+
+\title{\Large\bfseries Complete Resolution of Delcourt--Kelly--Postle Conjecture~11.3:\\[3pt]
+Exact $K_q$-Absorber Density $d_{\mathrm{abs}}(K_q) = q$ for Every $q \ge 3$}
+
+\author{James Kurz\thanks{Independent Researcher. Email: \texttt{james.kurz@gmail.com}. ORCID: \href{https://orcid.org/0009-0005-1784-7675}{0009-0005-1784-7675}. Verification suite (\texttt{verify\_all.sh} and \nolinkurl{verify/*.py}) and companion Lean~4.37.0 formalization (\nolinkurl{lean/dkp-absorber-barrier/}, $123$ core declarations and $36$ Palomar twins across $14$ built files; $18{,}191$ built lines) are archived at \url{https://github.com/jameskurz-filecoin/math/tree/main/papers/17-dkp-absorber-density-barrier}.}}
+
+\date{December 2026}
+
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\allowdisplaybreaks
+\emergencystretch=1.8em
+\raggedbottom
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Delcourt, Kelly, and Postle (\texttt{arXiv:2402.17857}) introduced the $K_q$-absorber density threshold $\dabs(K_q)$, proved $\dabs(K_3) \le 3$, $\dabs(K_q) \le q + \frac{1}{2}$, and $\dabs(K_q) \ge q - 1$, and conjectured that $\dabs(K_q) = q$ for every integer $q \ge 3$ (Conjecture~11.3). We resolve Conjecture~11.3 completely, establishing $\dabs(K_q) = q$ for every integer $q \ge 3$, with strict non-attainment on explicit finite $K_q$-free leaves.
+
+On the lower-bound side, we prove the sharp closed-trade inequality $e(G) \ge q(|V(G)| - 2)$ for every simple edge-connected closed $K_q$-trade $G$ and every $q \ge 3$ (attained with equality by the $(q-1)\times(q-1)$ Grid Trade). Through a Doubling Reduction on explicit connected $(q-1)$-regular bipartite $K_q$-free $K_q$-divisible circulant leaves $L(q, m)$, this implies $\dabs(K_q) \ge q$ with strict non-attainment for all $q \ge 3$. Our lower-bound proof combines two complementary engines:
+\begin{enumerate}[label=(\roman*),nosep]
+\item For $q \in \{4, 5\}$, we prove a stronger theorem for minimal closed families of \emph{multisets} (multigraph trades): every minimal closed family $F$ of $q$-multisets with $|F| > 2$ satisfies $w(F) = \frac{q-1}{2}|F| \ge 2|V(F)| - 4$. The proof runs by simultaneous strong induction on minimal closed families and open families with no nonempty closed subfamily, using twin-apex merges, pair-graph component replacements for dense $3$-low subfamilies at $q = 5$, and exact integer charging.
+\item For $q = 3$ and all $q \ge 6$, we establish $e(G) \ge q(|V(G)| - 2)$ via an $\F_2$ cycle-rank argument at $q = 3$ (supplemented by a girth-dependent combinatorial $2$-manifold barrier $e(H) \ge 3|U| + (\ell - 3)$) and, for $q \ge 6$, a weighted bipartite incidence-matrix rank inequality $\ell \ge 2(r + s - 1 - \operatorname{rank} M)$ over $\F_p$ ($p \mid (q-1)$) combined with trail decompositions, residual-clique discharging ($q \ge 7$), and a block-graph cut-demand analysis ($q = 6$).
+\end{enumerate}
+
+On the upper-bound side, we prove $\dabs(K_q) \le q$ for every $q \ge 3$ by combining Theorem~1.14 of Delcourt--Kelly--Postle ($q = 3$) with an iterated anti-clique and bipartite line-graph star-transformer construction ($q \ge 4$) using finite initial $K_q$-absorbers with independent roots (Delcourt--Kelly--Postle, \texttt{arXiv:2412.09710}, Theorem~1.2; cf.\ Barber--K\"uhn--Lo--Osthus and Glock--K\"uhn--Lo--Osthus), together with a merged $4$-degenerate two-layer analysis at $q = 4$. Plugging this upper bound into Theorems~1.11--1.12 of Delcourt--Kelly--Postle improves the random-graph $K_q$-packing and regular-graph $K_q$-decomposition threshold exponents from $1/(q + \frac{1}{2})$ to $1/q$ for every $q \ge 4$, while our matching lower bound $\dabs(K_q) \ge q$ shows that $1/q$ is the exact exponent limit for uniform constant-size $K_q$-absorbers handling arbitrary divisible leaves at prescribed independent roots.
+
+We also record our companion structural results---showing that every edge-connected simple closed $K_q$-trade ($q \ge 4$) is $4$-vertex-connected ($\kappa(G) \ge 4$) and that $\kappa(G) = 4$ is sharp for every $q \ge 4$ via Split-Grid networks, which yield explicit families of generically $q$-flexible minimal closed $K_q$-trades for all $q \ge 5$ (together with an explicit $6$-connected flexible minimal trade for every $q \ge 7$), the connected $C_6 + 2\,\mathrm{Oct}$ counterexample to un-rooted $e(A) \ge 3|U|$, and the exact Master $V_{\ge 3}$ Identity. An accompanying Lean~4.37.0 formalization (\nolinkurl{lean/dkp-absorber-barrier/}, $18{,}191$ proof-side lines across $14$ built files with zero \texttt{sorry} and strictly standard axioms, plus the standalone $568$-line \texttt{PalomarChallenge.lean} statement stub carrying $36$ intentional \texttt{sorry} placeholders; $18{,}759$ lines total, $159$ audited declarations) formalizes the literal threshold lower bounds $\dabs(K_3) \ge 3$, $\dabs(K_4) \ge 4$, and $\dabs(K_5) \ge 5$ (conditional on admissibility nonemptiness, supplied on paper by DKP) with unconditional strict non-attainment (\texttt{Admissible q r} $\to$ \texttt{q < r}), the simple closed-trade bound at $q = 3$ and multiset closed/open trade bounds at $q = 4, 5$, and auxiliary all-$q$ algebraic, density-concatenation, and structural results (detailed in Section~\ref{sec:lean}).
+\end{abstract}
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+The existence of $K_q$-decompositions of sparse graphs---and in particular of the Erd\H{o}s--R\'enyi random graph $G(n, p)$ and random $d$-regular graphs $G_{n,d}$ near their natural divisibility thresholds---is a central problem in extremal and probabilistic combinatorics. Building on Keevash's randomized algebraic construction~\cite{Keevash2014}, the iterative absorption framework of Glock, K\"uhn, Lo, and Osthus~\cite{GKLO2023}, and the refined absorption method of Delcourt and Postle~\cite{DelcourtPostle2024}, Delcourt, Kelly, and Postle~\cite{DKP2024} introduced a systematic rooted-density framework for $K_q$-absorbers in random graphs.
+
+At the center of this framework is the \emph{$K_q$-absorber density threshold} $\dabs(K_q)$, defined as the infimum of $d > 0$ such that for every integer $k \ge 1$ there exists $N = N(q, d, k)$ for which every $K_q$-divisible graph $L$ on at most $k$ vertices admits a $K_q$-absorber $A$ on at most $N$ vertices with rooted $2$-density $m_2(A, V(L)) \le d$ (see Section~\ref{sec:prelim} for exact definitions). Delcourt, Kelly, and Postle~\cite{DKP2024} proved
+\begin{equation}\label{eq:dkp-bounds}
+\dabs(K_3) \le 3 \text{ (Thm.~1.14)}, \quad
+\dabs(K_q) \le q + \tfrac{1}{2} \text{ (Thm.~1.15)}, \quad
+\dabs(K_q) \ge q - 1 \text{ (Cor.~11.2)},
+\end{equation}
+and formulated the following conjecture.
+
+\begin{conjecture}[Delcourt--Kelly--Postle~\cite{DKP2024}, Conjecture~11.3]\label{conj:dkp113}
+For every integer $q \ge 3$, $\dabs(K_q) = q$.
+\end{conjecture}
+
+In related work on fractional clique decompositions of random graphs, Mahabaduge and Simkin~\cite{MahabadugeSimkin2025} noted heuristically that integral triangle-absorption gadgets appear unlikely to exist below density $3$, corresponding to $p \asymp n^{-1/3}$, without giving a proof, while Joos and Smith~\cite{JoosSmith2026} (up to $n^{o(1)}$ factors) and Tran~\cite{Tran2026} (via matrix scaling, up to a constant factor) recently established fractional $K_r$-decomposition thresholds in random graphs and hypergraphs (our integral absorber bounds imply no fractional corollary). In this paper we resolve Conjecture~\ref{conj:dkp113} completely for every integer $q \ge 3$.
+
+\begin{maintheorem}[Complete Resolution of Delcourt--Kelly--Postle Conjecture~11.3]\label{thm:main-all-q}
+For every integer $q \ge 3$,
+\[
+\dabs(K_q) = q.
+\]
+Moreover, the infimum is strictly unattained: for every $q \ge 3$, there exist explicit finite nonempty $K_q$-free $K_q$-divisible graphs $L$ such that every $K_q$-absorber $A$ for $L$ satisfies $m_2(A, V(L)) \ge m(A, V(L)) > q$ strictly.
+\end{maintheorem}
+
+Theorem~\ref{thm:main-all-q} follows by combining three headline results proved in Sections~\ref{sec:q4q5}--\ref{sec:upper}: the sharp multiset and simple closed-trade bound for $q = 4, 5$ (Theorem~\ref{thm:main-q4q5}), the $\F_p$-incidence-rank closed-trade bound for $q = 3$ and all $q \ge 6$ (Theorem~\ref{thm:main-q3-qge6}), and the universal upper bound $\dabs(K_q) \le q$ for all $q \ge 3$ (Theorem~\ref{thm:main-upper}).
+
+\subsection{Headline Theorems and Random-Graph Corollary}
+
+Our first lower-bound theorem proves a stronger result than simple closed trades for $q \in \{4, 5\}$: it holds for all minimal closed families of $q$-\emph{multisets} (multigraph $K_q$-trades, allowing repeated vertices and parallel edges). Write $E(B)$ for the pair shadow of a $q$-multiset $B$ (counting unordered pairs of positions, so a distinct pair $xy$ has weight $m_B(x)m_B(y)$ and a loop $xx$ has weight $\binom{m_B(x)}{2}$). For a signed family $F$ of $q$-multisets with signs $\epsilon_B \in \{+1, -1\}$, define its boundary $\partial F := \sum_{B \in F} \epsilon_B E(B)$, its vertex set $V(F)$ of used symbols, and its weight $w(F) := \frac{q-1}{2}|F|$. A family $F$ is \emph{closed} if $\partial F = 0$, and \emph{minimal closed} if it is nonempty, closed, and has no proper nonempty closed subfamily.
+
+\begin{maintheorem}[Sharp Multiset and Simple Closed-Trade Bound for $q = 4, 5$]\label{thm:main-q4q5}
+Fix $q \in \{4, 5\}$ and set $d := q - 1$.
+\begin{enumerate}[label=(\arabic*),nosep]
+\item \emph{(Minimal closed multiset families.)} Every minimal closed family $F$ of $q$-multisets with $|F| > 2$ satisfies
+\begin{equation}\label{eq:C-intro}
+w(F) = \frac{d}{2}|F| \;\ge\; 2|V(F)| - 4.
+\end{equation}
+\item \emph{(Open multiset families.)} Every nonempty family $F$ of $q$-multisets with no nonempty closed subfamily (including itself) whose boundary $\partial F$ is supported on pairs (including loops) inside a root set $R$ satisfies
+\begin{equation}\label{eq:O-intro}
+w(F) \;\ge\; 2|V(F)\setminus R| + \eta_q(|F|),
+\qquad
+\eta_q(n) := \begin{cases} 3/2 & \text{if } q = 4 \text{ and } n \text{ is odd},\\ 2 & \text{otherwise.} \end{cases}
+\end{equation}
+\item \emph{(Simple trades and $\dabs(K_q) \ge q$.)} Every edge-connected simple closed $K_q$-trade $G$ satisfies $e(G) \ge q(|V(G)| - 2)$ (with sharp additive constants $C_4 = 8$ and $C_5 = 10$, attained by the $(q-1)\times(q-1)$ Grid Trade). Consequently, via the Doubling Reduction (Theorem~\ref{thm:doubling}), $\dabs(K_4) \ge 4$ and $\dabs(K_5) \ge 5$, both with strict non-attainment.
+\end{enumerate}
+\end{maintheorem}
+
+For $q = 3$ and every $q \ge 6$, a complementary algebraic engine---based on an $\F_p$-incidence-matrix rank inequality over a prime $p \mid (q - 1)$---establishes the exact same sharp closed-trade inequality $e(G) \ge q(|V(G)| - 2)$.
+
+\begin{maintheorem}[Sharp Closed-Trade Bound and Lower Bound $\dabs(K_q) \ge q$ for $q = 3$ and All $q \ge 6$]\label{thm:main-q3-qge6}
+For $q = 3$ and every integer $q \ge 6$:
+\begin{enumerate}[label=(\arabic*),nosep]
+\item Every simple edge-connected closed $K_q$-trade $G = (V, E)$ satisfies
+\[
+e(G) \;\ge\; q(|V(G)| - 2),
+\]
+attained with exact equality by the $(q-1)\times(q-1)$ Grid Trade (and for $q = 3$ by every even bipyramid). Moreover, when $q \ge 7$ and $G$ contains at least one residual block not belonging to a $(q-1)$-overlap twin pair, the stronger bound $e(G) \ge q|V(G)|$ holds (sharp at $q = 7$ via an explicit $81$-vertex, $567$-edge witness); when $q = 6$ and residual blocks exist, $e(G) \ge 6|V(G)| - 3$ holds (sharp via an explicit $58$-vertex, $345$-edge witness).
+\item For $q = 3$, every $K_3$-absorber $A$ of any nonempty triangle-free graph $L$ of girth at least $\ell \ge 4$ contains an active subgraph $H \subseteq A$ with $U = V(H)\setminus V(L) \neq \emptyset$ satisfying $e(H) \ge 3|U| + (\ell - 3) > 3|U|$.
+\item Consequently, $\dabs(K_q) \ge q$ for $q = 3$ and every $q \ge 6$, with strict non-attainment on every finite leave $L(q, m)$ with $m \ge 1$ (and on every finite nonempty triangle-free $K_3$-divisible leave at $q = 3$).
+\end{enumerate}
+\end{maintheorem}
+
+On the upper-bound side, we extend the anti-edge and star-transformer framework of Delcourt, Kelly, and Postle~\cite[Section~10]{DKP2024}---where they proved $\dabs(K_3) \le 3$ and $\dabs(K_q) \le q + \frac{1}{2}$ and anticipated (before Lemma~10.3 and after Conjecture~11.3) that an iterated construction should lower the upper bound to $q$---to establish $\dabs(K_q) \le q$ for every $q \ge 3$.
+
+\begin{maintheorem}[Universal Upper Bound $\dabs(K_q) \le q$ for All $q \ge 3$]\label{thm:main-upper}
+For every integer $q \ge 3$ and every $\varepsilon > 0$, for each integer $k \ge 1$ there exists $N = N(q, \varepsilon, k)$ such that every $K_q$-divisible graph $L$ on at most $k$ vertices admits a $K_q$-absorber $A$ on at most $N$ vertices satisfying $m_2(A, V(L)) \le q + \varepsilon$. In particular,
+\[
+\dabs(K_q) \;\le\; q \qquad \text{for every integer } q \ge 3.
+\]
+Here $q = 3$ is Theorem~1.14 of~\cite{DKP2024}, and for $q \ge 4$ the reduction invokes the existence of finite initial $K_q$-absorbers with independent root sets for arbitrary finite $K_q$-divisible leaves, established directly by Delcourt, Kelly, and Postle~\cite[Theorem~1.2]{DKP2024b} (building on Barber--K\"uhn--Lo--Osthus~\cite{BKLO2016} and Glock--K\"uhn--Lo--Osthus~\cite{GKLO2023}, and used in~\cite[Section~10]{DKP2024}).
+\end{maintheorem}
+
+Substituting the upper bound of Theorem~\ref{thm:main-upper} into Theorems~1.11 and~1.12 of Delcourt, Kelly, and Postle~\cite{DKP2024}---where the threshold parameter is $a := \max\{\dabs(K_q), (q+1)/2\}$---immediately yields $a \le q$ (as $(q+1)/2 \le q$ for all $q \ge 3$) and improves their random-graph $K_q$-packing and regular-graph $K_q$-decomposition threshold exponents from $1/(q + \frac{1}{2})$ to $1/q$ for every $q \ge 4$.
+
+\begin{maincorollary}[Random-Graph $K_q$-Packing and Decomposition Threshold Exponents]\label{cor:random-graph}
+Fix any integer $q \ge 4$ and any real $\beta > 0$. Setting $a := \max\{\dabs(K_q), (q+1)/2\} = q$ by Theorem~\ref{thm:main-all-q} (where only the upper bound $\dabs(K_q) \le q$ of Theorem~\ref{thm:main-upper} is needed for $a \le q$) and applying Theorems~1.11 and~1.12 of~\cite{DKP2024}:
+\begin{enumerate}[label=(\arabic*),nosep]
+\item If $p \ge n^{-1/q + \beta}$, then the Erd\H{o}s--R\'enyi random graph $G(n, p)$ asymptotically almost surely admits a $K_q$-packing covering all but at most $(q - 2)n + O(1)$ edges.
+\item If $d \ge n^{1 - 1/q + \beta}$ satisfies $(q - 1) \mid d$ and $q \mid dn$, then the random $d$-regular graph $G_{n,d}$ asymptotically almost surely admits a $K_q$-decomposition.
+\end{enumerate}
+This exponent improvement from $1/(q + \frac{1}{2})$ to $1/q$ comes strictly from the upper-bound construction of Theorem~\ref{thm:main-upper}. Our matching lower bound $\dabs(K_q) \ge q$ (Theorems~\ref{thm:main-q4q5} and~\ref{thm:main-q3-qge6}) proves that $1/q$ is the exact exponent barrier reachable by uniform constant-size $K_q$-absorbers handling arbitrary divisible leaves at prescribed independent roots (at $p = O(n^{-1/q})$, each bounded active pattern has expected rooted copies $O(n^{|U|} p^{e(H)}) = o(1)$, and a fixed order cap allows only finitely many patterns). We do not claim that $n^{-1/q}$ is the true threshold for $K_q$-decompositions of $G(n, p)$ or $G_{n,d}$, as this barrier does not rule out methods that choose the leave adaptively, restrict the leave family, allow flexible roots, or use non-constant-size absorbers.
+\end{maincorollary}
+
+\subsection{Why Rigidity Fails and Companion Structural Results}
+
+A classical temptation for proving $e(G) \ge q|V(G)| - C_q$ is generic $q$-dimensional bar-and-joint rigidity in the style of Kalai~\cite{Kalai1987}, Fogelsanger's theorem~\cite{Fogelsanger1988} on minimal $d$-cycles, and Whiteley's rigidity matroids~\cite{Whiteley1996}. In Section~\ref{sec:structural}, we record our companion structural theorems showing why rigidity cannot close Conjecture~\ref{conj:dkp113} in general dimension: while every edge-connected simple closed $K_q$-trade ($q \ge 4$) is $4$-vertex-connected ($\kappa(G) \ge 4$), $\kappa(G) = 4$ is sharp for every $q \ge 4$ via our Split-Grid Network construction, which provides explicit families of minimal closed $K_q$-trades admitting continuous hinge flexes in $\R^q$ of dimension at least $\binom{q-3}{2} \ge 1$ for every $q \ge 5$ (and an explicit $6$-connected minimal closed trade that flexes in $\R^q$ for every $q \ge 7$). We also record our exact Master $V_{\ge 3}$ Identity (whose Weight-$2$ Inequality is now completely proved for all $q \ge 4$ by Theorems~\ref{thm:main-q4q5} and~\ref{thm:main-q3-qge6}), the universal closed-trade density bound $q - \frac{2q}{(q-1)^2 + 2}$, and the explicit $23$-vertex connected counterexample $C_6 + 2\,\mathrm{Oct}$ demonstrating why passing to an active subgraph is essential even at $q = 3$.
+
+\section{Preliminaries, Closed Trades, and the Doubling Reduction}\label{sec:prelim}
+
+All graphs are finite; except where multiset trades are explicitly treated in Section~\ref{sec:q4q5}, graphs are simple. Write $v(G) := |V(G)|$ and $e(G) := |E(G)|$; a \emph{nonempty leave} is a graph $L$ with $e(L) > 0$. A graph $L$ is \emph{$K_q$-divisible} if $(q-1) \mid \deg_L(v)$ for every $v \in V(L)$ and $\binom{q}{2} \mid e(L)$.
+
+\begin{definition}[$K_q$-Absorbers and Rooted $2$-Density;~\cite{DKP2024}, Definitions~1.7--1.10]\label{def:absorber}
+Let $q \ge 3$ and let $L$ be a $K_q$-divisible graph. A \emph{$K_q$-absorber} for $L$ is a graph $A$ with $V(L) \subseteq V(A)$ such that $V(L)$ is an independent set in $A$ (in particular $E(A) \cap E(L) = \emptyset$) and both $A$ and $A \cup L$ admit edge-disjoint $K_q$-decompositions $\calB_1$ and $\calB_2$, respectively.
+
+For a graph $A$ and root set $R \subseteq V(A)$, the \emph{rooted density} and \emph{rooted $2$-density} are (with the convention $\max \emptyset := 0$, so that $m_2(A, R) \le d$ holds if and only if $e(H) \le d|V(H)\setminus R|$ for every $H \subseteq A$ with $V(H)\setminus R \neq \emptyset$ and $e(H) - 1 \le d(v(H) - 2)$ for every $H \subseteq A$ with $v(H) \ge 3$)
+\[
+m(A, R) := \max_{\substack{H \subseteq A\\ V(H)\setminus R \neq \emptyset}} \frac{e(H)}{|V(H)\setminus R|},
+\qquad
+m_2(A, R) := \max\Bigl\{ m(A, R),\; \max_{\substack{H \subseteq A\\ v(H) \ge 3}} \frac{e(H) - 1}{v(H) - 2} \Bigr\}.
+\]
+The threshold $\dabs(K_q)$ is the infimum of $d > 0$ such that for every $k \ge 1$ there exists $N = N(q, d, k)$ for which every $K_q$-divisible graph $L$ with $v(L) \le k$ admits a $K_q$-absorber $A$ with $v(A) \le N$ and $m_2(A, V(L)) \le d$.
+\end{definition}
+
+\begin{definition}[Closed $K_q$-Trades and Edge-Connectedness]\label{def:trade}
+A \emph{simple closed $K_q$-trade} is a pair $(\calT_1, \calT_2)$ of nonempty disjoint families of $q$-subsets of a finite vertex set $V$ whose edge sets coincide with multiplicity~$1$ on every edge:
+\[
+E := \bigsqcup_{Q \in \calT_1} E(Q) = \bigsqcup_{Q \in \calT_2} E(Q),
+\qquad V = V(E).
+\]
+The \emph{block-edge adjacency graph} of $(\calT_1, \calT_2)$ is the bipartite graph on $\calT_1 \sqcup \calT_2$ joining $Q_1 \in \calT_1$ to $Q_2 \in \calT_2$ whenever $|Q_1 \cap Q_2| \ge 2$ (they share an edge of $E$). A trade is \emph{edge-connected} if this bipartite graph is connected; it is \emph{minimal} if it contains no proper nonempty closed subtrade.
+\end{definition}
+
+\begin{theorem}[Minimality and the Doubling Reduction]\label{thm:doubling}
+Fix an integer $q \ge 3$.
+\begin{enumerate}[label=(\arabic*),nosep]
+\item A simple closed $K_q$-trade $(\calT_1, \calT_2)$ is minimal if and only if it is edge-connected.
+\item For every integer $m \ge 1$, set $N := mq$ and let $L(q, m)$ be the bipartite circulant on bipartition $X \sqcup Y$ ($|X| = |Y| = N$) with edges $\{x_i, y_{(i+j)\bmod N}\}$ for $0 \le i < N$ and $0 \le j \le q - 2$. Then $L(q, m)$ is connected, $(q-1)$-regular, bipartite (hence $K_q$-free), and $K_q$-divisible on $2N = 2mq$ vertices and $(q-1)N = (q-1)mq$ edges.
+\item Suppose there exists a constant $C_q \ge 0$ such that every simple edge-connected closed $K_q$-trade $G$ satisfies $e(G) \ge q v(G) - C_q$. Let $L$ be any nonempty connected $(q-1)$-regular $K_q$-free graph on vertex set $V_L$ (such as $L(q, m)$). Then every $K_q$-absorber $A$ for $L$ contains an active subgraph $H \subseteq A$ with $U := V(H) \setminus V_L \neq \emptyset$ satisfying
+\begin{equation}\label{eq:doubling-bound}
+2e(H) + \frac{q-1}{2}|V_L| \;\ge\; q\bigl(2|U| + |V_L|\bigr) - C_q,
+\qquad\text{i.e.,}\qquad
+\frac{e(H)}{|U|} \;\ge\; q + \frac{(q+1)|V_L| - 2C_q}{4|U|}.
+\end{equation}
+In particular, for $C_q = 2q$ and $L = L(q, 1)$ ($|V_L| = 2q$), we obtain
+\[
+m_2(A, V_L) \;\ge\; m(A, V_L) \;\ge\; \frac{e(H)}{|U|} \;\ge\; q + \frac{q(q-1)}{2|U|} \;>\; q,
+\]
+so $\dabs(K_q) \ge q$ with strict non-attainment.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Every connected component of the block-edge adjacency graph covers the exact same edge set on both sides, so a proper component yields a proper closed subtrade; conversely, any proper closed subtrade has no edges crossing to its complement in the block-edge adjacency graph.
+
+(2) Shifts $j = 0$ and $j = 1$ form a spanning cycle of $L(q, m)$, giving connectivity; every vertex has degree $q - 1$; bipartiteness excludes $K_q$ ($q \ge 3$); and $e(L(q,m)) = (q-1)mq = 2m\binom{q}{2}$ is divisible by $\binom{q}{2}$.
+
+(3) Delete $\calB_1 \cap \calB_2$ from the two decompositions $\calB_1$ of $A$ and $\calB_2$ of $A \cup L$, leaving disjoint families $\calT_1, \calT_2$. Every connected component of the block-edge adjacency graph on $\calT_1 \cup \calT_2$ covers identical absorber edges on both sides together with some subset $E' \subseteq E(L)$ on the $\calT_2$ side. At every $v \in V_L$, subtracting incidences in $\calT_1$ from $\calT_2$ shows that $\deg_{E'}(v)$ is a multiple of $q - 1$. Since $L$ is connected and $(q-1)$-regular, the component meeting $E(L)$ must contain \emph{all} of $E(L)$. Let $H \subseteq A$ be the absorber edges of this component, with active cliques $\calT_1^*, \calT_2^*$ and $U := V(H) \setminus V_L$. Because $L$ is $K_q$-free, every clique of $\calT_2^*$ covering an edge of $L$ uses at least one vertex outside $V_L$, so $U \neq \emptyset$.
+
+Now double this component across the independent root set $V_L$: take two disjoint copies $U^{(1)}, U^{(2)}$ of $U$ sharing $V_L$, place $\calT_1^*$ on $V_L \cup U^{(1)}$ and $\calT_2^*$ on $V_L \cup U^{(2)}$ in $\calD_1$, and place $\calT_2^*$ on $V_L \cup U^{(1)}$ and $\calT_1^*$ on $V_L \cup U^{(2)}$ in $\calD_2$. Because $V_L$ is independent in $A$ and every clique meets $U$, $\calD_1$ and $\calD_2$ are disjoint simple $K_q$-decompositions of the same edge set $E_G$ of size $2e(H) + e(L) = 2e(H) + \frac{q-1}{2}|V_L|$ on $2|U| + |V_L|$ vertices, linked into one edge-connected component across $E(L)$. Applying $e(G) \ge q v(G) - C_q$ yields~\eqref{eq:doubling-bound}.
+\end{proof}
+
+\section{Sharp Multiset Closed-Trade Bound for \texorpdfstring{$q = 4$ and $q = 5$}{q = 4 and q = 5}}\label{sec:q4q5}
+
+This section proves Theorem~\ref{thm:main-q4q5} completely. Fix $q \in \{4, 5\}$ and set $d := q - 1 \in \{3, 4\}$. Working in the category of $q$-\emph{multisets} is the decisive mechanism: merging two vertices of a $q$-multiset block produces a $q$-multiset block of the exact same size, enabling strong simultaneous induction on total block count $|F|$.
+
+\subsection{Multiset Signed Families, Small Cases, and Twin-Merge Steps}
+
+Recall that a block $B$ is a multiset of size $q$ with multiplicity function $m_B(x)$, and its shadow $E(B)$ assigns weight $m_B(x)m_B(y)$ to each unordered pair $x \neq y$ and $\binom{m_B(x)}{2}$ to each loop $xx$. Equivalently, in ordered-pair coordinates (used directly in our Lean~4 formalization), $\mathrm{ordPair}(B, x, y) = m_B(x)m_B(y)$ for $x \neq y$ and $m_B(x)(m_B(x)-1)$ for $x = y$, which is strictly linear under arbitrary vertex identifications on both loops and non-loops. For any signed family $F$ with signs $\epsilon_B \in \{+1, -1\}$,
+\[
+\partial F = \sum_{B \in F} \epsilon_B E(B),
+\qquad
+w(F) = \frac{d}{2}|F|,
+\qquad
+V(F) = \{x : \exists B \in F,\; m_B(x) > 0\}.
+\]
+At any vertex $x$, summing the coordinates of $\partial F$ incident to $x$ (counting the loop $xx$ with weight~$2$) gives the exact degree identity
+\begin{equation}\label{eq:deg-id}
+\sum_{y \neq x} (\partial F)_{xy} + 2(\partial F)_{xx} = d \sum_{B \in F} \epsilon_B m_B(x),
+\end{equation}
+and summing over all $x$ gives $\sum_{x} \sum_{B \in F} \epsilon_B m_B(x) = q \sum_{B \in F} \epsilon_B$. In particular, if $F$ is closed ($\partial F = 0$), then $|F^+| = |F^-|$ (so $|F| = |F^+| + |F^-|$ is even) and every vertex has equal positive and negative multiplicity $t(x) := \sum_{B \in F^+} m_B(x) = \sum_{B \in F^-} m_B(x)$.
+
+\begin{lemma}[No $4$-Block Minimal Closed Family; $6$-Block Multiset Example at $q = 4$]\label{lem:no-4-block}
+For every $q \ge 3$, no minimal closed family $F$ of $q$-multisets has $|F| = 4$. At $q = 4$, the $6$-block multiset family
+\[
+F^+ = \{0012,\; 0233,\; 1123\}, \qquad F^- = \{0023,\; 0112,\; 1233\}
+\]
+is a minimal closed family on $|V(F)| = 4$ vertices with $w(F) = 9 \ge 4 = 2|V(F)| - 4$.
+\end{lemma}
+
+\begin{proof}
+Suppose $F = \{+P_1, +P_2, -N_1, -N_2\}$ is minimal closed with $|F| = 4$. Minimality excludes identical opposite blocks, so $\{P_1, P_2\} \cap \{N_1, N_2\} = \emptyset$. Write $p_i, n_i \in \Z^{V(F)}$ for the multiplicity vectors. Degree balance~\eqref{eq:deg-id} gives $p_1 + p_2 = n_1 + n_2$. Forming the symmetric pair-shadow matrix from $E(P_1) + E(P_2) = E(N_1) + E(N_2)$ by doubling the diagonal loop counts (converting $\binom{m}{2}$ to $m(m-1)$) while retaining the off-diagonal counts $m(x)m(y)$, and then adding $\operatorname{diag}(p_1 + p_2) = \operatorname{diag}(n_1 + n_2)$ on the diagonal, yields the outer-product identity $p_1 p_1^{\mathsf T} + p_2 p_2^{\mathsf T} = n_1 n_1^{\mathsf T} + n_2 n_2^{\mathsf T}$. Subtracting $\frac{1}{2}(p_1 + p_2)(p_1 + p_2)^{\mathsf T} = \frac{1}{2}(n_1 + n_2)(n_1 + n_2)^{\mathsf T}$ yields
+\[
+(p_1 - p_2)(p_1 - p_2)^{\mathsf T} = (n_1 - n_2)(n_1 - n_2)^{\mathsf T},
+\]
+whence $p_1 - p_2 = \pm(n_1 - n_2)$, forcing $\{p_1, p_2\} = \{n_1, n_2\}$, contradiction. For the $6$-block $q = 4$ example, both sides cover $00^1, 11^1, 33^1, 01^2, 02^3, 03^2, 12^3, 13^2, 23^3$, and every proper nonempty subfamily has nonzero boundary.
+\end{proof}
+
+We prove statements~\eqref{eq:C-intro} (called \textbf{(C)}) and~\eqref{eq:O-intro} (called \textbf{(O)}) simultaneously by strong induction on $|F|$. Note that in \textbf{(O)}, the root set $R$ need not be independent and $\partial F$ may even be supported on a single loop; the odd-size adjustment $\eta_4(n) = 3/2$ covers a single all-root $4$-block ($w = 3/2, u = 0$). In both \textbf{(C)} (with $|F| > 2$) and \textbf{(O)}, $F$ contains no identical opposite pair $+B, -B$.
+
+Call opposite blocks $+(W + a)$ and $-(W + b)$ a \emph{twin pair} when $|W| = d$ and $a \neq b$ (where $W + a$ adds one occurrence of $a$, and either apex $a, b$ may also occur in $W$). Merging $a, b$ into a single symbol $z$ replaces every occurrence of $a$ or $b$ by $z$ and sends boundaries linearly to their images, mapping the twin pair to a $2$-block closed family.
+
+\begin{lemma}[Twin-Merge Induction Steps for All $q \ge 4$]\label{lem:twin-merge}
+Assume \textbf{(C)} and \textbf{(O)} hold for all $q$-multiset families of cardinality strictly less than $|F|$ ($q \ge 4$).
+\begin{enumerate}[label=(\arabic*),nosep]
+\item \emph{(Open families.)} If $F$ satisfies the hypotheses of \textbf{(O)} with root set $R$ and contains a twin pair with at least one apex outside $R$, then \textbf{(O)} holds for $F$.
+\item \emph{(Closed families.)} If $F$ satisfies the hypotheses of \textbf{(C)} with $|F| > 2$ and contains a twin pair, then \textbf{(C)} holds for $F$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Write primes for images under merging the twin apices $a, b$ into $z$.
+
+\smallskip
+\noindent\textbf{(1) Open families.} Since at least one apex lies outside $R$, the merge is injective on $R$. Define the projected root set $R'$ so that $R' := (R \setminus \{a, b\}) \cup \{z\}$ if one apex lies in $R$ and $R' := R$ if both apices lie outside $R$; in particular, $z \in R'$ if and only if one apex lies in $R$. Since the merge is injective on $R$ and $\operatorname{supp}(\partial F) \subseteq R$, $\partial F'$ is still nonzero and supported within $R'$.
+
+Choose an inclusion-maximal closed subfamily $M' \subseteq F'$ containing the projected twin pair, with preimage $M \subseteq F$ and complement $N := F \setminus M$. Then $|M| \ge 2$ is even, $N' \neq \emptyset$ (as $\partial F' \neq 0$), and $N'$ has no nonempty closed subfamily by maximality of $M'$. Apply \textbf{(O)} inductively to $N'$ with root set $R'$ (giving $w(N') \ge 2u_N + \eta_q(|N'|) = 2u_N + \eta_q(|F|)$ since $|M|$ is even), and to the \emph{unprojected} $M$ with root set
+\[
+R_M := R \cup \{a, b\} \cup V(N),
+\]
+which inherits the exclusion of closed subfamilies and has $\operatorname{supp}(\partial M) \subseteq R_M$ (any pair meeting a vertex outside $R_M$ meets a nonroot of $F$ absent from $N$, so its coefficient in $\partial M$ equals its zero coefficient in $\partial F$). Since $|M|$ is even, \textbf{(O)} gives $w(M) \ge 2u_M + 2$, where $u_M := |V(M)\setminus R_M|$ and $u_N := |V(N')\setminus R'|$.
+
+Let $u := |V(F)\setminus R|$. We claim
+\begin{equation}\label{eq:open-u-split}
+u \;\le\; u_M + u_N + 1.
+\end{equation}
+Every nonroot $x \in V(F)\setminus (R \cup \{a, b\})$ lies either in $V(N)$ (hence in $V(N')\setminus R'$) or in $V(M)\setminus R_M$, so it is counted once. If exactly one apex lies outside $R$, then $z \in R'$ and that apex adds at most $1$ to $u$. If both $a, b \notin R$, then $z \notin R'$, and at least one of $a, b$ must occur in $N$: otherwise every pair meeting $a$ or $b$ vanishes in $\partial M$ (since $a, b \notin R$ and neither appears in $N$), while every pair avoiding $\{a, b\}$ vanishes in $\partial M = \partial M' = 0$, making $M$ a nonempty closed subfamily of $F$, a contradiction. Thus $z \in V(N')\setminus R'$ counts once in $u_N$, leaving at most $+1$ net contribution from $\{a, b\}$ and proving~\eqref{eq:open-u-split}. Adding $w(M) \ge 2u_M + 2$ and $w(N') \ge 2u_N + \eta_q(|F|)$ yields $w(F) \ge 2u + \eta_q(|F|)$.
+
+\smallskip
+\noindent\textbf{(2) Closed families.} Merge the twin apices $a, b$ into $z$ and partition the closed family $F'$ into minimal closed subfamilies $F'_1, \dots, F'_r$, taking the $2$-block projected twin pair first. Since $|F| > 2$, we have $r \ge 2$, and every $F'_i$ uses $z$ (else its preimage $F_i \subseteq F$ is already a proper closed subfamily of $F$). Each preimage $F_i$ is proper and contains no nonempty closed subfamily.
+
+Among symbols outside $\{a, b\}$, call a symbol \emph{shared} if it occurs in at least two parts $F_i$. In part $i$, let $S_i$ be its set of shared symbols, $s_i := |S_i|$, and $o_i$ the number of private symbols used outside $\{a, b\} \cup S_i$. We claim
+\begin{equation}\label{eq:closed-part-bound}
+w(F_i) \;\ge\; 2o_i + s_i.
+\end{equation}
+Indeed:
+\begin{itemize}[nosep]
+\item If $s_i \le 1$, apply \textbf{(O)} to unprojected $F_i$ with root set $\{a, b\} \cup S_i$. Every pair meeting a private symbol balances inside $F_i$ (no other part uses it), and $|F_i|$ is even, giving $w(F_i) \ge 2o_i + 2 \ge 2o_i + s_i$.
+\item If $s_i \ge 2$ and $|F_i| > 2$, apply \textbf{(C)} inductively to the minimal closed projected part $F'_i$, which uses $1 + o_i + s_i$ symbols ($z$ plus private and shared symbols), giving $w(F_i) = w(F'_i) \ge 2(1 + o_i + s_i) - 4 = 2o_i + 2s_i - 2 \ge 2o_i + s_i$.
+\item If $|F_i| = 2$, its two projected blocks are identical. Before projection, $a$ must have different multiplicities on the two sides (else $b$ would too, making the two original blocks identical). Every other symbol $x \in V(F_i)\setminus\{a, b\}$ has the same positive multiplicity in both blocks, so $(\partial F_i)_{ax} \neq 0$, forcing $x$ to be shared. Since $z$ is used in the $q$-multiset, there are at most $d$ such symbols, so $o_i = 0$ and $s_i \le d = w(F_i)$.
+\end{itemize}
+Every shared symbol is counted at least twice in $\sum_{i=1}^r s_i$, so summing~\eqref{eq:closed-part-bound} yields $w(F) \ge 2\sum o_i + 2|\bigcup S_i| = 2(|V(F)| - 2)$, proving \textbf{(C)}.
+\end{proof}
+
+\subsection{Residual Families, Low Vertices, and Closing \texorpdfstring{$q = 4$}{q = 4}}
+
+For \textbf{(C)} set $R := \emptyset$. By Lemma~\ref{lem:twin-merge}, we may assume in both \textbf{(C)} and \textbf{(O)} that \emph{every twin pair in $F$ has both apices in $R$}. Fix a maximal collection $\calT$ of disjoint twin pairs in $F$, and call the remaining blocks $F_{\mathrm{res}}$ \emph{residual}. No two opposite residual blocks meet in $q - 1$ or $q$ occurrences (by maximality and absence of identical opposite pairs). Each chosen twin pair $(W + a, W + b) \in \calT$ has weight $d$, which we distribute as $1$ unit to each of the $d$ occurrences (\emph{slots}) in $W$.
+
+For any nonroot $x \in V(F)\setminus R$, the degree identity~\eqref{eq:deg-id} implies equal positive and negative multiplicity $t(x) \ge 1$. In fact $t(x) \ge 2$ (if $t(x) = 1$, matching the pairs through $x$ forces identical opposite blocks). When $t(x) = 2$, the two occurrences on either side lie in distinct blocks (otherwise loop balance at $xx$ forces both occurrences into one block on the opposite side as well, and pair balance at $x$ forces identical opposite blocks). Moreover, if $t(x) = 2$ and $x$ occurs in some chosen twin pair $(W + a, W + b) \in \calT$, then since $a, b \in R$ we have $x \in W$, and removing $x$ from its four blocks leaves two opposite neighbor multisets differing by $a - b$; hence the other two blocks through $x$ also form a twin pair with apices $b, a$, which maximality of $\calT$ must also pair (as neither block can pair with a third block without $x$ being an apex). Thus a nonroot with $t(x) = 2$ lies \emph{entirely} in $\calT$ (receiving $2$ full slots) or \emph{entirely} in $F_{\mathrm{res}}$.
+
+Call a nonroot $x \in V(F)\setminus R$ with $t(x) = 2$ appearing in $F_{\mathrm{res}}$ a \emph{low} vertex. All four of its blocks $+A_1, +A_2, -B_1, -B_2$ are residual. Deleting $x$ produces two $d$-multisets $A'_1, A'_2$ and two $d$-multisets $B'_1, B'_2$ with $A'_1 + A'_2 = B'_1 + B'_2$. Distributing each occurrence of $A'_i$ to a matching occurrence in $B'_j$ yields a $2 \times 2$ nonnegative integer table with row and column sums $d$ whose entries are each at most $d - 2$ (since $|A'_i \cap B'_j| \ge d - 1$ would give $|A_i \cap B_j| \ge q - 1$, impossible in $F_{\mathrm{res}}$).
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-q4q5} for $q = 4$]
+At $q = 4$ ($d = 3$), a $2 \times 2$ nonnegative integer table with row and column sums $3$ cannot have all entries at most $1$, so \emph{no low vertex exists in $F_{\mathrm{res}}$}. Every nonroot $x$ with $t(x) = 2$ receives $2$ slots in $\calT$. Every nonroot with $t(x) \ge 3$ receives $1/3$ per occurrence across both signs (hence $2/3$ per slot in $\calT$), totaling $2t(x)/3 \ge 2$. Root occurrences receive $0$. Let $r := |F_{\mathrm{res}}|$, $h$ be the number of root occurrences in $F_{\mathrm{res}}$, and $g$ be the number of root slots in $\calT$. Each twin slot in $\calT$ costs $1$ and pays at most $2/3$ (at a nonroot with $t \ge 3$), $1$ (at a nonroot with $t = 2$), or $0$ (at a root); each residual $4$-block costs $3/2$ and pays at most $(4 - h_B)/3$ (at its nonroot occurrences). Summing gives
+\begin{equation}\label{eq:q4-charge}
+w(F) - 2u \;\ge\; \frac{r}{6} + \frac{h}{3} + g.
+\end{equation}
+For \textbf{(C)},~\eqref{eq:q4-charge} immediately gives $w(F) \ge 2|V(F)| > 2|V(F)| - 4$. For \textbf{(O)}, we show $\frac{r}{6} + \frac{h}{3} + g > 1$:
+\begin{itemize}[nosep]
+\item If $g \ge 2$, immediate.
+\item If $g = 1$, the only obstacle is $r = 0$. Then $\partial F$ comes solely from the single root slot $x$ in a twin pair $(W + a, W + b)$ with $a, b, x \in R$, so $\partial F = \pm(ax - bx)$. Its degree vector~\eqref{eq:deg-id} is $\pm(\mathbf{e}_a - \mathbf{e}_b)$ (even if $x \in \{a, b\}$, where $2(\partial F)_{xx} + (\partial F)_{xy}$ still gives $\pm 1$), contradicting divisibility of every boundary degree by $d = 3$.
+\item If $g = 0$, then $r \ge 1$ and $h \ge 3$: if $h \le 2$, the nonzero boundary $\partial F$ supported in $R$ would come from at most two root occurrences, hence at most one signed pair of total mass $\pm 1$, contradicting that the total signed pair mass of any $4$-multiset family is a multiple of $\binom{4}{2} = 6$. Thus $\frac{r}{6} + \frac{h}{3} \ge \frac{1}{6} + 1 > 1$.
+\end{itemize}
+Since $w(F) - 2u = \frac{3}{2}|F| - 2u$ is an integer when $|F|$ is even and a half-integer when $|F|$ is odd, $w(F) - 2u > 1$ implies $w(F) - 2u \ge 2$ for even $|F|$ and $w(F) - 2u \ge 3/2$ for odd $|F|$, proving \textbf{(O)} at $q = 4$.
+\end{proof}
+
+\subsection{Local Structure, Pair-Graph Components, and Replacements at \texorpdfstring{$q = 5$}{q = 5}}
+
+Now fix $q = 5$ ($d = 4$). At any low vertex $x$ in $F_{\mathrm{res}}$, the $2 \times 2$ table has row and column sums $4$ and entries at most $2$, so \emph{every entry is exactly $2$}, and each entry equals the entire intersection $|A'_i \cap B'_j|$ (else $|A_i \cap B_j| \ge 4$). Consequently, for every block $A$ containing a low vertex $x$, the two opposite blocks $B_1, B_2$ through $x$ each meet $A$ in a triple, and $(A \cap B_1 - x) + (A \cap B_2 - x) = A - x$ as multisets. In particular, any second low vertex $y \in A$ (which occurs with multiplicity~$1$ in $A$) lies in a \emph{unique} opposite block $B$ together with $x$.
+
+Assign each occurrence in $F_{\mathrm{res}}$ charge $1/2$ if low, $1/t(v)$ if nonroot with $t(v) \ge 3$, and $0$ if in $R$; assign each slot in $\calT$ charge $2/t(v) \le 1$ if nonroot and $0$ if in $R$. Every nonroot receives total charge $2$, so total charge equals $2u$. Each residual block $A$ has weight $2$, and if $A$ contains $l(A)$ low vertices, its total charge is at most
+\begin{equation}\label{eq:q5-block-charge}
+\frac{l(A)}{2} + \frac{5 - l(A)}{3} = 2 + \frac{l(A) - 2}{6}.
+\end{equation}
+Thus blocks with $l(A) \le 2$ already pay for themselves. We now classify blocks with $l(A) \ge 3$.
+
+\begin{lemma}[Classification of $3$-Low Residual Blocks at $q = 5$]\label{lem:q5-3low}
+Every residual block $A \in F_{\mathrm{res}}$ contains at most $3$ low vertices. If $A$ contains $3$ distinct low vertices $x, y, z$, then exactly one of the following holds:
+\begin{enumerate}[label=(\arabic*),nosep]
+\item \emph{(Triple-partner pattern.)} There exists an opposite residual block $B$ with $A \cap B = \{x, y, z\}$, and neither $A - \{x, y, z\}$ nor $B - \{x, y, z\}$ contains a low vertex.
+\item \emph{(Unpartnered repeated-symbol pattern.)} No opposite residual block contains all three of $x, y, z$, we have $A = \{x, y, z, c, c\}$ for some non-low symbol $c$, and if $c \notin R$ then $t(c) \ge 5$; in all cases (whether $c \in R$ or $c \notin R$), the total charge of $A$ is at most $\frac{3}{2} + \frac{2}{5} = \frac{19}{10} < 2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By the uniqueness above, each of the three pairs $xy, xz, yz$ lies in a unique opposite residual block. If two of these opposite blocks coincide, all three pairs lie in a single opposite block $B$ with $A \cap B = \{x, y, z\}$ (since $|A \cap B| \le 3$). For each $w \in \{x, y, z\}$, the second opposite block at $w$ must contain $w$ and the remaining two occurrences $A - \{x, y, z\}$, and these three second blocks are pairwise distinct (none can contain another of $x, y, z$). A fourth low vertex in $A$ would belong to all three second blocks, impossible; symmetrically $B$ has no fourth low vertex.
+
+Otherwise the three opposite blocks $B_{xy}, B_{xz}, B_{yz}$ are pairwise distinct, meeting $A$ in triples $xyc_1, xzc_2, yzc_3$. The partition at $x$ gives $\{c_1, c_2\} = A - \{x, y, z\}$; comparing with the partitions at $y$ and $z$ forces $c_1 = c_2 = c_3 =: c$, so $A = \{x, y, z, c, c\}$ and no fourth low exists. If $c \notin R$, each of the three distinct opposite blocks $B_{xy}, B_{xz}, B_{yz}$ contains $c$ exactly once (twice would make $|A \cap B_{xy}| \ge 4$), while balancing the loop $cc$ in $A$ requires at least one additional opposite block containing $c$ at least twice, giving $t(c) \ge 3 + 2 = 5$. Thus $A$ has charge at most $\frac{3}{2} + \frac{2}{5} < 2$ (and $\frac{3}{2} < 2$ if $c \in R$).
+\end{proof}
+
+\paragraph{The pair graph of $3$-low triple-partner components.}
+Start from any $3$-low triple-partner pair in $F_{\mathrm{res}}$, written $+(U_0 + S), -(U_0 + T)$ with $|U_0| = 3$, $|S| = |T| = 2$, and $S \cap T = \emptyset$ (neither $S$ nor $T$ contains a low vertex by Lemma~\ref{lem:q5-3low}(1)). Keeping $S, T$ fixed throughout the search, define a graph whose nodes are pairs of opposite blocks of the form
+\[
+\text{positive node } (+, U): \; +(U + S), -(U + T),
+\qquad
+\text{negative node } (-, U'): \; +(U' + T), -(U' + S),
+\]
+where $|U| = |U'| = 3$. Whenever a node contains a low vertex $x \in U$, join it by an edge labeled $x$ to the pair of $x$'s two \emph{other} blocks in $F_{\mathrm{res}}$.
+
+We verify every structural property of this search explicitly:
+\begin{itemize}[nosep]
+\item \emph{Growth step and $x \in U'$:} At a positive node $(+, U)$ containing a low vertex $x \in U$, the signed difference of neighbor multisets of $x$ across its two node blocks is $(U + S - x) - (U + T - x) = S - T$. Since $x$ is a nonroot of multiplicity $t(x) = 2$ in $F_{\mathrm{res}}$, its two remaining blocks $+(A')$ and $-(B')$ must satisfy $(A' - x) - (B' - x) = T - S$. Because $S, T$ are disjoint and contain no low vertices (and remain fixed throughout the search), $T \le A' - x$ and $S \le B' - x$ with equal remainder $U' - x := (A' - x) - T = (B' - x) - S$; setting $U' := (U' - x) + x$ gives $x \in U'$, $|U'| = 3$, $A' = U' + T$, and $B' = U' + S$, which is a negative node $(-, U')$. Symmetrically from a negative node we step to a positive node. The rule is reciprocal, and the degree of a node equals the number of lows in its triple $U$.
+\item \emph{Bipartiteness:} A single pair of blocks cannot serve as both a positive node $(+, U)$ and a negative node $(-, U')$. Indeed, if $U + S = U' + T$ and $U + T = U' + S$, then intersecting both sides gives $(U + S) \cap (U + T) = (U' + T) \cap (U' + S)$; since $S \cap T = \emptyset$, this forces $U = U'$, whence $S = T$, contradicting $S \cap T = \emptyset$ with $|S| = 2$.
+\item \emph{No double-counting of unpartnered repeated-symbol blocks:} Every block reached in a pair-graph search has an opposite partner containing \emph{all} of its low vertices (since $S, T$ contain no low vertices). By Lemma~\ref{lem:q5-3low}, an unpartnered repeated-symbol block has no opposite residual block containing all three of its lows, so no unpartnered repeated-symbol block is ever reached in any pair-graph search (a triple-partner block of shape $xyzcc$ paired with $xyzdd$ belongs solely to alternative~(1) and is accounted for once in its pair-graph component).
+\item \emph{Simple graph and component disjointness:} Two edges cannot join the same nodes $(+, U)$ and $(-, U')$, because if $U$ and $U'$ shared two distinct lows $x, y$, then the opposite residual blocks $+(U + S)$ and $-(U' + S)$ would share $S + \{x, y\}$ of size $4$, impossible in $F_{\mathrm{res}}$. Moreover, every reached block with $\ge 2$ lows has a unique opposite partner (forced by any two of its lows), and every reached $1$-low node has a neighbor with $\ge 2$ lows (since the search starts at degree $3$ and degree-$1$ nodes cannot be internal), so among the two blocks of each sign through its lone low $x$, one has $\ge 2$ lows and the other has $1$ low, uniquely pinning its partner as well. Consequently, components started from different $3$-low triple-partner pairs either coincide (up to swapping $S \leftrightarrow T$) or are completely block-disjoint, and every edge label $x$ is private to its component (all four of its blocks lie in that component).
+\end{itemize}
+
+For a single pair-graph component $D$ with $a$ positive nodes, $b$ negative nodes, $m := a + b$ nodes ($2m$ blocks), and $j$ edges (private low vertices), we have $j \le \min(3a, 3b, ab)$, and the $2m$ blocks contain $4j$ low occurrences. By~\eqref{eq:q5-block-charge}, the surplus (weight minus charge) on $D$ is at least
+\[
+\sum_{A \in D} \frac{2 - l(A)}{6} = \frac{4m - 4j}{6} = \frac{2m - 2j}{3}.
+\]
+\begin{itemize}[nosep]
+\item If $j \le m$, this surplus is nonnegative.
+\item If $m \ge 7$, then $\max(a, b) \ge 4$. Each nonroot symbol occurring in the $4m$ designated $S, T$ slots of $D$ appears at least $\max(a, b) \ge 4$ times on one sign, so its true charge is at most $1/4$ (saving at least $1/3 - 1/4 = 1/12$ on each of the $4m$ positions, or $m/3$ in total; root occurrences save even more). Since $j \le 3\min(a,b) \le \frac{3}{2}m$, the net surplus is at least $\frac{2m - 2j}{3} + \frac{m}{3} = m - \frac{2j}{3} \ge 0$.
+\end{itemize}
+Because $j \le \min(3a, 3b, ab)$, the only remaining small dense components with $m \le 6$ and $j > m$ (orienting $a \ge b$ by swapping $S \leftrightarrow T$ if needed) are
+\begin{equation}\label{eq:small-dense}
+(a, b, j) \;\in\; \bigl\{(3, 2, 6),\; (3, 3, 7),\; (3, 3, 8),\; (3, 3, 9)\bigr\}.
+\end{equation}
+
+\paragraph{Local replacements for the four small dense components.}
+Suppose $F_{\mathrm{res}}$ contains a component $D$ from~\eqref{eq:small-dense}. Let $H$ (resp.\ $K$) be the combined multiset of non-low positions in the triples $U$ on positive (resp.\ negative) nodes, so $|H| = 3a - j$ and $|K| = 3b - j$. For multisets $X, Y$, write $X \cdot Y$ for the pair shadow between one occurrence in $X$ and one in $Y$ (extended bilinearly to signed differences), so $E(X + Y) = E(X) + E(Y) + X \cdot Y$. Since every edge-low label cancels once in each orientation, summing over all nodes of $D$ gives the exact boundary formula
+\begin{equation}\label{eq:comp-bdry}
+\partial D \;=\; (a - b)\bigl(E(S) - E(T)\bigr) + (H - K) \cdot (S - T).
+\end{equation}
+
+\begin{itemize}[nosep]
+\item \emph{Case 1: $a = b = 3$ and $H = K$ (including $j = 9$).} By~\eqref{eq:comp-bdry}, $\partial D = 0$, so $D$ is closed. This is impossible in \textbf{(O)}. In \textbf{(C)}, minimality forces $D = F$, so $m = 6$, $|F| = 12$, $w(F) = 24$, and $|V(F)| \le |S| + |T| + j + |H| = 4 + j + (9 - j) = 13$, giving $2|V(F)| - 4 \le 22 < 24 = w(F)$.
+\item \emph{Case 2: $a = b = 3$ and $H \neq K$.} Here $h := |H| = |K| = 9 - j \in \{1, 2\}$. Choose a set $P$ of $j' := 3 - h \in \{1, 2\}$ fresh nonroot symbols outside $V(F) \cup R$, and replace $D$ ($12$ blocks) by $D'$ ($m' = 2$ nodes, $4$ blocks): one positive node with triple $P + H$ and one negative node with triple $P + K$.
+\item \emph{Case 3: $(a, b, j) = (3, 2, 6)$.} Here $|H| = 3$ and $K = \emptyset$. Split $H = H_2 + H_1$ with $|H_i| = i$, choose $j' = 3$ distinct fresh nonroot symbols $p_1, p_2, p_3 \notin V(F) \cup R$, and replace $D$ ($10$ blocks) by $D'$ ($m' = 3$ nodes, $6$ blocks): two positive nodes with triples $H_2 + p_1$ and $H_1 + p_2 + p_3$, and one negative node with triple $\{p_1, p_2, p_3\}$.
+\end{itemize}
+
+In Cases~2 and~3, let $F' := D' + (F \setminus D)$. By~\eqref{eq:comp-bdry}, the fresh symbols cancel between orientations, so $\partial D' = \partial D$ and $\partial F' = \partial F$. Every non-private old symbol remains in $F'$ (including symbols of $H, K$ even if repeated or overlapping $S, T$), and $|F'| < |F|$.
+
+\emph{All-or-none closed selection and preservation of minimality/\textbf{(O)}:} Each fresh symbol $p$ appears with multiplicity~$1$ in exactly two positive blocks and two negative blocks of $D'$, and nowhere in $F \setminus D$. For any closed subfamily $G' \subseteq F'$, degree balance at $p$ forces $G'$ to select $0$, $1$, or $2$ blocks of each sign at $p$. Selecting $1$ of each sign forces those two blocks to be identical (by pair balance at $p$), which is impossible inside one node (since $S \neq T$) and across two nodes (in Case~2 the triples differ because $H \neq K$; in Case~3 one triple has $3$ fresh symbols while the other has fewer). Since the fresh symbols link all blocks of $D'$ into one connected structure, $G'$ must select either \emph{all} of $D'$ or \emph{none} of $D'$.
+\begin{itemize}[nosep]
+\item If $G'$ selects none of $D'$, then $G' \subseteq F \setminus D$ is already a closed subfamily of $F$.
+\item If $G'$ selects all of $D'$, then restoring $D$ in place of $D'$ yields a closed subfamily $G := D + (G' \setminus D') \subseteq F$ (by $\partial D = \partial D'$). In \textbf{(O)}, this contradicts that $F$ has no nonempty closed subfamily. In \textbf{(C)}, minimality of $F$ forces $G = F$ (the whole-family case), which implies $G' \setminus D' = F \setminus D$ and therefore $G' = D' + (F \setminus D) = F'$.
+\end{itemize}
+Thus $F'$ preserves \textbf{(O)} (with the same root set $R$) and preserves minimality in \textbf{(C)} (with $|F'| \ge 4 > 2$). Comparing weight minus twice the number of private nonroots gives $4m - 2j \ge 4m' - 2j'$ in every case: $(3, 2, 6) \mapsto 8 > 6$, $(3, 3, 7) \mapsto 10 > 6$, and $(3, 3, 8) \mapsto 8 > 4$. Applying \textbf{(C)} or \textbf{(O)} inductively to $F'$ immediately closes $F$.
+
+\begin{proof}[Completion of Theorem~\ref{thm:main-q4q5} for $q = 5$]
+If no small dense component from~\eqref{eq:small-dense} occurs, then every residual block is accounted for without overlap: blocks with $l \le 2$ use~\eqref{eq:q5-block-charge}, unpartnered repeated-symbol blocks use Lemma~\ref{lem:q5-3low}(2), and every other $3$-low block (i.e., every triple-partner $3$-low block) belongs to one of the pairwise block-disjoint pair-graph components above (each with nonnegative surplus). Together with the twin slots in $\calT$, this gives $w(F) \ge 2u$, closing \textbf{(C)}. In \textbf{(O)}, since $\partial F \neq 0$ is supported in $R$, at least one root occurrence lies in $F_{\mathrm{res}}$ or as a root slot in $\calT$, yielding strict slack $w(F) > 2u$. Because $w(F) = 2|F|$ and $2u$ are both even integers at $q = 5$, we obtain $w(F) \ge 2u + 2$, closing \textbf{(O)}.
+
+Finally, any simple edge-connected closed $K_q$-trade $G$ ($q \in \{4, 5\}$) has a minimal closed signed family $F$ of size $|F| = 2|\calT_1| > 2$ and edge count $e(G) = \binom{q}{2}|\calT_1| = \frac{q}{2}w(F)$, so~\eqref{eq:C-intro} yields $e(G) \ge q(|V(G)| - 2)$. Applying Theorem~\ref{thm:doubling} gives $\dabs(K_4) \ge 4$ and $\dabs(K_5) \ge 5$ with strict non-attainment.
+\end{proof}
+
+\section{Lower Bound for \texorpdfstring{$q = 3$ and All $q \ge 6$ via $\F_p$-Incidence Rank}{q = 3 and All q >= 6 via Fp-Incidence Rank}}\label{sec:q3-qge6}
+
+This section proves Theorem~\ref{thm:main-q3-qge6} in full. Fix $q \ge 3$, $d := q - 1$, $Q := \binom{q}{2}$, and let $(\calB^+, \calB^-)$ be a simple edge-connected closed $K_q$-trade on $V$ ($v := |V|$, $e := |E|$).
+
+\subsection{The Case \texorpdfstring{$q = 3$}{q = 3} (Cycle Rank and Sharp Girth Barrier)}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-q3-qge6} at $q = 3$]
+\emph{Algebraic closed-trade proof.} Over $\F_2$, form the edge-by-triangle boundary matrix $B$ of the $2e/3$ triangles in $\calB^+ \cup \calB^-$. Every edge lies in exactly one triangle of $\calB^+$ and one of $\calB^-$, so any vector in $\ker B$ must assign equal values to opposite triangles sharing an edge. By edge-connectedness, $\dim_{\F_2} \ker B = 1$, hence $\operatorname{rank}_{\F_2} B = \frac{2e}{3} - 1$. Because every column of $B$ lies in the binary cycle space of the underlying connected graph $G = (V, E)$, whose dimension is $e - v + 1$, we obtain $\frac{2e}{3} - 1 \le e - v + 1$, i.e., $e \ge 3v - 6$.
+
+\emph{Sharp girth-dependent absorber barrier.} Let $L$ be any nonempty triangle-free graph of girth at least $\ell \ge 4$, and let $A$ be a $K_3$-absorber for $L$. Delete $\calB_1 \cap \calB_2$, take an edge-connected component meeting $E(L)$ with absorber subgraph $H \subseteq A$, active leave edges $L_{\mathrm{act}} \subseteq L$, and $U := V(H)\setminus V(L) \neq \emptyset$, and glue its triangles edge by edge along shared absorber edges into a connected combinatorial $2$-manifold with boundary $\Sigma$. Each of the $k(\Sigma) \ge 1$ boundary cycles is a closed trail of length at least $\ell$ in $L$, giving $e(L_{\mathrm{act}}) \ge \ell k(\Sigma)$, while $V(\Sigma) = V_{\mathrm{int}}(\Sigma) + e(L_{\mathrm{act}}) \ge |U| + e(L_{\mathrm{act}})$, $E(\Sigma) = e(H) + e(L_{\mathrm{act}})$, and $F(\Sigma) = (2e(H) + e(L_{\mathrm{act}}))/3$. Substituting into the combinatorial edge-gluing invariant $V(\Sigma) - E(\Sigma) + F(\Sigma) + k(\Sigma) \le 2c(\Sigma) = 2$ (verified end-to-end in Lean~4 without topological axioms in \texttt{TriangleBarrier.lean}) gives
+\[
+|U| - \frac{e(H)}{3} + \frac{e(L_{\mathrm{act}})}{3} + k(\Sigma) \;\le\; 2,
+\qquad\text{so}\qquad
+e(H) \;\ge\; 3|U| + e(L_{\mathrm{act}}) + 3k(\Sigma) - 6 \;\ge\; 3|U| + \ell - 3,
+\]
+since $e(L_{\mathrm{act}}) + 3k(\Sigma) - 6 \ge (\ell + 3)k(\Sigma) - 6 \ge \ell - 3 > 0$. In particular, on $L = C_6$ (or any nonempty triangle-free $K_3$-divisible leave), $m_2(A, V(L)) \ge m(A, V(L)) > 3$.
+\end{proof}
+
+\subsection{Twin Pairing, Trails, and the Weighted Bipartite Rank Engine (\texorpdfstring{$q \ge 4$}{q >= 4})}
+
+Now assume $q \ge 4$. Pair off \emph{every} opposite pair of blocks in $(\calB^+, \calB^-)$ whose intersection has size $d = q - 1$. These pairs are unique by simplicity: if a block $A$ met two opposite blocks $B_1, B_2$ in $d$ points each, then $|B_1 \cap B_2| \ge q - 2 \ge 2$, contradicting that $\calB^-$ is edge-disjoint. Write these $m$ \emph{twin pairs} as $(+\{a_i\} \cup W_i, -\{b_i\} \cup W_i)$ ($|W_i| = d$), and call the remaining $b$ blocks of each sign \emph{residual}. Let $X$ be the union of all residual blocks, $E^\pm$ the edge sets of the positive and negative residual blocks, $P := |E^+ \setminus E^-| = |E^- \setminus E^+|$, and $L := dm$. Since $e = Q(m + b) = \frac{qd}{2}(m + b)$, we have the exact identity
+\begin{equation}\label{eq:weighted-rank-id}
+\frac{2(e - qv)}{q} \;=\; L + db - 2v.
+\end{equation}
+
+Delete the matched internal edges within each $W_i$. Each remaining twin slot $w \in W_i$ induces a directed edge transition $\{a_i, w\} \to \{b_i, w\}$ from a positive-only twin edge to a negative-only twin edge. Notice that a moving edge $\{a_i, w\}$ (or $\{b_i, w\}$) can \emph{never} be an internal edge of another twin pair's body $W_j$: every internal edge of $W_j$ is covered by both the positive and negative blocks of twin $j$, so by simplicity of $\calB^+$ and $\calB^-$ it cannot appear in twin $i$ at all. Consequently, every undirected graph edge has in-degree at most~$1$ and out-degree at most~$1$ in this transition digraph, partitioning all $L$ twin slots into directed cycles (each of length $\ge 2$) and $P$ nonempty directed paths running from $E^- \setminus E^+$ to $E^+ \setminus E^-$. Edges in $E^+ \cap E^-$ match opposite residual blocks directly. Call each path or cycle a \emph{trail}. Contracting twin pairs in the block-edge adjacency graph leaves a connected graph on twins, trails, and residual blocks.
+
+\begin{lemma}[Weighted Bipartite Rank Inequality over Any Field]\label{lem:weighted-rank}
+Let $K$ be any field (including characteristic~$2$), and let $G = (I \sqcup J, E)$ be a connected finite bipartite multigraph with $|I| = r$, $|J| = s$, $|E| = \ell$, and $r \times s$ multiplicity matrix $M$ over $K$. Suppose there exist nonzero row scalars $w_i \in K^\times$ ($i \in I$) such that the scaled matrix $W_M = \operatorname{diag}(w) M$ has zero row sums and zero column sums. Then
+\begin{equation}\label{eq:weighted-rank}
+\ell \;\ge\; 2(r + s - 1 - \operatorname{rank}_K M).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $B \in K^{(I \sqcup J) \times E}$ be the oriented incidence matrix ($+1$ at the $I$-endpoint, $-1$ at the $J$-endpoint) and let $D_W = \operatorname{diag}(w_{\mathrm{src}(e)}) \in K^{E \times E}$. Because $W_M$ has zero row and column sums, the diagonal blocks of $L_{\mathrm{bip}} := B D_W B^{\mathsf T}$ vanish identically and
+\[
+L_{\mathrm{bip}} = \begin{pmatrix} 0 & -W_M \\ -W_M^{\mathsf T} & 0 \end{pmatrix},
+\]
+so $\operatorname{rank}_K L_{\mathrm{bip}} = 2\operatorname{rank}_K W_M = 2\operatorname{rank}_K M$ (as $\operatorname{diag}(w)$ is invertible). On $\ker L_{\mathrm{bip}}$, the linear map $\varphi : f \mapsto D_W B^{\mathsf T} f$ lands in $\ker B$ (since $B D_W B^{\mathsf T} f = 0$), and its kernel is $\ker L_{\mathrm{bip}} \cap \ker B^{\mathsf T} \subseteq \ker B^{\mathsf T}$ (since $D_W$ is invertible). By connectivity of $G$, $\ker B^{\mathsf T}$ consists of constant functions, so $\dim \ker B^{\mathsf T} \le 1$. By rank-nullity on $L_{\mathrm{bip}}$, $\varphi$, $B$, and $B^{\mathsf T}$ (with $\operatorname{rank} B = \operatorname{rank} B^{\mathsf T}$),
+\begin{align*}
+(r + s) - 2\operatorname{rank}_K M &= \dim \ker L_{\mathrm{bip}} \le \dim \ker B^{\mathsf T} + \dim \ker B \\
+&= \ell - (r + s) + 2\dim \ker B^{\mathsf T} \le \ell - (r + s) + 2,
+\end{align*}
+rearranging to~\eqref{eq:weighted-rank}. (This proof works verbatim in every characteristic, including characteristic~$2$, and allows parallel edges even when their summed multiplicity vanishes in $K$; it is formalized in full generality in \texttt{RankAndUpperBound.lean}.)
+\end{proof}
+
+Now fix a prime divisor $p \mid d$ and an infinite field $K$ of characteristic $p$. Temporarily identify all vertices of $X$ into a single marked symbol $*$. Call a twin pair \emph{fixed} if both apices lie in $X$, and \emph{free} otherwise. Form the bipartite multigraph between free twins and the trails meeting them (one edge per free slot). For a connected component $J$ of this graph with $r$ free twins, $k$ paths, and $z$ cycles, let $D_J$ be the auxiliary graph on all symbols visible anywhere on the trails of $J$ (including stationary symbols and $*$ if visible) with edges $a_i b_i$ for the $r$ free twins of $J$ (after identifying $X$ to $*$), and let $\rho$ be the incidence rank of $D_J$. If $A$ is the vertex-by-twin incidence matrix with columns $\mathbf{e}_{a_i} - \mathbf{e}_{b_i}$, then $AM = 0$ over $K$: along every trail the sum of the two endpoint vectors telescopes, fixed steps cancel after identifying $X$ to $*$, and each path starts and ends at $2\mathbf{e}_*$. Hence $\operatorname{rank}_K M \le r - \rho$. Assigning distinct heights $h(v) \in K$ to the visible symbols and choosing row scalars $w_i := h(a_i) - h(b_i) \neq 0$ (as $a_i \neq b_i$ after identification for free twins) satisfies zero column sums by telescoping and zero row sums since each twin has $d \equiv 0 \pmod p$ slots. Lemma~\ref{lem:weighted-rank} yields
+\begin{equation}\label{eq:free-comp-rank}
+dr \;\ge\; 2(\rho + k + z - 1).
+\end{equation}
+Along each trail, the unordered pair of connected components of $D_J$ holding its two endpoints stays constant; paths stay in the component of $*$, and each cycle links at most two components. Since every visible symbol lies on some trail and trails meeting a common free twin share its component, if $D_J$ has $c$ components then $z \ge c - 1$.
+\begin{itemize}[nosep]
+\item \emph{Pure twin-paired case ($b = 0$):} All twins are free, there is one component $J$, and $\rho = v - c$, so~\eqref{eq:free-comp-rank} gives $L \ge 2v - 4$, proving $e \ge q(v - 2)$ for \emph{all} pure twin-paired trades ($q \ge 4$) without any balance assumption.
+\item \emph{Mixed case ($b > 0$):} By connectivity of the trade, every component $J$ meets a path or a fixed twin, so $*$ is visible. Writing $u_J$ for the number of distinct unmarked vertices visible in $J$, we have $\rho = u_J + 1 - c$, so~\eqref{eq:free-comp-rank} gives
+\begin{equation}\label{eq:group-dr}
+dr \;\ge\; 2u_J + 2(k - 1).
+\end{equation}
+\end{itemize}
+
+\subsection{Trail Groups, Singletons, and Residual Discharging for \texorpdfstring{$q \ge 7$}{q >= 7}}
+
+Assume $b > 0$. Group the trails of each free component $J$ together (including the fixed slots on those trails), and make each remaining fixed-only trail its own group. Let $F$ count the fixed slots in a group. By~\eqref{eq:group-dr}, after paying $2$ per visible unmarked vertex, a free group retains surplus $w := 2(k - 1) + F$; a fixed-only path has all vertices in $X$ and contributes $w := F$; a fixed-only cycle has at most one unmarked (stationary) vertex and length $\ge 2$, contributing $w := 0$ (or $w := F - 2$ when keeping $F$ explicit in Section~\ref{sec:q6}).
+
+Undo the identification of $X$. In any group, modulo $d$, the sum over its $k$ paths of (starting-pair incidence vector minus ending-pair incidence vector) equals the sum of $\mathbf{e}_{a_i} - \mathbf{e}_{b_i}$ over its $F$ fixed slots (free twins occur $d$ times each and vanish mod $d$).
+\begin{itemize}[nosep]
+\item If $k = 0$, connectivity forces $F \neq 0$, and $F = 1$ is impossible mod $d$, so $w \ge 0$.
+\item If $k = 1$, the starting and ending residual pairs differ, forcing $F \ge 1$, so $w \ge 1$.
+\item If $k \ge 2$, $w = 2(k - 1) + F \ge k$.
+\end{itemize}
+Summing across all groups gives $L \ge 2|V \setminus X| + P$.
+
+To refine this bound, call $x \in X$ a \emph{singleton} if $x$ belongs to exactly one residual block (across both signs). In every residual block containing at least two singletons, designate one edge between two of them; let $B_*$ count these blocks across both signs. No designated edge can be directly matched in $E^+ \cap E^-$, because both of its endpoints are singletons and hence belong to no opposite residual block. We claim
+\begin{equation}\label{eq:L-Bstar}
+L \;\ge\; 2|V \setminus X| + P + \frac{B_*}{2}.
+\end{equation}
+Work one sign at a time in each group, letting $h$ count its designated path ends of that sign, and show $w - k \ge h$. For a fixed-only path, a designated end has two singleton endpoints and is therefore disjoint from the opposite end, requiring $F \ge 2$ steps ($w - k = F - 1 \ge 1$). For a free group ($w - k = k - 2 + F$), only $h > 0$ and $F \le 1$ need checking (since $h \le k$). If $F = 0$, each designated singleton endpoint has degree $0 \pmod d$ in the $k$ ends of this sign (it has no incidence on the opposite sign), hence degree at least $d$, and the $h$ designated edges have $2h$ disjoint endpoints, so $k \ge dh \ge h + 2$. If $F = 1$ and $h = k$, the $2k$ distinct singleton endpoints each have degree $1$ on this sign and $0$ on the opposite sign, whereas a single fixed step $\mathbf{e}_{a_i} - \mathbf{e}_{b_i}$ has only one positive and one negative coordinate and cannot supply two coordinates of the same sign modulo $d \ge 3$. Thus $h \le k - 1 = w - k$. Averaging over the two signs proves~\eqref{eq:L-Bstar}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-q3-qge6} for $q \ge 7$]
+We prove that when $q \ge 7$ ($d \ge 6$) and $b > 0$,
+\begin{equation}\label{eq:q7-residual}
+db + P + \frac{B_*}{2} \;\ge\; 2|X|
+\end{equation}
+(in fact $B_*/2$ can be omitted for $q \ge 8$). For each $x \in X$, let $s_x$ be the number of residual blocks containing $x$. For each incidence $(x, A)$ ($x \in A \in \calB^+_{\mathrm{res}} \cup \calB^-_{\mathrm{res}}$), let $u(x, A)$ count the edges of $A$ at $x$ absent from the opposite residual family, and let $h(x, A)$ count the opposite residual blocks sharing at least one edge at $x$ with $A$. Assign initial credit
+\[
+c(x, A) := 1 - \frac{4}{s_x} + \frac{u(x, A)}{2}.
+\]
+Summing over all $2qb$ residual incidences gives $\sum c(x, A) = 2qb - 4|X| + 2P$, so adding $+1$ to each of the $B_*$ designated blocks turns~\eqref{eq:q7-residual} into showing that after redistributing credits among incidences of the same vertex $x$, every residual block receives total credit at least $1$.
+
+For a singleton ($s_x = 1$), $c(x, A) = \frac{d}{2} - 3 \ge 0$ (and $\ge 1/2$ for $q \ge 8$). For any $x$ with $s = s_x \ge 2$ and unequal counts on the two sides (difference $j \ge 1$), direct matches pair off equally across signs so $\sum u \ge dj$, and if $z$ incidences have $u = d$ then $\sum u \ge dz$. The total available credit $s - 4 + \frac{1}{2}\sum u$ suffices to give every incidence at least $1/2$ and every $u = d$ incidence at least $1$ provided $\sum u \ge 8 - s + z$: for $s = 2$, $j = 2$ gives $\sum u = 2d \ge 12 > 6 + 2$; for $s \ge 3$, $d \ge 6$ gives $\sum u \ge \max(6, 6z) \ge 5 + z \ge 8 - s + z$.
+
+At vertices with equal counts on both sides, keep $c(x, A)$ unchanged:
+\begin{itemize}[nosep]
+\item $s = 2$: $h \le 1$ and $u \ge 2$ (opposite residual blocks meet in $\le q - 2$ points), so $c \ge 0$, and $c \ge 1/2$ unless $u = 2$.
+\item $s = 4$: $h \le 2$ and $c = u/2$. \quad $s = 6$: $h \le 3$ and $c = 1/3 + u/2$. \quad $s \ge 8$: $c \ge 1/2$.
+\end{itemize}
+Hence every credit is nonnegative, every nonsingleton incidence with $u = d$ receives $\ge 1$, and every nonsingleton incidence with $h + u \ge 4$ receives $\ge 1/2$.
+
+Now fix a residual block $A$. If $A$ has $\ge 2$ singletons, its designated unit (or singleton credits for $q \ge 8$) pays $1$. Otherwise let $r$ be the maximum intersection size of $A$ with an opposite residual block ($0$ if none). If $r \le 3$, then $2h + u \ge d \ge 6$ at every vertex of $A$, giving at least $1/3$ at every nonsingleton (at least $6$ of them), totaling $\ge 2 > 1$. If $4 \le r \le q - 2$, fix an opposite block $B$ with $|A \cap B| = r$ and set $R_0 := A \cap B$. Every $y \in A \setminus R_0$ satisfies $h(y, A) + u(y, A) \ge r \ge 4$ (any opposite block through $y$ meets $R_0$ in at most one point by simplicity). Two nonsingletons outside $R_0$ immediately pay $\frac{1}{2} + \frac{1}{2} = 1$. The sole remaining case has $r = q - 2$, one singleton outside $R_0$, and one nonsingleton $y \in A \setminus R_0$. If $u(y, A) = d$, then $y$ alone pays $1$; otherwise $y$ has a directly matched edge to some $x \in R_0$, so $h(x, A) \ge 2$ and $u(x, A) \ge 1$ (from the singleton), whence $x$ pays $\ge 1/2$ and $y$ pays $\ge 1/2$, totaling $\ge 1$. This proves~\eqref{eq:q7-residual}. Combining~\eqref{eq:weighted-rank-id},~\eqref{eq:L-Bstar}, and~\eqref{eq:q7-residual} gives $L + db - 2v \ge 0$, hence $e \ge qv$ whenever $b > 0$ and $q \ge 7$. Combined with $b = 0$, this proves $e \ge q(v - 2)$ for all $q \ge 7$.
+\end{proof}
+
+\subsection{The Case \texorpdfstring{$q = 6$}{q = 6} by Cuts of the Block Graph}\label{sec:q6}
+
+At $q = 6$ ($d = 5$), the naive bound~\eqref{eq:q7-residual} alone can fail (e.g., an isolated residual pair sharing $4$ points with $4$ singletons outside), and in fact $L + 5b - 2v = -1$ (i.e.\ $e = 6v - 3$) occurs for explicit residual trades: take a set $R_0$ of size $q - 2$, residual blocks $+(R_0 \cup \{x_1, x_2\})$ and $-(R_0 \cup \{y_1, y_2\})$, and attach two $(q-1)\times(q-1)$ star arrays realizing the signed stars $(y_1 - x_1)\cdot(R_0 \cup \{y_2\})$ and $(y_2 - x_2)\cdot(R_0 \cup \{x_1\})$ (each star array on a $(q-1)\times(q-1)$ grid uses $2q - 1$ blocks per side: the $q - 1$ columns with center $v$, the main diagonal with center $u$, and the $q - 1$ rows with diagonal cell replaced by the leaf and center $u$, swapping $u \leftrightarrow v$ on the opposite sign). Since $(x_1 - y_1)\cdot(R_0 \cup \{y_2\}) + (x_2 - y_2)\cdot(R_0 \cup \{x_1\}) = (x_1 + x_2 - y_1 - y_2)\cdot R_0 + x_1 x_2 - y_1 y_2$, the result is a simple edge-connected closed $K_q$-trade on $v = (q + 2) + 2(q - 1)^2$ vertices and $e = (4q - 1)\binom{q}{2}$ edges: at $q = 6$ this gives $v = 58$, $e = 345 = 6v - 3$, and at $q = 7$ it gives $v = 81$, $e = 567 = 7v$ (confirming sharpness of both residual bounds, independently verified in Gate~8 of \texttt{verify/verify\_dkp\_core.py}). We now prove $L + 5b - 2v \ge -1 > -4$ for every $q = 6$ trade with $b > 0$, closing $e \ge 6(v - 2)$ at $q = 6$.
+
+\paragraph{Residual estimate and exceptional pairs.}
+In each residual block with $a$ singletons, mark $0$ edges if $a \le 1$, $1$ edge if $a = 2$, $3$ edges if $a \in \{3, 4\}$, and $4$ edges if $a \in \{5, 6\}$, choosing the marked edges among the singletons with maximum degree at most~$2$ (a triangle for $a \in \{3, 4\}$ and a $4$-cycle for $a \in \{5, 6\}$). Let $H$ count all marked edges across both signs. Call a pair of opposite residual blocks an \emph{exceptional pair} if they share $4$ points $R_0$, each of those $4$ points has $s_x = 2$ (belonging only to these two residual blocks), and at least $3$ of the $4$ points outside $R_0$ are singletons. Call it \emph{full} (demand $D_i = 2$) if all $4$ outside points are singletons, and \emph{partial} (demand $D_i = 1$) if $3$ are singletons and $1$ is a nonsingleton (its \emph{shared point}). Let $D := \sum_i D_i$. We claim
+\begin{equation}\label{eq:q6-res}
+2(5b + P - 2|X|) + H \;\ge\; -D.
+\end{equation}
+Assign the same initial credits $c(x, A) = 1 - \frac{4}{s_x} + \frac{u(x, A)}{2}$ plus $+1$ per marked edge, targeting $1$ per residual block. Each singleton contributes $-1/2$. Keep the equal-count rules of $q \ge 7$ (at $s = 2$: $c \ge 0$, $\ge 1/2$ if $u \ge 3$, $\ge 1$ if $u \ge 4$, $\ge 3/2$ if $u = 5$; at $s = 4$: $c = u/2$; at $s = 6$: $c = 1/3 + u/2$; at $s \ge 8$: $c \ge 1/2$). For unequal counts ($s \ge 2$), redistribute at $x$ to guarantee:
+\begin{itemize}[nosep]
+\item always $\ge 1/2$, $\ge 1$ for $u \ge 4$, and $\ge 3/2$ for $u = 5$;
+\item for $s \ge 4$, already $\ge 1$ for $u \ge 2$;
+\item for $s = 3$ with all three incidences of the same sign, every $u = 5$ and $c = 13/6 > 3/2$; for a $2:1$ split with minority value $m_0$, require $\ge 1$ everywhere if $m_0 \ge 2$, and if $m_0 = 1$, allocate $1$ to the minority incidence and $1$ to the majority incidence with larger $u$ (breaking ties arbitrarily).
+\end{itemize}
+\emph{Arithmetic check:} For $s = 2$ unequal, both $u = 5$. For a $2:1$ split at $s = 3$, the two majority values are $\ge 2$ each and sum to $5 + m_0$, while total credit is $3/2 + m_0$: at $m_0 = 0$ the majority values are $(2, 3)$ (needs $3/2$); at $m_0 = 1$ they are $(2, 4)$ or $(3, 3)$ (needs $5/2$); at $m_0 = 2$ at most one is $5$ (needs $\le 7/2$); for $m_0 \ge 3$ total credit is $\ge 9/2$, covering even $(5, 5)$ plus $m_0 \le 5$. For $s \ge 4$, let $z$ count $u = 5$ values; we need $\sum u \ge 8 + z - \#\{u < 2\}$ (since each $u < 2$ saves $1/2$ in credit, i.e.\ $1$ in $\sum u$). For even $s \ge 4$, $\sum u \ge \max(10, 5z) \ge 8 + z$. For odd $s \ge 5$, each term $u - \mathbf{1}_{u=5} + \mathbf{1}_{u < 2}$ is $\ge 1$ (and $\ge 2$ except at $u = 0$); for $s \ge 7$ this suffices directly, and for $s = 5$ a $5:0$ or $4:1$ split gives $\sum u \ge 15$, while a $3:2$ split has majority sum $5 + \text{minority sum}$, which yields $\sum u \ge \max(9, 5z)$ if minority sum $\ge 2$, $\sum u = 7$ with two $u < 2$ if minority sum $= 1$, and $\sum u = 5$ with at least three $u < 2$ (four if one $u = 5$) if minority sum $= 0$.
+
+Now verify~\eqref{eq:q6-res} block by block. If $a \ge 3$, the marks cover the singleton loss plus target $1$. If the largest opposite intersection of $A$ has size $\le 3$, then $2h + u \ge 5$ at every nonsingleton, giving $\ge 1/3$ at every nonsingleton ($\ge 1/2$ for $s = 2, 4$), which covers $a \le 2$. An intersection $R_0$ of size $4$ is unique at both blocks by simplicity; count the pair together:
+\begin{itemize}[nosep]
+\item A block with $a = 0$ gets $\ge 1/2$ from each of its two outside points (since $h + u \ge 4$).
+\item A block with $a = 1$ has one outside nonsingleton $y$ with $u(y, A) \ge 1$: if $h(y, A) = 0$ then $u = 5$ gives $\ge 3/2$; if $h = 1$ then $u = 4$ gives $\ge 1$ and its matched neighbor in $R_0$ has $h \ge 2, u \ge 1$ giving $\ge 1/2$; if $h \ge 2$ then $y$ and at least two neighbors in $R_0$ give $\ge 1/2$ each.
+\item A block with $a = 2$ has its mark paying the singleton loss ($-1 + 1 = 0$), leaving $1$ needed from $R_0$. Let $t$ count points of $R_0$ with $s > 2$. Each such point has $u \ge 2$ on this block and contributes $\ge 1/2$, so $t \ge 2$ suffices. If $t = 0$, every outside nonsingleton has $u \ge 4$ (contributing $\ge 1$, or $\ge 3/2$ if $u = 5$), so an opposite block with $a = 0$ supplies an extra $+1$ (paying the pair), while $(a_1, a_2) = (2, 1)$ and $(2, 2)$ have deficits at most $1$ and $2$, matching the demands of partial and full exceptional pairs. If $t = 1$, the single point $v \in R_0$ with $s > 2$ contributes $\ge 1$ on the $a = 2$ block unless $s_v = 3$, this block is on $v$'s majority side, and $v$'s minority $u$ is $m_0 \le 1$ (note $v$ has $u = 2$ on this block, which is already the smaller majority value when $m_0 = 1$). Then the opposite block has $a \le 1$ (since $v$ has a direct match to an outside point of the opposite block): if $m_0 = 0$ the opposite block has $a = 0$ and $v$ adds $+1/2$ on top of its two outside points; if $m_0 = 1$, $v$ contributes $1$ on the opposite block (giving $+1/2$ extra when $a = 0$, and when $a = 1$ its outside nonsingleton has $h \le 1$, giving $\ge 1$ as well). This proves~\eqref{eq:q6-res}.
+\end{itemize}
+
+\paragraph{Turning demands into cuts (with the one-zero-slot and shared-point checks).}
+Give each exceptional pair a distinct label $i > 0$. Its $8$ points are private to label $i$ in the residual family except for the unique shared point of a partial pair; two distinct label sets meet in at most that shared point. Give all other residual blocks label~$0$. Give a fixed twin label $i > 0$ if both of its apices lie in label set $i$, and label~$0$ otherwise. In the trail grouping of Section~\ref{sec:q3-qge6}, give a free component $J$ label $i > 0$ if all its residual terminals and fixed twins have that same label $i$, and label~$0$ otherwise.
+
+For each label $i > 0$, count the edges of the original graph crossing between blocks of label $i$ and blocks of other labels, \emph{excluding} crossings on marked terminals of label $i$ and (for a partial label) \emph{excluding} every crossing on an edge incident to its shared point; cap this count at $D_i$. If label $i$ is a proper nonempty part of the trade, it receives its full demand $D_i$: subtracting positive and negative block degrees inside label $i$ shows that the signed crossing degrees vanish modulo $5$. A nonempty cut must have $\ge 4$ edges (at most $3$ edges cannot have balanced signed degrees with no canceling pair); in a partial label, at least $2$ crossing edges avoid its shared point (otherwise the cut is a star plus at most one edge, forcing all non-center vertices to have balanced degree $\le 2$, leaving at most a triangle, which cannot be balanced). Since a full pair has $2$ marked terminals and a partial pair has $1$, the excluded edges leave at least $D_i$ crossings. If a single label $i$ is the entire trade, at most $2$ units of total demand are lost.
+
+Now budget these capped cut counts group by group. Observe first why every crossing edge of a positive label $i > 0$ belongs to a trail of some label-$0$ group: internal twin body edges stay inside a single twin's label; direct residual matches involving an exceptional block lie inside its own exceptional pair (since its $4$-point core is private and at most one outside point is shared); and all free twins in a single free component carry a common label. Thus any crossing edge of label $i > 0$ is realized at either an unmarked path terminal of label $i$ or an endpoint of a label-$i$ fixed slot inside a label-$0$ group. Allocating each label's capped count among its actual crossings \emph{once} and summing over groups, any per-group upper bound on a label's cut contribution safely overestimates the total capped cut.
+
+For a group, let $j_i, h_i, f_i$ count its path terminals, marked terminals, and fixed slots of label $i$ ($i \ge 0$), and set $B_i := j_i - h_i + 2f_i$, so $\sum_i B_i = 2k - \sum_i h_i + 2F$. Reserving $w = F - 2$ for a fixed-only cycle (still paying for any stationary unmarked vertex), every group satisfies
+\begin{equation}\label{eq:q6-group}
+2(w - k) - \sum_i h_i \;=\; \sum_i B_i - 4.
+\end{equation}
+A group assigned a common nonzero label has zero cut cost; otherwise its cut contribution to label $i > 0$ is at most $\min(D_i, B_i - u_i) \le \min(D_i, B_i)$, where $u_i$ counts selected terminals incident to the shared point of a partial label $i$ (excluded from the cut). We verify that at least $4$ units remain in $\sum_i B_i$ after subtracting these capped cut counts (using the endpoint vector equation mod $5$). Call an active label $i > 0$ ($j_i + f_i > 0$) \emph{touched} if $f_0 = 1$ and the sole label-$0$ fixed slot has an apex at a private coordinate of label $i$, and \emph{untouched} otherwise. The case analysis below establishes the minimum retained amount $B_i - \min(D_i, B_i - u_i)$ for every compatible active nonzero label (summarized in Table~\ref{tab:q6-retained}):
+\begin{table}[ht]
+\centering
+\caption{Minimum retained units $B_i - \min(D_i, B_i - u_i)$ after local cut cap for an active label $i > 0$ at $q = 6$.}
+\label{tab:q6-retained}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Active label $i > 0$ & Untouched & Touched ($f_0 = 1$) \\
+\midrule
+Full ($D_i = 2$) & $2$ & $2$ \\
+Partial ($D_i = 1$) & $2$ & $1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+If $f_0 \ge 2$, $B_0 \ge 4$ suffices; assume $f_0 \le 1$.
+\begin{itemize}[nosep]
+\item \emph{Label $0$:} Both endpoints of a marked label-$0$ terminal are singletons of the same sign outside all exceptional sets. If $f_0 = 0$, both occur $5$ times mod $5$, giving $\ge 3$ unmarked label-$0$ terminals each. If $f_0 = 1$, at least one endpoint has degree $\ge 4$, seeing $\ge 2$ unmarked label-$0$ terminals.
+\item \emph{Untouched nonzero label ($i > 0$ untouched at private points by any label-$0$ fixed slot):} If active ($j_i + f_i > 0$), then $B_i \ge D_i + 2$. For a full label ($D_i = 2$), the signed terminal count vanishes mod $5$: $j_i = 0$ forces $f_i \ge 2$; $j_i = 2$ has one edge per sign (needs $f_i \ge 1$ if $h_i = 0$, and $f_i \ge 2$ if $h_i \ge 1$ since the edges are disjoint); $j_i = 4$ forces $f_i \ge 1$ with $h_i \le 2$; $j_i = 5$ has all same sign so $h_i \le 1$; $j_i \ge 6$ suffices directly. For a partial label ($D_i = 1, h_i \le 1$): $f_i \ge 2$ is immediate; $f_i = 1$ cannot have $j_i = h_i$ (a single internal step cannot balance $0$ or a single mark on private coordinates); $f_i = 0$ with any singleton terminal forces $5$ edges at that singleton, and without any singleton terminal only same-sign edges from the shared point to $R_0$ remain, impossible mod $5$.
+\item \emph{Case $f_0 = 0$:} Two active nonzero labels leave $\ge 2 + 2 = 4$. One active nonzero label either owns the whole group (needing $B_i \ge 4$: for a partial label, $j_i$ is even, and $B_i = 3$ would require $h_i = 1$, contradicting $5$ occurrences at $f_i = 0$ or a single step between disjoint ends at $f_i = 1$) or meets label-$0$ terminals (a single unmarked label-$0$ terminal alone is impossible since at most one of its two distinct endpoints can be the shared point, so $j_0 - h_0 \ge 2$). With no active nonzero label, a nonempty group has $k \ge 2$ paths, and if $h_0 > 0$ its two singleton endpoints see disjoint sets of $\ge 3$ unmarked terminals each.
+\item \emph{Case $f_0 = 1$ (one zero slot):} Here $2f_0 = 2$ already supplies $2$ units. A nonzero label touched at a private point by the label-$0$ fixed slot has exactly one private coordinate shifted by $\pm 1$ (otherwise both apices lie in label set $i$, giving that twin label $i$). For a touched full label, twice the signed terminal count is $\pm 1 \pmod 5$, so $j_i \ge 2$: $j_i \in \{2, 3\}$ has all same sign ($h_i \le 1$, needs $f_i \ge 1$, and $j_i = 2, h_i = 1$ needs $f_i \ge 2$); $j_i \in \{4, 5\}$ splits $3:1$ or $4:1$ so $f_i = 0$ cannot balance all singletons mod $5$, forcing $f_i \ge 1$; hence $B_i \ge 4$, leaving $\ge 2$ after cap $D_i = 2$.
+
+For a touched partial label ($D_i = 1$), we claim it leaves at least $1$ unit; when $j_i - h_i = 1$ and $f_i = 0$, its cut contribution is $0$. If $f_i \ge 1$, then $B_i \ge 2$ leaves $\ge 1$. If $f_i = 0$ and $j_i - h_i \le 1$, then the only possible terminal is a single unmarked edge incident to the shared point---either one of the four edges from the shared point to $R_0$ or the fifth edge from the shared point to the singleton of the same block---and \emph{all five such edges pass through the shared point and are excluded from the cut} (indeed, a mark has two private singleton ends and an unmarked edge avoiding the shared point has two private ends, neither of which can balance with $\le 2$ terminals).
+
+Therefore, two active nonzero labels, or one active nonzero label together with any unmarked label-$0$ terminal, leave $\ge 4$ units; with no active nonzero label, a single fixed step requires $\ge 2$ label-$0$ terminals (and marks are handled by the label-$0$ estimate). Finally, \emph{if only one nonzero label $i$ is active (a touched partial label) and there are no label-$0$ terminals}, every term of the endpoint vector equation other than the label-$0$ fixed slot is supported on label set $i$; hence both apices of the label-$0$ fixed slot lie in label set $i$, so its twin would have been assigned label $i$, a contradiction.
+\end{itemize}
+Summing~\eqref{eq:q6-group} over all groups yields $2(L - 2|V\setminus X| - P) \ge H + D - 2$. Adding~\eqref{eq:q6-res} gives $2(L + 5b - 2v) \ge -2$, i.e., $L + 5b - 2v \ge -1 \ge -4$, completing Theorem~\ref{thm:main-q3-qge6} at $q = 6$.
+
+\section{Universal Upper Bound \texorpdfstring{$\dabs(K_q) \le q$}{d\_abs(Kq) <= q} and Random-Graph Corollary}\label{sec:upper}
+
+This section proves Theorem~\ref{thm:main-upper} and Corollary~\ref{cor:random-graph}. For $q = 3$, $\dabs(K_3) \le 3$ is Theorem~1.14 of Delcourt, Kelly, and Postle~\cite{DKP2024}. Assume now $q \ge 4$, set $d := q - 1$, and fix $\varepsilon > 0$. Our construction follows the anti-edge reduction of~\cite[Section~10, Lemmas~10.3--10.5]{DKP2024} (implementing the iterated refinement anticipated there before Lemma~10.3 and after Conjecture~11.3), with two key upgrades: (i) replacing the grid star-transformer by the line graph of a deeper $d$-regular bipartite graph, and (ii) at $q = 4$, analyzing two successive layers together (modeled on Claims~10.4.4--10.4.5 of~\cite{DKP2024} for $q = 3$).
+
+\subsection{Concatenation Principle and Depth-\texorpdfstring{$\ell$}{l} Star Transformers}
+
+To certify $m_2(A, R) \le r$ (with $r \ge 1$) for a graph $A$ with independent root set $R$, it suffices to check two bounds on every subgraph $H \subseteq A$: the \emph{rooted bound} $e(H) \le r|V(H)\setminus R|$ and the \emph{ordinary $2$-density bound} $e(H) \le r(v(H) - 2) + 1$ whenever $v(H) \ge 3$ (which holds automatically for $v(H) = 2$). By the concatenation principle~\cite[Lemma~5.1]{DKP2024} (formalized in \texttt{RankAndUpperBound.lean} as \texttt{concatenation\_preserves\_density}), if $G_1$ satisfies both bounds relative to $R$ and an edge-disjoint layer $G_2$ satisfies both bounds relative to $R \cup V(G_1)$, then $G_1 \cup G_2$ satisfies both bounds relative to $R$: the rooted bound adds across $H \cap G_1$ and $H \cap G_2$, while for the ordinary bound, if $H \cap G_1 = \emptyset$ we use $G_2$'s ordinary bound, and if $H \cap G_1 \neq \emptyset$ (hence $v(H \cap G_1) \ge 2$) we add $G_1$'s ordinary bound on $H \cap G_1$ to $G_2$'s rooted bound on $H \cap G_2$.
+
+\begin{construction}[Depth-$\ell$ Bipartite-Line-Graph Star Transformer]\label{con:star}
+Fix an integer $\ell \ge 2$ with $\frac{1}{2(\ell-1)} \le \varepsilon$. Take two disjoint rooted trees $T^{(1)}, T^{(2)}$ of depth $\ell$, each with root degree $d$ and every other non-leaf having $d - 1$ children (hence $d(d-1)^{\ell-1}$ leaves per tree). Join the two leaf layers by a simple $(d-1)$-regular bipartite graph (using cyclic shifts $0, \dots, d - 2$). The resulting graph $D$ is simple, bipartite, and $d$-regular. Let $o$ be the root of $T^{(1)}$.
+
+Form a graph $T$ whose vertices are the edges of $D$ plus two fresh star centers $x, x'$. Declare the $d$ edges incident to $o$ to be the specified star leaves $R_0$, and set $R := R_0 \cup \{x, x'\}$. Put in $T$ all line-graph edges of $L(D)$ \emph{except} the $\binom{d}{2}$ edges within $R_0$, and join each of $x, x'$ to every nonroot vertex $v \in E(D) \setminus R_0$. Then $R$ is independent in $T$. For each vertex $z \in V(D) \setminus \{o\}$, form the $q$-clique consisting of its $d$ incident edge-vertices together with $x$ or $x'$ according to the bipartition class of $z$. At every internal edge-vertex of $D$, its two endpoints lie in opposite bipartition classes and therefore use opposite centers; at every leaf in $R_0$, its sole endpoint outside $o$ has the same bipartition color. Hence these cliques decompose $T$ plus the star at one center, and swapping $x \leftrightarrow x'$ decomposes $T$ plus the star at the other center.
+\end{construction}
+
+\begin{lemma}[Density of the Depth-$\ell$ Star Transformer]\label{lem:star-density}
+For every $q \ge 4$ and $\ell \ge 2$, the star transformer $T$ of Construction~\ref{con:star} satisfies $m_2(T, R) \le q + \frac{1}{2(\ell-1)}$.
+\end{lemma}
+
+\begin{proof}
+\emph{Rooted bound.} Let $S \subseteq V(T) \setminus R$ be any set of $m := |S|$ nonroots; let $h$ count line-graph edges from $S$ to $R_0$, and $t$ count line-graph edges from $S$ to $(V(T)\setminus R) \setminus S$. Every nonroot has line-graph degree $2(d - 1)$ and $2$ edges to $\{x, x'\}$, so with all roots present,
+\[
+e(T[S \cup R]) \;=\; 2m + \frac{2(d - 1)m + h - t}{2} \;=\; qm + \frac{h - t}{2}.
+\]
+From each of the $d(d - 1)$ edges of $L(D)$ between $R_0$ and the second level of $T^{(1)}$, follow a path straight down $T^{(1)}$ to level $\ell$ by choosing one child at each step. Each of these $d(d - 1)$ paths contains $\ell - 1$ nonroot edge-vertices, and their \emph{nonroot portions} are pairwise vertex-disjoint (as their starting level-$2$ edge-vertices in $T^{(1)}$ are distinct; paths sharing a root edge-vertex in $R_0$ meet only at that root). Each of the $h$ paths entering $S$ either exits $S$ through its own distinct cut edge counted in $t$, or stays inside $S$ for all $\ell - 1$ nonroot vertices. Thus $(\ell - 1)(h - t) \le m$, giving
+\[
+e(T[S \cup R]) \;\le\; \Bigl(q + \frac{1}{2(\ell - 1)}\Bigr)m.
+\]
+
+\emph{Ordinary $2$-density bound.} Let $H = T[W]$ with $|W| = n \ge 3$ and $r_0 := |W \cap R|$, $m := |W \setminus R|$. If $r_0 \ge 2$, then $m \le n - 2$ and the rooted bound gives $e(H) \le (q + \frac{1}{2(\ell-1)})(n - 2) < (q + \frac{1}{2(\ell-1)})(n - 2) + 1$. If $r_0 \le 1$, each nonroot has at most $2(q - 2)$ line-graph neighbors and at most $r_0$ root neighbors, so $e(H) \le (q - 2 + r_0)m$. For $n = r_0 + m \ge q$, this is at most $q(n - 2) + 1$ (whose arithmetic step is verified in \texttt{star\_transformer\_ordinary\_bound\_le\_one\_root}); for $3 \le n \le q - 1$, simplicity alone gives $e(H) \le \binom{n}{2} \le q(n - 2) + 1$.
+\end{proof}
+
+\subsection{Anti-Clique Absorbers, Merged \texorpdfstring{$q = 4$}{q = 4} Layer, and General Leaves}
+
+For any graph $F$, write $\nabla F$ for the graph obtained by replacing each edge $uv \in E(F)$ with a copy of $K_q - uv$ on $q - 2$ fresh vertices (all old vertices are roots). Each single anti-edge gadget satisfies both rooted and ordinary $2$-density bounds at $q$ (each of the $q - 2$ new vertices has $2$ root neighbors and $q - 3$ internal neighbors, giving density $\le 2 + \frac{q-3}{2} \le q$, and ordinary $2$-density $\le \frac{q+1}{2} \le q$).
+
+Set $S_0 := K_q$, $S_1 := \nabla S_0$, and $S_2 := \nabla S_1$, and take a vertex-disjoint primed copy $S_0', S_1', S_2'$ with bijection $v \mapsto v'$. Our leave is the anti-clique $S_1$, with root set $V(S_1)$. Include in the absorber the edges
+\[
+S_2 \;\cup\; S_0' \;\cup\; S_1' \;\cup\; S_2'.
+\]
+For each edge $e = uv \in E(S_2)$, add a private $(q - 2)$-clique $W_e$ and join every vertex of $W_e$ to $u, v, u', v'$ (the \emph{bridge layer}). Every vertex of $S_2$ has degree divisible by $d$ (applying $\nabla$ multiplies old degrees by $q - 2$ and gives each new vertex degree $d$). For each $v \in V(S_2)$, partition its incident edges of $S_2$ into groups of $d$; for each group and each slot $t \in \{1, \dots, q - 2\}$ in $W_e$, attach a fresh copy of the depth-$\ell$ star transformer of Construction~\ref{con:star} with centers $v, v'$ and leaves given by the $t$-th vertices of $W_e$ across the group.
+
+\emph{Two $K_q$-decompositions:} Without the leave $S_1$, decompose $S_0'$ as one clique, $S_1' \cup S_2'$ by anti-edge completions, take $\{u, v\} \cup W_e$ at every bridge $e = uv \in E(S_2)$, and absorb the remaining primed spokes $\{u', v'\} \times W_e$ using the star transformers. With the leave $S_1$, decompose $S_1 \cup S_2$ and $S_0' \cup S_1'$ by anti-edge completions, take $\{u', v'\} \cup W_e$ at every bridge, and absorb the unprimed spokes $\{u, v\} \times W_e$ using the other decomposition of each star transformer. No edge is ever placed within $V(S_1)$.
+
+\emph{Density verification:} Start with $S_0'$ and $S_1'$ (density $\le q$ by concatenation).
+\begin{itemize}[nosep]
+\item \emph{Case $q \ge 5$:} Concatenate $S_2, S_2'$ (each anti-edge gadget has density $\le q$), then each bridge $W_e$ one at a time. Selecting $j \le q - 2$ vertices of $W_e$ adds at most $4j + \binom{j}{2} = j\bigl(4 + \frac{j-1}{2}\bigr) \le \frac{q + 5}{2}j \le qj$ edges (since $q \ge 5$), and its ordinary $2$-density is at most $\frac{q + 3}{2} \le q$. Finally concatenate all depth-$\ell$ star transformers (Lemma~\ref{lem:star-density}), keeping $m_2 \le q + \frac{1}{2(\ell-1)}$.
+\item \emph{Case $q = 4$ (merged two-layer analysis):} Because $\frac{4 + 5}{2} = \frac{9}{2} > 4$, we concatenate $S_2$, $S_2'$, and all bridges \emph{simultaneously} as a single layer relative to the old vertex set $R_{\mathrm{old}} := V(S_1) \cup V(S_1')$ (which includes $V(S_0')$). Let $Y := V(S_2) \setminus V(S_1)$ be the new anti-edge vertices of $S_2$, and let $Y' := \{y' : y \in Y\} = V(S_2') \setminus V(S_1')$ be their primed copies in $S_2'$. Each anti-edge of $S_2$ introduces a pair of unprimed \emph{mates} $\{y_1, y_2\} \subseteq Y$ (and its primed copy introduces the pair $\{y_1', y_2'\} \subseteq Y'$); thus each vertex of $Y \cup Y'$ has $2$ old neighbors in $R_{\mathrm{old}}$, $1$ anti-edge mate in its own copy ($Y$ or $Y'$), and lies on $3$ edges of $S_2$ (resp.\ $S_2'$). For the rooted bound, charge each anti-edge of $S_2 \cup S_2'$ to its endpoints in $Y \cup Y'$ at rate $\le 5/2$ per selected vertex ($2$ old edges plus $1/2$ for the mate edge). Each bridge $W_e$ ($|W_e| = 2$, attached to $e = uv \in E(S_2)$ and $u'v' \in E(S_2')$) has at most $4$ edges per selected bridge vertex, \emph{except} when both bridge vertices and all four of $\{u, v, u', v'\}$ are selected, creating an excess of $4 \cdot 2 + 1 - 4 \cdot 2 = 1$. Since $R_{\mathrm{old}}$ is independent in $S_2 \cup S_2'$, at least one endpoint of $e = uv$ lies in $Y$ (with its primed copy in $Y'$); transfer $+1/2$ to one such vertex $y \in \{u, v\} \cap Y$ and $+1/2$ to its primed copy $y' \in Y'$. Each vertex of $Y$ (resp.\ $Y'$) lies on at most $3$ edges of $S_2$ (resp.\ $S_2'$), so it receives at most $3 \cdot \frac{1}{2} = \frac{3}{2}$ extra, totaling $\frac{5}{2} + \frac{3}{2} = 4$.
+
+For the ordinary $2$-density bound of this merged layer, any subset with $\ge 2$ old vertices is handled by the rooted bound. Any induced subgraph $H$ containing \emph{at most one} old vertex is $4$-degenerate: first delete all bridge vertices whose edge $e \in E(S_2)$ has an endpoint in $R_{\mathrm{old}}$ (at least one of the two corresponding old vertices $v, v'$ is absent from $H$, so each such bridge vertex has degree $\le 3 + 1 = 4$ including its bridge mate); every surviving bridge $W_e$ lies on an anti-edge mate edge $e = y_1 y_2$ inside $Y$, so each vertex $y \in Y$ (resp.\ $y' \in Y'$) now has degree $\le 1$ (old) $+ 1$ (anti-edge mate in $Y$, resp.\ $Y'$) $+ 2$ (from the unique bridge $W_{y_1 y_2}$) $= 4$; delete $Y \cup Y'$, then the remaining bridge vertices and single old vertex. By \texttt{four\_degenerate\_card\_bound} (formalized in Lean~4), any simple $4$-degenerate graph on $n \ge 4$ vertices has at most $4n - 10 \le 4(n - 2) + 1$ edges (and $n = 3$ is immediate). Concatenating the depth-$\ell$ star transformers completes the $q = 4$ anti-clique absorber at $m_2 \le 4 + \frac{1}{2(\ell-1)}$.
+\end{itemize}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-upper} and Corollary~\ref{cor:random-graph}]
+Given any $K_q$-divisible graph $L_0$ on at most $k$ vertices, start from any finite $K_q$-absorber $A_0$ for $L_0$ with independent root set $V(L_0)$ (guaranteed to exist by Delcourt--Kelly--Postle~\cite[Theorem~1.2]{DKP2024b}; cf.~\cite{BKLO2016,GKLO2023}). Replace every edge of $A_0 \cup L_0$ by an anti-edge (forming $\nabla(A_0 \cup L_0)$), and for every $q$-clique $Q$ in the two decompositions of $A_0$ and $A_0 \cup L_0$ attach a separately indexed copy of the anti-clique absorber above rooted at $\nabla Q$ (as in~\cite[Lemma~10.5]{DKP2024}). Without $L_0$, activate the copies for the decomposition of $A_0 \cup L_0$; with $L_0$, complete each edge of $L_0$ with its anti-edge and activate the copies for the decomposition of $A_0$; use the inactive decomposition on all remaining copies. By concatenation, the resulting absorber $A$ for $L_0$ satisfies $m_2(A, V(L_0)) \le q + \frac{1}{2(\ell-1)} \le q + \varepsilon$. Since only finitely many isomorphism classes of $K_q$-divisible graphs $L_0$ exist on at most $k$ vertices, taking the maximum resulting absorber order yields a uniform bound $N(q, \varepsilon, k)$. Sending $\varepsilon \to 0$ gives $\dabs(K_q) \le q$, proving Theorem~\ref{thm:main-upper}. Combining Theorems~\ref{thm:main-q4q5}, \ref{thm:main-q3-qge6}, and~\ref{thm:main-upper} completes Theorem~\ref{thm:main-all-q}. Finally, plugging $a = \max\{\dabs(K_q), (q+1)/2\} \le q$ into Theorems~1.11 and~1.12 of~\cite{DKP2024} gives Corollary~\ref{cor:random-graph}.
+\end{proof}
+
+\section{Companion Structural Results: Connectivity, Non-Rigidity, and the Master \texorpdfstring{$V_{\ge 3}$}{V>=3} Identity}\label{sec:structural}
+
+For completeness, we collect our companion structural results on closed $K_q$-trades and $K_q$-absorbers together with self-contained proofs. The exact scope of the Lean~4.37.0 formalization and Python checks for each item is detailed in Section~\ref{sec:lean}.
+
+\begin{proposition}[Un-Rooted $K_3$-Absorber Counterexample]\label{prop:c6-counterexample}
+There exists an explicit connected $23$-vertex $K_3$-absorber $A = A_0 \cup \mathrm{Oct}_1 \cup \mathrm{Oct}_2$ for $L = C_6$ whose two decompositions $\calB_1, \calB_2$ are disjoint, with $V(L)$ independent in $A$, yet $e(A) = 48 < 51 = 3|V(A)\setminus V(L)|$ (while its active subgraph $A_0$ satisfies $e(A_0) = 24 = 3|V(A_0)\setminus V(L)| + 3$). Thus passing to an active subgraph $H \subseteq A$ is genuinely necessary.
+\end{proposition}
+
+\begin{proof}
+Start with an explicit triangulated disk $K_3$-absorber $A_0$ for $L = C_6$ (on roots $0, \dots, 5$) using $7$ new vertices ($6, \dots, 12$), $24 = 3 \cdot 7 + 3$ edges, and disjoint decompositions of $A_0$ ($8$ triangles) and $A_0 \cup C_6$ ($10$ triangles) forming a connected graph (listed explicitly in \nolinkurl{TriangleBarrier.lean} and \nolinkurl{verify_dkp_core.py}). Attach two vertex-disjoint copies $\mathrm{Oct}_1, \mathrm{Oct}_2$ of the $6$-vertex, $12$-edge octahedron (each admitting two edge-disjoint $4$-triangle decompositions of opposite bipartition colorings) by pinning one vertex of each octahedron to a distinct root of $C_6$. Each pinned octahedron adds $5$ new vertices and $12$ edges while preserving independence of $V(C_6)$, graph connectivity of $A$, and disjointness of $\calB_1, \calB_2$. The resulting absorber $A$ has $6 + 7 + 2 \cdot 5 = 23$ vertices, $|V(A)\setminus V(C_6)| = 17$, and $e(A) = 24 + 2 \cdot 12 = 48 < 51 = 3 \cdot 17$.
+\end{proof}
+
+\begin{theorem}[Universal Closed-Trade Density Bound and Grid Trade Tightness]\label{thm:universal-barrier}
+For every $q \ge 3$, every simple closed $K_q$-trade $G$ satisfies $e(G) \ge \bigl(q - \frac{2q}{(q-1)^2 + 2}\bigr)v(G)$, strictly exceeding $q - 1$ for every $q \ge 4$, and equality is attained for every $q \ge 3$ by the $(q-1)\times(q-1)$ Grid Trade on $(q-1)^2 + 2$ vertices and $q(q-1)^2$ edges (matching the minimum Steiner $(q,2)$-trade volume $2(q-1)$ of Gray and Ramsay~\cite{GrayRamsay2000}; cf.~\cite{RashidiSoltankhah2013} for $\mu$-way trade volumes).
+\end{theorem}
+
+\begin{proof}
+Set $d := q - 1$. Decompose $G$ into edge-connected closed subtrades $G_1, \dots, G_r$. Every component $G_i$ satisfies both $e(G_i) \ge q(v(G_i) - 2)$ (by Theorems~\ref{thm:main-q4q5} and~\ref{thm:main-q3-qge6}) and $|\calT_1(G_i)| \ge 2d$, i.e., $e(G_i) \ge 2d\binom{q}{2} = qd^2$ (the minimum Steiner $(q,2)$-trade volume of Gray and Ramsay~\cite{GrayRamsay2000}; an independent $1$-step discharging proof without using $e \ge q(v - 2)$ is also formalized in \nolinkurl{UniversalBarrier.lean}). Hence for each component, if $v(G_i) \le d^2 + 2$ then $e(G_i)/v(G_i) \ge qd^2/(d^2 + 2) = q - 2q/(d^2 + 2)$, and if $v(G_i) \ge d^2 + 2$ then $e(G_i)/v(G_i) \ge q - 2q/v(G_i) \ge q - 2q/(d^2 + 2)$. Since components partition $E(G)$ and satisfy $\sum_i v(G_i) \ge v(G)$, summing gives $e(G) \ge \bigl(q - \frac{2q}{d^2 + 2}\bigr)v(G)$. For $q \ge 4$, $d^2 + 2 \ge 11 > 2q$, so this strictly exceeds $q - 1$.
+
+For tightness, take a $d \times d$ grid of cells together with two apices $a, b$: in $\calT_1$ form $d$ row cliques with $a$ and $d$ column cliques with $b$; in $\calT_2$ swap $a \leftrightarrow b$. This gives $v = d^2 + 2$ vertices and $e = 2d\binom{q}{2} = qd^2 = q(v - 2)$ edges. Opposite copies of each row or column share body edges (for $d \ge 2$), and at each cell its apex edges link its row clique on one sign to its column clique on the opposite sign, so the Grid Trade is edge-connected for every $q \ge 3$.
+\end{proof}
+
+\begin{theorem}[Sharp $4$-Connectivity and Generic $q$-Non-Rigidity for All $q \ge 5$]\label{thm:conn-nonrigidity}
+Fix $q \ge 4$.
+\begin{enumerate}[label=(\arabic*),nosep]
+\item Every edge-connected simple closed $K_q$-trade $G$ is $4$-vertex-connected ($\kappa(G) \ge 4$).
+\item For every connected bipartite graph $T = (U_{\mathrm{meta}}, E_{\mathrm{meta}})$ on $M$ vertices with $\Delta(T) \le q - 1$, the Split-Grid Network $\mathrm{SG}_q(T)$ is an edge-connected simple closed $K_q$-trade on $M((q-1)^2 + 2) - 2|E_{\mathrm{meta}}|$ vertices and $Mq(q-1)^2$ edges (attaining $e - qv = -2q$ whenever $T$ is a tree), with a $4$-vertex $C_4$ separator at every bridge of $T$ (showing $\kappa(G) = 4$ is sharp for all $q \ge 4$).
+\item For every $q \ge 5$, every generic embedding $p : V(\mathrm{SG}_q(K_2)) \to \R^q$ admits a non-trivial infinitesimal hinge flex around $\aff(p(S))$, with continuous flex dimension at least $\binom{q-3}{2} \ge 1$ (and at least $(M - 1)\binom{q-3}{2}$ for any $M$-node tree $T$), while rigidity patching across $4$-separators loses $\binom{q+1}{2} - (4q - 4) > 0$ edges per hinge for all $q \ge 6$.
+\item Even $6$-vertex-connected minimal closed $K_q$-trades fail generic $q$-rigidity for every $q \ge 7$: taking two $(q-1)\times(q-1)$ grids sharing apices $a, b$ and replacing their first two diagonal cells by four shared symbols $u_1, u_2, w_1, w_2$ (interchanged between rows and columns on the second grid) yields a $6$-connected minimal closed $K_q$-trade on $2(q-1)^2 + 2$ vertices and $2q(q-1)^2$ edges that flexes around the $5$-dimensional affine span of its $6$-vertex separator in $\R^q$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:conn-nonrigidity}]
+Set $d := q - 1 \ge 3$.
+
+\smallskip
+\noindent\textbf{(1) $4$-vertex-connectivity.} Suppose for contradiction that $S \subset V(G)$ with $|S| \le 3$ separates $V(G) \setminus S$ into nonempty shores $V_1 \sqcup V_2$ with no edge between $V_1$ and $V_2$. Since every $q$-clique $Q \in \calT_1 \cup \calT_2$ has $|Q| = q \ge 4 > |S|$, each clique meets exactly one shore $V_i$ and lies entirely inside $V_i \cup S$. Partition $\calT_1 = \calT_1^{(1)} \sqcup \calT_1^{(2)}$ and $\calT_2 = \calT_2^{(1)} \sqcup \calT_2^{(2)}$ by shore. By edge-connectedness of $G$, some pair of opposite cliques from different shores shares an edge, which must lie inside $S$; let $E_{\mathrm{cut}}^+ \sqcup E_{\mathrm{cut}}^-$ be the nonempty simple signed set of edges inside $S$ covered on shore~$1$ by $\calT_1^{(1)}$ and $\calT_2^{(1)}$, respectively (and on shore~$2$ by the opposite sides). Because every edge leaving $S$ into $V_1$ is covered on both sides inside shore~$1$, subtracting degrees of $\calT_1^{(1)}$ and $\calT_2^{(1)}$ at each $s \in S$ shows that the signed degree of $s$ in $E_{\mathrm{cut}}^+ - E_{\mathrm{cut}}^-$ is divisible by $d \ge 3$. Yet $|S| \le 3$, so every vertex of $S$ has degree at most $2$ in the simple graph $E_{\mathrm{cut}}^+ \cup E_{\mathrm{cut}}^-$, forcing its signed degree to vanish. A nonempty simple signed edge set on at most $3$ vertices cannot have zero signed degree at every vertex (each vertex has at most $2$ incident edges, so any nonzero edge forces two opposite edges at each endpoint, hence a $3$-cycle of alternating signs, impossible). Thus $|S| \ge 4$ (formalized as \nolinkurl{closedTrade_four_connected} in \nolinkurl{ConnectivityAndSplitGrid.lean}).
+
+\smallskip
+\noindent\textbf{(2) General Split-Grid Network $\mathrm{SG}_q(T)$.} Fix a $2$-coloring $c : U_{\mathrm{meta}} \to \{0, 1\}$ of $T$. For each node $u \in U_{\mathrm{meta}}$ with neighbors $v_0, \dots, v_{\deg_T(u)-1}$ (at most $d$ since $\Delta(T) \le d$), introduce a fresh apex pair $\{a_u, b_u\}$ and a fresh $d \times d$ grid whose first $\deg_T(u)$ diagonal cells $(i, i)$ ($0 \le i < \deg_T(u)$) are removed and replaced by $a_{v_i}$ in row~$i$ and $b_{v_i}$ in column~$i$. If $c(u) = 0$, put $a_u$ on rows and $b_u$ on columns in $\calT_1$, and $b_u$ on rows and $a_u$ on columns in $\calT_2$; if $c(u) = 1$, swap the roles of $a_u, b_u$ between $\calT_1$ and $\calT_2$.
+
+Every surviving grid cell lies in one row and one column of opposite colors, so all internal grid edges and apex-to-grid edges appear once in $\calT_1$ and once in $\calT_2$. Along each meta-edge $uv \in E_{\mathrm{meta}}$ (say $c(u) = 0$, $c(v) = 1$), node~$u$'s row and column containing $a_v, b_v$ place $a_u a_v, b_u b_v$ in $\calT_1$ and $b_u a_v, a_u b_v$ in $\calT_2$, while node~$v$'s row and column containing $a_u, b_u$ place $b_v a_u, a_v b_u$ in $\calT_1$ and $a_v a_u, b_v b_u$ in $\calT_2$; thus every edge of the $4$-cycle $a_u a_v b_u b_v$ cancels with multiplicity~$1$. Simplicity holds because $T$ is simple and distinct meta-edges use distinct deleted diagonal positions. Since $d \ge 3$, the surviving off-diagonal cells make each node's $2d$ cliques internally edge-connected, and the $4$-cycle along each meta-edge connects adjacent nodes, so $\mathrm{SG}_q(T)$ is edge-connected (minimal). Summing $2 + d^2 - \deg_T(u)$ vertices and $2d$ cliques per side across all $M$ nodes gives $v = M(d^2 + 2) - 2|E_{\mathrm{meta}}|$ and $e = Mqd^2$; when $T$ is a tree ($|E_{\mathrm{meta}}| = M - 1$), $e - qv = -2q$. Finally, at any bridge $e = uv$ of $T$, deleting $S := \{a_u, b_u, a_v, b_v\}$ separates the two components of $T - e$ (no edge connects distinct nodes outside meta-edges), and $S$ induces the $C_4$ on $a_u a_v b_u b_v$.
+
+\smallskip
+\noindent\textbf{(3) Continuous flex dimension and patching deficit.} Let $p : V(\mathrm{SG}_q(T)) \to \R^q$ ($q \ge 5$) be a generic embedding, and let $e = uv$ be any bridge of $T$ with $4$-vertex separator $S = \{a_u, b_u, a_v, b_v\}$ splitting $V \setminus S = V_1 \sqcup V_2$. The affine span $H_S := \aff(p(S))$ has dimension at most~$3$, so its orthogonal complement $H_S^\perp \subset \R^q$ has dimension at least $q - 3 \ge 2$. The rotation group $\mathrm{SO}(H_S^\perp) \cong \mathrm{SO}(q - 3)$ fixes $H_S$ pointwise; applying $R \in \mathrm{SO}(H_S^\perp)$ to $p(V_1)$ while holding $p(S \cup V_2)$ fixed preserves all edge lengths within $V_1 \cup S$ and $V_2 \cup S$ (and no edge crosses between $V_1$ and $V_2$). By genericity, $p(S \cup V_2)$ affinely spans $\R^q$, and since $|V_1| \ge (q - 1)(q - 2) \ge q - 3$, the orthogonal projections of $p(V_1)$ onto $H_S^\perp$ span $H_S^\perp$; hence every non-identity $R \in \mathrm{SO}(H_S^\perp)$ (and every nonzero tangent $A \in \mathfrak{so}(H_S^\perp)$) acts non-trivially on $p(V_1)$, yielding a non-trivial continuous flex of dimension at least $\binom{q-3}{2} \ge 1$. For any $M$-node tree $T$, rooting $T$ at $r_0$ and applying independent rotations $R_j \in \mathrm{SO}(H_{S_j}^\perp)$ on the subtree below each of the $M - 1$ tree edges $e_j$ produces a smooth $(M - 1)\binom{q-3}{2}$-parameter family of flexes, linearly independent modulo trivial rigid motions because fixing the root node pins each ancestor inductively from $r_0$ outward and each freshly attached node has at least $(q - 1)(q - 2) \ge q - 3$ private vertices whose generic projections span $H_{S_j}^\perp$, forcing each infinitesimal rotation to vanish in any trivial combination. The patching deficit $\binom{q+1}{2} - (4q - 4) = \frac{1}{2}(q^2 - 7q + 8)$ is positive for every $q \ge 6$ (\nolinkurl{rigidity_patching_deficit_ge_six}).
+
+\smallskip
+\noindent\textbf{(4) $6$-connected flexible trade for $q \ge 7$.} Let $d = q - 1 \ge 6$ and $S := \{a, b, u_1, u_2, w_1, w_2\}$. Take two disjoint $d \times d$ grids with private cell sets $P_0, P_1$ obtained by deleting $(0, 0)$ and $(1, 1)$ from each grid ($|P_0| = |P_1| = d^2 - 2$). On side~$0$, replace $(0,0), (1,1)$ by $u_1, u_2$ in rows~$0, 1$ and by $w_1, w_2$ in columns~$0, 1$; on side~$1$, interchange $(u_1, u_2) \leftrightarrow (w_1, w_2)$. On both sides, put $a$ on rows and $b$ on columns in $\calT_1$, and $b$ on rows and $a$ on columns in $\calT_2$. Then side~$0$ covers $au_1, au_2, bw_1, bw_2$ in $\calT_1$ and $bu_1, bu_2, aw_1, aw_2$ in $\calT_2$, while side~$1$ covers the exact opposite pairing, so the $K_{2,4}$ between $\{a, b\}$ and $\{u_1, u_2, w_1, w_2\}$ cancels with multiplicity~$1$, yielding a simple edge-connected closed $K_q$-trade on $v = 6 + 2(d^2 - 2) = 2(q - 1)^2 + 2$ vertices and $e = 2q(q - 1)^2$ edges.
+
+To verify $6$-vertex-connectivity, let $X \subset V$ have $|X| \le 5$. First, each $P_s \setminus X$ ($s \in \{0, 1\}$) is connected: every row and column of $P_s$ is a clique of size $\ge d - 1 \ge 5$, so any disconnection $P_s \setminus X = A_1 \sqcup A_2$ partitions the nonempty rows into $R_1 \sqcup R_2$ and nonempty columns into $C_1 \sqcup C_2$ ($|R_i|, |C_i| \ge 1$) such that every cell in $(R_1 \times C_2) \cup (R_2 \times C_1)$ lies in $X \cup \{(0,0), (1,1)\}$. Because two empty rows (or two empty columns) would require at least $2(d - 1) \ge 10 > |X|$ vertices, and one empty row together with one empty column would require at least $2(d - 1) - 1 \ge 9 > |X|$ vertices (they share at most one cell), at most one row or column in total is empty; if none is empty, $|R_1||C_2| + |R_2||C_1| \ge 2d - 2 \ge 10 > |X| + 2$, while if one row (or symmetrically one column, of size $5$ at $d = 6$) lies in $X$, no other vertex of $X$ remains and at most one deleted cell lies in the remaining $5$ rows, whereas $|R_1||C_2| + |R_2||C_1| \ge 9 > 1$, contradiction. Next, if $X \cap S \neq \emptyset$, then $|X \cap P_s| \le 4 < d - 1$ for $s = 0, 1$, so every $z \in S \setminus X$ (at least one exists) has neighbors in both $P_0 \setminus X$ and $P_1 \setminus X$, connecting the entire graph $G - X$. If $X \cap S = \emptyset$, then both $a$ and $b$ have $d^2 - 2 \ge 34 > 5$ neighbors in each $P_s$, linking $P_0 \setminus X$ and $P_1 \setminus X$, while every $z \in S \setminus \{a, b\}$ is adjacent to both $a$ and $b$ (as well as having $2(d - 1) \ge 10$ neighbors in $P_0 \cup P_1$). Finally, for any generic embedding $p : V \to \R^q$ ($q \ge 7$), $H_S := \aff(p(S))$ has dimension at most~$5$, so $\dim H_S^\perp \ge q - 5 \ge 2$; since $|S \cup P_1| = (q - 1)^2 + 4 \ge q + 1$ and $|P_0| = (q - 1)^2 - 2 \ge q - 5$, by genericity $p(S \cup P_1)$ affinely spans $\R^q$ and the orthogonal projections of $p(P_0)$ onto $H_S^\perp$ span $H_S^\perp$, so rotating $p(P_0)$ via $\mathrm{SO}(H_S^\perp) \cong \mathrm{SO}(q - 5)$ while fixing $p(S \cup P_1)$ produces a non-trivial continuous flex of dimension at least $\binom{q - 5}{2} \ge 1$.
+\end{proof}
+
+\begin{theorem}[Master $V_{\ge 3}$ Identity and Resolution of the Weight-$2$ Inequality]\label{thm:master-v3}
+For every $q \ge 4$ and every simple closed $K_q$-trade $G = (V, E)$ with clique-incidence partition $V = V_2^{(1)} \sqcup V_2^{(\ge 2)} \sqcup V_{\ge 3}$ (splitting degree-$2(q-1)$ vertices by whether their cliques have overlap $q - 1$ or $\le q - 2$), define the core and $V_2^{(1)}$-incident clique subfamilies
+\[
+\calT_1^{\mathrm{core}} \;:=\; \{Q \in \calT_1 : Q \subseteq V_{\ge 3}\},
+\qquad
+\calT_1^{(V_2^{(1)})} \;:=\; \{Q \in \calT_1 : Q \cap V_2^{(1)} \neq \emptyset\}.
+\]
+Then
+\[
+2e(G) - 2q|V(G)| \;=\; q\Bigl[(q-1)|\calT_1^{\mathrm{core}}| + 2(q-2)|V_2^{(\ge 2)}| + \bigl((q-1)|\calT_1^{(V_2^{(1)})}| - 2|V_2^{(1)}|\bigr) - 2|V_{\ge 3}|\Bigr].
+\]
+In particular, $e(G) > q|V(G)|$ strictly whenever $V_2^{(1)} = \emptyset$, and by Theorems~\ref{thm:main-q4q5} and~\ref{thm:main-q3-qge6}, the bracketed Master $V_{\ge 3}$ Weight-$2$ expression is now proved to be at least $-4$ for every edge-connected simple closed $K_q$-trade and every $q \ge 4$.
+\end{theorem}
+
+\begin{proof}
+Set $d := q - 1$. First observe that every neighbor of a vertex $v \in V_2^{(\ge 2)}$ lies in $V_{\ge 3}$: let $Q_1, Q_2 \in \calT_1$ and $R_1, R_2 \in \calT_2$ be the cliques containing $v$, so the neighbor set $N_G(v)$ partitions into four blocks $(Q_i \setminus \{v\}) \cap (R_j \setminus \{v\})$ of sizes $s, d - s$ with $2 \le s \le d - 2$. For any neighbor $w \in (Q_1 \setminus \{v\}) \cap (R_1 \setminus \{v\})$, the $d - s \ge 2$ edges from $w$ to $(Q_1 \setminus \{v\}) \cap (R_2 \setminus \{v\})$ lie in $Q_1 \in \calT_1$, cannot lie in $R_1$ or $R_2$, and no two can share a clique of $\calT_2$ (since $R_2$ already covers all edges inside $Q_1 \cap R_2$); hence $w$ lies in $R_1$ plus at least $d - s$ other $\calT_2$-cliques, giving $t(w) \ge 1 + (d - s) \ge 3$ (and symmetrically $t(w) \ge 1 + s \ge 3$ on the other blocks). Consequently, no clique of $\calT_1$ contains two vertices of $V_2^{(\ge 2)}$ or meets both $V_2^{(\ge 2)}$ and $V_2^{(1)}$, so $\calT_1$ partitions into $\calT_1^{\mathrm{core}}$, $\calT_1^{(V_2^{(1)})}$, and exactly $2$ cliques per vertex of $V_2^{(\ge 2)}$:
+\[
+|\calT_1| \;=\; |\calT_1^{\mathrm{core}}| + |\calT_1^{(V_2^{(1)})}| + 2|V_2^{(\ge 2)}|.
+\]
+Substituting into $2e(G) = q(q-1)|\calT_1|$ and subtracting $2q|V(G)| = 2q(|V_2^{(1)}| + |V_2^{(\ge 2)}| + |V_{\ge 3}|)$ yields the displayed identity directly.
+
+When $V_2^{(1)} = \emptyset$, write $B := |\calT_1| > 0$. Since every vertex of $V_2^{(\ge 2)}$ uses $2$ distinct cliques of $\calT_1$ and every vertex of $V_{\ge 3}$ lies in at least $3$ cliques, double-counting incidences gives $|V_2^{(\ge 2)}| \le B/2$ and $3|V_{\ge 3}| \le qB - 2|V_2^{(\ge 2)}|$. For $q \ge 5$, this implies $2|V(G)| = 2|V_2^{(\ge 2)}| + 2|V_{\ge 3}| \le \frac{2q}{3}B + \frac{2}{3}|V_2^{(\ge 2)}| \le \frac{2q + 1}{3}B < (q - 1)B$, so $e(G) = \frac{q(q-1)}{2}B > q|V(G)|$. At $q = 4$, $2 \le s \le d - 2 = 1$ is impossible, so $V_2^{(\ge 2)} = \emptyset$ as well, giving $2|V(G)| \le \frac{8}{3}B < 3B$ and again $e(G) > 4|V(G)|$. Finally, for any edge-connected simple closed $K_q$-trade ($q \ge 4$), $e(G) \ge q(|V(G)| - 2)$ immediately gives $2e(G) - 2q|V(G)| \ge -4q$, so the bracketed expression is at least $-4$.
+\end{proof}
+
+\section{Lean~4.37.0 Formalized Lower Bounds for \texorpdfstring{$q = 3, 4, 5$}{q = 3, 4, 5}, Auxiliary Results, and Computational Verification}\label{sec:lean}
+
+The companion Lean~4.37.0 library \texttt{DKPAbsorberBarrier} (in \nolinkurl{lean/dkp-absorber-barrier/}) comprises $11$ core modules ($17{,}205$ lines), root file \texttt{DKPAbsorberBarrier.lean} ($60$ lines), \texttt{Audit.lean} ($358$ lines), and pure term-mode \texttt{PalomarSolution.lean} ($568$ lines)---$18{,}191$ built proof-side lines across $14$ files---accompanied by the separately compiled standalone Mathlib-only \texttt{PalomarChallenge.lean} statement stub ($568$ lines, carrying $36$ intentional \texttt{sorry} placeholders by design in the Palomar challenge--solution format): $18{,}759$ lines total across $15$ files, all starting with the \texttt{module} header. Every one of the $14$ built proof-side files compiles under \texttt{lake build --wfail} with zero \texttt{sorry}, zero \texttt{admit}, zero warnings, zero \texttt{native\_decide}, and zero custom axioms. In \texttt{Audit.lean}, $159$ selected declarations ($123$ selected core declarations plus the $36$ \texttt{PalomarSolution} twins, which share $46$ verbatim definitions with \texttt{PalomarChallenge.lean}) are explicitly checked by \texttt{\#check} and \texttt{\#print axioms}, and depend strictly on \texttt{[propext, Classical.choice, Quot.sound]}.
+
+\paragraph{Exact formalization scope.}
+To distinguish precisely what is kernel-checked in Lean~4.37.0 from what is proved on paper, the Lean package formalizes:
+\begin{itemize}[nosep]\raggedright
+\item \emph{Literal threshold lower bounds for $q = 3, 4, 5$ (\texttt{DAbsEndToEnd}):} Exact DKP Definitions~1.8--1.10 (\nolinkurl{DensLe}, \nolinkurl{Admissible}, \nolinkurl{dAbs}) on vertex universe $\N$ together with the embedded circulant leave $L(q, 1)$, proving unconditional strict non-attainment (\nolinkurl{admissible_gt_three}, \nolinkurl{admissible_gt_four}, \nolinkurl{admissible_gt_five}: \texttt{Admissible q r} $\to$ \texttt{q < r}) and conditional infimum lower bounds $\dabs(K_q) \ge q$ for $q \in \{3, 4, 5\}$ (\nolinkurl{dAbs_ge_three}, \nolinkurl{dAbs_ge_four}, \nolinkurl{dAbs_ge_five}). Each \texttt{dAbs\_ge\_*} theorem takes \texttt{$\exists$ r, Admissible q r} as an explicit hypothesis (since the real infimum of the empty set is $0$); on paper, this nonemptiness is discharged by DKP Theorems~1.14--1.15~\cite{DKP2024}. No upper bound $\dabs(K_q) \le q$ or equality $\dabs(K_q) = q$ is formalized in Lean for any $q$.
+\item \emph{Simple closed-trade and girth barrier at $q = 3$, and multiset/simple closed-trade bounds at $q = 4, 5$:} At $q = 3$, the combinatorial $2$-manifold gluing engine, simple closed-trade Euler bound $e(G) \ge 3(v(G) - 2)$ (\nolinkurl{closed_k3_trade_euler_bound}), and girth-dependent absorber barrier (\nolinkurl{k3_absorber_sharp_barrier}) in \texttt{TriangleBarrier} (for simple trades, not multiset trades). At $q = 4$ and $q = 5$, both multiset closed-trade and open-trade theorems~\eqref{eq:C-intro}--\eqref{eq:O-intro} (\nolinkurl{multiset_closed_bound_q4}, \nolinkurl{multiset_open_bound_q4}, \nolinkurl{multiset_closed_bound_q5}, \nolinkurl{multiset_open_bound_q5}) and the deduced sharp simple closed-trade and absorber bounds (\nolinkurl{closed_k4_trade_sharp_bound}, \nolinkurl{k4_absorber_strict_gt_four}, \nolinkurl{closed_k5_trade_sharp_bound}, \nolinkurl{k5_absorber_strict_gt_five}) in \texttt{MultisetTradeBase}, \texttt{MultisetTradeQ4}, \texttt{MultisetTradeQ5}, and \texttt{MultisetTradeQ5Close}.
+\item \emph{Auxiliary all-$q$ algebraic and density lemmas (\texttt{RankAndUpperBound}):} The weighted bipartite rank inequality over arbitrary fields $K$ including characteristic~$2$ (\nolinkurl{weighted_bipartite_rank_bound}), the graph-level DKP Lemma~5.1 rooted $2$-density concatenation principle (\nolinkurl{concatenation_preserves_density}), the graph-level $4$-degeneracy edge bound (\nolinkurl{four_degenerate_card_bound}), the arithmetic inequalities underlying the star transformer and bridge layer (\nolinkurl{star_transformer_rooted_bound}, \nolinkurl{star_transformer_ordinary_bound_le_one_root}, \nolinkurl{bridge_gadget_density_ge_five}, where the local edge-count and disjoint-path bounds are passed as hypotheses), and real depth selection (\nolinkurl{upper_density_arbitrarily_close_to_q}). This module does not construct the full transformer/anti-clique absorber graph or prove \texttt{Admissible q (q + $\varepsilon$)}.
+\item \emph{Auxiliary structural results (\texttt{Basic}, \texttt{TriangleBarrier}, \texttt{UniversalBarrier}, \texttt{ConnectivityAndSplitGrid}, \texttt{MasterReduction}):} The Doubling Reduction (\nolinkurl{doubling_reduction}, taking the closed-trade inequality as a hypothesis); the explicit $C_6 + 2\,\mathrm{Oct}$ counterexample (\nolinkurl{unrooted_counterexample_c6}, \nolinkurl{exists_unrooted_counterexample_c6}, which verify leave connectedness \nolinkurl{IsGraphConnectedOn E_L V_L}, absorber decompositions, disjointness, and edge/vertex counts in Lean, while full absorber connectivity and active-component identification of $A_0$ are verified in Python and follow directly from the displayed block lists); the universal barrier $q - 2q/((q-1)^2+2)$ and Grid Trade counts/decompositions (\nolinkurl{closedTrade_universal_density_bound}, \nolinkurl{gridTrade_tightness}, with Grid Trade edge-connectedness proved on paper in Section~\ref{sec:structural}); $4$-vertex-connectivity (\nolinkurl{closedTrade_four_connected}); the $2$-node Split-Grid trade and $4$-vertex separator (\nolinkurl{splitGrid2_properties}, without itself asserting that the separator induces $C_4$, which is proved in Section~\ref{sec:structural}); the infinitesimal $4$-separator flex criterion under explicit spanning hypotheses (\nolinkurl{four_separator_nontrivial_infinitesimal_flex}) and patching deficit (\nolinkurl{rigidity_patching_deficit_ge_six}); and the algebraic Master $V_{\ge 3}$ Identity and $V_2^{(1)} = \emptyset$ strict case (\nolinkurl{master_v3_identity}, \nolinkurl{closedTrade_strict_gt_qv_of_no_v2_1}, without supplying the $q \ge 6$ Weight-$2$ lower bound).
+\end{itemize}
+Proved on paper (with finite-case and concrete-instance numerical cross-checks in \nolinkurl{verify/}, outside the Lean package) are: the $q \ge 6$ trail/discharging and $q = 6$ label-cut assembly for $\dabs(K_q) \ge q$ (Section~\ref{sec:q3-qge6}), the full graph assembly of the anti-clique/star-transformer upper bound $\dabs(K_q) \le q$ (Section~\ref{sec:upper}, invoking~\cite[Theorem~1.2]{DKP2024b}), Corollary~\ref{cor:random-graph}, and the general-graph $\mathrm{SG}_q(T)$, continuous rotation-flex, and $q \ge 7$ $6$-connected extensions of Theorem~\ref{thm:conn-nonrigidity}(2)--(4) (Section~\ref{sec:structural}).
+
+\begin{table}[ht]
+\centering
+\caption{Lean~4.37.0 declaration map for formalized $q = 3, 4, 5$ lower bounds and auxiliary all-$q$ results (\nolinkurl{lean/dkp-absorber-barrier/}, $36$ Palomar flagship twins, $159$ audited declarations).}
+\label{tab:lean-map}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{0.43\textwidth}@{}}
+\toprule
+Paper Result & Core Module & Lean Declaration (\texttt{PalomarDKPAbsorberBarrier.*}) \\
+\midrule
+Thm.~\ref{thm:doubling} (Active, Minimality) & \texttt{Basic} & \nolinkurl{active_trade_of_absorber}, \nolinkurl{closedTrade_minimal_iff_edgeConnected} \\
+Thm.~\ref{thm:doubling} ($L(q, m)$, Doubling) & \texttt{Basic} & \nolinkurl{bipCircEdges_properties}, \nolinkurl{doubling_reduction} \\
+\midrule
+Thm.~\ref{thm:main-q3-qge6} ($q = 3$ simple, $\girth \ge 4$) & \texttt{TriangleBarrier} & \nolinkurl{hasGirthGe_four_of_triangleFree}, \nolinkurl{closed_k3_trade_euler_bound} \\
+Thm.~\ref{thm:main-q3-qge6}(2), Prop.~\ref{prop:c6-counterexample} & \texttt{TriangleBarrier} & \nolinkurl{k3_absorber_sharp_barrier}, \nolinkurl{exists_unrooted_counterexample_c6} \\
+\midrule
+Thm.~\ref{thm:main-q4q5} ($q = 4$ multiset/simple) & \texttt{MultisetTradeQ4} & \nolinkurl{multiset_closed_bound_q4}, \nolinkurl{closed_k4_trade_sharp_bound} \\
+Thm.~\ref{thm:main-q4q5}(3) ($q = 4$ absorber) & \texttt{MultisetTradeQ4} & \nolinkurl{k4_absorber_strict_gt_four} \\
+\midrule
+Thm.~\ref{thm:main-q4q5} ($q = 5$ multiset/simple) & \texttt{MultisetTradeQ5Close} & \nolinkurl{multiset_closed_bound_q5}, \nolinkurl{closed_k5_trade_sharp_bound} \\
+Thm.~\ref{thm:main-q4q5}(3) ($q = 5$ absorber) & \texttt{MultisetTradeQ5Close} & \nolinkurl{k5_absorber_strict_gt_five} \\
+\midrule
+Thm.~\ref{thm:main-all-q} ($\dabs(K_q) \ge q$, $q=3,4,5$) & \texttt{DAbsEndToEnd} & \nolinkurl{admissible_gt_three}, \nolinkurl{admissible_gt_four}, \nolinkurl{admissible_gt_five}, \nolinkurl{dAbs_ge_three}, \nolinkurl{dAbs_ge_four}, \nolinkurl{dAbs_ge_five} \\
+\midrule
+Lem.~\ref{lem:weighted-rank} ($\F_p$ bipartite rank) & \texttt{RankAndUpperBound} & \nolinkurl{weighted_bipartite_rank_bound} \\
+Sec.~\ref{sec:upper} (Concat., Star arith., $4$-deg.) & \texttt{RankAndUpperBound} & \nolinkurl{concatenation_preserves_density}, \nolinkurl{star_transformer_rooted_bound}, \nolinkurl{four_degenerate_card_bound} \\
+\midrule
+Thm.~\ref{thm:universal-barrier} (Universal barrier) & \texttt{UniversalBarrier} & \nolinkurl{local_degree_forcing}, \nolinkurl{closedTrade_universal_density_bound}, \nolinkurl{universal_kq_absorber_barrier}, \nolinkurl{universal_bound_strictly_beats_dkp}, \nolinkurl{gridTrade_tightness} \\
+Thm.~\ref{thm:conn-nonrigidity} ($\kappa = 4$, 2-node, Inf.\ flex) & \texttt{ConnectivityAndSplitGrid} & \nolinkurl{closedTrade_four_connected}, \nolinkurl{splitGrid2_properties}, \nolinkurl{four_separator_nontrivial_infinitesimal_flex}, \nolinkurl{rigidity_patching_deficit_ge_six} \\
+Thm.~\ref{thm:master-v3} (Master $V_{\ge 3}$) & \texttt{MasterReduction} & \nolinkurl{v2_ge2_neighbors_in_V3}, \nolinkurl{master_v3_identity}, \nolinkurl{closedTrade_strict_gt_qv_of_no_v2_1} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Reproducibility and provenance.}
+Running \texttt{./verify\_all.sh} executes six automated checks (four finite-case and concrete-instance Python spot-check suites, YAML metadata and temp-directory \LaTeX{} validation, plus the Lean~4.37.0 build and audit; no Python script proves the general random-graph corollary or continuous families of real motions): (1)~all $8$ core structural and concrete-witness gates (\nolinkurl{verify/verify_dkp_core.py}, including absorber connectivity of $C_6 + 2\,\mathrm{Oct}$, sampled finite-field rigidity ranks at fixed seeds on concrete Split-Grid and $6$-connected trades, and Gate~8 checking the $q = 6$ [$v = 58, e = 345 = 6v - 3$] and $q = 7$ [$v = 81, e = 567 = 7v$] residual witnesses), (2)~the $q = 4, 5$ finite local exhaustion and replacement checks (\nolinkurl{verify/verify_q4_q5_local.py}: $4{,}060$ and $289{,}800$ link patterns, $350$ bipartite graphs of order $\le 6$, $996$ $K_{3,2}$ and $61{,}614$ $K_{3,3}$ replacements, and the $6$-block $q = 4$ multiset trade), (3)~the $q = 4, 5$ multiset induction stress tests (\nolinkurl{verify/verify_q4_q5_trades.py}), (4)~the all-$q$ $\F_p$-rank, $q = 6$ local compatibility, and concrete upper-bound instance checks (\nolinkurl{verify/verify_all_q_rank_and_upper.py}: $4{,}660$ unequal-count profiles, $2^{18}$ local terminal subsets checked for $j = 0, \dots, 5$ [with $j \ge 6$ immediate], concrete star-transformer instances for $q = 4..7$, $496$ ordinary-density pair checks on the depth-$2$ $q = 4$ transformer, $32$ one-old-vertex $4$-degeneracy checks on the merged $q = 4$ layer, and explicit edge-by-edge decompositions of the depth-$2$ $q = 4$ [$5{,}852$ vertices, $23{,}886$ edges] and $q = 5$ [$80{,}800$ vertices, $409{,}960$ edges] anti-clique absorbers), (5)~YAML parsing of \nolinkurl{formalization.yaml} and temp-directory \LaTeX{} compilation without modifying the tracked PDF, and (6)~the Lean~4.37.0 build (\texttt{lake build --wfail}), standalone \texttt{PalomarChallenge} build, \texttt{module}-header and source-hygiene scan across all $15$ files ($14$ built proof-side files), $159$-declaration \texttt{Audit.lean} axiom audit, and $36$-theorem verbatim pure term-mode audit.
+
+\emph{AI-assistance disclosure.} Frontier AI reasoning and coding systems (Anthropic Claude and Google Gemini) assisted under the author's direction with proof exploration, adversarial case checking, Python verification scripts, and Lean~4.37.0 formalization. Every proof step, theorem statement, Lean kernel check, and verification gate was reviewed and verified by the author, who takes sole responsibility for the manuscript and formalization. This manuscript has not yet undergone independent human expert peer review.
+
+\FloatBarrier
+
+{\small\raggedright
+\begin{thebibliography}{14}
+\setlength{\itemsep}{2pt plus 1pt}
+
+\bibitem{BKLO2016}
+B.~Barber, D.~K\"uhn, A.~Lo, and D.~Osthus,
+\emph{Edge-decompositions of graphs with high minimum degree},
+Adv.\ Math.\ \textbf{288} (2016), 337--385.
+
+\bibitem{DKP2024}
+M.~Delcourt, T.~Kelly, and L.~Postle,
+\emph{Clique Decompositions in Random Graphs via Refined Absorption},
+preprint, \href{https://arxiv.org/abs/2402.17857}{\texttt{arXiv:2402.17857}} (2024).
+
+\bibitem{DKP2024b}
+M.~Delcourt, T.~Kelly, and L.~Postle,
+\emph{A short proof of the existence of $K_q^r$-absorbers},
+preprint, \href{https://arxiv.org/abs/2412.09710}{\texttt{arXiv:2412.09710}} (2024).
+
+\bibitem{DelcourtPostle2024}
+M.~Delcourt and L.~Postle,
+\emph{Refined absorption: a new proof of the Existence Conjecture},
+preprint, \href{https://arxiv.org/abs/2402.17855}{\texttt{arXiv:2402.17855}} (2024).
+
+\bibitem{Fogelsanger1988}
+A.~Fogelsanger,
+\emph{The generic rigidity of minimal cycles},
+Ph.D.\ thesis, Cornell University (1988).
+
+\bibitem{GKLO2023}
+S.~Glock, D.~K\"uhn, A.~Lo, and D.~Osthus,
+\emph{The existence of designs via iterative absorption: hypergraph $F$-designs for arbitrary $F$},
+Mem.\ Amer.\ Math.\ Soc.\ \textbf{284} (2023), no.~1406, \href{https://arxiv.org/abs/1611.06827}{\texttt{arXiv:1611.06827}}.
+
+\bibitem{GrayRamsay2000}
+B.~D.~Gray and C.~Ramsay,
+\emph{On the spectrum of Steiner $(v, k, t)$ trades~I},
+J.\ Combin.\ Math.\ Combin.\ Comput.\ \textbf{34} (2000), 133--158.
+
+\bibitem{JoosSmith2026}
+F.~Joos and Z.~Smith,
+\emph{Fractional clique decompositions in random hypergraphs},
+preprint, \href{https://arxiv.org/abs/2609.29943}{\texttt{arXiv:2609.29943}} (2026).
+
+\bibitem{Kalai1987}
+G.~Kalai,
+\emph{Rigidity and the lower bound theorem~I},
+Invent.\ Math.\ \textbf{88} (1987), 125--151.
+
+\bibitem{Keevash2014}
+P.~Keevash,
+\emph{The existence of designs},
+preprint, \href{https://arxiv.org/abs/1401.3665}{\texttt{arXiv:1401.3665}} (2014).
+
+\bibitem{MahabadugeSimkin2025}
+G.~Mahabaduge and M.~Simkin,
+\emph{On fractional triangle decompositions of random graphs},
+preprint, \href{https://arxiv.org/abs/2511.15877}{\texttt{arXiv:2511.15877}} (2025).
+
+\bibitem{RashidiSoltankhah2013}
+S.~Rashidi and N.~Soltankhah,
+\emph{On the possible volume of $\mu$-$(v, k, t)$ trades},
+preprint, \href{https://arxiv.org/abs/1310.7759}{\texttt{arXiv:1310.7759}} (2013).
+
+\bibitem{Tran2026}
+T.~Tran,
+\emph{The threshold for fractional clique decompositions of random hypergraphs, via matrix scaling},
+preprint, \href{https://arxiv.org/abs/2610.00924}{\texttt{arXiv:2610.00924}} (2026).
+
+\bibitem{Whiteley1996}
+W.~Whiteley,
+\emph{Some matroids from discrete applied geometry},
+in: Matroid Theory (Seattle, WA, 1995), Contemp.\ Math.\ \textbf{197}, Amer.\ Math.\ Soc., Providence, RI (1996), 171--311.
+
+\end{thebibliography}
+}
+
+\end{document}

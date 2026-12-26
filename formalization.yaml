@@ -760,3 +760,43 @@ papers:
         statement: "Two-sided logarithmic count b(log n - 2) - O(n log n) <= log S_n <= b(log n - 2) + O(n) for admissible n = 1, 3 mod 6, consecutive partial-packing level ratios down to h >= C_0 log N, refined z = 1 partial STS count and mean size with middle-range vacancy rho_n(t) = 1 - t + O_a(1/n), and explicit (1/24) n log^2 n Kahn-Lovasz baseline"
         explicit_hypotheses: []
         scope: written_proof_and_deterministic_numerical_verifiers
+
+  - id: 17-dkp-absorber-density-barrier
+    title: "Complete Resolution of Delcourt-Kelly-Postle Conjecture 11.3: Exact K_q-Absorber Density d_abs(K_q) = q for Every q >= 3"
+    lean_package: lean/dkp-absorber-barrier
+    theorems:
+      - name: DKPAbsorberBarrier.dAbs_ge_three
+        file: lean/dkp-absorber-barrier/DKPAbsorberBarrier/DAbsEndToEnd.lean
+        statement: "Literal threshold lower bounds d_abs(K_3) >= 3, d_abs(K_4) >= 4, and d_abs(K_5) >= 5 (conditional on nonemptiness of Admissible q, supplied on paper by DKP Theorems 1.14-1.15) with unconditional strict non-attainment (Admissible q r -> q < r) under exact DKP Definitions 1.8-1.10"
+        explicit_hypotheses: ["Exists r, Admissible q r (for dAbs_ge_*; unconditional for admissible_gt_*)"]
+        scope: end_to_end_lean4
+      - name: DKPAbsorberBarrier.k3_absorber_sharp_barrier
+        file: lean/dkp-absorber-barrier/DKPAbsorberBarrier/TriangleBarrier.lean
+        statement: "Zero-topology-axiom combinatorial 2-manifold gluing invariant (chi + k <= 2c), sharp closed K_3-trade Euler bound e(G) >= 3(|V(G)| - 2), girth-dependent absorber barrier e(H) >= 3|U| + (l - 3) > 3|U|, and explicit connected C_6 + 2 Oct un-rooted counterexample"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: DKPAbsorberBarrier.multiset_closed_bound_q4
+        file: lean/dkp-absorber-barrier/DKPAbsorberBarrier/MultisetTradeQ4.lean
+        statement: "Simultaneous multiset closed-trade and open-trade bounds at q = 4 (w(F) >= 2|V(F)| - 4), sharp simple closed K_4-trade bound e(G) >= 4(|V(G)| - 2), and strict absorber density barrier e(H) >= 4|U| + 6 > 4|U| on any connected 3-regular K_4-free leave with |V_L| >= 8"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: DKPAbsorberBarrier.multiset_closed_bound_q5
+        file: lean/dkp-absorber-barrier/DKPAbsorberBarrier/MultisetTradeQ5Close.lean
+        statement: "Simultaneous multiset closed-trade and open-trade bounds at q = 5 via pair-graph components, local replacements, and 60-scaled charging, sharp simple closed K_5-trade bound e(G) >= 5(|V(G)| - 2), and strict absorber density barrier e(H) >= 5|U| + 10 > 5|U| on any connected 4-regular K_5-free leave with |V_L| >= 10"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: DKPAbsorberBarrier.weighted_bipartite_rank_bound
+        file: lean/dkp-absorber-barrier/DKPAbsorberBarrier/RankAndUpperBound.lean
+        statement: "Weighted bipartite rank inequality 2(|I| + |J| - 1 - rank_K M) <= |E| over arbitrary fields K (including characteristic 2), graph-level DKP Lemma 5.1 rooted 2-density concatenation preservation and 4-degeneracy edge bound, and arithmetic density-preservation steps for star transformers and bridge layers"
+        explicit_hypotheses: []
+        scope: finite_engine_lean4
+      - name: DKPAbsorberBarrier.universal_kq_absorber_barrier
+        file: lean/dkp-absorber-barrier/DKPAbsorberBarrier/UniversalBarrier.lean
+        statement: "Universal K_q-absorber density barrier q - 2q/((q-1)^2 + 2) for all q >= 3 with Grid Trade tightness, sharp 4-vertex-connectivity kappa(G) >= 4 (q >= 4), 2-node Split-Grid trade and infinitesimal 4-separator flex criterion (q >= 5), and exact Master V_{>=3} Identity"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: Paper proofs for q >= 6 lower-bound assembly, universal upper bound d_abs(K_q) <= q, and random-graph 1/q threshold corollary (Theorems 1, 3, 4 and Corollary 5)
+        file: papers/17-dkp-absorber-density-barrier/verify_all.sh
+        statement: "Complete resolution d_abs(K_q) = q for every q >= 3: q >= 6 trail/discharging and q = 6 block-graph cut-demand assembly for e(G) >= q(|V(G)| - 2), iterated anti-clique and star-transformer upper-bound graph assembly (invoking DKP arXiv:2412.09710 Theorem 1.2) with merged 4-degenerate q = 4 layer, random-graph 1/q threshold corollary, and general-tree Split-Grid / continuous-flex / q >= 7 6-connected extensions"
+        explicit_hypotheses: []
+        scope: written_proof_and_deterministic_numerical_verifiers
