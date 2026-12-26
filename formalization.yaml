@@ -613,46 +613,36 @@ papers:
 
   - id: 13-sharp-chi-gnp-up-to-lottery-onset
     title: "Sharp Concentration of the Chromatic Number of Random Graphs up to the Lottery Onset p = 2/ln n"
-    lean_package: lean/chi-gnp-unified
+    lean_package: lean/chi-gnp-e2e
     theorems:
+      - name: PalomarChiGnpE2E.main_thm_1_1a_common_center
+        file: lean/chi-gnp-e2e/PalomarSolution.lean
+        statement: "Unconditional end-to-end two-point concentration of chi(G(n, p)) and chi(G(n, m)) across n^{-2/3}(ln n)^2 <= p(n) <= (2 - epsilon)/ln n at the common explicit first-moment threshold (paired with main_thm_1_1_gnm, main_thm_1_1b_gnm_ae_one_point, and main_thm_1_1c_gnp_ae_one_point_{poly,log} for Theorem 1.1(a)-(c))"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: PalomarChiGnpE2E.main_thm_1_3_part1_gnp
+        file: lean/chi-gnp-e2e/PalomarSolution.lean
+        statement: "Unconditional end-to-end exact lottery-onset breakdown at p* = 2/ln n across all four parts of Theorem 1.3: polynomial chi - K_all separation in G(n, p) and G(n, m), super-polynomial constant-fraction second-moment explosion in G(n, p) and G(n, m), sharp alpha_+-class emergence at c* = 2, and binomial Z_{<= alpha_+} variance explosion for c > 4 and quantified lower-density 2 - 4/c - delta for 2 < c <= 4 (8 Palomar endpoints)"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: PalomarChiGnpE2E.main_thm_1_4a_equitable_common_center
+        file: lean/chi-gnp-e2e/PalomarSolution.lean
+        statement: "Unconditional end-to-end two-point and a.e. one-point concentration of project-defined equitableChromaticNumber in G(n, m) and G(n, p), plus exact three-point concentration and two-sided asymptotics of the diverging separation chi_eq - chi above n^{-1/2} ln n (6 Palomar endpoints for Theorem 1.4(a)-(c))"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: PalomarChiGnpE2E.main_thm_1_5_1_lln_uniform_gnm
+        file: lean/chi-gnp-e2e/PalomarSolution.lean
+        statement: "Unconditional end-to-end uniform-M LLN ({Z_tame, Z_surj, Z_all, Y_all, Z_eq}), conditional G(n, p) LLN ({Z_surj, Z_all, Y_all, Z_eq}), Gaussian Log-Normal CLT against project-defined stdNormalCDF & unconditional LLN failure (Z_all), uniform-M all/joint/equitable quiet planting with sharp IT converse (2 <= k'), uniform-prior failure, and G(n, p) naive vs. matched planting across the near-threshold window (7 Palomar endpoints for Theorem 1.5(1)-(2))"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
       - name: ChiGnpUnified.doob_square_completion_exact
         file: lean/chi-gnp-unified/ChiGnpUnified/DoobCumulants.lean
-        statement: "Exact single-column Krawtchouk-Walsh square-completion identity and all five exact binomial cumulants of Q(b, x, m) (zero mean, exact variance with zero b^3 term, orthogonality, variance-tilt covariance, and exact third moment)"
+        statement: "Companion standalone finite-auxiliary suite (lean/chi-gnp-unified/, 63 audited finite core theorems + 36 Palomar twins = 99 audited declarations) covering Krawtchouk-Walsh cumulants, discrete log-concavity, hypergeometric tangent envelopes, zero-leak switching, breakdown Cauchy-Schwarz, and zero-Stirling equitable steps"
         explicit_hypotheses: []
         scope: finite_engine_lean4
-      - name: ChiGnpUnified.binom_expect_Z3_Q_exact
-        file: lean/chi-gnp-unified/ChiGnpUnified/KWCumulantsAndLandscape.lean
-        statement: "Exact higher Krawtchouk-Walsh joint cumulants E[Z^3 Q], kappa(Z^4, Q), and E[Z Q^2] with identically vanishing C(b, 3) term"
-        explicit_hypotheses: []
-        scope: finite_engine_lean4
-      - name: ChiGnpUnified.unimodal_summation_by_parts_charfn
-        file: lean/chi-gnp-unified/ChiGnpUnified/LogConcavityAndFourier.lean
-        statement: "Discrete log-concavity of the tilted profile weight, skewness-free Gaussian tails, complex unimodal Abel summation-by-parts characteristic-function decay, and L^2-budget cluster-sum bound"
-        explicit_hypotheses: []
-        scope: finite_engine_lean4
-      - name: ChiGnpUnified.hypergeom_overlap_global_tangent_envelope
-        file: lean/chi-gnp-unified/ChiGnpUnified/EnvelopeAndSwitching.lean
-        statement: "Strict Nat.choose/hypergeometric log-concavity, global tangent envelope, centered bilinear identity, zero-leak Equiv.Perm (Fin n) switching double-counting, and weighted 1D Chebyshev sum inequality"
-        explicit_hypotheses: []
-        scope: finite_engine_lean4
-      - name: ChiGnpUnified.single_shared_class_cauchy_schwarz_explosion
-        file: lean/chi-gnp-unified/ChiGnpUnified/BreakdownAndMultiGiant.lean
-        statement: "Universal single-shared-class and conditional Cauchy-Schwarz second-moment explosion bounds, covariance-to-variance lower bound, Subregion II-B AM-GM bounds, and Region III multi-giant Regime G1/G2 margins"
-        explicit_hypotheses: []
-        scope: finite_engine_lean4
-      - name: ChiGnpUnified.zero_stirling_step_eq_ge_s0
-        file: lean/chi-gnp-unified/ChiGnpUnified/HarvestEngines.lean
-        statement: "Zero-Stirling equitable STEP_eq combinatorial lower bounds (both r >= s_0 and r < s_0), finite-space quiet-planting TV bound, SimpleGraph pointwise colouring sandwich, Chebyshev ratio LLN, and sandwich LLN transfer"
-        explicit_hypotheses: []
-        scope: finite_engine_lean4
-      - name: ChiGnpUnified.optimal_matching_three_m_le_row_plus_col
-        file: lean/chi-gnp-unified/ChiGnpUnified/KWCumulantsAndLandscape.lean
-        statement: "Stirling-free multinomial/binomial factorial entropy and secant bounds, alpha_G <= 0.75 secant decoupling, 2-swap optimal-matching bound 3 m_{ij} <= a_i + b_j, and N_{0.25} per-row/column pair-deficit energy bounds"
-        explicit_hypotheses: []
-        scope: finite_engine_lean4
-      - name: Asymptotic chromatic concentration, lottery-onset breakdown at p* = 2/ln n, equitable separation, and quiet-planting theorems
+      - name: External below-n^{-1/2} zero-gap stitching (Corollary 1.2) and extended c_n K upper range in Theorem 1.5
         file: papers/13-sharp-chi-gnp-up-to-lottery-onset/verify_all.sh
-        statement: "Zero-gap two-point concentration of chi(G(n,m)) and chi(G(n,p)) up to p = (2 - epsilon)/ln n, almost-everywhere one-point concentration, exact c* = 2 threshold breakdown, equitable chromatic concentration and three-point separation, fixed-m and conditional LLNs, Log-Normal CLT, and quiet planting"
+        statement: "Corollary 1.2 stitches Theorem 1.1(a) with Alon-Krivelevich (1997), Achlioptas-Naor (2005), and COIKZ (2026) below n^{-1/2}; extended upper k-ranges above K + K/(1000 ln n) in Theorem 1.5 and Fejer equidistribution exact density in Theorem 1.3(4) remain prose-only with 3 deterministic Python verifiers"
         explicit_hypotheses: []
         scope: written_proof_and_deterministic_numerical_verifiers
 
