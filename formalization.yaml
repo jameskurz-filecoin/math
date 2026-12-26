@@ -610,3 +610,48 @@ papers:
         statement: "Exact Vizing down to n^{-4/5+epsilon}, sharp G(n,m) domination threshold at m = n^{5/4}, and uniform two-point concentration of gamma(G(n,D))"
         explicit_hypotheses: []
         scope: written_proof_and_deterministic_numerical_verifiers
+
+  - id: 13-sharp-chi-gnp-up-to-lottery-onset
+    title: "Sharp Concentration of the Chromatic Number of Random Graphs up to the Lottery Onset p = 2/ln n"
+    lean_package: lean/chi-gnp-unified
+    theorems:
+      - name: ChiGnpUnified.doob_square_completion_exact
+        file: lean/chi-gnp-unified/ChiGnpUnified/DoobCumulants.lean
+        statement: "Exact single-column Krawtchouk-Walsh square-completion identity and all five exact binomial cumulants of Q(b, x, m) (zero mean, exact variance with zero b^3 term, orthogonality, variance-tilt covariance, and exact third moment)"
+        explicit_hypotheses: []
+        scope: finite_engine_lean4
+      - name: ChiGnpUnified.binom_expect_Z3_Q_exact
+        file: lean/chi-gnp-unified/ChiGnpUnified/KWCumulantsAndLandscape.lean
+        statement: "Exact higher Krawtchouk-Walsh joint cumulants E[Z^3 Q], kappa(Z^4, Q), and E[Z Q^2] with identically vanishing C(b, 3) term"
+        explicit_hypotheses: []
+        scope: finite_engine_lean4
+      - name: ChiGnpUnified.unimodal_summation_by_parts_charfn
+        file: lean/chi-gnp-unified/ChiGnpUnified/LogConcavityAndFourier.lean
+        statement: "Discrete log-concavity of the tilted profile weight, skewness-free Gaussian tails, complex unimodal Abel summation-by-parts characteristic-function decay, and L^2-budget cluster-sum bound"
+        explicit_hypotheses: []
+        scope: finite_engine_lean4
+      - name: ChiGnpUnified.hypergeom_overlap_global_tangent_envelope
+        file: lean/chi-gnp-unified/ChiGnpUnified/EnvelopeAndSwitching.lean
+        statement: "Strict Nat.choose/hypergeometric log-concavity, global tangent envelope, centered bilinear identity, zero-leak Equiv.Perm (Fin n) switching double-counting, and weighted 1D Chebyshev sum inequality"
+        explicit_hypotheses: []
+        scope: finite_engine_lean4
+      - name: ChiGnpUnified.single_shared_class_cauchy_schwarz_explosion
+        file: lean/chi-gnp-unified/ChiGnpUnified/BreakdownAndMultiGiant.lean
+        statement: "Universal single-shared-class and conditional Cauchy-Schwarz second-moment explosion bounds, covariance-to-variance lower bound, Subregion II-B AM-GM bounds, and Region III multi-giant Regime G1/G2 margins"
+        explicit_hypotheses: []
+        scope: finite_engine_lean4
+      - name: ChiGnpUnified.zero_stirling_step_eq_ge_s0
+        file: lean/chi-gnp-unified/ChiGnpUnified/HarvestEngines.lean
+        statement: "Zero-Stirling equitable STEP_eq combinatorial lower bounds (both r >= s_0 and r < s_0), finite-space quiet-planting TV bound, SimpleGraph pointwise colouring sandwich, Chebyshev ratio LLN, and sandwich LLN transfer"
+        explicit_hypotheses: []
+        scope: finite_engine_lean4
+      - name: ChiGnpUnified.optimal_matching_three_m_le_row_plus_col
+        file: lean/chi-gnp-unified/ChiGnpUnified/KWCumulantsAndLandscape.lean
+        statement: "Stirling-free multinomial/binomial factorial entropy and secant bounds, alpha_G <= 0.75 secant decoupling, 2-swap optimal-matching bound 3 m_{ij} <= a_i + b_j, and N_{0.25} per-row/column pair-deficit energy bounds"
+        explicit_hypotheses: []
+        scope: finite_engine_lean4
+      - name: Asymptotic chromatic concentration, lottery-onset breakdown at p* = 2/ln n, equitable separation, and quiet-planting theorems
+        file: papers/13-sharp-chi-gnp-up-to-lottery-onset/verify_all.sh
+        statement: "Zero-gap two-point concentration of chi(G(n,m)) and chi(G(n,p)) up to p = (2 - epsilon)/ln n, almost-everywhere one-point concentration, exact c* = 2 threshold breakdown, equitable chromatic concentration and three-point separation, fixed-m and conditional LLNs, Log-Normal CLT, and quiet planting"
+        explicit_hypotheses: []
+        scope: written_proof_and_deterministic_numerical_verifiers

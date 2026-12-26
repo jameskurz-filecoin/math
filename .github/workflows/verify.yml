@@ -312,6 +312,110 @@ jobs:
               PalomarDegSeq.gmw06_IO_higher_terms_zero
               PalomarDegSeq.gmw06_AB_cut_hyp
               PalomarDegSeq.lw23_aqe_hyp
+          - name: chi-gnp-unified
+            dir: lean/chi-gnp-unified
+            build_cmd: lake build --wfail
+            audit_cmd: lake env lean Audit.lean
+            required_decls: >-
+              ChiGnpUnified.doob_square_completion_general
+              ChiGnpUnified.doob_square_completion_exact
+              ChiGnpUnified.doob_square_completion_canonical
+              ChiGnpUnified.binomPMF_sum_eq_one
+              ChiGnpUnified.binom_falling_moment
+              ChiGnpUnified.binom_expect_Q_eq_zero
+              ChiGnpUnified.binom_var_Q_exact
+              ChiGnpUnified.binom_cov_Y_Q_eq_zero
+              ChiGnpUnified.binom_cov_Ysq_Q_exact
+              ChiGnpUnified.binom_third_moment_Q_exact
+              ChiGnpUnified.discrete_log_concavity_profile
+              ChiGnpUnified.skewness_free_gaussian_tail
+              ChiGnpUnified.norm_one_sub_exp_I_mul
+              ChiGnpUnified.unimodal_summation_by_parts_charfn
+              ChiGnpUnified.exp_quad_upper_on_interval
+              ChiGnpUnified.l2_budget_cluster_sum_bound
+              ChiGnpUnified.l2_budget_cluster_sum_le_one_add_four_q
+              ChiGnpUnified.universal_second_moment_explosion_cauchy_schwarz
+              ChiGnpUnified.single_shared_class_cauchy_schwarz_explosion
+              ChiGnpUnified.finCov_sq_le_var_mul_var
+              ChiGnpUnified.harris_fkg_covariance_variance_lower_bound
+              ChiGnpUnified.fkg_indicator_cov_lower_bound
+              ChiGnpUnified.subregion_IIB_cauchy_schwarz_amgm_general
+              ChiGnpUnified.subregion_IIB_cauchy_schwarz_amgm_exact
+              ChiGnpUnified.subregion_IIB_cauchy_schwarz_amgm
+              ChiGnpUnified.subregion_IIB_profile_cs_sum
+              ChiGnpUnified.region_III_multigiant_cauchy_schwarz
+              ChiGnpUnified.region_III_regime_G1_margin
+              ChiGnpUnified.region_III_regime_G2_margin
+              ChiGnpUnified.equitableMonoPairs_drop_ge_s0
+              ChiGnpUnified.zero_stirling_step_eq_ge_s0
+              ChiGnpUnified.equitableMonoPairs_drop_lt_s0
+              ChiGnpUnified.zero_stirling_step_eq_lt_s0
+              ChiGnpUnified.quiet_planting_tv_le_half_sqrt_second_moment
+              ChiGnpUnified.pointwise_coloring_sandwich
+              ChiGnpUnified.chebyshev_ratio_lln
+              ChiGnpUnified.sandwich_lln_transfer
+              ChiGnpUnified.choose_sq_ge_choose_pred_mul_succ
+              ChiGnpUnified.choose_sq_gt_choose_pred_mul_succ
+              ChiGnpUnified.hypergeom_choose_log_concave
+              ChiGnpUnified.discrete_concave_tangent_envelope
+              ChiGnpUnified.hypergeom_overlap_global_tangent_envelope
+              ChiGnpUnified.centered_bilinear_identity
+              ChiGnpUnified.sum_perm_Q0_eq_zero
+              ChiGnpUnified.Q0_swap_diff_exact
+              ChiGnpUnified.Q0_swap_lipschitz
+              ChiGnpUnified.zero_leak_switching_double_count
+              ChiGnpUnified.zero_leak_switching_card_ratio
+              ChiGnpUnified.chebyshev_sum_antitone_monotone
+              ChiGnpUnified.chebyshev_sum_antitone_exp
+              ChiGnpUnified.binom_expect_Z3_Q_exact
+              ChiGnpUnified.binom_expect_Z4_Q_exact
+              ChiGnpUnified.binom_expect_Z_Q2_exact
+              ChiGnpUnified.choose_mul_pow_le_pow
+              ChiGnpUnified.factorial_lower_stirling_free
+              ChiGnpUnified.multinomial_factorial_entropy_bound
+              ChiGnpUnified.discrete_factorial_g_inequality
+              ChiGnpUnified.alpha_G_secant_decoupling
+              ChiGnpUnified.discrete_factorial_alpha_G_bound
+              ChiGnpUnified.optimal_matching_three_m_le_row_plus_col
+              ChiGnpUnified.subregion_IIA_coupled_bound
+              ChiGnpUnified.bounded_sum_sq_le_extremal
+              ChiGnpUnified.subregion_IIB_N025_margin
+              PalomarChiGnpUnified.doob_square_completion_exact
+              PalomarChiGnpUnified.binom_expect_Q_eq_zero
+              PalomarChiGnpUnified.binom_var_Q_exact
+              PalomarChiGnpUnified.binom_cov_Y_Q_eq_zero
+              PalomarChiGnpUnified.binom_cov_Ysq_Q_exact
+              PalomarChiGnpUnified.binom_third_moment_Q_exact
+              PalomarChiGnpUnified.binom_expect_Z3_Q_exact
+              PalomarChiGnpUnified.binom_expect_Z4_Q_exact
+              PalomarChiGnpUnified.binom_expect_Z_Q2_exact
+              PalomarChiGnpUnified.hypergeom_choose_log_concave
+              PalomarChiGnpUnified.hypergeom_overlap_global_tangent_envelope
+              PalomarChiGnpUnified.centered_bilinear_identity
+              PalomarChiGnpUnified.sum_perm_Q0_eq_zero
+              PalomarChiGnpUnified.Q0_swap_diff_exact
+              PalomarChiGnpUnified.zero_leak_switching_double_count
+              PalomarChiGnpUnified.chebyshev_sum_antitone_monotone
+              PalomarChiGnpUnified.discrete_log_concavity_profile
+              PalomarChiGnpUnified.skewness_free_gaussian_tail
+              PalomarChiGnpUnified.unimodal_summation_by_parts_charfn
+              PalomarChiGnpUnified.l2_budget_cluster_sum_bound
+              PalomarChiGnpUnified.universal_second_moment_explosion_cauchy_schwarz
+              PalomarChiGnpUnified.single_shared_class_cauchy_schwarz_explosion
+              PalomarChiGnpUnified.harris_fkg_covariance_variance_lower_bound
+              PalomarChiGnpUnified.region_III_regime_G2_margin
+              PalomarChiGnpUnified.zero_stirling_step_eq_ge_s0
+              PalomarChiGnpUnified.zero_stirling_step_eq_lt_s0
+              PalomarChiGnpUnified.quiet_planting_tv_le_half_sqrt_second_moment
+              PalomarChiGnpUnified.pointwise_coloring_sandwich
+              PalomarChiGnpUnified.chebyshev_ratio_lln
+              PalomarChiGnpUnified.sandwich_lln_transfer
+              PalomarChiGnpUnified.multinomial_factorial_entropy_bound
+              PalomarChiGnpUnified.discrete_factorial_g_inequality
+              PalomarChiGnpUnified.alpha_G_secant_decoupling
+              PalomarChiGnpUnified.optimal_matching_three_m_le_row_plus_col
+              PalomarChiGnpUnified.subregion_IIA_coupled_bound
+              PalomarChiGnpUnified.subregion_IIB_N025_margin
     steps:
       - uses: actions/checkout@v4
       - name: Install elan

@@ -1,0 +1,599 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Unified Finite Analytic, Probabilistic, and Combinatorial Engines for the Chromatic Number of Random Graphs G(n, p) and G(n, m)"
+  description: >-
+    Thirty-six Palomar-packaged flagship theorems (selected from 63 audited
+    unconditional finite Lean 4.37.0 theorems across 9 built proof, solution,
+    and audit files totaling 4,447 lines — 3,965 lines across the 6 core
+    modules, root, and Audit.lean plus 482 lines in PalomarSolution.lean — with
+    zero sorry, zero warnings, and strictly standard axioms [propext,
+    Classical.choice, Quot.sound], accompanied by the 469-line
+    PalomarChallenge.lean challenge stub, which contains 36 sorrys by design
+    (one per challenge statement, all discharged in PalomarSolution.lean)) formalizing eight finite algebraic,
+    combinatorial, real/complex-analytic, and finite-probability pillars
+    supporting the unified chromatic-number analysis of G(n, p) and G(n, m):
+    (Pillar 1, DoobCumulants) exact single-column Krawtchouk--Walsh
+    square-completion (general (b - 1) Z drift form, parameter-mismatch form,
+    and canonical form) and all five exact Krawtchouk--Walsh binomial cumulants
+    of Q(b, x, m) over Finset.range (b + 1) (zero mean, exact variance with
+    zero b^3 term, orthogonality with m - x b, exact variance-tilt covariance,
+    and exact third moment);
+    (Pillar 2, KWCumulantsAndLandscape) all three higher Krawtchouk--Walsh joint
+    cumulants of (Z, Q) under Bin(b, x) (kappa(Z^3, Q), kappa(Z^4, Q), and
+    E[Z Q^2]), each with identically vanishing C(b, 3) term;
+    (Pillar 3, EnvelopeAndSwitching) strict Nat.choose and Real.log
+    log-concavity and exact global tangent upper envelope for the fixed-edge
+    hypergeometric overlap ratio R(C);
+    (Pillar 4, EnvelopeAndSwitching) exact centered bilinear identity, group
+    average vanishing over Equiv.Perm (Fin n), exact transposition difference
+    formula, zero-leak shrinking-stratum bipartite double counting on
+    Equiv.Perm (Fin n), and the weighted 1D Chebyshev sum inequality;
+    (Pillar 5, LogConcavityAndFourier) exact discrete log-concavity of the
+    tilted Poisson--Gaussian profile weight, skewness-free upper and lower
+    Gaussian tails, genuine complex Fourier unimodal Abel summation-by-parts
+    bound with Jordan's inequality, and the L^2-budget exponential cluster-sum
+    bound;
+    (Pillar 6, BreakdownAndMultiGiant) finite-space conditional and
+    single-shared-class Cauchy--Schwarz second-moment lower bounds, covariance
+    decomposition given Harris's inequality as hypothesis, generic and exact
+    (A = 0.054 / q/0.432 and A = 0.07 / q/0.56) Subregion II-B AM--GM bounds,
+    and the Region III Regime G1/G2 multi-giant negative margins (certified at
+    worst-case theta = 1);
+    (Pillar 7, HarvestEngines) exact zero-Stirling equitable step ratios and
+    factorial lower bounds for both r >= s_0 and 0 <= r < s_0 <= k, finite-space
+    quiet planting total-variation bound TV(Q_planted, P) <= (1/2) sqrt(E[Z^2]/E[Z]^2 - 1),
+    exact pointwise colouring sandwich Z_tame <= Z_surj <= Z_all over Mathlib's
+    SimpleGraph, finite-space Chebyshev ratio LLN, and unconditional sandwich
+    LLN remainder transfer; and
+    (Pillar 8, KWCumulantsAndLandscape) exact Stirling-free Nat.factorial
+    multinomial and binomial entropy / secant bounds, convexity and secant
+    decoupling bounds for alpha_G <= 0.75, the 2-swap optimal-matching
+    off-diagonal bound 3 m_{ij} <= a_i + b_j, and auxiliary per-row/column
+    N_{0.25} pair-deficit energy identities (per-row -1/8 bound and column
+    pair-deficit bounds >= 3/8 and >= 4/9).
+    All 36 Palomar-packaged theorems and all 63 audited declarations are
+    unconditional finite theorems proved from Mathlib; the asymptotic Fourier /
+    local-CLT expansions, backward dynamic-programming conditioned-sum
+    induction in G(n, m), G(n, m) -> G(n, p) transfer, global sparse-table
+    summations, and full asymptotic chromatic concentration and
+    non-concentration theorems remain proved on paper outside this Lean
+    formalization.
+  authors:
+    - James Kurz
+  responsible_maintainers:
+    - James Kurz
+  license: MIT
+
+classification:
+  arxiv:
+    - math.CO
+    - math.PR
+  msc2020:
+    - 05C15
+    - 05C80
+    - 60C05
+
+sources:
+  - title: "Sharp Concentration of the Chromatic Number of Random Graphs up to the Lottery Onset p = 2/ln n"
+    authors:
+      - James Kurz
+    id: "chi-gnp-unified-preprint"
+    type: paper
+    location: "Preprint by James Kurz (ORCID 0009-0005-1784-7675, independent researcher) at https://github.com/jameskurz-filecoin/math (papers/13-sharp-chi-gnp-up-to-lottery-onset/); companion Lean 4.37.0 formalization in lean/chi-gnp-unified/"
+    relationship: formalizes
+    author_endorsement: participated
+    note: >-
+      Preprint by James Kurz (ORCID 0009-0005-1784-7675, independent
+      researcher). This Lean 4.37.0 package formalizes 63 unconditional finite
+      theorems across six core-engine modules (36 packaged in PalomarChallenge /
+      PalomarSolution across all eight finite pillars) with zero sorry, zero
+      warnings, and strictly standard axioms [propext, Classical.choice,
+      Quot.sound]. All asymptotic Fourier / local-CLT estimates, probabilistic
+      second-moment assemblies in G(n, m) and G(n, p), and asymptotic
+      chromatic-number theorems are proved on paper outside this Lean
+      formalization.
+  - title: "The concentration of the chromatic number of random graphs"
+    authors:
+      - Noga Alon
+      - Michael Krivelevich
+    id: "10.1007/BF01215914"
+    type: paper
+    location: "Combinatorica 17 (1997), no. 3, 303--313"
+    relationship: background
+    note: "Foundational two-point concentration of chi(G(n, p)) for p <= n^{-1/2 - epsilon}."
+  - title: "The two possible values of the chromatic number of a random graph"
+    authors:
+      - Dimitris Achlioptas
+      - Assaf Naor
+    id: "10.4007/annals.2005.162.1335"
+    type: paper
+    location: "Ann. of Math. (2) 162 (2005), no. 3, 1335--1351"
+    relationship: background
+    note: "Explicit two-point concentration in the sparse regime d = O(1)."
+  - title: "Algorithmic barriers from phase transitions"
+    authors:
+      - Dimitris Achlioptas
+      - Amin Coja-Oghlan
+    id: "10.1109/FOCS.2008.11"
+    type: paper
+    location: "Proc. 49th IEEE FOCS (2008), 793--802"
+    relationship: background
+    note: "Quiet planting contiguity framework related to the finite-space TV bound in Pillar 7."
+  - title: "How does the chromatic number of a random graph vary?"
+    authors:
+      - Annika Heckel
+      - Oliver Riordan
+    id: "10.1112/jlms.12794"
+    type: paper
+    location: "J. Lond. Math. Soc. (2) 108 (2023), no. 5, 1769--1815"
+    relationship: background
+    note: "Dense non-concentration of chi(G(n, 1/2)) contrasted with sparse/intermediate concentration."
+  - title: "Colouring random graphs: Tame colourings"
+    authors:
+      - Annika Heckel
+      - Konstantinos Panagiotou
+    id: "arXiv:2306.07253"
+    type: paper
+    location: "Preprint (2023), arXiv:2306.07253"
+    relationship: background
+    note: "Tame-colouring second-moment framework in the dense regime."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Partial formalization in Lean 4.37.0 of 63 unconditional finite theorems
+    across six core-engine modules (36 flagship theorems packaged in
+    PalomarChallenge.lean and PalomarSolution.lean across all eight finite
+    pillars). The 9 built library/solution/audit files (4,447 lines; 3,965 lines
+    across the 6 core modules, root, and Audit.lean) compile with zero sorry,
+    zero warnings (`lake build --wfail`), zero native_decide, zero custom axioms,
+    and strictly standard Lean axioms [propext, Classical.choice, Quot.sound],
+    accompanied by the 469-line Mathlib-only PalomarChallenge.lean challenge
+    stub, which contains 36 sorrys by design (one per challenge statement, all
+    discharged in PalomarSolution.lean using pure proof terms with zero tactic
+    blocks). Every formalized declaration is an exact,
+    unconditional finite algebraic, combinatorial, real/complex-analytic, or
+    finite-probability theorem. All asymptotic Fourier / local-CLT expansions,
+    backward dynamic-programming conditioned-sum induction steps in G(n, m),
+    G(n, m) -> G(n, p) transfers, global sparse-table summations, and full
+    asymptotic chromatic concentration / non-concentration theorems are proved
+    on paper outside this Lean formalization.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  main_results:
+    - declaration: PalomarChiGnpUnified.doob_square_completion_exact
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.binom_expect_Q_eq_zero
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.binom_var_Q_exact
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.binom_cov_Y_Q_eq_zero
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.binom_cov_Ysq_Q_exact
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.binom_third_moment_Q_exact
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.binom_expect_Z3_Q_exact
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.binom_expect_Z4_Q_exact
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.binom_expect_Z_Q2_exact
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.hypergeom_choose_log_concave
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.hypergeom_overlap_global_tangent_envelope
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.centered_bilinear_identity
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.sum_perm_Q0_eq_zero
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.Q0_swap_diff_exact
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.zero_leak_switching_double_count
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.chebyshev_sum_antitone_monotone
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.discrete_log_concavity_profile
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.skewness_free_gaussian_tail
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.unimodal_summation_by_parts_charfn
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.l2_budget_cluster_sum_bound
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.universal_second_moment_explosion_cauchy_schwarz
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.single_shared_class_cauchy_schwarz_explosion
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.harris_fkg_covariance_variance_lower_bound
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.region_III_regime_G2_margin
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.zero_stirling_step_eq_ge_s0
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.zero_stirling_step_eq_lt_s0
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.quiet_planting_tv_le_half_sqrt_second_moment
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.pointwise_coloring_sandwich
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.chebyshev_ratio_lln
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.sandwich_lln_transfer
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.multinomial_factorial_entropy_bound
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.discrete_factorial_g_inequality
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.alpha_G_secant_decoupling
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.optimal_matching_three_m_le_row_plus_col
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.subregion_IIA_coupled_bound
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+    - declaration: PalomarChiGnpUnified.subregion_IIB_N025_margin
+      file: lean/chi-gnp-unified/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/chi-gnp-unified/comparator_chi_gnp_unified.json
+      literature_dependencies: []
+
+alignment:
+  - informal_claim: "Exact single-column Krawtchouk--Walsh square-completion identity decomposing t C(m, 2) + gamma' C(b - m, 2) - gamma C(b, 2) into (t / (2 (1 - x))) Q(b, x, m) plus exact parameter-mismatch terms for all x != 1 and b, m : Nat"
+    declaration: PalomarChiGnpUnified.doob_square_completion_exact
+    module: PalomarChallenge
+    status: proved
+    note: "Unconditional algebraic identity over R for every x != 1 and b, m : Nat."
+  - informal_claim: "Exact zero mean E_{Bin(b, x)}[Q(b, x, m)] = 0 over Finset.range (b + 1)"
+    declaration: PalomarChiGnpUnified.binom_expect_Q_eq_zero
+    module: PalomarChallenge
+    status: proved
+    note: "First-principles finite-sum proof from falling-factorial binomial moments for all b : Nat and x : R."
+  - informal_claim: "Exact variance E_{Bin(b, x)}[Q(b, x, m)^2] = 4 x^2 (1 - x)^2 C(b, 2) with identically zero b^3 term"
+    declaration: PalomarChiGnpUnified.binom_var_Q_exact
+    module: PalomarChallenge
+    status: proved
+    note: "Exact polynomial identity over Finset.range (b + 1) for all b : Nat and x : R."
+  - informal_claim: "Exact orthogonality E_{Bin(b, x)}[(m - x b) Q(b, x, m)] = 0"
+    declaration: PalomarChiGnpUnified.binom_cov_Y_Q_eq_zero
+    module: PalomarChallenge
+    status: proved
+    note: "Exact finite-sum proof over Finset.range (b + 1) for all b : Nat and x : R."
+  - informal_claim: "Exact variance-tilt covariance E_{Bin(b, x)}[(m - x b)^2 Q(b, x, m)] = 4 x^2 (1 - x)^2 C(b, 2)"
+    declaration: PalomarChiGnpUnified.binom_cov_Ysq_Q_exact
+    module: PalomarChallenge
+    status: proved
+    note: "Exact match with Var(Q) over Finset.range (b + 1) for all b : Nat and x : R."
+  - informal_claim: "Exact third moment E_{Bin(b, x)}[Q(b, x, m)^3] = 8 x^2 (1 - x)^2 (6 x (1 - x) C(b, 3) + (1 - 2 x)^2 C(b, 2))"
+    declaration: PalomarChiGnpUnified.binom_third_moment_Q_exact
+    module: PalomarChallenge
+    status: proved
+    note: "Exact finite-sum proof via raw moments up to order 6 over Finset.range (b + 1)."
+  - informal_claim: "Krawtchouk--Walsh fourth-order joint cumulant E[Z^3 Q] - 3 E[Z^2] E[Z Q] - E[Z^3] E[Q] = 12 x^2 (1 - x)^2 (1 - 2 x) C(b, 2) with zero C(b, 3) term"
+    declaration: PalomarChiGnpUnified.binom_expect_Z3_Q_exact
+    module: PalomarChallenge
+    status: proved
+    note: "Exact finite-sum proof over Finset.range (b + 1) for all b : Nat and x : R."
+  - informal_claim: "Krawtchouk--Walsh fifth-order joint cumulant E[Z^4 Q] - 6 E[Z^2] E[Z^2 Q] = x^2 (1 - x)^2 (28 - 144 x (1 - x)) C(b, 2) with zero C(b, 3) term"
+    declaration: PalomarChiGnpUnified.binom_expect_Z4_Q_exact
+    module: PalomarChallenge
+    status: proved
+    note: "Exact finite-sum proof over Finset.range (b + 1) for all b : Nat and x : R."
+  - informal_claim: "Krawtchouk--Walsh mixed third cumulant E[Z Q^2] = 8 x^2 (1 - x)^2 (1 - 2 x) C(b, 2) with zero C(b, 3) term"
+    declaration: PalomarChiGnpUnified.binom_expect_Z_Q2_exact
+    module: PalomarChallenge
+    status: proved
+    note: "Exact finite-sum proof over Finset.range (b + 1) for all b : Nat and x : R."
+  - informal_claim: "Strict Nat.choose and Real.log second-difference log-concavity of C(N - F_1 - F_2 + C, m) for 1 <= m < N - F_1 - F_2 + C"
+    declaration: PalomarChiGnpUnified.hypergeom_choose_log_concave
+    module: PalomarChallenge
+    status: proved
+    note: "Proved directly from Nat.choose absorption identities and Real.log monotonicity."
+  - informal_claim: "Exact global tangent upper envelope ln R(C) <= ln R(c_0) + (C - c_0) theta(c_0) and R(C) <= R(c_0) exp((C - c_0) theta(c_0)) for the hypergeometric overlap ratio R(C) across all c_0, C : Nat"
+    declaration: PalomarChiGnpUnified.hypergeom_overlap_global_tangent_envelope
+    module: PalomarChallenge
+    status: proved
+    note: "Unconditional global discrete-concavity envelope for all F_1 + F_2 <= N and m <= N - F_1 - F_2."
+  - informal_claim: "Exact centered bilinear identity sum_{i, j} m_{ij}(pi) (a_i - 1) (b_j - 1) = 4 F_1 F_2 / n + Q_0(pi) on Equiv.Perm (Fin n)"
+    declaration: PalomarChiGnpUnified.centered_bilinear_identity
+    module: PalomarChallenge
+    status: proved
+    note: "Exact finite-sum identity for arbitrary colourings sigma, tau : Fin n -> Fin k and any permutation pi : Equiv.Perm (Fin n)."
+  - informal_claim: "Exact group-sum vanishing sum_{pi : Equiv.Perm (Fin n)} Q_0(pi) = 0"
+    declaration: PalomarChiGnpUnified.sum_perm_Q0_eq_zero
+    module: PalomarChallenge
+    status: proved
+    note: "Proved via explicit swap bijections on Equiv.Perm (Fin n)."
+  - informal_claim: "Exact single-transposition difference Q_0(pi * swap u v) - Q_0(pi) = (x_{sigma u} - x_{sigma v}) (y_{tau (pi v)} - y_{tau (pi u)})"
+    declaration: PalomarChiGnpUnified.Q0_swap_diff_exact
+    module: PalomarChallenge
+    status: proved
+    note: "Exact permutation-switching difference formula for all u, v : Fin n."
+  - informal_claim: "Zero-leak bipartite double-counting inequality sum_{pi in E_0(m)} F_2(pi) <= sum_{pi' in E_0(m - 1)} B_2(pi') over shrinking cutoff strata E_0(m) in Equiv.Perm (Fin n)"
+    declaration: PalomarChiGnpUnified.zero_leak_switching_double_count
+    module: PalomarChallenge
+    status: proved
+    note: "Unconditional double-counting proof on Equiv.Perm (Fin n) under any uniform transposition Lipschitz bound Delta_Q."
+  - informal_claim: "Weighted 1D Chebyshev sum inequality (sum w_m Phi_m psi_m)(sum w_m) <= (sum w_m Phi_m)(sum w_m psi_m) for antitone Phi and monotone psi"
+    declaration: PalomarChiGnpUnified.chebyshev_sum_antitone_monotone
+    module: PalomarChallenge
+    status: proved
+    note: "Exact double-sum algebraic proof for any finite subset of a linear order."
+  - informal_claim: "Exact discrete log-concavity -Delta^2 ln q(a) = p_tilde + ln(1 + 1 / a) > p_tilde of the tilted Poisson--Gaussian profile weight q(a) for all a >= 1"
+    declaration: PalomarChiGnpUnified.discrete_log_concavity_profile
+    module: PalomarChallenge
+    status: proved
+    note: "Exact Real.log and Nat.factorial identity for all nu > 0, p_tilde : R, and a >= 1."
+  - informal_claim: "Skewness-free upper and lower Gaussian tails q(a_0 +- u) <= q(a_0) exp(-(p_tilde / 2) u (u - 1)) from any discrete mode a_0"
+    declaration: PalomarChiGnpUnified.skewness_free_gaussian_tail
+    module: PalomarChallenge
+    status: proved
+    note: "Proved by exact telescoping induction from discrete_log_concavity_profile."
+  - informal_claim: "Complex Fourier unimodal summation-by-parts bound ||sum_{a=0}^N p(a) exp(i theta a)|| <= p(a_0) / |sin(theta / 2)| <= pi p(a_0) / |theta| for theta in [-pi, pi] \\ {0}"
+    declaration: PalomarChiGnpUnified.unimodal_summation_by_parts_charfn
+    module: PalomarChallenge
+    status: proved
+    note: "Proved over C via exact discrete Abel summation by parts, unimodal total variation 2 p(a_0), and Jordan's inequality."
+  - informal_claim: "L^2-budget exponential cluster-sum bound (1 / k) sum_j exp(q (s - b_j)) <= 1 + (2 q^2 / k) sum_j (s - b_j)^2 under zero-mean deviations and |q (s - b_j)| <= 2"
+    declaration: PalomarChiGnpUnified.l2_budget_cluster_sum_bound
+    module: PalomarChallenge
+    status: proved
+    note: "Derived from exp u <= 1 + u + 2 u^2 on (-infty, 2] proved via convexity and derivatives."
+  - informal_claim: "Universal finite-space conditional Cauchy--Schwarz second-moment lower bound E[Z^2] / E[Z]^2 >= eta^2 / P(B) whenever E[Z 1_B] >= eta E[Z]"
+    declaration: PalomarChiGnpUnified.universal_second_moment_explosion_cauchy_schwarz
+    module: PalomarChallenge
+    status: proved
+    note: "Unconditional finite-probability Cauchy--Schwarz inequality over arbitrary [Fintype Omega]."
+  - informal_claim: "Single-shared-class finite-space Cauchy--Schwarz second-moment lower bound E[Z^2] / E[Z]^2 >= c_0^2 / (4 M_0^2 sum_i P(E_i))"
+    declaration: PalomarChiGnpUnified.single_shared_class_cauchy_schwarz_explosion
+    module: PalomarChallenge
+    status: proved
+    note: "Unconditional finite-space Cauchy--Schwarz bound over product space iota x Omega."
+  - informal_claim: "Finite-space covariance-to-variance lower bound Var(Z) / E[Z]^2 >= c_1^2 N_alpha^2 / Var(I) from Cov(Z, I) >= c_1 E[Z] N_alpha"
+    declaration: PalomarChiGnpUnified.harris_fkg_covariance_variance_lower_bound
+    module: PalomarChallenge
+    status: proved
+    note: "Unconditional finite-space Cauchy--Schwarz covariance bound; application of Harris/FKG to verify the covariance hypothesis in G(n, p) is proved on paper."
+  - informal_claim: "Region III Regime G2 multi-giant bound (q s / 2) sum_i t_i <= (1 / 3) r s and negative margin -0.4385 r s + (q s / 2) sum_i t_i <= -0.10 r s under L^2 budget sum t_i^2 <= 2 k / q, r / k >= 9 / L, and q L <= 2"
+    declaration: PalomarChiGnpUnified.region_III_regime_G2_margin
+    module: PalomarChallenge
+    status: proved
+    note: "Exact finite-sum Cauchy--Schwarz and algebraic margin proof."
+  - informal_claim: "Exact zero-Stirling equitable count ratio U_{k+1} / U_k and lower bound (s_0 + 1)^{s_0} / (k + 1)^{s_0 + 1} for s_0 <= r < k"
+    declaration: PalomarChiGnpUnified.zero_stirling_step_eq_ge_s0
+    module: PalomarChallenge
+    status: proved
+    note: "Exact Nat.factorial cancellation and elementary upper bounds with zero Stirling approximation."
+  - informal_claim: "Exact zero-Stirling equitable count ratio U_{k+1} / U_k and lower bound (1 / s_0) (s_0 / k)^{s_0 - 1} for 0 <= r < s_0 <= k"
+    declaration: PalomarChiGnpUnified.zero_stirling_step_eq_lt_s0
+    module: PalomarChallenge
+    status: proved
+    note: "Exact Nat.factorial cancellation and four elementary factorial bounds with zero Stirling approximation."
+  - informal_claim: "Finite-space quiet planting contiguity bound TV(Q_planted, P) <= (1 / 2) sqrt(E_P[Z^2] / E_P[Z]^2 - 1) for Q_planted(omega) = (Z(omega) / E_P[Z]) P(omega)"
+    declaration: PalomarChiGnpUnified.quiet_planting_tv_le_half_sqrt_second_moment
+    module: PalomarChallenge
+    status: proved
+    note: "Unconditional finite-space Cauchy--Schwarz total-variation bound."
+  - informal_claim: "Exact pointwise colouring sandwich Z_tame(G, k, lo, hi) <= Z_surj(G, k) <= Z_all(G, k) for every SimpleGraph G whenever 1 <= lo"
+    declaration: PalomarChiGnpUnified.pointwise_coloring_sandwich
+    module: PalomarChallenge
+    status: proved
+    note: "Exact Finset cardinality inclusion proof over Mathlib SimpleGraph."
+  - informal_claim: "Finite-space Chebyshev ratio LLN P(|Z / E_P[Z] - 1| >= epsilon) <= (1 / epsilon^2) (E_P[Z^2] / E_P[Z]^2 - 1)"
+    declaration: PalomarChiGnpUnified.chebyshev_ratio_lln
+    module: PalomarChallenge
+    status: proved
+    note: "Unconditional finite-space Markov/Chebyshev second-moment concentration inequality."
+  - informal_claim: "Unconditional sandwich LLN remainder transfer P(|Z_m / E[Z_m] - 1| >= epsilon) <= (9 / epsilon^2) (E[Z_t^2] / E[Z_t]^2 - 1) + (3 / epsilon) delta whenever 0 <= Z_t <= Z_m <= Z_a and E[Z_a - Z_t] <= delta E[Z_t]"
+    declaration: PalomarChiGnpUnified.sandwich_lln_transfer
+    module: PalomarChallenge
+    status: proved
+    note: "Unconditional finite-space union-bound transfer combining Chebyshev on Z_t and Markov on Z_a - Z_t."
+  - informal_claim: "Exact Stirling-free multinomial Nat.factorial entropy inequality (sum m_j)! prod (m_j)^{m_j} <= (prod (m_j)!) (sum m_j)^{sum m_j}"
+    declaration: PalomarChiGnpUnified.multinomial_factorial_entropy_bound
+    module: PalomarChallenge
+    status: proved
+    note: "Proved by Finset induction from the elementary binomial theorem inequality C(a, m) m^m (a - m)^{a - m} <= a^a."
+  - informal_claim: "Exact Stirling-free Nat.factorial binomial entropy and secant bounds: ln(a! / (m! (a - m)!)) <= -a (alpha ln alpha + (1 - alpha) ln(1 - alpha)) and <= (a - m) (1 - ln(1 - alpha)) for 0 < m < a (used in Lemma 5.4(1))"
+    declaration: PalomarChiGnpUnified.discrete_factorial_g_inequality
+    module: PalomarChallenge
+    status: proved
+    note: "Proved directly from Nat.factorial and (m / e)^m <= m! without Stirling's formula."
+  - informal_claim: "Convexity and secant decoupling bounds for 0 <= alpha <= 0.75: 1 - ln(1 - alpha) <= 1 - ln(1/4) < 2.387 and (1 - alpha) ln(1 - alpha) <= ((0.25 ln 0.25) / 0.75) alpha < -0.462 alpha"
+    declaration: PalomarChiGnpUnified.alpha_G_secant_decoupling
+    module: PalomarChallenge
+    status: proved
+    note: "Proved from Real.convexOn_mul_log and Mathlib's 9-digit bounds on Real.log 2."
+  - informal_claim: "Optimal-matching 2-swap off-diagonal bound 3 M_{ij} + M_{ji} <= a_i + b_j and 3 M_{ij} <= a_i + b_j for every nonnegative matrix M satisfying M_{ij} + M_{ji} <= M_{ii} + M_{jj}"
+    declaration: PalomarChiGnpUnified.optimal_matching_three_m_le_row_plus_col
+    module: PalomarChallenge
+    status: proved
+    note: "Exact Finset sum inequality over arbitrary Fin k."
+  - informal_claim: "Auxiliary N_{0.25} per-row symmetrized pair-deficit identity, coupled lower bound, and strict -(1/8) s per-mover energy bound"
+    declaration: PalomarChiGnpUnified.subregion_IIA_coupled_bound
+    module: PalomarChallenge
+    status: proved
+    note: "Unconditional finite-matrix auxiliary energy identity and inequality for arbitrary k : Nat."
+  - informal_claim: "Auxiliary N_{0.25} per-column pair-deficit bounds from 2-swap optimal matching: M_{ij} / s <= 2/3 for i != j, column pair-deficit >= 3/8 for 1/4 <= alpha <= 3/4, and >= 4/9 for 0 <= alpha <= 1/4"
+    declaration: PalomarChiGnpUnified.subregion_IIB_N025_margin
+    module: PalomarChallenge
+    status: proved
+    note: "Auxiliary finite-matrix energy bounds derived directly from optimal_matching_three_m_le_row_plus_col and the extremal bounded-sum-of-squares lemma."
+  - informal_claim: "Asymptotic paper proofs: Fourier / local-CLT expansions and Edgeworth cumulant assembly, backward dynamic-programming conditioned-sum induction across rows in G(n, m), G(n, m) -> G(n, p) transfer, global sparse-table summation over Regions I--III, Harris/FKG verification in G(n, p), and full asymptotic chromatic concentration, breakdown above p* = 2 / ln n, equitable concentration, and quiet-planting theorems"
+    declaration: ""
+    module: ""
+    status: not-formalized
+    note: "Proved on paper in the companion manuscript outside this Lean 4.37.0 formalization; this package formalizes the 63 finite algebraic, combinatorial, real/complex-analytic, and finite-probability engine theorems (36 packaged in PalomarChallenge / PalomarSolution) that underpin those asymptotic proofs."
+
+automation:
+  methods:
+    - method: agent
+      models:
+        - Anthropic Claude
+        - Google Gemini
+      tool_setup: >-
+        Human-directed proof architecture, Lean 4 formalization, refactoring,
+        and adversarial auditing orchestrated by James Kurz across coding and
+        reasoning agents with local Lean 4 kernel verification.
+      notes: >-
+        James Kurz directed the research program, selected theorem statements
+        and verification boundaries, reviewed the definitions and main results,
+        and takes full responsibility for the formalization and companion
+        manuscript.
+
+review:
+  status: self-assessed
+  notes: >-
+    Verified mechanically by the Lean 4 kernel (v4.37.0, zero sorry in all 9
+    built library, solution, and audit files — while PalomarChallenge.lean
+    contains 36 sorrys by design as the challenge stub — zero warnings under
+    `lake build --wfail`, zero native_decide, strictly [propext,
+    Classical.choice, Quot.sound]) and checked for definition alignment and
+    scope honesty. Not externally peer-reviewed.
