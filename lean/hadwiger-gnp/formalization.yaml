@@ -15,10 +15,9 @@ project:
     Quot.sound], accompanied by the 370-line Mathlib-only PalomarChallenge.lean
     stub which intentionally contains 26 sorry placeholders by design as the
     unproved challenge statement stub; 3,754 lines total across 9 Lean files).
-    Across the five core modules, this package formalizes the complete finite
-    deterministic, probabilistic, and real-analytic backbone of the sharp
-    concentration and discrete-Gaussian dichotomy theorems for h(G(n, M)) and
-    h(G(n, p)):
+    Across the five core modules, this package verifies 71 finite
+    combinatorial, probabilistic, and real-analytic sub-identities used in the
+    companion preprint on the Hadwiger number of dense random graphs:
     (Pillar 1, BlockNegativeAssociation, 15 decls, 6 Palomar twins) exact
     product-Bernoulli measure on finite Boolean blocks conditioned on the
     non-empty event (sum >= 1), unconditional proof of Lemma 3.1(1) covariance
@@ -92,7 +91,7 @@ sources:
       - James Kurz
     id: "hadwiger-gnp-concentration-preprint"
     type: paper
-    location: "Preprint by James Kurz (ORCID 0009-0005-1784-7675, independent researcher) at https://github.com/jameskurz-filecoin/math (papers/15-hadwiger-number-dense-random-graphs/); companion Lean 4.37.0 formalization in lean/hadwiger-gnp/"
+    location: "Zenodo DOI https://doi.org/10.5281/zenodo.25645472 and Hexagon https://hexagonmath.org/2612.08099; companion repository https://github.com/jameskurz-filecoin/math (papers/15-hadwiger-number-dense-random-graphs/ and lean/hadwiger-gnp/)"
     relationship: formalizes
     author_endorsement: participated
     note: >-
@@ -332,7 +331,7 @@ status:
       comparator_config: lean/hadwiger-gnp/comparator_hadwiger_gnp.json
       literature_dependencies: []
 
-claims:
+alignment:
   - informal_claim: "Lemma 3.1 (eqs. (3.1)--(3.2)) & eq. (5.2): Exact negative association of non-empty-block conditioned Bernoulli measures, closure under independent finite products (Joag-Dev--Proschan Property P7), product upper bound over J disjoint slot sets, exact marginal factor, and (b_r^{d(e, f)} - 1) log-ratio upper bound."
     declaration: PalomarHadwigerGnp.condCovBlock_nonpos
     module: PalomarChallenge
@@ -368,3 +367,34 @@ claims:
     module: PalomarChallenge
     status: proved
     note: "Accompanied by regimeBGtot_exact_identity, regimeBGtot_strict_neg, dtSensitivity_regime_identities, and stdNormalCDF_symm_interval_lt_one."
+  - informal_claim: "Asymptotic random-graph proofs: random-graph models G(n, M) and G(n, p), Stirling / local-CLT / Edgeworth expansions, large-n contingency-table MGF summation, and the full asymptotic Theorems A and B"
+    declaration: ""
+    module: ""
+    status: not-formalized
+    note: "Proved on paper in the companion manuscript outside this Lean 4.37.0 formalization; this package verifies 71 finite combinatorial, probabilistic, and real-analytic sub-identities (26 packaged in PalomarChallenge.lean and PalomarSolution.lean) with no random-graph probability spaces formalized in Lean."
+
+automation:
+  methods:
+    - method: agent
+      models:
+        - Anthropic Claude
+        - Google Gemini
+      tool_setup: >-
+        Human-directed proof architecture, Lean 4 formalization, refactoring,
+        and adversarial auditing orchestrated by James Kurz across coding and
+        reasoning agents with local Lean 4 kernel verification.
+      notes: >-
+        James Kurz directed the research program, selected theorem statements
+        and verification boundaries, reviewed the definitions and main results,
+        and takes full responsibility for the formalization and companion
+        manuscript.
+
+review:
+  status: self-assessed
+  notes: >-
+    Verified mechanically by the Lean 4 kernel (v4.37.0, zero sorry in all 8
+    built library, solution, and audit files -- while PalomarChallenge.lean
+    intentionally contains 26 sorrys by design as the unproved challenge stub --
+    zero warnings under `lake build --wfail`, zero native_decide, strictly
+    [propext, Classical.choice, Quot.sound]) and checked for definition
+    alignment and scope honesty. Not externally peer-reviewed.
