@@ -168,3 +168,14 @@ jobs:
       mode: full
       execution_profile: palomar-standard-v1
       options: '{"project_path":"lean/dkp-absorber-barrier","formalization_metadata_path":"lean/dkp-absorber-barrier/formalization.yaml","comparator_config_path":"lean/dkp-absorber-barrier/comparator_dkp_absorber_barrier.json","authorization_relationship":"I am a responsible author or maintainer"}'
+
+  preflight-stsexactlinear:
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@da3848c7ad9afbcc0b500209447885d2578bd38a
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: da3848c7ad9afbcc0b500209447885d2578bd38a
+      request_id: preflightsl1
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: '{"project_path":"lean/sts-exact-linear-power-saving","formalization_metadata_path":"lean/sts-exact-linear-power-saving/formalization.yaml","comparator_config_path":"lean/sts-exact-linear-power-saving/comparator_sts_exact_linear.json","authorization_relationship":"I am a responsible author or maintainer"}'

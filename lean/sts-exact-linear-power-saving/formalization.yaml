@@ -1,0 +1,379 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Exact Linear Term and Polynomial Power Saving for Counting Steiner Triple Systems: Lean 4.37.0 Finite Backbone"
+  description: >-
+    Twenty-four Palomar-packaged flagship theorems selected from 39 public core
+    declarations across 5 core modules (8 built library, solution, and audit
+    files totaling 1,801 lines: 1,379 lines across the 5 core modules, 35 lines
+    in root StsExactLinear.lean, 301 lines in PalomarSolution.lean, and 86 lines
+    in Audit.lean, with 63 audited declarations in Audit.lean [39 core theorems
+    + 24 Palomar solution twins], zero sorry, zero warnings under
+    `lake build --wfail`, zero native_decide, and strictly standard axioms
+    [propext, Classical.choice, Quot.sound], accompanied by the separately
+    compiled 322-line Mathlib-only PalomarChallenge.lean stub which intentionally
+    contains 24 sorry placeholders by design as the unproved challenge statement
+    stub; 2,123 lines total across 9 Lean 4.37.0 files, every file starting with
+    the `module` header).
+    Across the five core modules, this package formalizes the deterministic
+    finite combinatorial, algebraic, real-analytic, and rational LP backbone of
+    Paper 18:
+    (Module 1, TwoColoringCLL, 11 audited decls, 5 Palomar twins) two-coloring
+    injective cell encoding, identity-extension constant row-sum identity
+    sum_j (1 + a_{ij}) = s + |S|, cell-degree domination, Bregman factorial-mean
+    monotonicity log(d!)/d, reverse-order partition-sum bound taking
+    Carlen--Lieb--Loss Theorem 1.1 as an explicit per-vertex hypothesis, and
+    the two-end log-sum recoloring inequality H(X) + E[log c(U)] <= log(sum c(u)^2)
+    allowing zero probability masses;
+    (Module 2, BipartiteTraceTransfer, 6 audited decls, 4 Palomar twins)
+    conflict-degree <= 2 bound and exact 3-matching decomposition for
+    fixed-point-free partial permutations, bipartite trace-transfer splitting
+    inequality sum_{x != y} c_{xy}^2 <= 3 H^2 B given a convex decomposition
+    into partial permutations, and off-diagonal codegree substochasticity;
+    (Module 3, LinearConstantAndCycles, 9 audited decls, 6 Palomar twins) exact
+    real derivative 6 f'(t) = 3t/(1+t) - t, exact linear constant identity
+    log 2 - 1/3 + f(1) = 1/12 + (log 2)/2, exact Stirling log(2 pi H)
+    cancellation, exact Eulerian/bipartite factor identity
+    log((2s)!/(2^s (s!)^2)) + 2 g(s) = g(2s), single-step cycle-closure entropy
+    inequality allowing zero masses, and finite harmonic-sum bound
+    sum_{k=1}^h log(k - 1 + u) <= log(h!) + (u - 1) sum_{k=1}^h 1/k;
+    (Module 4, ExponentBudgetLP, 6 audited decls, 4 Palomar twins) exact
+    rational LP duality lower bound 22/23 via multipliers (1/23, 2/23, 20/23),
+    strict non-attainment, full rational certification of the 22/23 + eps
+    parameter family across all 13 exponents and 5 cycle-comparison margins,
+    concrete wide-margin 24/25 corollary (H ~ n^{0.4794}), and conservative
+    0.9995 fallback;
+    and (Module 5, OpenCliqueRepair, 7 audited decls, 5 Palomar twins) finite
+    majority and asymmetric bad-avoidance pairing theorems, explicit
+    quantitative Phase 1 and Phase 2 cleaning margins, helper-retirement
+    arithmetic (<= H/10 retired helpers) and aggregate prefix budgets given the
+    local operation/deficit charges, and reserve-clique completion divisibility
+    by 3.
+    Scope note: this formalization verifies ONLY the deterministic finite
+    combinatorial, algebraic, real-analytic, and rational LP backbone of Paper
+    18. All asymptotic, probabilistic, spectral, and analytic proofs --
+    including Bernstein switch concentration, Cook--Goldstein--Johnson
+    heavy-couples spectral bounds, Carlen--Lieb--Loss permanent inequality
+    itself (taken as an explicit hypothesis), uniform random vertex-order
+    log-sum-exp averaging, Birkhoff--von Neumann completion (taken as an
+    explicit convex-combination hypothesis), complex Gaussian Takagi completion
+    and the delta-refined matching upper bound with K_2 extra-edge trick,
+    LLL-free biased-cut matching lower bound, dyadic dense deletion identities,
+    sparse augmenting-path level ratio (h^{-1/10} + sqrt(p))/h, local central
+    pinning asymptotics, the combinatorial justification of the local repair
+    charges, Barber--Kuhn--Lo--Osthus dense triangle decomposition (Theorem 1.3
+    and Corollary 4.4 with Dross's fractional threshold), and main asymptotic
+    Theorem 1 -- remain outside the Lean 4 kernel and are proved on paper with
+    companion Python verification scripts in
+    papers/18-sts-exact-linear-power-saving/scripts/.
+  authors:
+    - James Kurz
+  responsible_maintainers:
+    - James Kurz
+  license: MIT
+
+classification:
+  arxiv:
+    - math.CO
+    - math.PR
+  msc2020:
+    - 05B07
+    - 05A16
+    - 05C70
+    - 60C05
+
+sources:
+  - title: "Exact Linear Term and Polynomial Power Saving for the Number of Steiner Triple Systems"
+    authors:
+      - James Kurz
+    id: "sts-exact-linear-power-saving-preprint"
+    type: paper
+    location: "Companion repository https://github.com/jameskurz-filecoin/math (papers/18-sts-exact-linear-power-saving/ and lean/sts-exact-linear-power-saving/)"
+    relationship: formalizes
+    author_endorsement: participated
+    note: >-
+      Preprint by James Kurz (ORCID 0009-0005-1784-7675, independent
+      researcher). This Lean 4.37.0 package verifies ONLY the deterministic
+      finite combinatorial, real-analytic, and rational LP backbone (39 public
+      core theorems across 5 modules + 24 Palomar solution twins = 63 audited
+      declarations in Audit.lean) with zero sorry in all 8 built
+      library/solution/audit files, zero warnings under `lake build --wfail`,
+      zero native_decide, and strictly standard axioms
+      [propext, Classical.choice, Quot.sound]. The main asymptotic enumeration
+      theorem (Theorem 1) and dense triangle decomposition remain outside Lean.
+  - title: "Counting Steiner Triple Systems to Near-Linear Logarithmic Precision via Augmenting Link Matchings and Weighted Matching Entropy"
+    authors:
+      - James Kurz
+    id: "hexagon:2612.08151v1"
+    type: paper
+    location: "Hexagon, 26 December 2026, https://hexagonmath.org/2612.08151v1"
+    relationship: background
+    note: "Earlier paper establishing the two-sided O(n log n) lower and O(n) upper logarithmic bounds for Steiner triple systems (Paper 16 in this repository)."
+  - title: "An inequality of Hadamard type for permanents"
+    authors:
+      - Eric A. Carlen
+      - Elliott H. Lieb
+      - Michael Loss
+    id: "arXiv:math/0508096"
+    type: paper
+    location: "Methods Appl. Anal. 13 (2006), no. 1, 1--17, arXiv:math/0508096"
+    relationship: background
+    note: "Permanent inequality taken as an explicit per-vertex hypothesis in two_coloring_weighted_sum_bound_of_CLL."
+  - title: "Counting designs"
+    authors:
+      - Peter Keevash
+    id: "arXiv:1504.02909"
+    type: paper
+    location: "J. Eur. Math. Soc. (JEMS) 20 (2018), no. 4, 903--927, arXiv:1504.02909"
+    relationship: background
+    note: "Proves Wilson's conjecture for Steiner triple systems with logarithmic error O(n^{2-a})."
+  - title: "Edge-decompositions of graphs with high minimum degree"
+    authors:
+      - Ben Barber
+      - Daniela Kuhn
+      - Allan Lo
+      - Deryk Osthus
+    id: "arXiv:1410.5750"
+    type: paper
+    location: "Adv. Math. 288 (2016), 337--385, arXiv:1410.5750"
+    relationship: background
+    note: "Dense triangle decomposition theorem (Theorem 1.3 and Corollary 4.4, combined with Dross 2016) used as an external input on paper for reserve completion."
+
+related_formalizations:
+  - id: "https://github.com/jameskurz-filecoin/math/tree/main/lean/sts-counting"
+    relationship: related
+    note: "Companion Lean 4.37.0 formalization of the finite deterministic backbone of Paper 16 (hexagon:2612.08151v1), establishing the earlier O(n log n) lower and O(n) upper logarithmic bounds."
+
+status:
+  scope: >-
+    Finite deterministic backbone Lean 4.37.0 formalization verifying 39 public
+    core theorems across 5 modules (24 flagship theorems packaged in
+    PalomarChallenge.lean and PalomarSolution.lean; 63 audited declarations in
+    Audit.lean). All 8 built library, solution, and audit files (1,801 lines:
+    1,379 lines across the 5 core modules, 35 lines in StsExactLinear.lean, 301
+    lines in PalomarSolution.lean, and 86 lines in Audit.lean; 2,123 lines
+    total including the 322-line Mathlib-only PalomarChallenge.lean stub)
+    compile with zero sorry, zero warnings (`lake build --wfail`), zero
+    native_decide, zero custom axioms, and strictly standard Lean axioms
+    [propext, Classical.choice, Quot.sound]. PalomarChallenge.lean intentionally
+    contains 24 sorry placeholders by design as the unproved challenge statement
+    stub whose 24 theorem statements and all 11 shared definitions/instances are
+    discharged character-for-character verbatim in PalomarSolution.lean via pure
+    term-mode forwarding wrappers with zero sorry, zero tactic blocks (`by`),
+    zero `private` declarations, and zero `native_decide`. Theorem 1 (exact
+    linear term + O_eps(n^{22/23+eps}) error), probabilistic/spectral
+    concentration, matching upper/lower bounds, level-ratio asymptotics, and
+    dense triangle decomposition remain proved on paper and spot-checked in
+    papers/18-sts-exact-linear-power-saving/scripts/.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  main_results:
+    - declaration: PalomarStsExactLinear.two_coloring_cell_encoding_injective
+      file: lean/sts-exact-linear-power-saving/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-exact-linear-power-saving/comparator_sts_exact_linear.json
+      literature_dependencies: []
+    - declaration: PalomarStsExactLinear.identity_extension_row_sum_eq
+      file: lean/sts-exact-linear-power-saving/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-exact-linear-power-saving/comparator_sts_exact_linear.json
+      literature_dependencies: []
+    - declaration: PalomarStsExactLinear.bregmanMean_mono
+      file: lean/sts-exact-linear-power-saving/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-exact-linear-power-saving/comparator_sts_exact_linear.json
+      literature_dependencies: []
+    - declaration: PalomarStsExactLinear.two_coloring_weighted_sum_bound_of_CLL
+      file: lean/sts-exact-linear-power-saving/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-exact-linear-power-saving/comparator_sts_exact_linear.json
+      literature_dependencies:
+        - "arXiv:math/0508096"
+    - declaration: PalomarStsExactLinear.log_sum_recoloring_ineq
+      file: lean/sts-exact-linear-power-saving/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-exact-linear-power-saving/comparator_sts_exact_linear.json
+      literature_dependencies: []
+    - declaration: PalomarStsExactLinear.partial_perm_conflict_deg_le_two
+      file: lean/sts-exact-linear-power-saving/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-exact-linear-power-saving/comparator_sts_exact_linear.json
+      literature_dependencies: []
+    - declaration: PalomarStsExactLinear.partial_perm_three_disjoint_split
+      file: lean/sts-exact-linear-power-saving/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-exact-linear-power-saving/comparator_sts_exact_linear.json
+      literature_dependencies: []
+    - declaration: PalomarStsExactLinear.bipartite_trace_transfer_splitting
+      file: lean/sts-exact-linear-power-saving/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-exact-linear-power-saving/comparator_sts_exact_linear.json
+      literature_dependencies: []
+    - declaration: PalomarStsExactLinear.codegree_offdiag_substochastic
+      file: lean/sts-exact-linear-power-saving/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-exact-linear-power-saving/comparator_sts_exact_linear.json
+      literature_dependencies: []
+    - declaration: PalomarStsExactLinear.dense_correction_hasDerivAt
+      file: lean/sts-exact-linear-power-saving/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-exact-linear-power-saving/comparator_sts_exact_linear.json
+      literature_dependencies: []
+    - declaration: PalomarStsExactLinear.linear_constant_exact_identity
+      file: lean/sts-exact-linear-power-saving/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-exact-linear-power-saving/comparator_sts_exact_linear.json
+      literature_dependencies: []
+    - declaration: PalomarStsExactLinear.stirling_log_2piH_cancellation
+      file: lean/sts-exact-linear-power-saving/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-exact-linear-power-saving/comparator_sts_exact_linear.json
+      literature_dependencies: []
+    - declaration: PalomarStsExactLinear.relaxed_factor_count_identity
+      file: lean/sts-exact-linear-power-saving/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-exact-linear-power-saving/comparator_sts_exact_linear.json
+      literature_dependencies: []
+    - declaration: PalomarStsExactLinear.cycle_closure_entropy_step
+      file: lean/sts-exact-linear-power-saving/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-exact-linear-power-saving/comparator_sts_exact_linear.json
+      literature_dependencies: []
+    - declaration: PalomarStsExactLinear.cycle_closure_log_sum_bound
+      file: lean/sts-exact-linear-power-saving/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-exact-linear-power-saving/comparator_sts_exact_linear.json
+      literature_dependencies: []
+    - declaration: PalomarStsExactLinear.lp_optimum_22_23_lower_bound
+      file: lean/sts-exact-linear-power-saving/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-exact-linear-power-saving/comparator_sts_exact_linear.json
+      literature_dependencies: []
+    - declaration: PalomarStsExactLinear.lp_optimum_22_23_witness
+      file: lean/sts-exact-linear-power-saving/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-exact-linear-power-saving/comparator_sts_exact_linear.json
+      literature_dependencies: []
+    - declaration: PalomarStsExactLinear.concrete_24_25_budget_certified
+      file: lean/sts-exact-linear-power-saving/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-exact-linear-power-saving/comparator_sts_exact_linear.json
+      literature_dependencies: []
+    - declaration: PalomarStsExactLinear.fallback_09995_budget_certified
+      file: lean/sts-exact-linear-power-saving/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-exact-linear-power-saving/comparator_sts_exact_linear.json
+      literature_dependencies: []
+    - declaration: PalomarStsExactLinear.majority_pairing_contains_internal_pair
+      file: lean/sts-exact-linear-power-saving/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-exact-linear-power-saving/comparator_sts_exact_linear.json
+      literature_dependencies: []
+    - declaration: PalomarStsExactLinear.asymmetric_pairing_escapes_bad
+      file: lean/sts-exact-linear-power-saving/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-exact-linear-power-saving/comparator_sts_exact_linear.json
+      literature_dependencies: []
+    - declaration: PalomarStsExactLinear.repair_phase1_cleaning_margin
+      file: lean/sts-exact-linear-power-saving/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-exact-linear-power-saving/comparator_sts_exact_linear.json
+      literature_dependencies: []
+    - declaration: PalomarStsExactLinear.repair_explicit_operation_and_deficit_budget
+      file: lean/sts-exact-linear-power-saving/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-exact-linear-power-saving/comparator_sts_exact_linear.json
+      literature_dependencies: []
+    - declaration: PalomarStsExactLinear.reserve_completion_divisibility
+      file: lean/sts-exact-linear-power-saving/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-exact-linear-power-saving/comparator_sts_exact_linear.json
+      literature_dependencies: []
+
+alignment:
+  - informal_claim: "Two-coloring injective cell encoding, identity-extension constant row sums, Bregman factorial-mean monotonicity, reverse-order weighted sum bound under Carlen--Lieb--Loss, and two-end log-sum recoloring inequality (allowing zero probability masses)."
+    declaration: PalomarStsExactLinear.two_coloring_weighted_sum_bound_of_CLL
+    module: PalomarChallenge
+    status: proved
+    note: "Accompanied by two_coloring_cell_encoding_injective, identity_extension_row_sum_eq, bregmanMean_mono, and log_sum_recoloring_ineq in StsExactLinear.TwoColoringCLL. Carlen--Lieb--Loss Theorem 1.1 is taken as an explicit per-vertex hypothesis."
+  - informal_claim: "Conflict-degree <= 2 bound and exact 3-matching decomposition for fixed-point-free partial permutations, bipartite trace-transfer splitting inequality sum_{x != y} c_{xy}^2 <= 3 H^2 B, and off-diagonal codegree substochasticity."
+    declaration: PalomarStsExactLinear.bipartite_trace_transfer_splitting
+    module: PalomarChallenge
+    status: proved
+    note: "Accompanied by partial_perm_conflict_deg_le_two, partial_perm_three_disjoint_split, and codegree_offdiag_substochastic in StsExactLinear.BipartiteTraceTransfer. Convex decomposition into partial permutations (Birkhoff--von Neumann) is taken as an explicit hypothesis."
+  - informal_claim: "Dense correction derivative 6 f'(t) = 3t/(1+t) - t, exact linear constant identity log 2 - 1/3 + f(1) = 1/12 + (log 2)/2, exact Stirling log(2 pi H) cancellation, exact Eulerian/bipartite factor identity, and cycle-closure entropy step with harmonic log-sum bound."
+    declaration: PalomarStsExactLinear.linear_constant_exact_identity
+    module: PalomarChallenge
+    status: proved
+    note: "Accompanied by dense_correction_hasDerivAt, stirling_log_2piH_cancellation, relaxed_factor_count_identity, cycle_closure_entropy_step, and cycle_closure_log_sum_bound in StsExactLinear.LinearConstantAndCycles."
+  - informal_claim: "Exact rational LP duality lower bound 22/23, full rational certification of the 22/23 + eps parameter family across all 13 exponents and 5 cycle-comparison margins, concrete wide-margin 24/25 corollary (H ~ n^{0.4794}), and conservative 0.9995 fallback."
+    declaration: PalomarStsExactLinear.lp_optimum_22_23_witness
+    module: PalomarChallenge
+    status: proved
+    note: "Accompanied by lp_optimum_22_23_lower_bound, concrete_24_25_budget_certified, and fallback_09995_budget_certified in StsExactLinear.ExponentBudgetLP."
+  - informal_claim: "Open-clique reserve repair combinatorics: majority pairing and asymmetric bad-avoidance pairing theorems, explicit quantitative Phase 1 cleaning margin, operation/deficit/retirement budget, and reserve-clique completion divisibility by 3."
+    declaration: PalomarStsExactLinear.repair_explicit_operation_and_deficit_budget
+    module: PalomarChallenge
+    status: proved
+    note: "Accompanied by majority_pairing_contains_internal_pair, asymmetric_pairing_escapes_bad, repair_phase1_cleaning_margin, and reserve_completion_divisibility in StsExactLinear.OpenCliqueRepair."
+  - informal_claim: "Asymptotic, probabilistic, spectral, and analytic proofs outside this Lean formalization: Bernstein switch concentration, heavy-couples spectral bounds, Carlen--Lieb--Loss permanent inequality, Birkhoff--von Neumann completion, complex Gaussian Takagi matching upper bound, LLL-free biased-cut matching lower bound, dense/sparse level-ratio asymptotics, local central pinning, Barber--Kuhn--Lo--Osthus dense triangle decomposition, and main asymptotic Theorem 1."
+    declaration: ""
+    module: ""
+    status: not-formalized
+    note: "Proved in full detail in the companion manuscript (papers/18-sts-exact-linear-power-saving/paper.pdf) and spot-checked by the portable Python verification suite in papers/18-sts-exact-linear-power-saving/scripts/."
+
+automation:
+  methods:
+    - method: agent
+      models:
+        - Anthropic Claude
+        - Google Gemini
+        - OpenAI
+      tool_setup: >-
+        Human-directed iterative proof discovery, Lean 4 formalization,
+        refactoring, and adversarial auditing orchestrated by James Kurz across
+        frontier coding/reasoning agents with local Lean 4 kernel verification.
+      notes: >-
+        James Kurz directed the research program, selected problem formulations
+        and verification boundaries, reviewed the definitions and main
+        statements, and takes full responsibility for the formalization and
+        companion manuscript.
+
+review:
+  status: self-assessed
+  notes: >-
+    Verified mechanically by the Lean 4 kernel (v4.37.0, zero sorry in all 8
+    built library, solution, and audit files -- while PalomarChallenge.lean
+    intentionally contains 24 sorrys by design as the unproved challenge stub --
+    zero warnings under `lake build --wfail`, zero admit, zero native_decide,
+    strictly [propext, Classical.choice, Quot.sound]) and checked for definition
+    alignment and scope honesty. Not externally peer-reviewed.

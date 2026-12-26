@@ -863,6 +863,74 @@ jobs:
               PalomarDKPAbsorberBarrier.dAbs_ge_three
               PalomarDKPAbsorberBarrier.dAbs_ge_four
               PalomarDKPAbsorberBarrier.dAbs_ge_five
+          - name: sts-exact-linear-power-saving
+            dir: lean/sts-exact-linear-power-saving
+            build_cmd: lake build --wfail
+            audit_cmd: lake env lean Audit.lean
+            required_decls: >-
+              StsExactLinear.two_coloring_cell_encoding_injective
+              StsExactLinear.identity_extension_row_sum_eq
+              StsExactLinear.identity_extension_row_sum_eq_real
+              StsExactLinear.cell_degree_le_total_degree
+              StsExactLinear.bregmanMean_nonneg
+              StsExactLinear.bregmanMean_step_le
+              StsExactLinear.bregmanMean_mono
+              StsExactLinear.reverse_sum_factorized_bound
+              StsExactLinear.two_coloring_weighted_sum_bound_of_CLL
+              StsExactLinear.sum_fibreCard_eq_sum_sq
+              StsExactLinear.log_sum_recoloring_ineq
+              StsExactLinear.partial_perm_conflict_deg_le_two
+              StsExactLinear.partial_perm_three_disjoint_split
+              StsExactLinear.partial_perm_weight_le_three_max
+              StsExactLinear.bipartite_trace_transfer_splitting
+              StsExactLinear.codegree_offdiag_row_sum
+              StsExactLinear.codegree_offdiag_substochastic
+              StsExactLinear.dense_correction_hasDerivAt
+              StsExactLinear.dense_correction_at_one
+              StsExactLinear.linear_constant_exact_identity
+              StsExactLinear.stirling_log_2piH_cancellation
+              StsExactLinear.relaxed_factor_count_identity
+              StsExactLinear.cycle_closure_entropy_step
+              StsExactLinear.cycle_closure_log_step
+              StsExactLinear.cycle_closure_log_sum_bound
+              StsExactLinear.cycle_closure_log_bound
+              StsExactLinear.lp_optimum_22_23_lower_bound
+              StsExactLinear.lp_optimum_22_23_witness
+              StsExactLinear.concrete_24_25_budget_certified
+              StsExactLinear.fallback_09995_budget_certified
+              StsExactLinear.lp_strict_cycle_gap
+              StsExactLinear.lp_factor_charge_identity
+              StsExactLinear.majority_pairing_contains_internal_pair
+              StsExactLinear.asymmetric_pairing_escapes_bad
+              StsExactLinear.repair_phase1_cleaning_margin
+              StsExactLinear.repair_phase2_pair_margin
+              StsExactLinear.repair_explicit_operation_and_deficit_budget
+              StsExactLinear.reserve_completion_divisibility
+              StsExactLinear.repair_prefix_budget
+              PalomarStsExactLinear.two_coloring_cell_encoding_injective
+              PalomarStsExactLinear.identity_extension_row_sum_eq
+              PalomarStsExactLinear.bregmanMean_mono
+              PalomarStsExactLinear.two_coloring_weighted_sum_bound_of_CLL
+              PalomarStsExactLinear.log_sum_recoloring_ineq
+              PalomarStsExactLinear.partial_perm_conflict_deg_le_two
+              PalomarStsExactLinear.partial_perm_three_disjoint_split
+              PalomarStsExactLinear.bipartite_trace_transfer_splitting
+              PalomarStsExactLinear.codegree_offdiag_substochastic
+              PalomarStsExactLinear.dense_correction_hasDerivAt
+              PalomarStsExactLinear.linear_constant_exact_identity
+              PalomarStsExactLinear.stirling_log_2piH_cancellation
+              PalomarStsExactLinear.relaxed_factor_count_identity
+              PalomarStsExactLinear.cycle_closure_entropy_step
+              PalomarStsExactLinear.cycle_closure_log_sum_bound
+              PalomarStsExactLinear.lp_optimum_22_23_lower_bound
+              PalomarStsExactLinear.lp_optimum_22_23_witness
+              PalomarStsExactLinear.concrete_24_25_budget_certified
+              PalomarStsExactLinear.fallback_09995_budget_certified
+              PalomarStsExactLinear.majority_pairing_contains_internal_pair
+              PalomarStsExactLinear.asymmetric_pairing_escapes_bad
+              PalomarStsExactLinear.repair_phase1_cleaning_margin
+              PalomarStsExactLinear.repair_explicit_operation_and_deficit_budget
+              PalomarStsExactLinear.reserve_completion_divisibility
     steps:
       - uses: actions/checkout@v4
       - name: Install elan
