@@ -527,6 +527,108 @@ jobs:
               PalomarAlphaWallBreaker.log_pow_mul_rpow_tendsto_zero
               PalomarAlphaWallBreaker.stdNormalCDF_two_point_le_symm
               PalomarAlphaWallBreaker.stdNormalCDF_two_point_tendsto_zero
+          - name: hadwiger-gnp
+            dir: lean/hadwiger-gnp
+            build_cmd: lake build --wfail
+            audit_cmd: lake env lean Audit.lean
+            required_decls: >-
+              HadwigerGnp.bernoulliWeight_nonneg
+              HadwigerGnp.bernoulliWeight_sum_eq_one
+              HadwigerGnp.bernoulliWeight_false_eq
+              HadwigerGnp.bernoulliExp_mul_of_disjoint
+              HadwigerGnp.sum_bernoulliWeight_blockNonEmpty
+              HadwigerGnp.one_sub_pow_pos
+              HadwigerGnp.one_sub_pow_le_one
+              HadwigerGnp.condExpBlock_mul_le_of_zero
+              HadwigerGnp.condCovBlock_nonpos
+              HadwigerGnp.condBlockWeight_isNA
+              HadwigerGnp.prodMeasureWeight_isNA
+              HadwigerGnp.na_prod_le
+              HadwigerGnp.naEmptyProb_eq_naFactor
+              HadwigerGnp.one_sub_prod_one_sub_le_sum
+              HadwigerGnp.na_log_ratio_upper_bound
+              HadwigerGnp.disjointBlock_overlap_le
+              HadwigerGnp.disjointBlock_deficit_le
+              HadwigerGnp.weighted_cauchy_schwarz
+              HadwigerGnp.bernoulli_exp_mgf_eq_prod
+              HadwigerGnp.bernoulli_exp_mgf_le_exp_sum
+              HadwigerGnp.cauchy_schwarz_exp_decoupling
+              HadwigerGnp.connectivity_adjacency_decoupling_bound
+              HadwigerGnp.pivotal_double_counting_nat
+              HadwigerGnp.pivotal_edge_double_counting
+              HadwigerGnp.edge_count_domination
+              HadwigerGnp.universal_tilted_upper_bound
+              HadwigerGnp.first_moment_extension_principle
+              HadwigerGnp.equitable_params_spec
+              HadwigerGnp.nonEquitable_deficit_identity
+              HadwigerGnp.nonEquitable_deficit_identity_partition
+              HadwigerGnp.deficitMinus_ge_two_mul_small
+              HadwigerGnp.deficitPlus_ge_large
+              HadwigerGnp.caseII_ks1_lower_bound
+              HadwigerGnp.caseII_pigeonhole_third
+              HadwigerGnp.caseI_small_block_pigeonhole
+              HadwigerGnp.pairOverlap_le_sq
+              HadwigerGnp.pairOverlap_interior_gap
+              HadwigerGnp.pairOverlap_gap_le
+              HadwigerGnp.pairOverlap_gt_s0_rows
+              HadwigerGnp.pairOverlap_no_mid_le_two_s0
+              HadwigerGnp.contingency_table_pairOverlap_gap
+              HadwigerGnp.v1Poly_eq_factored
+              HadwigerGnp.v1Poly_nonpos
+              HadwigerGnp.v1Poly_neg_on_Ioo
+              HadwigerGnp.stage2_S2_coeff_identity
+              HadwigerGnp.stage2_variance_ratio_coeff_identity
+              HadwigerGnp.stage2_matched_exponent_identity
+              HadwigerGnp.stage2_matched_exponent_neg
+              HadwigerGnp.falling_factorial_disjoint_quad_coeff
+              HadwigerGnp.orthogonal_cov_double_cancellation
+              HadwigerGnp.decOutsidePivotal_avoidFamily_eq
+              HadwigerGnp.outsidePivotal_unique_per_block
+              HadwigerGnp.outsidePivotal_card_le
+              HadwigerGnp.outsidePivotal_union_card_le
+              HadwigerGnp.decreasing_pivotal_double_counting_nat
+              HadwigerGnp.decreasing_pivotal_vertex_identity
+              HadwigerGnp.stage2_pivotal_step_le_three_div_s1
+              HadwigerGnp.regimeBG_exact_identity
+              HadwigerGnp.regimeBGtot_exact_identity
+              HadwigerGnp.regimeBGtot_nonpos
+              HadwigerGnp.regimeBGtot_strict_neg
+              HadwigerGnp.regimeBGtot_grid_barrier
+              HadwigerGnp.regimeB_cross_match_absorption
+              HadwigerGnp.sigmaEdgeWindow_eq_sigmaEdge
+              HadwigerGnp.sigmaEdgeWindow_endpoints
+              HadwigerGnp.sigmaEdge_pos_and_strictAnti
+              HadwigerGnp.dtSensitivity_regime_identities
+              HadwigerGnp.stdNormalPDF_integral_eq_one
+              HadwigerGnp.stdNormalCDF_sub_eq_intervalIntegral
+              HadwigerGnp.stdNormalCDF_symm_interval_lt_one
+              HadwigerGnp.stdNormalCDF_two_point_le_symm
+              PalomarHadwigerGnp.condExpBlock_mul_le_of_zero
+              PalomarHadwigerGnp.condCovBlock_nonpos
+              PalomarHadwigerGnp.prodMeasureWeight_isNA
+              PalomarHadwigerGnp.na_prod_le
+              PalomarHadwigerGnp.naEmptyProb_eq_naFactor
+              PalomarHadwigerGnp.na_log_ratio_upper_bound
+              PalomarHadwigerGnp.disjointBlock_overlap_le
+              PalomarHadwigerGnp.bernoulli_exp_mgf_eq_prod
+              PalomarHadwigerGnp.connectivity_adjacency_decoupling_bound
+              PalomarHadwigerGnp.pivotal_edge_double_counting
+              PalomarHadwigerGnp.edge_count_domination
+              PalomarHadwigerGnp.nonEquitable_deficit_identity
+              PalomarHadwigerGnp.caseII_ks1_lower_bound
+              PalomarHadwigerGnp.caseII_pigeonhole_third
+              PalomarHadwigerGnp.pairOverlap_gap_le
+              PalomarHadwigerGnp.contingency_table_pairOverlap_gap
+              PalomarHadwigerGnp.v1Poly_nonpos
+              PalomarHadwigerGnp.stage2_S2_coeff_identity
+              PalomarHadwigerGnp.orthogonal_cov_double_cancellation
+              PalomarHadwigerGnp.outsidePivotal_union_card_le
+              PalomarHadwigerGnp.stage2_pivotal_step_le_three_div_s1
+              PalomarHadwigerGnp.regimeBGtot_exact_identity
+              PalomarHadwigerGnp.regimeBGtot_strict_neg
+              PalomarHadwigerGnp.dtSensitivity_regime_identities
+              PalomarHadwigerGnp.stdNormalCDF_symm_interval_lt_one
+              PalomarHadwigerGnp.stdNormalCDF_two_point_le_symm
     steps:
       - uses: actions/checkout@v4
       - name: Install elan

@@ -1,0 +1,38 @@
+{
+  "challenge_module": "PalomarChallenge",
+  "solution_module": "PalomarSolution",
+  "definition_names": [],
+  "theorem_names": [
+    "PalomarHadwigerGnp.condExpBlock_mul_le_of_zero",
+    "PalomarHadwigerGnp.condCovBlock_nonpos",
+    "PalomarHadwigerGnp.prodMeasureWeight_isNA",
+    "PalomarHadwigerGnp.na_prod_le",
+    "PalomarHadwigerGnp.naEmptyProb_eq_naFactor",
+    "PalomarHadwigerGnp.na_log_ratio_upper_bound",
+    "PalomarHadwigerGnp.disjointBlock_overlap_le",
+    "PalomarHadwigerGnp.bernoulli_exp_mgf_eq_prod",
+    "PalomarHadwigerGnp.connectivity_adjacency_decoupling_bound",
+    "PalomarHadwigerGnp.pivotal_edge_double_counting",
+    "PalomarHadwigerGnp.edge_count_domination",
+    "PalomarHadwigerGnp.nonEquitable_deficit_identity",
+    "PalomarHadwigerGnp.caseII_ks1_lower_bound",
+    "PalomarHadwigerGnp.caseII_pigeonhole_third",
+    "PalomarHadwigerGnp.pairOverlap_gap_le",
+    "PalomarHadwigerGnp.contingency_table_pairOverlap_gap",
+    "PalomarHadwigerGnp.v1Poly_nonpos",
+    "PalomarHadwigerGnp.stage2_S2_coeff_identity",
+    "PalomarHadwigerGnp.orthogonal_cov_double_cancellation",
+    "PalomarHadwigerGnp.outsidePivotal_union_card_le",
+    "PalomarHadwigerGnp.stage2_pivotal_step_le_three_div_s1",
+    "PalomarHadwigerGnp.regimeBGtot_exact_identity",
+    "PalomarHadwigerGnp.regimeBGtot_strict_neg",
+    "PalomarHadwigerGnp.dtSensitivity_regime_identities",
+    "PalomarHadwigerGnp.stdNormalCDF_symm_interval_lt_one",
+    "PalomarHadwigerGnp.stdNormalCDF_two_point_le_symm"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

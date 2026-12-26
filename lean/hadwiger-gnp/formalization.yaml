@@ -1,0 +1,370 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Finite Probabilistic, Combinatorial, and Real-Analytic Proof Engines for Sharp Concentration and Discrete-Gaussian Dichotomy of the Hadwiger Number of Dense Random Graphs"
+  description: >-
+    Twenty-six Palomar-packaged flagship theorems covering all five finite
+    probabilistic, combinatorial, and real-analytic proof-engine pillars
+    (selected from 71 audited public theorems across 5 core modules; 8 built
+    proof, solution, and audit files totaling 3,384 lines: 2,775 lines across
+    the 5 core modules, 38 lines in root HadwigerGnp.lean, 221 lines in
+    Audit.lean, and 350 lines in PalomarSolution.lean, with 97 declarations
+    audited in Audit.lean, zero sorry, zero warnings under `lake build --wfail`,
+    zero native_decide, and strictly standard axioms [propext, Classical.choice,
+    Quot.sound], accompanied by the 370-line Mathlib-only PalomarChallenge.lean
+    stub which intentionally contains 26 sorry placeholders by design as the
+    unproved challenge statement stub; 3,754 lines total across 9 Lean files).
+    Across the five core modules, this package formalizes the complete finite
+    deterministic, probabilistic, and real-analytic backbone of the sharp
+    concentration and discrete-Gaussian dichotomy theorems for h(G(n, M)) and
+    h(G(n, p)):
+    (Pillar 1, BlockNegativeAssociation, 15 decls, 6 Palomar twins) exact
+    product-Bernoulli measure on finite Boolean blocks conditioned on the
+    non-empty event (sum >= 1), unconditional proof of Lemma 3.1(1) covariance
+    inequality Cov(f, g | sum >= 1) <= 0 on disjoint coordinate sets,
+    unconditional finite proof of Joag-Dev--Proschan Property P7 for
+    independent products of negatively associated measures, induction over J
+    pairwise disjoint slot sets (eq. (3.1)), exact single-block marginal
+    factor (eq. (3.2)), and the exact eq. (5.2) log-ratio upper bound with the
+    (b_r^{d(e, f)} - 1) covariance factor;
+    (Pillar 2, DecouplingAndPivotal, 12 decls, 5 Palomar twins) Lemma 3.2(1)
+    deterministic overlap a_e <= s_0 and block-deficit bounds, weighted finite
+    Cauchy--Schwarz inequality, exact independent-Bernoulli exponential MGF
+    identity and upper bound, Lemma 3.2(2) connectivity--adjacency Cauchy--Schwarz
+    decoupling (eq. (3.3)), unconditional exact pivotal-edge double-counting
+    identity over Finset.powersetCard (Lemma 3.3(1), eq. (3.4)), deterministic
+    edge-count domination |H \ E_e| = k + s_0^2 - |H \cap E_e| >= k, universal
+    tilted upper bound (Lemma 3.3(4), eq. (3.7)), and Lemma 3.4 first-moment
+    extension principle P(Z_good = 0) <= 4 eps_1 + 2 eps_2;
+    (Pillar 3, NonEquitableDeficit, 14 decls, 5 Palomar twins) spanning
+    equitable parameter identities, exact non-equitable deficit identity
+    k_{s_0} + D_- = m_0 + D_+ (eq. (4.1)) for general size-count profiles and
+    branch-set partitions, Case II deterministic lower bound k_{s_1} >= m_1 - 2 D_+
+    (eq. (4.2)) and pigeonhole bound D_+ < m_1 / 3 -> k_{s_1} >= m_1 / 3, Case I
+    small-block pigeonhole bound, and all three parts of Lemma 5.2 deterministic
+    pair-overlap gap d(e, f) <= s_0^2 - s_0 for non-identical pairs in any
+    contingency table with s_0 >= 3;
+    (Pillar 4, V1PolynomialAndC2, 16 decls, 5 Palomar twins) exact factorization
+    and non-positivity of the Section 5 V_1 polynomial -(1/2) x (1 - x) (4 - x - x^2)
+    <= 0 on [0, 1] (eq. (5.4)), Section 6.4 exact algebraic double-cancellation
+    identities for the S^2 coefficient (1/2) x_1 (2 - x_1), variance-ratio
+    coefficient -(1/2) x_1, Stage-2 matched-block exponent (eq. (6.13)), and
+    exact orthogonal falling-factorial covariance cancellation leaving
+    -(n_1^2 (s_1 - 1)^2) / (2 a_i^2) q_i^2 <= 0, plus Section 6.4, step (i)
+    deterministic outside pivotal-vertex uniqueness, P_i^{out} <= (2 - x_1) m_1,
+    decreasing-property pivotal double-counting identity, and 1 - g(a+1)/g(a) <= 3/s_1;
+    and (Pillar 5, RegimeBAndGaussianScale, 14 decls, 5 Palomar twins) exact
+    2D Regime B algebraic identity G_tot(x_0, x_1) <= 0 on [0, 1]^2 and strict
+    negativity on [0, 1]^2 \ {(0, 0)} (eqs. (7.3)--(7.6)) with quantitative
+    grid barrier and cross-match absorption, exact transition-window standard
+    deviation algebra sigma_edge(p; kappa) = (1 / (1 + kappa)) sqrt(2p / (1 - p))
+    yielding sigma_edge(p, 1) = (1/2) sqrt(2p / (1 - p)) and matching
+    (1/c) sqrt(2p / (1 - p)) via eq. (8.2), standard normal PDF normalization
+    from Mathlib's integral_gaussian, and the exact Theorem B Corollary
+    maximization Phi((x + 2)/sigma) - Phi(x/sigma) <= Phi(1/sigma) - Phi(-1/sigma) < 1
+    for every sigma > 0 and x in R.
+    All 71 audited core theorems and all 26 Palomar-packaged twins are finite
+    combinatorial, probabilistic, and real-analytic theorems proved from Mathlib;
+    the asymptotic random-graph probability spaces G(n, M) and G(n, p), Stirling
+    and local-CLT / Edgeworth asymptotic expansions, large-n contingency-table
+    MGF summation, and the full asymptotic Theorems A and B remain proved on
+    paper outside this Lean formalization.
+  authors:
+    - James Kurz
+  responsible_maintainers:
+    - James Kurz
+  license: MIT
+
+classification:
+  arxiv:
+    - math.CO
+    - math.PR
+  msc2020:
+    - 05C80
+    - 05C83
+    - 60C05
+    - 60F05
+
+sources:
+  - title: "Sharp Concentration and Discrete-Gaussian Dichotomy for the Hadwiger Number of Dense Random Graphs"
+    authors:
+      - James Kurz
+    id: "hadwiger-gnp-concentration-preprint"
+    type: paper
+    location: "Preprint by James Kurz (ORCID 0009-0005-1784-7675, independent researcher) at https://github.com/jameskurz-filecoin/math (papers/15-hadwiger-number-dense-random-graphs/); companion Lean 4.37.0 formalization in lean/hadwiger-gnp/"
+    relationship: formalizes
+    author_endorsement: participated
+    note: >-
+      Preprint by James Kurz (ORCID 0009-0005-1784-7675, independent
+      researcher). This Lean 4.37.0 package formalizes 71 audited public core
+      theorems across 5 modules (26 flagship theorems packaged in
+      PalomarChallenge.lean and PalomarSolution.lean; 97 audited declarations
+      in Audit.lean) with zero sorry in all 8 built library/solution/audit
+      files, zero warnings under `lake build --wfail`, and strictly standard
+      axioms [propext, Classical.choice, Quot.sound]. The asymptotic random
+      graph spaces G(n, M) and G(n, p), Stirling / local-CLT / Edgeworth
+      expansions, contingency-table asymptotic MGF summation, and asymptotic
+      Theorems A and B remain proved on paper outside this Lean formalization.
+  - title: "Hadwiger's conjecture is true for almost every graph"
+    authors:
+      - Bela Bollobas
+      - Paul A. Catlin
+      - Paul Erdos
+    id: "10.1016/S0195-6698(80)80001-1"
+    type: paper
+    location: "European J. Combin. 1 (1980), no. 3, 195--199"
+    relationship: background
+    note: "Leading asymptotic h(G(n, p)) = (1 + o(1)) n / sqrt(log_b n) for constant p in (0, 1)."
+  - title: "The order of the largest complete minor in a random graph"
+    authors:
+      - Nikolaos Fountoulakis
+      - Daniela Kuhn
+      - Deryk Osthus
+    id: "10.1002/rsa.20215"
+    type: paper
+    location: "Random Structures & Algorithms 33 (2008), no. 2, 127--141 (arXiv:0705.0325)"
+    relationship: background
+    note: "Extends leading-order asymptotics of the Hadwiger number to sparse random graphs C/n < p < 1 - eps."
+  - title: "Negative association of random variables, with applications"
+    authors:
+      - Kumar Joag-Dev
+      - Frank Proschan
+    id: "10.1214/aos/1176346079"
+    type: paper
+    location: "Ann. Statist. 11 (1983), no. 1, 286--295"
+    relationship: background
+    note: "Property P7 (closure of negative association under independent products), proved unconditionally on finite Boolean product spaces in Pillar 1."
+  - title: "Probability inequalities for sums of bounded random variables"
+    authors:
+      - Wassily Hoeffding
+    id: "10.1080/01621459.1963.10500830"
+    type: paper
+    location: "J. Amer. Statist. Assoc. 58 (1963), no. 301, 13--30"
+    relationship: background
+    note: "Hypergeometric-to-binomial MGF dominance and tail inequalities used in the asymptotic paper proofs."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Partial formalization in Lean 4.37.0 of 71 audited public core theorems
+    across five finite proof-engine modules (26 flagship theorems packaged in
+    PalomarChallenge.lean and PalomarSolution.lean; 97 audited declarations in
+    Audit.lean). All 8 built library, solution, and audit files (3,384 lines;
+    2,775 lines across the 5 core modules, 38 lines in HadwigerGnp.lean, 221
+    lines in Audit.lean, and 350 lines in PalomarSolution.lean; 3,754 lines
+    including the 370-line Mathlib-only PalomarChallenge.lean stub) compile
+    with zero sorry, zero warnings (`lake build --wfail`), zero native_decide,
+    zero custom axioms, and strictly standard Lean axioms [propext,
+    Classical.choice, Quot.sound]. PalomarChallenge.lean intentionally
+    contains 26 sorry placeholders by design as the unproved challenge
+    statement stub whose 26 theorem statements and all shared definitions are
+    discharged character-for-character verbatim in PalomarSolution.lean via
+    pure term-mode forwarding wrappers with zero sorry, zero tactic blocks
+    (`by`), zero `private` declarations, and zero `native_decide`. Every
+    formalized declaration is a finite probabilistic, combinatorial, or
+    real-analytic theorem proved from Mathlib; the asymptotic random-graph
+    models G(n, M) and G(n, p), Stirling and local-CLT / Edgeworth expansions,
+    asymptotic contingency-table summation, and Theorems A and B remain proved
+    on paper outside this Lean formalization.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  main_results:
+    - declaration: PalomarHadwigerGnp.condExpBlock_mul_le_of_zero
+      file: lean/hadwiger-gnp/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/hadwiger-gnp/comparator_hadwiger_gnp.json
+      literature_dependencies: []
+    - declaration: PalomarHadwigerGnp.condCovBlock_nonpos
+      file: lean/hadwiger-gnp/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/hadwiger-gnp/comparator_hadwiger_gnp.json
+      literature_dependencies: []
+    - declaration: PalomarHadwigerGnp.prodMeasureWeight_isNA
+      file: lean/hadwiger-gnp/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/hadwiger-gnp/comparator_hadwiger_gnp.json
+      literature_dependencies: []
+    - declaration: PalomarHadwigerGnp.na_prod_le
+      file: lean/hadwiger-gnp/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/hadwiger-gnp/comparator_hadwiger_gnp.json
+      literature_dependencies: []
+    - declaration: PalomarHadwigerGnp.naEmptyProb_eq_naFactor
+      file: lean/hadwiger-gnp/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/hadwiger-gnp/comparator_hadwiger_gnp.json
+      literature_dependencies: []
+    - declaration: PalomarHadwigerGnp.na_log_ratio_upper_bound
+      file: lean/hadwiger-gnp/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/hadwiger-gnp/comparator_hadwiger_gnp.json
+      literature_dependencies: []
+    - declaration: PalomarHadwigerGnp.disjointBlock_overlap_le
+      file: lean/hadwiger-gnp/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/hadwiger-gnp/comparator_hadwiger_gnp.json
+      literature_dependencies: []
+    - declaration: PalomarHadwigerGnp.bernoulli_exp_mgf_eq_prod
+      file: lean/hadwiger-gnp/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/hadwiger-gnp/comparator_hadwiger_gnp.json
+      literature_dependencies: []
+    - declaration: PalomarHadwigerGnp.connectivity_adjacency_decoupling_bound
+      file: lean/hadwiger-gnp/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/hadwiger-gnp/comparator_hadwiger_gnp.json
+      literature_dependencies: []
+    - declaration: PalomarHadwigerGnp.pivotal_edge_double_counting
+      file: lean/hadwiger-gnp/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/hadwiger-gnp/comparator_hadwiger_gnp.json
+      literature_dependencies: []
+    - declaration: PalomarHadwigerGnp.edge_count_domination
+      file: lean/hadwiger-gnp/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/hadwiger-gnp/comparator_hadwiger_gnp.json
+      literature_dependencies: []
+    - declaration: PalomarHadwigerGnp.nonEquitable_deficit_identity
+      file: lean/hadwiger-gnp/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/hadwiger-gnp/comparator_hadwiger_gnp.json
+      literature_dependencies: []
+    - declaration: PalomarHadwigerGnp.caseII_ks1_lower_bound
+      file: lean/hadwiger-gnp/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/hadwiger-gnp/comparator_hadwiger_gnp.json
+      literature_dependencies: []
+    - declaration: PalomarHadwigerGnp.caseII_pigeonhole_third
+      file: lean/hadwiger-gnp/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/hadwiger-gnp/comparator_hadwiger_gnp.json
+      literature_dependencies: []
+    - declaration: PalomarHadwigerGnp.pairOverlap_gap_le
+      file: lean/hadwiger-gnp/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/hadwiger-gnp/comparator_hadwiger_gnp.json
+      literature_dependencies: []
+    - declaration: PalomarHadwigerGnp.contingency_table_pairOverlap_gap
+      file: lean/hadwiger-gnp/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/hadwiger-gnp/comparator_hadwiger_gnp.json
+      literature_dependencies: []
+    - declaration: PalomarHadwigerGnp.v1Poly_nonpos
+      file: lean/hadwiger-gnp/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/hadwiger-gnp/comparator_hadwiger_gnp.json
+      literature_dependencies: []
+    - declaration: PalomarHadwigerGnp.stage2_S2_coeff_identity
+      file: lean/hadwiger-gnp/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/hadwiger-gnp/comparator_hadwiger_gnp.json
+      literature_dependencies: []
+    - declaration: PalomarHadwigerGnp.orthogonal_cov_double_cancellation
+      file: lean/hadwiger-gnp/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/hadwiger-gnp/comparator_hadwiger_gnp.json
+      literature_dependencies: []
+    - declaration: PalomarHadwigerGnp.outsidePivotal_union_card_le
+      file: lean/hadwiger-gnp/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/hadwiger-gnp/comparator_hadwiger_gnp.json
+      literature_dependencies: []
+    - declaration: PalomarHadwigerGnp.stage2_pivotal_step_le_three_div_s1
+      file: lean/hadwiger-gnp/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/hadwiger-gnp/comparator_hadwiger_gnp.json
+      literature_dependencies: []
+    - declaration: PalomarHadwigerGnp.regimeBGtot_exact_identity
+      file: lean/hadwiger-gnp/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/hadwiger-gnp/comparator_hadwiger_gnp.json
+      literature_dependencies: []
+    - declaration: PalomarHadwigerGnp.regimeBGtot_strict_neg
+      file: lean/hadwiger-gnp/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/hadwiger-gnp/comparator_hadwiger_gnp.json
+      literature_dependencies: []
+    - declaration: PalomarHadwigerGnp.dtSensitivity_regime_identities
+      file: lean/hadwiger-gnp/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/hadwiger-gnp/comparator_hadwiger_gnp.json
+      literature_dependencies: []
+    - declaration: PalomarHadwigerGnp.stdNormalCDF_symm_interval_lt_one
+      file: lean/hadwiger-gnp/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/hadwiger-gnp/comparator_hadwiger_gnp.json
+      literature_dependencies: []
+    - declaration: PalomarHadwigerGnp.stdNormalCDF_two_point_le_symm
+      file: lean/hadwiger-gnp/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/hadwiger-gnp/comparator_hadwiger_gnp.json
+      literature_dependencies: []
+
+claims:
+  - informal_claim: "Lemma 3.1 (eqs. (3.1)--(3.2)) & eq. (5.2): Exact negative association of non-empty-block conditioned Bernoulli measures, closure under independent finite products (Joag-Dev--Proschan Property P7), product upper bound over J disjoint slot sets, exact marginal factor, and (b_r^{d(e, f)} - 1) log-ratio upper bound."
+    declaration: PalomarHadwigerGnp.condCovBlock_nonpos
+    module: PalomarChallenge
+    status: proved
+    note: "Accompanied by condExpBlock_mul_le_of_zero, prodMeasureWeight_isNA, na_prod_le, naEmptyProb_eq_naFactor, and na_log_ratio_upper_bound."
+  - informal_claim: "Lemma 3.2 (eq. (3.3)): Deterministic intra-block overlap a_e <= s_0, block-deficit bound, exact independent-Bernoulli exponential MGF, and Cauchy--Schwarz connectivity--adjacency decoupling."
+    declaration: PalomarHadwigerGnp.connectivity_adjacency_decoupling_bound
+    module: PalomarChallenge
+    status: proved
+    note: "Accompanied by disjointBlock_overlap_le and bernoulli_exp_mgf_eq_prod (plus disjointBlock_deficit_le and bernoulli_exp_mgf_le_exp_sum in HadwigerGnp.DecouplingAndPivotal)."
+  - informal_claim: "Lemma 3.3(1) (eq. (3.4)) & Lemma 3.3(3)--(4) (eq. (3.7)): Exact pivotal-edge double-counting identity 1 - g(k)/g(k+1) = E[P_E(G') | E] / (k+1) over Finset.powersetCard and deterministic edge-count domination |H \\ E_e| >= k."
+    declaration: PalomarHadwigerGnp.pivotal_edge_double_counting
+    module: PalomarChallenge
+    status: proved
+    note: "Accompanied by edge_count_domination (plus universal_tilted_upper_bound and Lemma 3.4 first_moment_extension_principle in HadwigerGnp.DecouplingAndPivotal)."
+  - informal_claim: "Section 4 (eqs. (4.1)--(4.2)): Exact non-equitable deficit identity k_{s_0} + D_- = m_0 + D_+, Case II lower bound k_{s_1} >= m_1 - 2 D_+, and pigeonhole bound D_+ < m_1 / 3 -> k_{s_1} >= m_1 / 3."
+    declaration: PalomarHadwigerGnp.nonEquitable_deficit_identity
+    module: PalomarChallenge
+    status: proved
+    note: "Accompanied by caseII_ks1_lower_bound and caseII_pigeonhole_third (plus nonEquitable_deficit_identity_partition and caseI_small_block_pigeonhole in HadwigerGnp.NonEquitableDeficit)."
+  - informal_claim: "Lemma 5.2: Deterministic pair-overlap gap d(e, f) <= s_0^2 - s_0 for every non-identical pair (e, f) in any contingency table with s_0 >= 3."
+    declaration: PalomarHadwigerGnp.contingency_table_pairOverlap_gap
+    module: PalomarChallenge
+    status: proved
+    note: "Accompanied by pairOverlap_gap_le (plus pairOverlap_interior_gap, pairOverlap_gt_s0_rows, and pairOverlap_no_mid_le_two_s0 in HadwigerGnp.NonEquitableDeficit)."
+  - informal_claim: "Section 5 (eq. (5.4)) & Section 6.4, step (i): Exact V_1 polynomial non-positivity -(1/2) x (1 - x) (4 - x - x^2) <= 0 on [0, 1], exact S^2 and orthogonal falling-factorial double cancellations leaving -(n_1^2 (s_1 - 1)^2)/(2 a_i^2) q_i^2 <= 0, and deterministic pivotal-vertex bounds P_i^{out} <= (2 - x_1) m_1 and 1 - g(a+1)/g(a) <= 3/s_1."
+    declaration: PalomarHadwigerGnp.stage2_pivotal_step_le_three_div_s1
+    module: PalomarChallenge
+    status: proved
+    note: "Accompanied by v1Poly_nonpos, stage2_S2_coeff_identity, orthogonal_cov_double_cancellation, and outsidePivotal_union_card_le."
+  - informal_claim: "Section 7 (eqs. (7.3)--(7.6)) & Section 8 (eq. (8.2) & Theorem B Corollary): Exact 2D Regime B identity G_tot(x_0, x_1) < 0 on [0, 1]^2 \\ {(0, 0)}, exact sigma_edge(p; kappa) = (1/(1+kappa)) sqrt(2p/(1-p)) algebra, and discrete-Gaussian two-point non-concentration Phi((x+2)/sigma) - Phi(x/sigma) <= Phi(1/sigma) - Phi(-1/sigma) < 1."
+    declaration: PalomarHadwigerGnp.stdNormalCDF_two_point_le_symm
+    module: PalomarChallenge
+    status: proved
+    note: "Accompanied by regimeBGtot_exact_identity, regimeBGtot_strict_neg, dtSensitivity_regime_identities, and stdNormalCDF_symm_interval_lt_one."

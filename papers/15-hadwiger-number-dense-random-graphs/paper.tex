@@ -1,0 +1,1341 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.98in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{placeins}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\Alph{maintheorem}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Exp}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\SD}{\mathrm{SD}}
+\newcommand{\bfone}{\mathbf{1}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\Hyp}{\mathrm{Hypergeom}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\STEP}{\mathrm{STEP}}
+\newcommand{\CA}{\mathrm{CA}}
+\newcommand{\Eexc}{\mathcal{E}_{\mathrm{exc}}}
+\newcommand{\ncrit}{n_{\mathrm{crit}}}
+\newcommand{\ncross}{n_{\mathrm{cross}}}
+\newcommand{\dcross}{\delta_{\mathrm{cross}}^*}
+\newcommand{\Ntot}{N_{\mathrm{tot}}}
+\newcommand{\Nrem}{N_{\mathrm{rem}}}
+\newcommand{\Mrem}{M_{\mathrm{rem}}}
+\newcommand{\Erem}{E_{\mathrm{rem}}}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\domhad}{\mathrm{domhad}}
+\newcommand{\calA}{\mathcal{A}}
+\newcommand{\calB}{\mathcal{B}}
+\newcommand{\calC}{\mathcal{C}}
+\newcommand{\calD}{\mathcal{D}}
+\newcommand{\calE}{\mathcal{E}}
+\newcommand{\calF}{\mathcal{F}}
+\newcommand{\calG}{\mathcal{G}}
+\newcommand{\calP}{\mathcal{P}}
+\newcommand{\calR}{\mathcal{R}}
+\newcommand{\calV}{\mathcal{V}}
+\newcommand{\calW}{\mathcal{W}}
+
+\title{\textbf{Sharp Concentration and Discrete-Gaussian Dichotomy for the Hadwiger Number of Dense Random Graphs}}
+
+\author{James Kurz\thanks{Independent Researcher. Email: \texttt{james.kurz@gmail.com}. ORCID: \href{https://orcid.org/0009-0005-1784-7675}{0009-0005-1784-7675}. Verification suite (\texttt{verify\_all.sh} and \texttt{scripts/verify\_hadwiger.py}) and companion Lean~4.37.0 formalization (\nolinkurl{lean/hadwiger-gnp/}, $71$ core theorems and $26$ Palomar twins across $8$ built files; $3{,}384$ built lines) are archived at \url{https://github.com/jameskurz-filecoin/math} under \nolinkurl{papers/15-hadwiger-number-dense-random-graphs/}.}}
+
+\date{December 2026}
+
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\allowdisplaybreaks
+\emergencystretch=1.8em
+\raggedbottom
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $h(G)$ denote the Hadwiger number of a graph $G$, the largest integer $t$ such that $G$ contains the complete graph $K_t$ as a minor. For constant edge probability $p \in (0, 1)$ and $b := 1/(1 - p)$, Bollob\'as, Catlin, and Erd\H{o}s~(1980) established the leading asymptotic $h(G(n, p)) = (1 + o(1))\,n / \sqrt{\log_b n}$ with high probability, leaving an additive \emph{location uncertainty} of order $\Theta(n / \ln n)$, while standard vertex-exposure martingales (Shamir--Spencer, McDiarmid) yield an unlocated \emph{concentration width} of $\omega(n)\sqrt{n}$ (standard deviation $O(\sqrt{n})$) in both $G(n, p)$ and $G(n, M)$. We simultaneously close the $\Theta(n / \ln n)$ location gap to $O(1)$ precision, collapse the concentration width in $G(n, M)$ to two points outside an explicit $N^{o(1)}$ crossover exceptional set (and to one point on a set of natural density~$1$), and resolve the sharp concentration dichotomy between $G(n, M)$ and $G(n, p)$ for every constant $p \in (0, 1)$.
+
+In $G(n, M)$ with $|M - p\binom{n}{2}| \le C n$, we define an explicit integer staircase threshold $t^*(n, M)$ (via a fixed cutoff $\omega_0(n) \to \infty$, $\omega_0(n) = o(\ln n)$, concretely $\omega_0(n) := \ln\ln n$) governed by a two-stage first-moment bottleneck, together with an explicit crossover exceptional set $\Eexc(M) \subseteq \Eexc(p, C) \subseteq \mathbb{N}$ satisfying $|\Eexc(p, C) \cap [1, N]| \le \exp(2\sqrt{q \ln N} + O(\ln\ln N)) = N^{o(1)}$ (where $q := -\ln(1 - p)$). We prove that $h(G(n, M)) \in \{t^*(n, M) - 1,\, t^*(n, M)\}$ with high probability as $n \to \infty$ outside $\Eexc(M)$ (and in particular outside the $M$-independent set $\Eexc(p, C)$). For $M_0(n) = \lfloor p\binom{n}{2}\rfloor$, we further prove one-point concentration $h(G(n, M_0(n))) = t^*(n, M_0(n))$ with high probability on a set of natural density~$1$ with exceptional fraction $O((\omega(N) + \omega_0(N))/(\ln N)^2)$ for every non-decreasing $\omega(n) \to \infty$ with $\omega(n) = o((\ln n)^2)$ (in particular $O(\ln\ln N / (\ln N)^2)$ for $\omega(n) = \omega_0(n) = \ln\ln n$). Between successive integer branch-set jumps $\ncrit(s_0)$ and $\ncrit(s_0 + 1)$, the staircase $t^*(n, M)$ lies $\Theta(n / \ln n)$ below $n/\sqrt{\log_b n}$ across most of the logarithmic scale and $O(n\ln\ln n / (\ln n)^{3/2})$ above it near the upper end.
+
+In binomial $G(n, p)$, we establish a sharp dichotomy: $h(G(n, p))$ retains one-point concentration on a set of logarithmic density~$1$ and upper natural density~$1$, yet fails two-point concentration for all~$n$ (and every one-point concentration set has lower natural density~$0$). Along every critical subsequence $n_k \sim c\,\ncrit(s_0)$ ($c > 1$), global edge-count fluctuations induce a non-degenerate discrete-Gaussian limiting law with standard deviation $\sigma_{\mathrm{edge}}(p, c) = \frac{1}{c}\sqrt{\frac{2p}{1 - p}}$. Across the transition window $n_k / \ncrit(s_0) \to 1$ with $n_k = (1 + n_k^{-\kappa + o(1)})\ncrit(s_0)$ ($\kappa \in [0, 1)$), the standard deviation interpolates continuously as $\sigma_{\mathrm{edge}}(p; \kappa) = \frac{1}{1 + \kappa}\sqrt{\frac{2p}{1 - p}}$, terminating at $c = 1$ in a clipped half-Gaussian with exact standard deviation $\sigma_{\mathrm{edge}}(p, 1) = \frac{1}{2}\sqrt{\frac{2p}{1 - p}}$.
+\end{abstract}
+
+% =====================================================================
+\section{Introduction, Prior Art, and Main Results}
+\label{sec:intro}
+% =====================================================================
+
+The \emph{Hadwiger number} $h(G)$ of a graph $G$ is the largest integer $t$ such that $G$ contains the complete graph $K_t$ as a minor; equivalently, $G$ admits a \emph{$K_t$-model} $\calV = \{V_1, \dots, V_t\}$ consisting of $t$ pairwise disjoint nonempty subsets of $V(G)$ such that each induced subgraph $G[V_i]$ is connected and $e_G(V_i, V_j) \ge 1$ for all $1 \le i < j \le t$.
+
+In 1980, Bollob\'as, Catlin, and Erd\H{o}s~\cite{BollobasCatlinErdos1980} established the leading asymptotic of $h(G(n, p))$ for constant $p \in (0, 1)$ (setting $b := 1/(1 - p)$):
+\[
+h(G(n, p)) \;=\; \bigl(1 + o(1)\bigr)\frac{n}{\sqrt{\log_b n}} \qquad \text{whp},
+\]
+with explicit two-sided bounds at $p = 1/2$, namely $n / (\sqrt{\log_2 n} + 4) \le h(G(n, 1/2)) \le n / \sqrt{\log_2 n - d \log_2 \log_2 n}$ for any fixed $d > 2$ (and analogous $\log_b$ scaling for general constant $p \in (0, 1)$), leaving an additive \emph{location uncertainty} of order $\Theta(n / \ln n)$. Subsequent work extended leading-order asymptotics to sparser regimes and related minor parameters:
+\begin{itemize}[nosep]
+\item Fountoulakis, K\"uhn, and Osthus~\cite{FountoulakisKuhnOsthus2008} cited the $(1 \pm \varepsilon)n/\sqrt{\log_b n}$ constant-$p$ asymptotic of~\cite{BollobasCatlinErdos1980} and determined $h(G(n, p))$ up to a $(1 \pm \varepsilon)$ multiplicative factor for $C/n < p < 1 - \varepsilon$ and to order $\Theta(\sqrt{n})$ at $p = C/n$.
+\item Krivelevich and Sudakov~\cite{KrivelevichSudakov2009} established order-of-magnitude minor bounds via vertex expansion.
+\item Buci\'c, Fox, and Sudakov~\cite{BucicFoxSudakov2020} proved extremal lower bounds on clique minors in graphs with a forbidden subgraph, while Wales~\cite{Wales2021} studied bipartite clique minors in graphs of large Hadwiger number.
+\item Illingworth and Wood~\cite{IllingworthWood2024} determined the leading asymptotic $(1 + o(1))\,n / \log_b n$ for the dominating Hadwiger number $\domhad(G(n, p))$ for every constant $p \in (0, 1)$.
+\item Axenovich and Steiner~\cite{AxenovichSteiner2026} investigated Ramsey numbers for minors.
+\item Chen, Liu, and Yan~\cite{ChenLiuYan2026} studied correspondence colourings of dense random graphs and quote the $(1 + o(1))\,n/\sqrt{\log_b n}$ constant-$p$ asymptotic of Bollob\'as, Catlin, and Erd\H{o}s.
+\end{itemize}
+
+It is essential to distinguish the $\Theta(n/\ln n)$ \emph{location uncertainty} left by~\cite{BollobasCatlinErdos1980} from the much narrower \emph{unlocated concentration width} supplied by martingale methods. Because modifying all edges incident to a single vertex $v$ changes $h(G)$ by at most~$1$ (removing the unique branch set containing~$v$, if any, leaves a valid $K_{h(G)-1}$-model in $G - v$), the vertex-exposure martingale of Shamir and Spencer~\cite{ShamirSpencer1987} together with McDiarmid's bounded-differences inequality~\cite{McDiarmid1989} immediately gives $\Prob(|h(G(n, p)) - \Exp[h(G(n, p))]| \ge \lambda\sqrt{n}) \le 2 e^{-2\lambda^2}$; hence $h(G(n, p))$ is concentrated on an interval of width $\omega(n)\sqrt{n}$ (standard deviation $O(\sqrt{n})$) for any $\omega(n) \to \infty$, and, since $h$ is monotone and $\Prob(e(G) \le M),\, \Prob(e(G) \ge M) = \Theta(1)$ (taking $p = M/\binom{n}{2}$), the same width $\omega(n)\sqrt{n}$ holds in $G(n, M)$. However, martingale concentration provides no explicit location for $\Exp[h(G)]$ within the $\Theta(n/\ln n)$ band of~\cite{BollobasCatlinErdos1980} and does not by itself give a width below order $\sqrt{n}$.
+
+A parallel body of work investigates sharp concentration, non-concentration, and the distinction between $G(n, M)$ and $G(n, p)$ for other classical parameters of random graphs. For the chromatic number, Alon and Krivelevich~\cite{AlonKrivelevich1997} proved two-point concentration of $\chi(G(n, p))$ for $p = n^{-1/2 - \delta}$; in the dense regime, Heckel~\cite{Heckel2020} proved one-point concentration of the \emph{equitable} chromatic number $\chi_=(G(n, m))$ along an explicit subsequence for constant $0 < p < 0.86$, Heckel~\cite{Heckel2021} and Heckel and Riordan~\cite{HeckelRiordan2023} proved polynomial-width non-concentration of $\chi(G(n, 1/2))$ up to near-$n^{1/2}$ scale, and Heckel and Panagiotou~\cite{HeckelPanagiotou2024} proved two-point concentration of the $(\alpha - 2)$-bounded and of the equitable chromatic number of $G(n, m)$. For the independence number, Bohman and Hofstad~\cite{BohmanHofstad2024a,BohmanHofstad2024b} proved two-point concentration of $\alpha(G(n, p))$ for $p > n^{-2/3 + \varepsilon}$ and of $\alpha(G(n, m))$ for $m > n^{5/4 + \varepsilon}$, and showed that for $n^{5/4 + \varepsilon} < m < n^{4/3}$ the fluctuations of $\alpha(G(n, p))$ are driven by the edge count while $\alpha(G(n, m))$ stays two-point concentrated. Our dichotomy is the analogue for $h$ at constant~$p$, with an explicit limit law (summarized in Table~\ref{tab:baseline}).
+
+\begin{table}[htbp]
+\centering
+\caption{Baseline comparison for $h(G)$ at constant $p \in (0, 1)$: explicit location precision versus concentration width in $G(n, M)$ and $G(n, p)$.}
+\label{tab:baseline}
+\small
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.27\textwidth} >{\raggedright\arraybackslash}p{0.21\textwidth} >{\raggedright\arraybackslash}p{0.22\textwidth} >{\raggedright\arraybackslash}p{0.22\textwidth}@{}}
+\toprule
+\textbf{Result} & \textbf{Location precision} & \textbf{Width in $G(n, M)$} & \textbf{Width in $G(n, p)$} \\
+\midrule
+Bollob\'as--Catlin--Erd\H{o}s~\cite{BollobasCatlinErdos1980} & $\Theta(n / \ln n)$ around $n/\sqrt{\log_b n}$ & $\Theta(n / \ln n)$ (from location bounds) & $\Theta(n / \ln n)$ (from location bounds) \\
+\addlinespace[3pt]
+Vertex-exposure martingale~\cite{ShamirSpencer1987,McDiarmid1989} & None (center $\Exp[h(G)]$ unlocated) & $\omega(n)\sqrt{n}$ (via monotonicity of $h$) & $\omega(n)\sqrt{n}$ (std.\ dev.\ $O(\sqrt{n})$) \\
+\addlinespace[3pt]
+\textbf{This paper (Theorems~\ref{thm:A}--\ref{thm:B})} & \textbf{$O(1)$ (explicit staircase $t^*(n, M)$)} & \textbf{$2$ points outside $\Eexc(M)$ ($N^{o(1)}$); $1$ point on density-$1$ $\calG_M$ ($M = \lfloor p\binom{n}{2}\rfloor$)} & \textbf{$1$ point on log-density-$1$ $\calG_p$; exact $\Theta(1)$ discrete / half-Gaussian on $n_k \sim c\,\ncrit(s_0)$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Specifically, we simultaneously close the $\Theta(n / \ln n)$ location gap to $O(1)$ precision and collapse the $O(\sqrt{n})$ martingale concentration width to two points in $G(n, M)$ outside $\Eexc(M)$ (and one point on density-$1$ sets) for every constant $p \in (0, 1)$, establishing three structural phenomena:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item \emph{The $\Theta(n / \ln n)$ integer staircase.} Because branch-set sizes are integers, $h(G)$ does not track the smooth curve $n / \sqrt{\log_b n}$ at second order. Between successive integer-size jumps $\ncrit(s_0)$ and $\ncrit(s_0 + 1)$, $h(G)$ is governed by a two-stage bottleneck pinning it to an explicit staircase $t^*(n, M) = \lfloor (n + m_0^*(n, M))/(s_0 + 1)\rfloor + O(1)$, which lies $\Theta(n / \ln n)$ below $n/\sqrt{\log_b n}$ across most of each logarithmic scale and $O(n\ln\ln n / (\ln n)^{3/2})$ above it near the upper end $n > b^{(s_0 + 1)^2}$.
+\item \emph{Two-point concentration outside an $N^{o(1)}$ crossover set and natural-density-$1$ one-point concentration in $G(n, M)$ (Theorem~\ref{thm:A}).} Conditioning on the edge count removes the global edge-count mode, yielding two-point concentration for every sequence $|M_n - p\binom{n}{2}| \le C n$ outside an explicit crossover exceptional set $\Eexc(M) \subseteq \Eexc(p, C)$ of size $N^{o(1)}$, and one-point concentration for $M_0(n) = \lfloor p\binom{n}{2}\rfloor$ on a set of natural density~$1$ with exceptional fraction $O((\omega(N) + \omega_0(N))/(\ln N)^2)$.
+\item \emph{Sharp discrete-Gaussian dichotomy in binomial $G(n, p)$ (Theorem~\ref{thm:B}).} In $G(n, p)$, $h(G(n, p))$ remains one-point concentrated on a set of logarithmic density~$1$ (and upper natural density~$1$), yet fails two-point concentration for all~$n$ (and any one-point concentration set has lower natural density~$0$). Along every critical subsequence $n_k \sim c\,\ncrit(s_0)$ ($c > 1$), global edge-count fluctuations $\delta M \sim \mathcal{N}(0, \binom{n}{2}p(1-p))$ induce a non-degenerate $\Theta(1)$ discrete-Gaussian limiting law with standard deviation $\sigma_{\mathrm{edge}}(p, c) = \frac{1}{c}\sqrt{\frac{2p}{1-p}}$, interpolating smoothly as $\sigma_{\mathrm{edge}}(p; \kappa) = \frac{1}{1+\kappa}\sqrt{\frac{2p}{1-p}}$ across the transition window $n_k / \ncrit(s_0) \to 1$ with $n_k = (1 + n_k^{-\kappa + o(1)})\ncrit(s_0)$ ($\kappa \in [0, 1)$), and terminating at $c = 1$ in a clipped half-Gaussian with exact standard deviation $\sigma_{\mathrm{edge}}(p, 1) = \frac{1}{2}\sqrt{\frac{2p}{1-p}}$.
+\end{enumerate}
+
+\subsection{Setup and Main Theorems}
+
+Fix any constant $p \in (0, 1)$, and set
+\[
+q \;:=\; -\ln(1 - p) \;>\; 0, \qquad b \;:=\; e^q \;=\; \frac{1}{1 - p} \;>\; 1, \qquad L \;:=\; \ln n, \qquad \Ntot \;:=\; \binom{n}{2}.
+\]
+For any integer $0 \le M \le \Ntot$, write $G(n, M)$ for the uniform random graph on $[n]$ with $M$ edges. For every integer $t \in \{1, \dots, n\}$, let
+\begin{align*}
+s(t) &\;:=\; \lfloor n / t \rfloor, \qquad
+m_0(t) \;:=\; t\bigl(s(t) + 1\bigr) - n \;\in\; \{1, \dots, t\}, \\
+m_1(t) &\;:=\; n - t s(t) \;\in\; \{0, \dots, t - 1\}
+\end{align*}
+be the unique spanning equitable parameters ($m_0 s + m_1(s + 1) = n$, $m_0 + m_1 = t$). Define:
+\begin{itemize}[nosep]
+\item $Z_m^{(s)}(G)$: the number of unordered families $\calV = \{V_1, \dots, V_m\}$ of $m$ pairwise disjoint connected $s$-subsets of $[n]$ that are pairwise adjacent in $G$.
+\item $Z_t^{\mathrm{eq}}(G)$: the number of spanning equitable $K_t$-models in $G$ (having $m_0(t)$ sets of size $s(t)$ and $m_1(t)$ sets of size $s(t) + 1$).
+\item The exact log-expectations
+\begin{align*}
+F_0(n, M; t) &\;:=\; \ln \Exp_{G(n, M)}\!\bigl[Z_{m_0(t)}^{(s(t))}\bigr], \qquad F_{\mathrm{full}}(n, M; t) \;:=\; \ln \Exp_{G(n, M)}\!\bigl[Z_t^{\mathrm{eq}}\bigr], \\
+F_{1|0}(n, M; t) &\;:=\; F_{\mathrm{full}}(n, M; t) - F_0(n, M; t), \\
+g(n, M; t) &\;:=\; \min\!\bigl(F_0(n, M; t),\, F_{\mathrm{full}}(n, M; t)\bigr).
+\end{align*}
+\item For $s_0 := s(t)$, $n_1(t) := n - m_0(t) s_0$, and $b_M := (1 - M/\Ntot)^{-1}$, the \emph{Stage-2 Gaussian conditioning variance}
+\begin{equation}\label{eq:S2-def}
+S^2(n, M; t) \;:=\; m_0(t)\,n_1(t)\,b_M^{-2 s_0^2 - s_0}.
+\end{equation}
+\end{itemize}
+
+For each integer $s \ge 3$, extend the factorial expression in $N(n, n/s, s)$ continuously to real $n \ge s^2$ via the Gamma function $\Gamma(\cdot + 1)$, and let $\ncrit(s) = \ncrit(s; p)$ be the unique positive real solution in $[s^2, \infty)$ to the baseline equation $\psi_s(n; p) = 0$ at edge density~$p$ (defined explicitly in Section~\ref{sec:phase-diagram}, depending only on $p$ and~$s$). Similarly, for any integer $n$ and edge count $M$ with $p_M := M/\Ntot \in (0, 1)$, let $s_0 = s_0(n, M)$ be the unique integer $s \ge 3$ satisfying $\psi_s(n; p_M) \le 0 < \psi_{s + 1}(n; p_M)$ (which agrees with the baseline index $\max\{s : \ncrit(s) \le n\}$ everywhere except possibly within $O(C s_0^2)$ of $\ncrit(s_0)$ when $|M - p\binom{n}{2}| \le C n$). Fix any non-decreasing, slowly diverging cutoff $\omega_0(n) \to \infty$ with $\omega_0(n) = o(\ln n)$ (concretely $\omega_0(n) := \ln\ln n$), and define the \emph{explicit integer staircase threshold}:
+\[
+t^*(n, M) \;:=\; \max\!\bigl\{ t \in \{1, \dots, n\} \;:\; g(n, M; t) \;\ge\; -\omega_0(n) \bigr\}.
+\]
+For any edge-count sequence $M = (M_n)_{n \ge 1}$ with $|M_n - p\binom{n}{2}| \le C n$, let $\Eexc(M) \subseteq \mathbb{N}$ be the explicit \emph{crossover exceptional set} consisting of those integers~$n$ such that, writing $s_0 := s_0(n, M_n)$ and $t := t^*(n, M_n) - 1$:
+\begin{itemize}[nosep]
+\item either $(n, M_n)$ lies in Regime~A ($F_{1|0}(n, M_n; m_0^*) \ge 0$, defined in Section~\ref{sec:phase-diagram}) with $s(t) = s_0$, $n_1(t) > b_{M_n}^{s_0^2}$, and $F_{1|0}(n, M_n; t) < 2 S^2(n, M_n; t)$,
+\item or $(n, M_n)$ lies in Regime~B ($F_{1|0}(n, M_n; m_0^*) < 0$) with $t^*(n, M_n) \ge \lfloor n/(s_0 + 1)\rfloor + 2$ (so that $s(t) = s_0$ and $m_0(t) \ge 1$) and $F_0(n, M_n; t) < 2 S^2(n, M_n; t)$.
+\end{itemize}
+To obtain a single $M$-independent exceptional set for the entire class $|M_n - p\binom{n}{2}| \le C n$, define also
+\[
+\Eexc(p, C) \;:=\; \bigl\{ n \in \mathbb{N} \;:\; \exists\, M \in \mathbb{Z} \text{ with } \bigl|M - p\tbinom{n}{2}\bigr| \le C n \text{ such that } n \in \Eexc(M) \bigr\}.
+\]
+As proved in Section~\ref{sec:phase-diagram}, shifting $M$ by $\pm C n$ moves each crossover $\ncross(s_0) := (1 - \dcross)\ncrit(s_0 + 1)$ by only $O(C L^2)$, exponentially smaller than the strip widths $\Delta n_A, \Delta n_B$; hence $\Eexc(M) \subseteq \Eexc(p, C)$ for every sequence $|M_n - p\binom{n}{2}| \le C n$ and, for every fixed $C > 0$,
+\[
+\bigl|\Eexc(p, C) \cap [1, N]\bigr| \;\le\; \exp\!\bigl(2\sqrt{q \ln N} + O(\ln\ln N)\bigr) \;=\; N^{o(1)}.
+\]
+
+\begin{maintheorem}[Concentration and integer staircase in $G(n, M)$]\label{thm:A}
+Fix any constant $p \in (0, 1)$ and a non-decreasing cutoff $\omega_0(n) \to \infty$ with $\omega_0(n) = o(\ln n)$ (concretely $\omega_0(n) := \ln\ln n$).
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item \emph{(Two-point concentration outside an $N^{o(1)}$ exceptional set.)} For every constant $C > 0$ and any sequence $M = (M_n)_{n \ge 1}$ satisfying $|M_n - p\binom{n}{2}| \le C n$ (in particular $M_n = \lfloor p\binom{n}{2}\rfloor$), as $n \to \infty$ along $\mathbb{N} \setminus \Eexc(M)$---and in particular along the $M$-independent set $\mathbb{N} \setminus \Eexc(p, C)$, where $|\Eexc(p, C) \cap [1, N]| \le \exp(2\sqrt{q\ln N} + O(\ln\ln N)) = N^{o(1)}$---we have
+\[
+\Prob\!\Bigl(h\bigl(G(n, M_n)\bigr) \in \bigl\{t^*(n, M_n) - 1,\; t^*(n, M_n)\bigr\}\Bigr) \;=\; 1 - o(1).
+\]
+\item \emph{(Natural-density-$1$ one-point concentration.)} Let $M_0(n) := \lfloor p\binom{n}{2}\rfloor$. For every non-decreasing function $\omega(n) \to \infty$ with $\omega(n) = o((\ln n)^2)$, there exists a set $\calG_M \subseteq \mathbb{N}$ of \emph{natural density~$1$}, with exceptional fraction
+\[
+\frac{|\{n \le N : n \notin \calG_M\}|}{N} \;=\; O\!\left(\frac{\omega(N) + \omega_0(N)}{(\ln N)^2}\right) \qquad (N \to \infty)
+\]
+(hence $O(\omega(N)/(\ln N)^2)$ whenever $\omega(n) \ge \omega_0(n)$, and in particular $O(\ln\ln N / (\ln N)^2)$ for $\omega(n) = \omega_0(n) = \ln\ln n$), such that as $n \to \infty$ along $\calG_M$,
+\[
+\Prob\!\Bigl(h\bigl(G(n, M_0(n))\bigr) = t^*\bigl(n, M_0(n)\bigr)\Bigr) \;=\; 1 - o(1).
+\]
+\item \emph{(Exact integer staircase asymptotic.)} For any sequence $M = p\binom{n}{2} + O(n)$, the unique solution $\ncrit(s) \in [s^2, \infty)$ to $\psi_s(n; p) = 0$ satisfies
+\begin{align*}
+\ncrit(s) &\;=\; 2 s(s - 1)\bigl(\ln\ncrit(s)\bigr)\,b^{s^2}\!\left(1 + O\!\left(\frac{\ln s}{L}\right)\right), \\
+\ln\frac{\ncrit(s + 1)}{\ncrit(s)} &\;=\; 2 q s + q + O\!\left(\frac{1}{s}\right).
+\end{align*}
+Set $s_1 := s_0 + 1$. For $n \in [\ncrit(s_0),\, (1 - \dcross)\ncrit(s_1)]$ (where $\dcross = (2 + O(1/s_0))b^{-s_0}$),
+\[
+t^*(n, M) \;=\; \left\lfloor\frac{n + m_0^*(n, M)}{s_1}\right\rfloor + O(1), \qquad m_0^*(n, M) \;=\; 2(s_0 - 1) L\,b^{s_0^2}\!\left(1 + O\!\left(\frac{\ln s_0}{L}\right)\right),
+\]
+where $\beta^* := m_0^* s_0 / n \in (0, 1]$ satisfies $\beta^* = (\ncrit(s_0)/n)(1 + O(\ln s_0 / L))$ whenever $1 - \beta^* = \Omega(1)$. Comparing $t^*(n, M)$ with the smooth curve $n / \sqrt{\log_b n}$:
+\begin{itemize}[nosep]
+\item For any fixed $\varepsilon \in (0, 2)$ and $n \in [(\ln n)\ncrit(s_0),\, b^{s_1^2 - \varepsilon s_1}]$ (comprising logarithmic-measure fraction $1 - \varepsilon/2$ of $[\ncrit(s_0), \ncrit(s_1))$), $t^*(n, M) = \lfloor n/s_1\rfloor + O(n/(\ln n)^2)$ lies $\Theta(n / \ln n)$ \emph{below} $n / \sqrt{\log_b n}$.
+\item For $n \in [b^{s_1^2},\, (1 - \dcross)\ncrit(s_1)]$ (comprising natural-density fraction $1 - O((\ln n)^{-2})$ of the scale), we have $\sqrt{\log_b n} \ge s_1$ and $t^*(n, M) = \lfloor n / s_1\rfloor + O(n L b^{-2 s_0})$, which lies $O(n\ln\ln n / (\ln n)^{3/2})$ \emph{above} $n / \sqrt{\log_b n}$.
+\end{itemize}
+\end{enumerate}
+\end{maintheorem}
+
+\begin{remark}[Necessity of $M = \lfloor p\binom{n}{2}\rfloor$ in Theorem~\ref{thm:A}(2)]\label{rem:R1}
+Theorem~\ref{thm:A}(2) cannot hold for an arbitrary sequence $M_n = p\binom{n}{2} + O(n)$. Indeed, for $n \in [2\ncrit(s_0),\, 3\ncrit(s_0)]$, shifting $M$ by $\xi\sigma_M$ (where $\sigma_M = \Theta(n)$) moves $F_0$ by $\xi \beta^* s_0^2 L \sqrt{2p/(1 - p)}$, whereas one unit step in $t$ costs $(1 + o(1))s_0^2 L$. Consequently, for every such $n$ there exists $|\xi| = O(1)$ placing $F_0(n, M_n; t)$ in $[-1, -1/2]$ for some integer~$t$, where first and second moments bound $\Prob(h(G(n, M_n)) \ge t)$ strictly away from both $0$ and $1$, defeating one-point concentration on a set of positive upper density. This sensitivity is precisely the mechanism driving Theorem~\ref{thm:B}(2).
+\end{remark}
+
+\begin{remark}[Heuristic for the crossover shift inside $\Eexc(M)$]\label{rem:heuristic}
+The exclusion of $\Eexc(M)$ in Theorem~\ref{thm:A}(1) appears to reflect a genuine quenched-versus-annealed shift rather than merely a technical artifact, though we record this only as a heuristic (a rigorous proof would require controlling non-equitable profiles and the maximum over all Stage-1 models). Right at the crossover $n = \ncross(s_0)$ (where $F_{1|0}(m_0^*) = 0$), conditioning on the sizes $|A_i| = a_i$ of the Stage-2 non-neighbor sets in $U_1$ incurs a Gaussian conditioning cost $-\frac{1}{2} S^2 \approx -2 s_0(s_0 - 1) s_1 L^2 b^{s_0 + 1}$ in $\ln\Exp[Z_2 \mid \mathbf{d}, \mathbf{a}]$ (Section~\ref{sec:case2b}). At $t = t^* - 1$, the annealed margin $F_{1|0}(t^* - 1)$ is only one discrete step $\STEP_t^{\mathrm{full}} \approx 2 s_1^2 L b^{s_0 + 1}$, smaller than $S^2/2$ by a factor of $(s_0 - 1)L \to \infty$. Since there are only $e^{F_0}$ candidate Stage-1 models with $F_0 \lesssim s_0^2 L \ll S^2$ and $\Lambda_{01}(\mathbf{a})$ fluctuates on scale $S$, the best Stage-1 model gains at most $O(S\sqrt{F_0}) \ll S^2/2$, suggesting that at $n = \ncross(s_0)$ the true Hadwiger number sits roughly $(s_0 - 1)L$ steps below the annealed threshold $t^*(n, M)$.
+\end{remark}
+
+\begin{remark}[Exact match with the Bollob\'as--Catlin--Erd\H{o}s constant $d = 2$]\label{rem:bce-d2}
+From Theorem~\ref{thm:A}(3), right at $n = \lfloor\ncrit(s_1)\rfloor \notin \Eexc(p, C)$ we have
+\[
+\log_b n \;=\; s_1^2 + \log_b\!\bigl(2 s_1(s_1 - 1)\ln n\bigr) + o(1) \;=\; s_1^2 + \bigl(2 + o(1)\bigr)\log_b \log_b n.
+\]
+Since Theorem~\ref{thm:A} supplies $h(G) = n / s_1 + O(1)$ whp outside $\Eexc(p, C)$, we obtain $n/h(G) = s_1 + O(s_1^2/n) = \sqrt{\log_b n - (2 + o(1))\log_b\log_b n}$ at the upper peaks of the staircase. At $p = 1/2$ ($b = 2$), this identifies $d = 2$ as the sharp threshold in the Bollob\'as--Catlin--Erd\H{o}s~\cite{BollobasCatlinErdos1980} upper bound $n / \sqrt{\log_2 n - d\log_2\log_2 n}$ ($d > 2$), with the analogous $\log_b$ peak scaling for every constant $p \in (0, 1)$.
+\end{remark}
+
+\begin{maintheorem}[Sharp dichotomy and transition window in binomial $G(n, p)$]\label{thm:B}
+Fix any constant $p \in (0, 1)$, set $M_0(n) := \lfloor p\binom{n}{2}\rfloor$, and fix $\omega_0(n) := \ln\ln n$ (or any non-decreasing $\omega_0(n) \to \infty$ with $\omega_0(n) = o(\ln n)$).
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item \emph{(Logarithmic-density-$1$ and upper-natural-density-$1$ one-point concentration.)} There exists a set $\calG_p \subseteq \mathbb{N}$ of \emph{logarithmic density~$1$}, satisfying
+\[
+\frac{1}{\ln N}\sum_{\substack{n \le N \\ n \notin \calG_p}}\frac{1}{n} \;=\; O\!\left(\frac{\ln\ln N}{\sqrt{\ln N}}\right),
+\]
+and \emph{upper natural density~$1$} (while by part~(2) every one-point concentration set has lower natural density~$0$), such that as $n \to \infty$ along $\calG_p$,
+\[
+\Prob\!\Bigl(h\bigl(G(n, p)\bigr) = t^*\bigl(n, M_0(n)\bigr)\Bigr) \;=\; 1 - o(1).
+\]
+\item \emph{(Discrete-Gaussian limit law, transition window, and exact $c = 1$ clipped half-Gaussian.)} Define the real-valued threshold $\tilde{t}(n, M) := (n + m_0^*(n, M))/(s_0 + 1)$ and phase $\phi_k := \tilde{t}(n_k, M_0(n_k)) - \lfloor \tilde{t}(n_k, M_0(n_k))\rfloor \in [0, 1)$.
+\begin{itemize}[nosep]
+\item \emph{Fixed $c > 1$:} Let $c > 1$ be any constant and let $(n_k)_{k \ge 1}$ satisfy $n_k = (c + o(1))\ncrit(s_0(n_k))$ with $s_0(n_k) \to \infty$. Along any subsequence where $\phi_k \to \phi \in [0, 1]$, for every fixed integer $j \in \mathbb{Z}$,
+\[
+\lim_{k \to \infty}\Prob\!\Bigl(h\bigl(G(n_k, p)\bigr) - \bigl\lfloor \tilde{t}\bigl(n_k, M_0(n_k)\bigr)\bigr\rfloor = j\Bigr) \;=\; \Phi\!\left(\frac{j + 1 - \phi}{\sigma_{\mathrm{edge}}(p, c)}\right) - \Phi\!\left(\frac{j - \phi}{\sigma_{\mathrm{edge}}(p, c)}\right),
+\]
+where $\Phi$ is the standard normal cumulative distribution function and
+\[
+\sigma_{\mathrm{edge}}(p, c) \;:=\; \frac{1}{c}\sqrt{\frac{2p}{1 - p}} \;>\; 0.
+\]
+\item \emph{Transition window $\kappa \in [0, 1)$:} For any fixed $\kappa \in [0, 1)$ and any sequence satisfying $n_k / \ncrit(s_0(n_k)) \to 1$ together with $n_k = (1 + n_k^{-\kappa + o(1)})\ncrit(s_0(n_k))$ (along which $1 - \beta^* = \frac{1}{1 + \kappa}n_k^{-\kappa + o(1)}$ and $\phi_k \to \phi \in [0, 1]$), the identical two-sided discrete-Gaussian limit holds with standard deviation
+\[
+\sigma_{\mathrm{edge}}(p; \kappa) \;:=\; \frac{1}{1 + \kappa}\sqrt{\frac{2p}{1 - p}}.
+\]
+\item \emph{Exact jump $c = 1$ ($\kappa = 1$):} At $n_k = \lfloor \ncrit(s_0)\rfloor$ with $\phi'_k := n_k/s_0 - \lfloor n_k/s_0\rfloor \to \phi' \in [0, 1]$, $h(G(n_k, p)) - \lfloor n_k / s_0\rfloor$ converges in distribution to the \emph{clipped half-Gaussian} with exact standard deviation
+\[
+\sigma_{\mathrm{edge}}(p, 1) \;:=\; \frac{1}{2}\sqrt{\frac{2p}{1 - p}},
+\]
+namely zero mass on $j \ge 1$, an atom of mass $1 - \Phi(-\phi' / \sigma_{\mathrm{edge}}(p, 1)) \ge \frac{1}{2}$ at $j = 0$, and mass $\Phi((j + 1 - \phi')/\sigma_{\mathrm{edge}}(p, 1)) - \Phi((j - \phi')/\sigma_{\mathrm{edge}}(p, 1))$ for $j \le -1$.
+\end{itemize}
+\item \emph{(Corollary: failure of two-point concentration in $G(n, p)$.)} For every constant $p \in (0, 1)$, there is no sequence of integers $(a_n)$ with $\Prob(h(G(n, p)) \in \{a_n, a_n + 1\}) \to 1$; along $n_k \sim c\,\ncrit(s_0)$ ($c > 1$),
+\[
+\limsup_{k \to \infty}\max_{a \in \mathbb{Z}}\Prob\!\bigl(h(G(n_k, p)) \in \{a, a + 1\}\bigr) \;\le\; \Phi\!\left(\frac{1}{\sigma_{\mathrm{edge}}(p, c)}\right) - \Phi\!\left(-\frac{1}{\sigma_{\mathrm{edge}}(p, c)}\right) \;<\; 1.
+\]
+\end{enumerate}
+\end{maintheorem}
+
+% =====================================================================
+\section{Exact First-Moment Asymptotics and Phase Diagram}
+\label{sec:first-moment}
+% =====================================================================
+
+Fix $p \in (0, 1)$ and any edge count $M = p\Ntot + \xi\sigma_M$ with $|\xi| \le K(n)$, where $\sigma_M := \sqrt{\Ntot p(1 - p)} = n\sqrt{\frac{p(1 - p)}{2}}(1 + O(1/n))$ and $K(n) = o(\ln\ln n)$ (in particular any fixed $K > 0$ covers $M = p\binom{n}{2} + O(n)$ for Theorem~\ref{thm:A}, while $K(n) \to \infty$ with $K(n) = o(\ln\ln n)$ is used in Theorem~\ref{thm:B}(1)). Write $p_M := M / \Ntot = p + O(K(n)/n)$, $q_M := -\ln(1 - p_M)$, and $b_M := e^{q_M}$. Because $O(K(n)/n) = o(L/n)$, all error estimates in Sections~\ref{sec:first-moment}--\ref{sec:regime-b} hold uniformly over $|\xi| \le K(n)$.
+
+\subsection{Exact Combinatorial Counts and Connectivity Probability}
+
+Let $c_r(s) := \Prob(G(s, r)\text{ is connected})$ for $r \in (0, 1)$. For $s \to \infty$ and $r$ bounded away from $0$ and $1$, separating the event of an isolated vertex from disconnected graphs with minimum degree at least~$1$ yields
+\begin{align*}
+1 - c_r(s) &\;=\; s(1 - r)^{s - 1} + O\!\bigl(s^2(1 - r)^{2s - 4}\bigr), \\
+\eta_c(s; r) &\;:=\; -\ln c_r(s) \;=\; s(1 - r)^{s - 1}\bigl(1 + O(s(1 - r)^{s - 3})\bigr).
+\end{align*}
+For any integers $m, s \ge 1$ with $u := m s \le n$, let $\Omega(n, m, s)$ be the family of unordered collections $\calV = \{V_1, \dots, V_m\}$ of $m$ disjoint $s$-subsets of $[n]$. Then
+\[
+N(n, m, s) \;:=\; |\Omega(n, m, s)| \;=\; \frac{n!}{(n - m s)!\,(s!)^m\,m!},
+\]
+which extends smoothly to real $n, m$ via $\Gamma(\cdot + 1)$ whenever $m$ or $n$ is non-integral. For $\calV \in \Omega(n, m, s)$, write $\calA(\calV) := \bigcap_{1 \le i < j \le m}\{e_G(V_i, V_j) \ge 1\}$, $\calC(\calV) := \bigcap_{i=1}^m \{G[V_i]\text{ connected}\}$, and $\calE(\calV) := \calA(\calV) \cap \calC(\calV)$. Since the $\binom{m}{2}$ inter-block edge sets $E(V_i, V_j)$ and $m$ intra-block edge sets $\binom{V_i}{2}$ are pairwise disjoint, under $G(n, r)$:
+\[
+\Prob_{G(n, r)}\bigl(\calE(\calV)\bigr) \;=\; \bigl(1 - (1 - r)^{s^2}\bigr)^{\binom{m}{2}}\,c_r(s)^m.
+\]
+Define the expected edge-count shift of $\calE(\calV)$ under $G(n, p_M)$:
+\[
+\Delta_M(m, s) \;:=\; \Exp_{G(n, p_M)}\bigl[e(G) \mid \calE(\calV)\bigr] - M \;=\; \binom{m}{2}\frac{s^2 p_M b_M^{-s^2}}{1 - b_M^{-s^2}} + m\,\delta_c(s; p_M),
+\]
+where $\delta_c(s; r) := \Exp_{G(s, r)}[e(G) \mid \text{conn}] - \binom{s}{2}r = s(s - 1) r (1 - r)^{s - 1}(1 + O(s(1 - r)^{s - 3}))$.
+
+By Lemma~\ref{lem:rn}(2) below, for every $s = \sqrt{L/q} + O(1)$ and $m \le m_0^*(n, M) + O(s)$,
+\begin{equation}\label{eq:single-gnm}
+\Prob_{G(n, M)}\bigl(\calE(\calV)\bigr) \;=\; \Prob_{G(n, p_M)}\bigl(\calE(\calV)\bigr)\cdot\exp\!\left(-\frac{\Delta_M(m, s)^2}{2\sigma_M^2} + O\!\left(\frac{L^7}{n}\right)\right).
+\end{equation}
+Identically, for any spanning equitable partition with $m_0$ sets of size $s_0$ and $m_1$ sets of size $s_1 = s_0 + 1$,
+\begin{equation}\label{eq:full-gnm}
+\Prob_{G(n, M)}\bigl(\calE(\calV_0, \calV_1)\bigr) \;=\; \Prob_{G(n, p_M)}\bigl(\calE(\calV_0, \calV_1)\bigr)\cdot\exp\!\left(-\frac{\Delta_M^{\mathrm{full}}(m_0, m_1)^2}{2\sigma_M^2} + O\!\left(\frac{L^7}{n}\right)\right),
+\end{equation}
+where $\Delta_M^{\mathrm{full}} = \binom{m_0}{2}\frac{s_0^2 p_M b_M^{-s_0^2}}{1 - b_M^{-s_0^2}} + m_0 m_1\frac{s_0 s_1 p_M b_M^{-s_0 s_1}}{1 - b_M^{-s_0 s_1}} + \binom{m_1}{2}\frac{s_1^2 p_M b_M^{-s_1^2}}{1 - b_M^{-s_1^2}} + m_0 \delta_c(s_0) + m_1 \delta_c(s_1)$.
+
+\subsection{Critical Points, Slopes, Transition Window, and the Two Regimes}
+\label{sec:phase-diagram}
+
+For any integer $s \ge 3$, real density $r \in (0, 1)$ (with $b_r := (1 - r)^{-1}$), and real $n \ge s^2$, extending factorials in $N(n, n/s, s)$ via $\Gamma(\cdot + 1)$, consider
+\[
+\psi_s(n; r) \;:=\; \frac{1}{n}\!\left(\ln N(n, n/s, s) + \binom{n/s}{2}\ln(1 - b_r^{-s^2}) + \frac{n}{s}\ln c_r(s) - \frac{\Delta_r(n/s, s)^2}{2\sigma_r(n)^2}\right)
+\]
+\[
+=\; \frac{s - 1}{s}\ln n - \frac{n}{2 s^2}b_r^{-s^2}\bigl(1 + O(b_r^{-s^2})\bigr) - \ln s + 1 - \frac{1}{s} + O\!\left(\frac{\ln s}{s}\right).
+\]
+Its derivative $\frac{\partial\psi_s}{\partial n} = \frac{s - 1}{s n} - \frac{1}{2 s^2}b_r^{-s^2}(1 + o(1))$ is strictly positive on $[s^2, (2 - o(1))s(s - 1)b_r^{s^2}]$ and strictly negative for $n > (2 + o(1))s(s - 1)b_r^{s^2}$, attaining a positive maximum of order $q_r s^2$ near $2 s(s - 1)b_r^{s^2}$ and tending to $-\infty$ as $n \to \infty$. Hence $\psi_s(n; p) = 0$ has a \emph{unique} real root $\ncrit(s) = \ncrit(s; p) \in [s^2, \infty)$ for all sufficiently large~$s$, satisfying $\ncrit(s) = 2 s(s - 1)(\ln\ncrit(s))\,b^{s^2}(1 + O(\ln s / L))$. For any integer $n$ and edge count $M = p\Ntot + \xi\sigma_M$ ($|\xi| \le K(n)$), let $s_0 = s_0(n, M)$ be the unique integer such that $\psi_{s_0}(n; p_M) \le 0 < \psi_{s_0 + 1}(n; p_M)$ (equivalently $\ncrit(s_0; p_M) \le n < \ncrit(s_0 + 1; p_M)$), and set $s_1 := s_0 + 1$. Since shifting $p$ to $p_M = p + O(K(n)/n)$ shifts $n\psi_s(n; r)$ at $n = \ncrit(s)$ by $O(K(n)s^2 L)$ while $\frac{\partial}{\partial n}(n\psi_s(n; p)) = -(1 - o(1))L$, we have $|\ncrit(s; p_M) - \ncrit(s; p)| = O(K(n)s^2)$.
+
+\paragraph{1. Stage-1 ceiling $m_0^*(n, M)$ and exact slope.}
+Using Stirling's approximation on $N(n, m_0, s_0)$ with $\beta := m_0 s_0 / n \in (0, 1]$,
+\[
+\ln N(n, m_0, s_0) \;=\; m_0\Bigl((s_0 - 1)L - s_0\ln s_0 + s_0 - 1 + O(\ln s_0)\Bigr) - n\bigl((1 - \beta)\ln(1 - \beta) + \beta\bigr) - m_0\ln\beta.
+\]
+Since $(1 - \beta)\ln(1 - \beta) \in [-e^{-1}, 0]$ is bounded uniformly on $(0, 1]$, at $F_0(n, M; m_0, s_0) = 0$ the adjacency cost $\lambda_{00}(m_0) := -\binom{m_0}{2}\ln(1 - b_M^{-s_0^2}) \sim \frac{1}{2}m_0^2 b_M^{-s_0^2}$ balances $\ln N(n, m_0, s_0)$ for every $\beta \in (0, 1]$, giving
+\[
+m_0^*(n, M) \;=\; 2(s_0 - 1)L\,b_M^{s_0^2}\!\left(1 + O\!\left(\frac{\ln s_0}{L}\right)\right), \qquad \frac{\partial\lambda_{00}}{\partial m_0}\Big|_{m_0 = m_0^*} \;=\; 2(s_0 - 1)L\!\left(1 + O\!\left(\frac{\ln s_0}{L}\right)\right).
+\]
+Differentiating $\ln N(n, m_0, s_0) = \ln\Gamma(n + 1) - \ln\Gamma(n - m_0 s_0 + 1) - m_0\ln(s_0!) - \ln\Gamma(m_0 + 1)$ with respect to $m_0$ (valid whenever $n(1 - \beta) \gg s_0^2$) retains the boundary entropy term $+s_0\ln(1 - \beta)$:
+\begin{align*}
+\frac{\partial\ln N}{\partial m_0} &\;=\; (s_0 - 1)L + s_0\ln(1 - \beta) - \ln\beta - s_0\ln s_0 + s_0 \\
+&\qquad + \frac{1}{2}\ln s_0 - \frac{1}{2}\ln(2\pi) + O\!\left(\frac{1}{s_0} + \frac{s_0}{n(1 - \beta)} + \frac{1}{m_0}\right).
+\end{align*}
+Since $|\frac{\partial}{\partial m_0}(\frac{\Delta_M^2}{2\sigma_M^2})| = O(\beta L^4 / m_0) = o(1)$, subtracting $\frac{\partial\ln N}{\partial m_0}$ from $\frac{\partial\lambda_{00}}{\partial m_0}$ gives the exact slope
+\begin{equation}\label{eq:step-m0}
+\STEP_{m_0} \;:=\; -\frac{\partial F_0}{\partial m_0}\Big|_{m_0 = m_0^*} \;=\; (s_0 - 1)L - s_0\ln(1 - \beta^*) + O\!\left(s_0\ln s_0 + \frac{s_0^2}{n(1 - \beta^*)}\right).
+\end{equation}
+This yields three regimes for the single-step drop $\STEP_t^{(0)} = s_1\cdot\STEP_{m_0}$:
+\begin{itemize}[nosep]
+\item \emph{Bulk ($1 - \beta^* = \Omega(1)$, e.g., fixed $c > 1$):} $-s_0\ln(1 - \beta^*) = O(s_0)$, so $\STEP_{m_0} = (s_0 - 1)L(1 + O(\ln s_0 / L))$ and $\STEP_t^{(0)} = (s_0^2 - 1)L(1 + O(\ln s_0 / L))$.
+\item \emph{Transition window ($n = (1 + \epsilon)\ncrit(s_0)$ with $\epsilon \to 0$ and $\epsilon = n^{-\kappa + o(1)}$, $\kappa \in [0, 1)$):} Setting $y := 1 - \beta^*$ and expanding $F_0(n, m_0^*) - F_0(\ncrit(s_0), \ncrit(s_0)/s_0) = 0$ to leading $n L$ order yields $y(1 - \frac{\ln y}{L}) = \epsilon(1 + o(1))$, whence $y = \frac{\epsilon}{1 + \kappa}(1 + o(1)) = n^{-\kappa + o(1)}$ and
+\begin{equation}\label{eq:step-window}
+\STEP_{m_0} \;=\; \bigl((s_0 - 1) + \kappa s_0\bigr)L\bigl(1 + o(1)\bigr), \qquad \STEP_t^{(0)} \;=\; (1 + \kappa)s_0^2 L\bigl(1 + o(1)\bigr).
+\end{equation}
+\item \emph{Exact jump ($c = 1$, $n = \lfloor\ncrit(s_0)\rfloor$):} For $t = \lfloor n / s_0\rfloor - r$ with fixed $r \ge 0$, we have $n_1 = n - m_0 s_0 = O(s_0^2)$. Direct evaluation of the exact discrete ratio $\frac{N(n, m_0 - s_1, s_0)}{N(n, m_0, s_0)} = \frac{n_1!\,(s_0!)^{s_1}\,(m_0)_{s_1}}{(n_1 + s_0 s_1)!}$ gives $\ln N(n, m_0 - s_1, s_0) - \ln N(n, m_0, s_0) = +s_1 L + O(s_0^2\ln s_0)$, which adds to $\lambda_{00}(m_0) - \lambda_{00}(m_0 - s_1) = 2 s_1(s_0 - 1)L(1 + o(1))$ to yield
+\begin{equation}\label{eq:step-c1}
+F_0(n, M; t - 1) - F_0(n, M; t) \;=\; (2 s_0 - 1)s_1 L\!\left(1 + O\!\left(\frac{\ln s_0}{s_0}\right)\right) \;=\; 2 s_0^2 L\!\left(1 + O\!\left(\frac{\ln s_0}{s_0}\right)\right).
+\end{equation}
+\end{itemize}
+
+\paragraph{2. Stage-2 conditional log-expectation $F_{1|0}$, the crossover $\dcross$, and $|\Eexc(p, C) \cap [1, N]| = N^{o(1)}$.}
+For any $m_0 \in [1, m_0^*]$ with $n_1 = n - m_0 s_0 = m_1 s_1$,
+\begin{align*}
+F_{1|0}(m_0) &\;:=\; F_{\mathrm{full}}(n, M; m_0, m_1) - F_0(n, M; m_0, s_0) \\
+&\;=\; \ln N(n_1, m_1, s_1) - \lambda_{01} - \lambda_{11} - m_1\eta_c(s_1) + O(L^4),
+\end{align*}
+where $\lambda_{01} := -m_0 m_1\ln(1 - b_M^{-s_0 s_1}) \sim m_0\frac{n_1}{s_1}b_M^{-s_0 s_1}$ and $\lambda_{11} := -\binom{m_1}{2}\ln(1 - b_M^{-s_1^2})$. Write $n = (1 - \delta)\ncrit(s_1)$ ($\delta \in (0, 1)$). Near $\ncrit(s_1)$ ($\delta = o(1)$), $\ln N(n_1, m_1, s_1) - \lambda_{11} - m_1\eta_c(s_1) = \delta\frac{s_1 - 1}{s_1} n_1 L(1 + o(1))$, whereas $\lambda_{01}(m_0^*) = \frac{2(s_0 - 1)}{s_1}b_M^{-s_0} n_1 L(1 + o(1))$. Thus $F_{1|0}(m_0^*)$ changes sign at a unique crossover $\dcross = \frac{2(s_0 - 1)}{s_0}b_M^{-s_0}(1 + O(\ln s_0 / L)) = (2 + O(1/s_0))b_M^{-s_0}$, partitioning $[\ncrit(s_0), \ncrit(s_1))$ into two regimes:
+\begin{itemize}[nosep]
+\item \emph{Regime~A (Two-Stage Regime, $\delta \ge \dcross$):} Here $F_0$ hits $-\omega_0(n)$ first. At $t = t^* - 1$, $m_0$ decreases by $s_1$, giving $F_0(t^* - 1) \ge (1 - o(1))s_0^2 L$. Near $\dcross$, $S^2(m_0^*) = m_0^* n_1 b_M^{-2 s_0^2 - s_0} = 4 s_0(s_0 - 1)s_1 L^2 b_M^{s_0 + 1}(1 + o(1))$, whereas $F_{1|0}(m_0^*) = (\delta - \dcross)\ncrit(s_1) L(1 + o(1))$. Hence $F_{1|0}(t^* - 1) \ge 2 S^2(t^* - 1)$ holds for all $\delta \ge \dcross + (1 + o(1))\frac{2 S^2(m_0^*)}{\ncrit(s_1)L}$, excluding at most
+\[
+\Delta n_A \;=\; \bigl(1 + o(1)\bigr)\frac{2 S^2(m_0^*)}{L} \;=\; O\!\bigl(s_0^2 s_1 L\,b_M^{s_0 + 1}\bigr) \;=\; \exp\!\bigl(\sqrt{q \ln n} + O(\ln\ln n)\bigr)
+\]
+integers on the Regime-A side of $\ncross(s_0; M)$. Moreover, as verified directly below in Section~\ref{sec:case2b}, every integer $n \notin \Eexc(M)$ in Regime~A with $n_1(t) > b_M^{s_0^2}$ automatically satisfies the uniform lower bound $F_{1|0}(n, M; t) \ge \max(2 S^2(n, M; t),\, b_M^{s_0})$.
+\item \emph{Regime~B (Ultra-Thin Crossover Window, $0 < \delta < \dcross$):} Here $F_{\mathrm{full}}$ hits $-\omega_0(n)$ first at $m_0^{\mathrm{full}} = \frac{\delta}{\dcross} m_0^*(1 + o(1)) < m_0^*$, with single-step slope
+\begin{equation}\label{eq:step-full}
+\begin{split}
+\STEP_t^{\mathrm{full}} &\;:=\; -\bigl(F_{\mathrm{full}}(t) - F_{\mathrm{full}}(t - 1)\bigr) \;=\; n\,b_M^{-s_0 s_1}\bigl(1 + o(1)\bigr) \\
+&\;=\; 2 s_1^2 L\,b_M^{s_0 + 1}\bigl(1 + o(1)\bigr) \;\gg\; s_0^2 L.
+\end{split}
+\end{equation}
+At $t = t^*(n, M) - 1$, there are three exhaustive cases:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item If $t < n / s_1$ (covering both $t^* \le \lfloor n / s_1\rfloor$ and the sub-case $t^* - 1 = \lfloor n / s_1\rfloor$ when $s_1 \nmid n$), then $s(t) = s_1$ and $t$ uses branch-set sizes $\{s_1, s_1 + 1\}$ with $m_1(t) \le 2 s_1$, which is covered directly by the Regime-A argument for $s_1$ (Proposition~\ref{prop:stage2}, Step~\ref{step:case1}).
+\item If $t = n / s_1$ (exact divisibility $s_1 \mid n$ with $t^* = n/s_1 + 1$), then $s(t) = s_1$, $m_0(t) = t$, and $m_1(t) = 0$ (a pure $s_1$-partition), which is covered directly by Proposition~\ref{prop:stage1} for $s_1$.
+\item If $t > n / s_1$ (equivalently $t^*(n, M) \ge \lfloor n / s_1\rfloor + 2$), then $s(t) = s_0$ and $m_0(t) = t s_1 - n \ge 1$ satisfies
+\begin{equation}\label{eq:regime-b-AB}
+A \;:=\; F_0(m_0) \;\ge\; \bigl(1 - o(1)\bigr)m_0(s_0 - 1)L\!\left(1 - \frac{m_0}{m_0^*}\right), \qquad A \;\ge\; \bigl(1 - o(1)\bigr)s_0 L
+\end{equation}
+(with equality up to $(1 \pm o(1))$ in the first relation whenever $\ln m_0 \sim L$, while $A = (1 - o(1))s_0 L$ at $m_0 = 1$),
+\begin{align*}
+B &\;:=\; \ln N(U_1) - \lambda_{11} - m_1\eta_c(s_1) - \frac{1}{2} V_1 \;\ge\; \bigl(1 - o(1)\bigr)m_0\cdot 2 s_1 L\,b_M^{s_0 + 1}, \\
+F_{\mathrm{full}}(t) &\;\ge\; \bigl(1 - o(1)\bigr)2 s_1^2 L\,b_M^{s_0 + 1}.
+\end{align*}
+(Note that at small $m_0$, e.g.\ $m_0 = 1$, $A \approx s_0 L \gg L$ while $S^2(1) \approx 2 s_0 s_1 L\,b_M^{-s_0^2 + s_0 + 1} \ll 1$.) Comparing $A(m_0)$ with $2 S^2(m_0) = 2\frac{m_0}{m_0^*}S^2(m_0^*)$ gives
+\[
+\frac{2 S^2(m_0)}{A(m_0)} \;\le\; \bigl(1 + o(1)\bigr)\frac{4 s_0 s_1}{s_0 - 1}\cdot\frac{b_M^{-s_0^2 + s_0 + 1}}{1 - m_0 / m_0^*},
+\]
+so $A(m_0) \ge 2 S^2(m_0)$ holds whenever $1 - m_0 / m_0^* \ge 5 s_1 b_M^{-s_0^2 + s_0 + 1}$, i.e.\ $\dcross - \delta \ge 10 s_1 b_M^{-s_0^2 + 1}$. This excludes at most
+\[
+\Delta n_B \;=\; O\!\bigl(s_0 s_1^2 L\,b_M^{2 s_0 + 2}\bigr) \;=\; \exp\!\bigl(2\sqrt{q \ln n} + O(\ln\ln n)\bigr)
+\]
+integers on the Regime-B side of $\ncross(s_0; M)$.
+\end{enumerate}
+\end{itemize}
+Finally, to bound the universal $M$-independent exceptional set $\Eexc(p, C)$ uniformly over all $|M - p\binom{n}{2}| \le C n$: near $\ncrit(s_0; p)$ (where $s_0(n, M)$ may differ from $s_0(n; p)$ within $O(C s_0^2)$ of $\ncrit(s_0; p)$), $n$ lies at distance $\Theta(\dcross \ncrit(s_0)) \gg \Delta n_B$ from $\ncross(s_0 - 1)$ and has either $n_1 \ll b_M^{s_0^2}$ (if $s_0(n, M) = s_0$) or $t^* - 1 \le n/s_0$ or $A \gg S^2$ (if $s_0(n, M) = s_0 - 1$), so no such~$n$ enters $\Eexc(M)$. Near each crossover $\ncross(s_0; p)$, changing $M$ by $\pm C n$ shifts $F_{1|0}(n, M; m_0^*)$ and $F_{\mathrm{full}}(n, M; t)$ by at most $O(C L^2)$, shifts $\ncross(s_0; M)$ from $\ncross(s_0; p)$ by at most $O(C L) \ll \Delta n_A, \Delta n_B$, shifts $m_0^*$ by $O(C s_0 b^{-2 s_0 - 1}) = o(1)$, and changes $S^2$ by a factor $1 + O(C L / n)$. Consequently, every $n \in \Eexc(p, C)$ lies in $[\ncross(s_0; p) - (1 + o(1))\Delta n_A,\; \ncross(s_0; p) + (1 + o(1))\Delta n_B]$ for some $s_0$, and summing over the $O(\sqrt{\ln N})$ crossovers up to $N$ yields $|\Eexc(p, C) \cap [1, N]| \le \exp(2\sqrt{q \ln N} + O(\ln\ln N)) = N^{o(1)}$.
+
+% =====================================================================
+\section{Core Probabilistic Toolkit}
+\label{sec:toolkit}
+% =====================================================================
+
+We collect four self-contained probabilistic lemmas used throughout the upper- and lower-bound arguments.
+
+\begin{lemma}[Exact negative association of non-empty-block conditioned measures]\label{lem:na}
+Let $\calE_1, \dots, \calE_K$ be pairwise disjoint finite sets of edge slots in $\binom{[n]}{2}$, and let $r \in (0, 1)$. Under $G \sim G(n, r)$, condition on $\calA := \bigcap_{\alpha=1}^K \{\calE_\alpha \cap G \neq \emptyset\}$, and denote this conditional law by $\mu$.
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item The edge indicator array $\{I_u\}_{u \in \binom{[n]}{2}}$ is \emph{negatively associated (NA)} under $\mu$: for any disjoint $S, T \subseteq \binom{[n]}{2}$ and any non-decreasing functions $f : \{0, 1\}^S \to \mathbb{R}$, $g : \{0, 1\}^T \to \mathbb{R}$, $\Cov_\mu(f(I_S), g(I_T)) \le 0$.
+\item Consequently, for any collection $\calF_1, \dots, \calF_J$ of pairwise disjoint edge-slot sets in $\binom{[n]}{2}$, setting $B_j^c := \{\calF_j \cap G \neq \emptyset\}$ and $\varepsilon_\alpha := (1 - r)^{|\calE_\alpha|}$,
+\begin{equation}\label{eq:na-prod}
+\mu\!\left(\bigcap_{j=1}^J B_j^c\right) \;\le\; \prod_{j=1}^J \mu(B_j^c),
+\end{equation}
+where $\mu(B_j^c) = 1$ if $\calF_j \supseteq \calE_\alpha$ for some $\alpha$, and otherwise
+\begin{equation}\label{eq:na-factor}
+\mu(B_j^c) \;=\; 1 - (1 - r)^{|\calF_j|}\prod_{\alpha : d(\alpha, j) \ge 1}\left(1 - \frac{\varepsilon_\alpha\bigl((1 - r)^{-d(\alpha, j)} - 1\bigr)}{1 - \varepsilon_\alpha}\right), \qquad d(\alpha, j) \;:=\; |\calE_\alpha \cap \calF_j|.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Under $\mu$, the blocks $\{I_{\calE_\alpha}\}_{\alpha=1}^K$ and the unconditioned slots outside $\bigcup_\alpha \calE_\alpha$ are mutually independent. By Joag-Dev and Proschan~\cite[Property~P7]{JoagDevProschan1983}, it suffices to verify NA inside a single block $\calE_\alpha$. Let $S, T \subseteq \calE_\alpha$ be disjoint and $f, g$ non-decreasing. Set $\tilde{f}(x) := f(x) - f(\mathbf{0}) \ge 0$ and $\tilde{g}(y) := g(y) - g(\mathbf{0}) \ge 0$. On the unique excluded configuration $I_{\calE_\alpha} \equiv \mathbf{0}$, $\tilde{f}(I_S) = \tilde{g}(I_T) = \tilde{f}(I_S)\tilde{g}(I_T) = 0$. Since $I_S \perp I_T$ unconditionally under $G(n, r)$ and $0 < 1 - \varepsilon_\alpha < 1$,
+\[
+\Exp_\mu[\tilde{f}(I_S)\tilde{g}(I_T)] \;=\; \frac{\Exp[\tilde{f}(I_S)]\Exp[\tilde{g}(I_T)]}{1 - \varepsilon_\alpha} \;\le\; \frac{\Exp[\tilde{f}(I_S)]}{1 - \varepsilon_\alpha}\cdot\frac{\Exp[\tilde{g}(I_T)]}{1 - \varepsilon_\alpha} \;=\; \Exp_\mu[\tilde{f}(I_S)]\,\Exp_\mu[\tilde{g}(I_T)].
+\]
+Adding back $f(\mathbf{0}), g(\mathbf{0})$ gives $\Cov_\mu(f, g) \le 0$.
+
+For~(2), each indicator $\bfone_{B_j^c}$ is non-decreasing and depends on the disjoint slot set $\calF_j$, so induction on $J$ using NA yields~\eqref{eq:na-prod}. Finally, $\mu(B_j) = \mu(\calF_j \cap G = \emptyset)$ factors across independent blocks $\calE_\alpha$ and outside slots: for each $\alpha$ with $1 \le d := d(\alpha, j) < |\calE_\alpha|$,
+\[
+\mu(\calF_j \cap \calE_\alpha \cap G = \emptyset) \;=\; \frac{(1 - r)^d\bigl(1 - (1 - r)^{|\calE_\alpha| - d}\bigr)}{1 - \varepsilon_\alpha} \;=\; (1 - r)^d\!\left(1 - \frac{\varepsilon_\alpha((1 - r)^{-d} - 1)}{1 - \varepsilon_\alpha}\right).
+\]
+Multiplying across all $\alpha$ and the $|\calF_j| - \sum_\alpha d(\alpha, j)$ outside slots gives~\eqref{eq:na-factor}.
+\end{proof}
+
+\begin{lemma}[Connectivity--adjacency decoupling]\label{lem:decoupling}
+Take $\calV = \{V_1, \dots, V_{m_0}\}$ and $\calW = \{W_1, \dots, W_{m_0}\}$ in $\Omega(n, m_0, s_0)$ with overlap matrix $c_{ij} := |V_i \cap W_j|$. Put $k_{\mathrm{full}} := \#\{(i, j) : c_{ij} = s_0\}$ and $r_{\mathrm{part}} := \#\{(i, j) : 2 \le c_{ij} \le s_0 - 1\}$, and define the pairwise edge-disjoint block family
+\[
+\calB_{\mathrm{disj}} \;:=\; \{V_i : \max_j c_{ij} \in \{0, 1, s_0\}\} \;\cup\; \{W_j : \max_i c_{ij} \le 1\}, \qquad \calE_{\mathrm{intra}} \;:=\; \bigsqcup_{B \in \calB_{\mathrm{disj}}} \binom{B}{2}.
+\]
+For every pair $e = \{i, i'\} \in \binom{[m_0]}{2}$ and $f = \{j, j'\} \in \binom{[m_0]}{2}$, set $a_e := |E(V_i, V_{i'}) \cap \calE_{\mathrm{intra}}|$ and $a'_f := |E(W_j, W_{j'}) \cap \calE_{\mathrm{intra}}|$. Then:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item $0 \le a_e \le s_0$ and $0 \le a'_f \le s_0$ hold deterministically for every pair $e, f$.
+\item For any $r \in (0, 1)$ with $b_r := (1 - r)^{-1}$ and $\eta_c := -\ln c_r(s_0)$,
+\begin{equation}\label{eq:decouple}
+\begin{split}
+\frac{\Prob_{G(n, r)}(\calE(\calV) \cap \calE(\calW))}{\Prob_{G(n, r)}(\calA(\calV) \cap \calA(\calW))\,c_r(s_0)^{2 m_0}}
+&\;\le\; \exp\biggl((k_{\mathrm{full}} + 2 r_{\mathrm{part}})\eta_c
++ \frac{1}{2}\sum_{e} b_r^{-(s_0^2 - a_e)}(e^{2\eta_c a_e} - 1) \\
+&\qquad\qquad + \frac{1}{2}\sum_{f} b_r^{-(s_0^2 - a'_f)}(e^{2\eta_c a'_f} - 1)\biggr).
+\end{split}
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Every pair of distinct blocks in $\calB_{\mathrm{disj}}$ shares at most one vertex (each full match $V_i = W_j$ is included once via $V_i$ and is disjoint from all other $V_{i'}, W_{j'}$), so $\{\binom{B}{2}\}_{B \in \calB_{\mathrm{disj}}}$ are pairwise disjoint. Moreover, $E(V_i, V_{i'})$ cannot intersect $\binom{V_{i''}}{2}$ and intersects $\binom{W_j}{2}$ for $W_j \in \calB_{\mathrm{disj}}$ in $c_{ij} c_{i'j} \in \{0, 1\}$ edges; hence $a_e = \sum_{j : W_j \in \calB_{\mathrm{disj}}} c_{ij} c_{i'j} \le \sum_j c_{ij} \le s_0$, and symmetrically $a'_f \le s_0$. Also $2 m_0 - |\calB_{\mathrm{disj}}| \le k_{\mathrm{full}} + 2 r_{\mathrm{part}}$.
+
+Let $A := \calA(\calV) \cap \calA(\calW)$ and $C^* := \bigcap_{B \in \calB_{\mathrm{disj}}}\{G[B]\text{ conn}\} \supseteq \calC(\calV) \cap \calC(\calW)$. Let $G_{\mathrm{pure}}$ be the restriction of $G$ to $\binom{[n]}{2} \setminus \calE_{\mathrm{intra}}$. Conditioned on $G_{\mathrm{pure}}$, let $S(G_{\mathrm{pure}}) = S_{\calV}(G_{\mathrm{pure}}) \cup S_{\calW}(G_{\mathrm{pure}})$ be the set of pairs $e \in \calP_{\calV}$ or $f \in \calP_{\calW}$ with zero edges in $G_{\mathrm{pure}}$, and let $T(G_{\mathrm{pure}}) \subseteq \calB_{\mathrm{disj}}$ be the set of blocks $B$ whose $\binom{B}{2}$ contains at least one slot of some pair in $S(G_{\mathrm{pure}})$. Then $|T(G_{\mathrm{pure}})| \le \sum_{e \in S_{\calV}} a_e + \sum_{f \in S_{\calW}} a'_f$. Conditioned on $G_{\mathrm{pure}}$, $A$ depends only on $\bigcup_{B \in T}\binom{B}{2}$, which is disjoint from $\bigcup_{B \notin T}\binom{B}{2}$; hence $A$ is conditionally independent of $C^*_{\calB_{\mathrm{disj}} \setminus T}$:
+\[
+\Prob(A \cap C^* \mid G_{\mathrm{pure}}) \;\le\; \Prob(A \mid G_{\mathrm{pure}})\cdot c_r(s_0)^{|\calB_{\mathrm{disj}}| - |T(G_{\mathrm{pure}})|} \;=\; c_r(s_0)^{|\calB_{\mathrm{disj}}|}\cdot\Prob(A \mid G_{\mathrm{pure}})\cdot e^{\eta_c |T(G_{\mathrm{pure}})|}.
+\]
+Taking expectations over $G_{\mathrm{pure}}$ gives $\Prob(A \cap C^*) \le c_r(s_0)^{|\calB_{\mathrm{disj}}|}\Exp[\bfone_A\,e^{\eta_c |T(G_{\mathrm{pure}})|}]$. Because $\bfone_A$ is increasing in $G$ while $e^{\eta_c |T(G_{\mathrm{pure}})|}$ is decreasing in $G$, the Harris--FKG inequality on $G(n, r)$ yields $\Exp[\bfone_A\,e^{\eta_c |T(G_{\mathrm{pure}})|}] \le \Prob(A)\,\Exp[e^{\eta_c |T(G_{\mathrm{pure}})|}]$. Applying Cauchy--Schwarz to $|T(G_{\mathrm{pure}})| \le \sum_{e \in S_{\calV}} a_e + \sum_{f \in S_{\calW}} a'_f$, and using the mutual independence of $\bfone\{e \in S_{\calV}(G_{\mathrm{pure}})\} \sim \mathrm{Bernoulli}(b_r^{-(s_0^2 - a_e)})$ across pairwise disjoint $E_e \setminus \calE_{\mathrm{intra}}$ (and identically for $\calW$),
+\[
+\Exp\bigl[e^{2\eta_c \sum_{e \in S_{\calV}} a_e}\bigr] \;=\; \prod_e \Bigl(1 + b_r^{-(s_0^2 - a_e)}(e^{2\eta_c a_e} - 1)\Bigr) \;\le\; \exp\!\left(\sum_e b_r^{-(s_0^2 - a_e)}(e^{2\eta_c a_e} - 1)\right).
+\]
+Combining the two factors gives~\eqref{eq:decouple}. (The identical proof extends verbatim to mixed block sizes $\{s_0, s_1\}$ in Regime~B, with $a_e \le s_1$ and $\eta_c(s_1) < \eta_c(s_0)$.)
+\end{proof}
+
+\begin{lemma}[Pivotal-edge double-counting and Radon--Nikodym bounds]\label{lem:rn}
+Let $\calE$ be any increasing graph property on $[n]$ and set $g(k) := \Prob_{G(n, k)}(\calE)$ for $0 \le k \le \Ntot$. For $G' \in \calE$, let $P_{\calE}(G') := \#\{u \in E(G') : G' - u \notin \calE\}$ be the number of \emph{pivotal edges} of $G'$ for $\calE$.
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item \emph{(Exact double-counting identity.)} For every $0 \le k < \Ntot$ with $g(k + 1) > 0$,
+\begin{equation}\label{eq:piv-id}
+1 - \frac{g(k)}{g(k + 1)} \;=\; \frac{\Exp_{G(n, k + 1)}[P_{\calE}(G') \mid \calE]}{k + 1}.
+\end{equation}
+\item \emph{(Single-model exact $G(n, M)$ probability.)} For $\calE = \calE(\calV)$ ($\calV \in \Omega(n, m_0, s_0)$ with $s_0 = \sqrt{L/q} + O(1)$ and $m_0 \le m_0^* + O(s_0)$),
+\begin{equation}\label{eq:rn-single}
+\Prob_{G(n, M)}\bigl(\calE(\calV)\bigr) \;=\; \Prob_{G(n, p_M)}\bigl(\calE(\calV)\bigr)\cdot\exp\!\left(-\frac{\Delta_M^2}{2\sigma_M^2} + O\!\left(\frac{L^7}{n}\right)\right).
+\end{equation}
+\item \emph{(Region-I exact second-moment Radon--Nikodym bound.)} Let $(\calV, \calW) \in \calR_1$ (defined in Section~\ref{sec:stage1} by $K_2 \le L^3$, $k_{\mathrm{big}} \le 10$, $Q_{\mathrm{big}} = 0$), and set $p_2 := p_M - \frac{2\Delta_M}{\Ntot}$. Then uniformly over $(\calV, \calW) \in \calR_1$,
+\begin{equation}\label{eq:rn-pair}
+\Prob_{G(n, M)}\bigl(\calE(\calV) \cap \calE(\calW)\bigr) \;\le\; \bigl(1 + o(1)\bigr)\frac{\Prob_{G(n, p_2)}\bigl(\calE(\calV) \cap \calE(\calW)\bigr)}{\sqrt{2\pi\sigma_M^2}\,\Prob_{G(n, p_2)}(e(G) = M)}.
+\end{equation}
+\item \emph{(Universal tilted upper bound.)} For every event $\calE$ and every $r \in (0, 1)$,
+\begin{equation}\label{eq:rn-univ}
+\Prob_{G(n, M)}(\calE) \;\le\; \frac{\Prob_{G(n, r)}(\calE)}{\Prob_{G(n, r)}(e(G) = M)}.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Pick $G' \sim G(n, k + 1)$ and a uniformly random edge $u \in E(G')$; then $G := G' - u \sim G(n, k)$. Because $\calE$ is increasing, $g(k + 1) - g(k) = \Prob(G' \in \calE,\, G' - u \notin \calE) = g(k + 1)\,\Exp[P_{\calE}(G')/(k + 1) \mid G' \in \calE]$, yielding~\eqref{eq:piv-id}.
+
+(4) Immediate from Bayes' rule,
+\[
+\Prob_{G(n, M)}(\calE) \;=\; \frac{\Prob_{G(n, r)}(\calE)\,\Prob_{G(n, r)}(e(G) = M \mid \calE)}{\Prob_{G(n, r)}(e(G) = M)},
+\]
+together with $\Prob_{G(n, r)}(e(G) = M \mid \calE) \le 1$.
+
+(2) Set $p_1 := p_M - \frac{\Delta_M}{\Ntot}$. Under $G(n, p_1) \mid \calE(\calV)$, $e(G) = \sum_{i < j} X_{ij} + \sum_i Y_i + W$ is a sum of independent integer-valued variables centered at $\Exp_{p_1}[e(G) \mid \calE(\calV)] = M + O(L^3)$ with variance $\sigma_M^2(1 + O(L^3/n))$. By the local central limit theorem for sums of independent lattice random variables, $\Prob_{G(n, p_1)}(e(G) = M \mid \calE(\calV)) = (2\pi\sigma_M^2)^{-1/2}(1 + O(L^3/n))$. Meanwhile Stirling's formula gives $\Prob_{G(n, p_1)}(e(G) = M) = (2\pi\sigma_M^2)^{-1/2}\exp(-\frac{\Delta_M^2}{2\sigma_M^2} + O(L^6/n))$, and Taylor expansion of $\ln\Prob_{G(n, p_1)}(\calE(\calV))$ in $p_1 - p_M = -\Delta_M/\Ntot$ (with second-order term of order $n L^3\cdot(L^2/n)^2 = O(L^7/n)$) gives $\ln\Prob_{G(n, p_M)}(\calE(\calV)) - \frac{\Delta_M^2}{\sigma_M^2} + O(L^7/n)$. Combining these yields~\eqref{eq:rn-single}.
+
+(3) Let $\calE := \calE(\calV) \cap \calE(\calW)$ for $(\calV, \calW) \in \calR_1$, and consider $|k - M| \le L\sigma_M$ (so $p_k := k/\Ntot = p_M + O(L/n)$). We establish $\Exp_{G(n, k+1)}[P_{\calE}(G') \mid \calE] = \frac{2\Delta_M^{\mathrm{adj}}}{1 - p_M}(1 + o(L^{-3})) + o(n/L)$ via a two-step bootstrap:
+\begin{itemize}[nosep]
+\item \emph{Deterministic a priori bound:} Every pivotal edge is either the unique edge of some $e \in \calP_{\calV}$ or $f \in \calP_{\calW}$, or a bridge in some $G'[V_i]$ or $G'[W_j]$ (at most $s_0 - 1$ bridges per block). Thus deterministically $P_{\calE}(G') \le 2\binom{m_0}{2} + 2 m_0(s_0 - 1) \le m_0^2 \le n^2 / s_0^2$, so~\eqref{eq:piv-id} gives $1 - g(k)/g(k + 1) \le \frac{2}{p s_0^2}(1 + o(1))$ and hence $g(k + s_0^2)/g(k) \le e^{3/p} = O(1)$.
+\item \emph{Upper bound on $\Exp[P_{\calE}(G') \mid \calE]$:} Fix $e \in \calP_{\calV}$ and decompose $\{e_{G'}(E_e) = 1\} \cap \calE$ by choosing the unique edge $u \in E_e$:
+\begin{equation}\label{eq:piv-decomp}
+\Prob_{G(n, k + 1)}\bigl(e_{G'}(E_e) = 1,\, \calE\bigr) \;=\; \sum_{u \in E_e}\frac{\binom{\Ntot - s_0^2}{k}}{\binom{\Ntot}{k + 1}}\,\Prob_{G'' \sim G(\overline{E_e}, k)}\bigl(G'' \cup \{u\} \in \calE\bigr).
+\end{equation}
+Let $\calE'$ be obtained from $\calE$ by dropping the constraint $e$ and the unique constraint $f_u \in \calP_{\calW}$ or $W_{j_u} \in \calW$ (if any) containing $u$. Then $\{G'' \cup \{u\} \in \calE\} \subseteq \{G'' \in \calE'\text{ with } E_e = \emptyset\}$. For $H \sim G(n, k + s_0^2)$, the number of edges of $H$ in $\overline{E_e}$ is $k + s_0^2 - e_H(E_e) \ge k$ deterministically; hence by monotonicity of $\calE'$,
+\[
+\Prob_{G(\overline{E_e}, k)}\bigl(G'' \in \calE'\text{ with } E_e = \emptyset\bigr) \;\le\; \Prob_{G(n, k + s_0^2)}(H \in \calE').
+\]
+Adding back the at most two dropped constraints via the same deterministic domination gives $\Prob_{G(n, k + s_0^2)}(H \in \calE') \le (1 + O(e^{3/p} s_0 b^{-(s_0 - 1)}))\,g(k + s_0^2)$. Since $s_0^2 \binom{\Ntot - s_0^2}{k}/\binom{\Ntot}{k+1} = \frac{k+1}{\Ntot} s_0^2(1 - p_k)^{s_0^2 - 1}(1 + O(L^2/n^2))$, summing over all $e \in \calP_{\calV}$ and $f \in \calP_{\calW}$ (and bounding bridges in each $V_i, W_j$ identically by $O(s_0^2 b^{-(s_0 - 1)})g(k + s_0^2)$, summing over $2 m_0$ blocks to $O(n\sqrt{L}\,b^{-(s_0 - 1)}) = o(n/L)$):
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item \emph{First pass} (using $g(k + s_0^2)/g(k + 1) \le e^{3/p}$): $\Exp[P_{\calE}(G') \mid \calE] \le e^{3/p}\frac{2\Delta_M^{\mathrm{adj}}}{1 - p_M}(1 + o(1)) = O(n L^2)$, whence~\eqref{eq:piv-id} upgrades to $1 - g(k)/g(k + 1) \le O(L^2/n)$ and therefore $g(k + s_0^2)/g(k + 1) = 1 + O(L^3/n)$.
+\item \emph{Second pass} (plugging $g(k + s_0^2)/g(k + 1) = 1 + O(L^3/n)$ back into~\eqref{eq:piv-decomp}):
+\begin{equation}\label{eq:piv-upper}
+\Exp_{G(n, k + 1)}[P_{\calE}(G') \mid \calE] \;\le\; \frac{2\Delta_M^{\mathrm{adj}}}{1 - p_M}\!\left(1 + O\!\left(\frac{L^3}{n} + s_0 b^{-(s_0 - 1)}\right)\right) + o\!\left(\frac{n}{L}\right).
+\end{equation}
+\end{enumerate}
+\item \emph{Lower bound on $\Exp[P_{\calE}(G') \mid \calE]$:} In $\calR_1$, let $\calP_{\calV}^{\mathrm{good}}$ be all pairs $e \in \calP_{\calV}$ not touching any cell $c_{ij} \ge 2$ or any $2 \times 2$ all-ones submatrix of $C$. Because $K_2 \le L^3$, at most $2 L^3 m_0$ pairs touch a cell $c_{ij} \ge 2$. Moreover, any $2 \times 2$ all-ones submatrix is determined by choosing one of the $I \le m_0 s_0$ ones as top-left corner, one of at most $s_0 - 1$ ones in its row, and one of at most $s_0 - 1$ ones in its column, giving deterministically at most $\frac{1}{4} m_0 s_0^3$ such submatrices. Thus $|\calP_{\calV} \setminus \calP_{\calV}^{\mathrm{good}}| \le 2 L^3 m_0 + \frac{1}{4} m_0 s_0^3$, contributing at most $O((L^3 + s_0^3)m_0 s_0^2 b_M^{-s_0^2}) = O(L^{5.5}) = o(n/L)$ to $\Delta_M^{\mathrm{adj}}$. For every $e \in \calP_{\calV}^{\mathrm{good}}$, $d(e, f) \le 1$ for all $f \in \calP_{\calW}$ and $|E_e \cap \binom{W_j}{2}| \le 1$ for all~$j$. Couple $G' \sim G(n, k + 1)$ to $G'' \sim G(\overline{E_e}, k)$ by restricting $G'$ to $\overline{E_e}$ and, whenever $m_e := e_{G'}(E_e) \ge 1$, adding $m_e - 1$ uniformly random edges into $\overline{E_e} \setminus G'$; the marginal is exact $G(\overline{E_e}, k)$, and adding edges preserves increasing events. Thus $G' \in \calE$ implies $G'' \cup \{u\} \in \calE$ unless $E_e$ contains the unique edge of some $f \in \calP_{\calW}$ or a bridge of some $W_j$. Each such edge lies in at most one $E_e$, so summing the failure probability over $e \in \calP_{\calV}^{\mathrm{good}}$ yields at most $O(s_0^2 b_M^{-s_0^2})\,\Exp[P_{\calE}(G') \mid \calE] = O(L b_M^{-s_0^2})\,\Exp[P_{\calE}(G') \mid \calE]$. Subtracting double-counted pivotal edges (simultaneously unique in $E_e$ and $E'_f$, expectation $O(\Ntot b_M^{-2 s_0^2 + 1}) = O(L^4) = o(n/L)$) gives
+\begin{equation}\label{eq:piv-lower}
+\Exp_{G(n, k + 1)}[P_{\calE}(G') \mid \calE] \;\ge\; \frac{2\Delta_M^{\mathrm{adj}}}{1 - p_M}\bigl(1 - O(L b_M^{-s_0^2})\bigr) - O(L^{5.5}) \;=\; \frac{2\Delta_M^{\mathrm{adj}}}{1 - p_M}\bigl(1 - o(L^{-3})\bigr) - o\!\left(\frac{n}{L}\right).
+\end{equation}
+\item \emph{Gaussian summation:} Integrating~\eqref{eq:piv-id} with~\eqref{eq:piv-upper}--\eqref{eq:piv-lower} over $t = k - M \in [-L\sigma_M, L\sigma_M]$ (where $\frac{2\Delta_M^{\mathrm{adj}}}{(1 - p_M)M} L\sigma_M = O(\beta L^3)$) yields $\ln\frac{g(M + t)}{g(M)} = \frac{2\Delta_M}{\sigma_M^2} t + o(1)$ uniformly for $|t| \le L\sigma_M$. At $p_2 = p_M - \frac{2\Delta_M}{\Ntot}$, Stirling's formula gives $\Prob_{p_2}(e(G) = M + t) = \Prob_{p_2}(e(G) = M)\exp(-\frac{2\Delta_M}{\sigma_M^2} t - \frac{t^2}{2\sigma_M^2} + O(L^7/n))$. The linear terms $\pm\frac{2\Delta_M}{\sigma_M^2} t$ cancel identically:
+\begin{align*}
+\Prob_{p_2}(\calE) &\;\ge\; g(M)\,\Prob_{p_2}(e(G) = M)\sum_{|t| \le L\sigma_M}\exp\!\left(-\frac{t^2}{2\sigma_M^2} - o(1)\right) \\
+&\;=\; \bigl(1 - o(1)\bigr)\sqrt{2\pi\sigma_M^2}\,g(M)\,\Prob_{p_2}(e(G) = M),
+\end{align*}
+which rearranges directly to~\eqref{eq:rn-pair}. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{lemma}[First-moment extension principle]\label{lem:ext}
+Consider indicator sums $Z := \sum_{x \in \mathcal{X}}\bfone_{A_x}$ and $Z_{\mathrm{good}} := \sum_{x \in \mathcal{X}}\bfone_{A_x \cap B_x}$ on a common probability space. If $\Var(Z)/(\Exp[Z])^2 \le \varepsilon_1$ and $\max_{x \in \mathcal{X}}\Prob(B_x^c \mid A_x) \le \varepsilon_2$, then
+\[
+\Prob(Z_{\mathrm{good}} = 0) \;\le\; 4\varepsilon_1 + 2\varepsilon_2.
+\]
+\end{lemma}
+
+\begin{proof}
+Set $Z_{\mathrm{bad}} := Z - Z_{\mathrm{good}} = \sum_{x \in \mathcal{X}}\bfone_{A_x \cap B_x^c}$. By linearity of expectation, $\Exp[Z_{\mathrm{bad}}] = \sum_{x \in \mathcal{X}}\Prob(A_x)\Prob(B_x^c \mid A_x) \le \varepsilon_2\Exp[Z]$. If $Z \ge \frac{1}{2}\Exp[Z]$ and $Z_{\mathrm{bad}} < \frac{1}{2}\Exp[Z]$, then $Z_{\mathrm{good}} > 0$. By Chebyshev's and Markov's inequalities, $\Prob(Z_{\mathrm{good}} = 0) \le \Prob(Z < \frac{1}{2}\Exp[Z]) + \Prob(Z_{\mathrm{bad}} \ge \frac{1}{2}\Exp[Z]) \le 4\varepsilon_1 + 2\varepsilon_2$.
+\end{proof}
+
+% =====================================================================
+\section{Upper Bound: All-Models Tilt Over Arbitrary Partitions}
+\label{sec:upper}
+% =====================================================================
+
+\begin{proposition}[Upper bound whenever $g(n, M; t) \le -\omega'(n)$]\label{prop:upper}
+Fix a constant $p \in (0, 1)$, $M = p\binom{n}{2} + \xi\sigma_M$ with $|\xi| \le K(n) = o(\ln\ln n)$, and any function $\omega'(n) \to \infty$. Let $t \in \{1, \dots, n\}$ satisfy $g(n, M; t) \le -\omega'(n)$ (in particular, $t = t^*(n, M) + 1$ with $\omega' = \omega_0$). Then $\Prob_{G(n, M)}(h(G) \ge t) = o(1)$, uniformly over $|\xi| \le K(n)$ and over all such~$t$.
+\end{proposition}
+
+\begin{proof}
+Consider any $K_t$-model $\calV = \{V_1, \dots, V_t\}$ in $G$, with arbitrary branch-set size counts $k_r := \#\{i : |V_i| = r\}$ ($r \ge 1$) and $n_0 := n - \sum_{r \ge 1} r k_r \ge 0$ unused vertices, so $\sum_{r \ge 1} k_r = t$. Let $s_0 := \lfloor n / t\rfloor$, $s_1 := s_0 + 1$, $m_0 := t s_1 - n \ge 1$, and $m_1 := n - t s_0 \ge 0$. Subtracting $\sum_{r \ge 1} r k_r = n - n_0$ from $s_1\sum_{r \ge 1} k_r = t s_1$ yields the exact deterministic deficit identity
+\begin{equation}\label{eq:deficit}
+\begin{split}
+k_{s_0} + D_- &\;=\; m_0 + D_+, \\
+\text{where } D_- &\;:=\; \sum_{r = 1}^{s_0 - 1}(s_0 + 1 - r)k_r \;\ge\; 0, \qquad D_+ \;:=\; n_0 + \sum_{r \ge s_1 + 1}(r - s_1)k_r \;\ge\; 0.
+\end{split}
+\end{equation}
+Moreover, substituting $m_0 - k_{s_0} = D_- - D_+$ into $k_{s_1} = m_0 + m_1 - k_{s_0} - \sum_{r \le s_0 - 1} k_r - \sum_{r \ge s_1 + 1} k_r$ and using $D_- \ge 2\sum_{r \le s_0 - 1} k_r$ and $D_+ \ge \sum_{r \ge s_1 + 1} k_r$ gives the deterministic lower bound
+\begin{equation}\label{eq:ks1-lower}
+k_{s_1} \;\ge\; m_1 - 2 D_+.
+\end{equation}
+By hypothesis $g(n, M; t) \le -\omega'(n)$, either $F_0(n, M; t) \le -\omega'(n)$ (Case~I) or $F_{\mathrm{full}}(n, M; t) \le -\omega'(n)$ while $F_0(n, M; t) > -\omega'(n)$ (Case~II).
+
+\paragraph{Case I ($F_0(n, M; t) \le -\omega'(n)$).}
+Every $K_t$-model with size profile $\mathbf{k}$ contains a sub-model $\calV_{\le s_0}$ of $k_r$ sets of each size $r \in \{1, \dots, s_0\}$ satisfying~\eqref{eq:deficit}. Let $Z(\mathbf{k}_{\le s_0})$ be the number of such sub-models.
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item At $D_- = D_+ = 0$: \eqref{eq:single-gnm} applies directly, giving $\Exp_{G(n, M)}[Z(\mathbf{k}_{\le s_0})] = \exp(F_0(n, M; t)) \le e^{-\omega'(n)} = o(1)$.
+\item For every non-equitable profile ($D_- + D_+ \ge 1$), apply Lemma~\ref{lem:rn}(4) with the baseline tilt $r = p_1 := p_M - \frac{\Delta_M(m_0, s_0)}{\Ntot}$ (and set $b_1 := (1 - p_1)^{-1} = b_M(1 - O(\beta L^2/n))$). By Stirling's formula on $\Prob_{G(n, p_1)}(e(G) = M)$ and Taylor expansion at $D_- = D_+ = 0$,
+\[
+\ln\Exp_{G(n, M)}[Z(\mathbf{k}_{\le s_0})] \;\le\; \ln\sqrt{2\pi\sigma_M^2} + \ln\Exp_{G(n, p_1)}[Z(\mathbf{k}_{\le s_0})] + \Ntot\DKL(p_M \,\|\, p_1) + O(1),
+\]
+where at $D_- = D_+ = 0$, $\ln\Exp_{G(n, p_1)}[Z_{m_0}^{(s_0)}] + \Ntot\DKL(p_M \,\|\, p_1) = F_0(n, M; t) + O(L^7/n)$, and $\ln\sqrt{2\pi\sigma_M^2} = L + O(1)$. Under the product measure $G(n, p_1)$, exact independence of inter- and intra-block edges holds for every profile $\mathbf{k}_{\le s_0}$:
+\begin{itemize}[nosep]
+\item Increasing $D_+$ at $D_- = 0$ replaces $m_0$ by $m_0 + D_+$. Since $F_0(n, M; t) < 0$ implies $m_0 \ge m_0^*$ and $b_1 \le b_M$, $\ln\Exp_{G(n, p_1)}[Z_m^{(s_0)}]$ is concave in $m \ge m_0^*$ with slope at most $-(1 - o(1))(s_0 - 1)L$, giving a net drop of at least $-\frac{1}{3} D_+ s_0 L$.
+\item Any profile with $D_- \ge 1$ has $k_r \ge 1$ for some $r \le s_0 - 1$:
+\begin{itemize}[nosep]
+\item If $k_{s_0} \ge \frac{1}{2}(m_0 + D_+)$, each $r$-set ($r \le s_0 - 1$, contributing $d_r := s_0 + 1 - r \ge 2$ to $D_-$) incurs an adjacency penalty against the $k_{s_0}$ sets of size $s_0$ of at least $-\frac{1}{2} m_0 b_1^{-r s_0} \le -(1 - o(1))(s_0 - 1)L\,b_1^{s_0(s_0 - r)}$, whereas dropping $d_r$ sets of size $s_0$ recovers at most $d_r m_0 b_1^{-s_0^2} \approx 2 d_r(s_0 - 1)L \ll (s_0 - 1)L\,b_1^{s_0(s_0 - r)}$. Hence each unit of $D_-$ incurs a net penalty $\le -\frac{1}{3} s_0 L\,b_1^{s_0}$.
+\item If $k_{s_0} < \frac{1}{2}(m_0 + D_+)$, then $D_- > \frac{1}{2}(m_0 + D_+)$, so there are $K_< := \sum_{r \le s_0 - 1} k_r \ge \frac{D_-}{s_0} \ge \frac{m_0}{2 s_0}$ sets of size $\le s_0 - 1$. Using $m_0 \ge m_0^* \approx 2(s_0 - 1)L\,b_1^{s_0^2}$, their pairwise adjacency penalty alone is at least
+\[
+-\binom{K_<}{2}b_1^{-(s_0 - 1)^2} \;\le\; -\frac{D_-}{s_0}\cdot\frac{m_0}{8 s_0}\,b_1^{-s_0^2 + 2 s_0 - 1} \;=\; -\Omega\!\left(\frac{D_- L}{s_0}\,b_1^{2 s_0 - 1}\right),
+\]
+which dominates their entropy $\le D_- s_0 L$ by a factor $\Omega(b_1^{2 s_0 - 1}/s_0^2) \gg b_1^{s_0}$.
+\end{itemize}
+\end{itemize}
+\item For every $(d_-, d_+) \neq (0, 0)$, the penalty $\frac{1}{3} d_+ s_0 L + \frac{1}{3} d_- s_0 L b_1^{s_0}$ exceeds the single $\ln\sqrt{2\pi\sigma_M^2} = L + O(1)$ prefactor by at least $\frac{1}{4} s_0 L$. Summing over all integer-partition tuples $(k_1, \dots, k_{s_0 - 1})$ with $D_- = d_-$ and $(n_0, k_{s_1 + 1}, \dots)$ with $D_+ = d_+$ (at most $p(d_-)p(d_+ + 1) \le e^{3\sqrt{d_-} + 3\sqrt{d_+ + 1}}$ tuples by Hardy--Ramanujan),
+\begin{align*}
+\Prob_{G(n, M)}(h(G) \ge t) &\;\le\; e^{F_0(n, M; t)} + \sum_{d_- + d_+ \ge 1} e^{L + O(1) + 3\sqrt{d_-} + 3\sqrt{d_+ + 1}} \\
+&\qquad\times \exp\!\left(F_0(n, M; t) - \frac{1}{3} d_+ s_0 L - \frac{1}{3} d_- s_0 L b_1^{s_0}\right) \\
+&\;=\; \bigl(1 + o(1)\bigr)e^{-\omega'(n)} \;=\; o(1).
+\end{align*}
+\end{enumerate}
+
+\paragraph{Case II ($F_{\mathrm{full}}(n, M; t) \le -\omega'(n)$ while $F_0(n, M; t) > -\omega'(n)$).}
+This occurs only inside Regime~B ($0 < \delta < \dcross$, $m_0 \le m_0^*$, $m_1 = (1 - o(1))n/s_1$). At $D_- = D_+ = 0$, \eqref{eq:full-gnm} gives $\Exp_{G(n, M)}[Z_t^{\mathrm{eq}}] = e^{F_{\mathrm{full}}(n, M; t)} \le e^{-\omega'(n)}$. For all $D_- + D_+ \ge 1$, apply Lemma~\ref{lem:rn}(4) with the baseline tilt $r = p_1^{\mathrm{full}} := p_M - \Delta_M^{\mathrm{full}}/\Ntot$ (costing a single factor $e^{L + O(1)}$), and split at $D_+ = \frac{1}{3} m_1$:
+\begin{itemize}[nosep]
+\item If $D_+ \ge \frac{1}{3} m_1$, then $k_{s_0} + D_- = m_0 + D_+ \ge \frac{1}{3} m_1 \gg m_0^*$, so the sub-model $\calV_{\le s_0}$ alone under $G(n, p_1^{\mathrm{full}})$ has $\ln\Exp + \Ntot\DKL \le -\Omega(n L)$.
+\item If $D_+ < \frac{1}{3} m_1$, then~\eqref{eq:ks1-lower} yields $k_{s_1} \ge m_1 - 2 D_+ \ge \frac{1}{3} m_1 \ge \frac{n}{4 s_1}$. Relative to the spanning equipartition $(m_0, m_1)$ under the fixed product measure $G(n, p_1^{\mathrm{full}})$:
+\begin{itemize}[nosep]
+\item Each unit of $D_+$ forces one additional $s_0$-set (or smaller) adjacent to all $k_{s_1}$ sets of size $s_1$, costing at least $-\frac{n}{4 s_1}b_1^{-s_0 s_1} \approx -\frac{1}{2} s_1 L\,b_1^{s_0 + 1}$, while replacing an $s_1$-set by an $(s_1 + 1)$-set saves at most $m_1 b_1^{-s_1^2} \approx 2 s_0 L \ll \frac{1}{2} s_1 L\,b_1^{s_0 + 1}$.
+\item Each $r$-set with $r \le s_0 - 1$ pays at least $-\frac{n}{4 s_1}b_1^{-(s_0 - 1)s_1} \approx -\frac{1}{2} s_1 L\,b_1^{2 s_0 + 2}$ against $k_{s_1}$, exceeding the saved $d_r\frac{n}{s_1}b_1^{-s_0 s_1}$ by a factor $\Omega(b_1^{s_0 + 1})$.
+\end{itemize}
+\end{itemize}
+Summing over all $(d_-, d_+)$ weighted by $e^{L + O(1) + 3\sqrt{d_-} + 3\sqrt{d_+ + 1}}$ gives $\Prob_{G(n, M)}(h(G) \ge t) \le (1 + o(1))e^{F_{\mathrm{full}}(n, M; t)} \le (1 + o(1))e^{-\omega'(n)} = o(1)$.
+\end{proof}
+
+% =====================================================================
+\section{Stage-1 Second Moment in \texorpdfstring{$G(n, M)$}{G(n, M)}}
+\label{sec:stage1}
+% =====================================================================
+
+\begin{proposition}[Stage-1 second moment in $G(n, M)$]\label{prop:stage1}
+Fix $p \in (0, 1)$, $M = p\binom{n}{2} + \xi\sigma_M$ with $|\xi| \le K(n) = o(\ln\ln n)$, $s \in \{s_0(n, M),\, s_0(n, M) + 1\}$, and any integer $m_0 \in [1, \lfloor n / s\rfloor]$ whenever $F_0 := F_0(n, M; m_0, s) \to \infty$. Then uniformly over $|\xi| \le K(n)$,
+\begin{equation}\label{eq:stage1-smm}
+\frac{\Exp_{G(n, M)}\!\bigl[(Z_{m_0}^{(s)})^2\bigr]}{\Exp_{G(n, M)}\!\bigl[Z_{m_0}^{(s)}\bigr]^2} \;=\; 1 + o(1).
+\end{equation}
+\end{proposition}
+
+\subsection{Contingency-Table Classification and Partition of \texorpdfstring{$\Omega \times \Omega$}{Omega x Omega}}
+
+Writing $s_0 := s \in \{s_0(n, M),\, s_0(n, M) + 1\}$ throughout this section (noting that $F_0 \to \infty$ implies $m_0 \le (2 + o(1))(s_0 - 1)L b_M^{s_0^2}$ and $s_0 = \sqrt{L/q} + O(1)$ in both cases), set $\Omega := \Omega(n, m_0, s_0)$ and $R(\calV, \calW) := \Prob_{G(n, M)}(\calE(\calV) \cap \calE(\calW))/\Prob_{G(n, M)}(\calE(\calV))^2$. For any $(\calV, \calW) \in \Omega \times \Omega$, let $C = (c_{ij})_{1 \le i, j \le m_0}$ with $c_{ij} := |V_i \cap W_j| \in \{0, \dots, s_0\}$ be its overlap contingency table, with row sums $r_i = \sum_j c_{ij} \le s_0$, column sums $k_j = \sum_i c_{ij} \le s_0$, and total vertex overlap $I := \sum_{i, j} c_{ij} = |U(\calV) \cap U(\calW)|$. Define:
+\begin{itemize}[nosep]
+\item $k_{\mathrm{full}} := \#\{(i, j) : c_{ij} = s_0\}$ ($x := k_{\mathrm{full}}/m_0 \in [0, 1]$, $M_{\mathrm{eq}} := \binom{k_{\mathrm{full}}}{2}$);
+\item $N_m := \#\{(i, j) : c_{ij} = m\}$ ($2 \le m \le s_0 - 1$), $N_{\ge 3}^{\mathrm{part}} := \sum_{m=3}^{s_0 - 1} N_m$, $r_{\mathrm{part}} := N_2 + N_{\ge 3}^{\mathrm{part}}$, $k_{\mathrm{big}} := N_{\ge 3}^{\mathrm{part}} + k_{\mathrm{full}}$, $K_2 := \sum_{i, j}\binom{c_{ij}}{2}$;
+\item $Q_{\mathrm{big}} := \#\{e = \{i, i'\} : a_e > s_0/10\} + \#\{f = \{j, j'\} : a'_f > s_0/10\}$, where $a_e, a'_f \in [0, s_0]$ are defined in Lemma~\ref{lem:decoupling}.
+\end{itemize}
+Partition $\Omega \times \Omega$ into three disjoint regions:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item \emph{Diagonal $\calD$:} $k_{\mathrm{full}} = m_0$ ($\calV = \calW$).
+\item \emph{Region~I ($\calR_1$, low-overlap regime):} $K_2 \le L^3$, $k_{\mathrm{big}} \le 10$, and $Q_{\mathrm{big}} = 0$.
+\item \emph{Region~II/III ($\calR_2$, general contingency tables):} $(\Omega \times \Omega) \setminus (\calD \cup \calR_1)$.
+\end{enumerate}
+
+\subsection{Deterministic Pair-Overlap Gap and Universal Non-Identical Bound}
+
+For $e = \{i, i'\} \in \calP_{\calV}$ and $f = \{j, j'\} \in \calP_{\calW}$, the edge overlap is $d(e, f) := |E_e \cap E'_f| = c_{ij} c_{i'j'} + c_{ij'} c_{i'j} \in \{0, \dots, s_0^2\}$.
+
+\begin{lemma}[Deterministic gap $d(e, f) \le s_0^2 - s_0$]\label{lem:gap}
+For every non-identical pair $(e, f)$ ($d(e, f) < s_0^2$) in any contingency table $C$ with $s_0 \ge 3$:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item $d(e, f) \le s_0^2 - s_0$.
+\item If $d(e, f) > s_0$, then at least two entries among $\{c_{ij}, c_{ij'}, c_{i'j}, c_{i'j'}\}$ in distinct rows are $\ge 2$.
+\item If no entry in $[3, s_0 - 1]$ appears in a diagonal pair of entries that are both $\ge 2$, and at least one diagonal pair has both entries $\ge 2$, then $d(e, f) \le 2 s_0$ and at least one entry equals~$2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Set $x_1 = c_{ij}, x_2 = c_{ij'}, y_1 = c_{i'j}, y_2 = c_{i'j'}$, so $x_1 + x_2 \le s_0$, $y_1 + y_2 \le s_0$, $x_1 + y_1 \le s_0$, $x_2 + y_2 \le s_0$.
+(1) If $\max(x_1, x_2, y_1, y_2) = s_0$, say $x_1 = s_0$, then $x_2 = y_1 = 0$ and $y_2 \le s_0 - 1$ (since $d < s_0^2$), giving $d = s_0 y_2 \le s_0(s_0 - 1)$. If all four are $\le s_0 - 1$, convexity on $0 \le x_1, x_2 \le s_0 - 1$, $x_1 + x_2 \le s_0$ forces the maximum at $(s_0 - 1, 1)$ and $(1, s_0 - 1)$, giving $d \le (s_0 - 1)^2 + 1 = s_0^2 - 2 s_0 + 2 < s_0^2 - s_0$ for $s_0 \ge 3$.
+(2) If row $i'$ has $\max(y_1, y_2) \le 1$, then $d = x_1 y_2 + x_2 y_1 \le x_1 + x_2 \le s_0$, and symmetrically for row~$i$.
+(3) Suppose $x_1, y_2 \ge 2$ and neither $\{x_1, y_2\}$ nor $\{x_2, y_1\}$ (if both $\ge 2$) contains an entry in $[3, s_0 - 1]$. Since $d < s_0^2$ precludes $x_1 = y_2 = s_0$, either $\{x_1, y_2\} = \{2, s_0\}$ (forcing $x_2 = y_1 = 0$ and $d = 2 s_0$), or $x_1 = y_2 = 2$ and $\min(x_2, y_1) \le 2$ (giving $x_2 y_1 \le 2(s_0 - 2)$ and $d = 4 + x_2 y_1 \le 2 s_0$).
+\end{proof}
+
+Applying Lemma~\ref{lem:na} to $\calA(\calV) \cap \calA(\calW)$ at any $p_2 \in (0, 1)$ (with $\varepsilon_2 := (1 - p_2)^{s_0^2}$, $b_2 := (1 - p_2)^{-1}$) and using $1 - \prod(1 - u_i) \le \sum u_i$, we obtain for every $(\calV, \calW) \in \Omega \times \Omega$:
+\begin{equation}\label{eq:na-log}
+\ln\frac{\Prob_{p_2}(\calA(\calV) \cap \calA(\calW))}{\Prob_{p_2}(\calA(\calV))^2} \;\le\; M_{\mathrm{eq}}|\ln(1 - \varepsilon_2)| + \frac{\varepsilon_2^2}{(1 - \varepsilon_2)^2}\Bigl(D_1(b_2 - 1) + \Sigma_{\ge 2}(C)\Bigr),
+\end{equation}
+where $D_1 \le \binom{I}{2} - M_{\mathrm{eq}} s_0^2$ counts $d(e, f) = 1$ pairs, and $\Sigma_{\ge 2}(C) := \sum_{2 \le d(e, f) < s_0^2}(b_2^{d(e, f)} - 1)$ decomposes exhaustively by Lemma~\ref{lem:gap} into four classes:
+\begin{itemize}[nosep]
+\item \emph{$2 \times 2$ all-ones submatrices ($d = 2$):} Deterministically at most $\frac{1}{4} I s_0^2 \le \frac{1}{4} m_0 s_0^3$ submatrices, contributing $\le \frac{1}{4} m_0 s_0^3 \varepsilon_2^2 b_2^2 = O(L^2 b_2^{-s_0^2}) = o(1)$.
+\item \emph{No diagonal pair with both entries $\ge 2$, and at least one entry $\ge 2$ ($2 \le d \le s_0$):} Each such pair contains a diagonal pair $(c \ge 2, 1)$. For a full cell $c_{ij} = s_0$, the opposite entry $(i', j')$ must lie outside all $k_{\mathrm{full}}$ matched rows and columns, giving at most $k_{\mathrm{full}}\tilde{I} \le k_{\mathrm{full}}(m_0 - k_{\mathrm{full}})s_0 \le m_0 s_0 \min(k_{\mathrm{full}}, m_0 - k_{\mathrm{full}})$ pairs (where $\tilde{I} := I - k_{\mathrm{full}} s_0$). For a partial cell $2 \le c_{ij} \le s_0 - 1$, there are at most $r_{\mathrm{part}} I \le r_{\mathrm{part}} m_0 s_0$ pairs. Total contribution: $\le O(L^2 b_2^{-s_0^2 + s_0})(\min(k_{\mathrm{full}}, m_0 - k_{\mathrm{full}}) + r_{\mathrm{part}})$.
+\item \emph{At least one diagonal pair with both entries $\ge 2$, and no such pair contains a cell in $[3, s_0 - 1]$ ($d \le 2 s_0$):} By Lemma~\ref{lem:gap}(3), at least one entry is a cell $= 2$ ($N_2$ choices) paired with another cell $\ge 2$ (at most $\frac{1}{2} m_0 s_0$ choices), giving at most $m_0 s_0 N_2$ pairs and contribution $\le O(L^2 b_2^{-s_0^2 + 2 s_0}) N_2$.
+\item \emph{At least one diagonal pair with both entries $\ge 2$ containing a cell in $[3, s_0 - 1]$ ($d \le s_0^2 - s_0$):} Choosing that cell ($N_{\ge 3}^{\mathrm{part}}$ choices) and any other cell $\ge 2$ (at most $\frac{1}{2} m_0 s_0$ choices) gives at most $\frac{1}{2} m_0 s_0 N_{\ge 3}^{\mathrm{part}}$ pairs and contribution $\le 2 s_0^2 L b_2^{-s_0}\,N_{\ge 3}^{\mathrm{part}}$.
+\end{itemize}
+Together with Lemma~\ref{lem:decoupling} (whose connectivity--adjacency term splits at $a_e \le s_0/10$ into $\le 2 s_0^3 m_0 b_2^{-(s_0^2 + 0.9 s_0 - 1)} = O(L^{5/2} b_2^{-0.9 s_0}) = o(1)$ plus $\le 2 s_0^2 b_2 b_2^{-s_0^2} Q_{\mathrm{big}} \le 7 b_2 s_0^4 L$ deterministically), every table $C$ satisfies
+\begin{equation}\label{eq:univ-table}
+\begin{split}
+\ln\frac{\Prob_{p_2}(\calE(\calV) \cap \calE(\calW))}{\Prob_{p_2}(\calE(\calV))^2}
+&\;\le\; M_{\mathrm{eq}}|\ln(1 - \varepsilon_2)| + k_{\mathrm{full}}\eta_c + \frac{\varepsilon_2^2(b_2 - 1)}{(1 - \varepsilon_2)^2} D_1 + \epsilon_n^{(2)} N_2 \\
+&\qquad + \epsilon_n^{(3)} N_{\ge 3}^{\mathrm{part}} + \epsilon'_n\min(k_{\mathrm{full}}, m_0 - k_{\mathrm{full}}) + \CA(C) + o(1),
+\end{split}
+\end{equation}
+where $\epsilon_n^{(2)} := 2\eta_c + O(L^2 b_2^{-s_0^2 + 2 s_0}) = O(s_0 b_2^{-(s_0 - 1)})$, $\epsilon_n^{(3)} := 2\eta_c + 2 s_0^2 L b_2^{-s_0} = O(L^2 b_2^{-s_0})$, $\epsilon'_n := O(L^2 b_2^{-s_0^2 + s_0})$, and $\CA(C) := \min(2 s_0^2 b_2 b_2^{-s_0^2} Q_{\mathrm{big}},\, 7 b_2 s_0^4 L)$. Notice that $\epsilon'_n \min(k_{\mathrm{full}}, m_0 - k_{\mathrm{full}})$ vanishes identically when $k_{\mathrm{full}} = 0$.
+
+\subsection{Exact \texorpdfstring{$G(n, M)$}{G(n, M)} Cancellation and Evaluation Across \texorpdfstring{$\calD$}{D}, \texorpdfstring{$\calR_1$}{R1}, and \texorpdfstring{$\calR_2$}{R2}}
+
+Set $V_1 := \Delta_M^2 / \sigma_M^2 = \frac{2p}{1 - p}\beta^2 s_0^2(s_0 - 1)^2 L^2(1 + o(1)) = O(\beta^2 L^4)$ and tilt $p_2 := p_M - c_2\frac{\Delta_M}{\Ntot}$ with $c_2 := 2 - x^2 \in [1, 2]$. By Taylor expansion of $\Prob_{p_2}(\calE)^2(1 - \varepsilon_2)^{-M_{\mathrm{eq}}}$ around $p_M$ (using~\eqref{eq:rn-single} in the denominator and Stirling's formula on $\Prob_{p_2}(e(G) = M)$), the net $V_1$ coefficient from tilting plus the $-\frac{1}{2} x^2 V_1$ embedded in $M_{\mathrm{eq}}|\ln(1 - \varepsilon_0)| = x^2(\ln N(n, m_0, s_0) - m_0\eta_c - \frac{1}{2} V_1 - F_0) + O(L)$ and the baseline $(1 - x)^2 V_1$ from $D_1$ satisfies the exact polynomial identity
+\begin{equation}\label{eq:V1-poly}
+(1 - x)^2 - \left(\frac{(2 - x^2)^2}{2} - 1\right) - \frac{1}{2} x^2 \;=\; -\frac{1}{2} x(1 - x)(4 - x - x^2) \;\le\; 0 \qquad \forall x \in [0, 1].
+\end{equation}
+
+To evaluate sums over pairs $(\calV, \calW)$ with $k_{\mathrm{full}}(\calV, \calW) = k \in \{0, \dots, m_0 - 1\}$, fix any specific set of $k$ matched blocks ($V_{i_1} = W_{j_1}, \dots, V_{i_k} = W_{j_k}$) and drop the indicator $\{k_{\mathrm{full}}(\tilde{\calV}, \tilde{\calW}) = 0\}$ on the remaining $\tilde{m}_0 := m_0 - k$ blocks in the remaining $\tilde{n} := n - k s_0$ vertices. For any non-negative function $H(\calV, \calW)$,
+\begin{equation}\label{eq:uncond-drop}
+\frac{1}{|\Omega|^2}\sum_{\substack{(\calV, \calW) \in \Omega^2 \\ k_{\mathrm{full}} = k}} H(\calV, \calW) \;\le\; \binom{m_0}{k}\frac{N(\tilde{n}, \tilde{m}_0, s_0)}{N(n, m_0, s_0)}\cdot\Exp_{(\tilde{\calV}, \tilde{\calW}) \sim \Unif(\Omega(\tilde{n}, \tilde{m}_0, s_0)^2)}\bigl[H(\calV, \calW)\bigr].
+\end{equation}
+Under this independent product law on $(\tilde{\calV}, \tilde{\calW})$, $\tilde{I} := |U(\tilde{\calV}) \cap U(\tilde{\calW})|$ has the exact distribution $\Hyp(\tilde{n}, \tilde{u}, \tilde{u})$ (where $\tilde{u} = \tilde{m}_0 s_0$, $\tilde{\beta} = \tilde{u}/\tilde{n} \le \beta$):
+\begin{itemize}[nosep]
+\item The cross term $k s_0\,\Exp[\tilde{I}]\,\varepsilon_0^2(b_M - 1) = O(x(1 - x)\beta L^4)$ is $O(L^3 / n)$ times the parabolic barrier $x(1 - x)\ln N(n, m_0, s_0)$ (and at $k \le 10$ it is $O(L^{9/2}/n) = o(1)$).
+\item For any deviation $t := (\tilde{I} - \Exp[\tilde{I}])_+ \le \tilde{u}$, the excess orthogonal gain is at most $\theta_I t$ with $\theta_I := C_p L^2 b_M^{-s_0^2}$. By Hoeffding's~\cite{Hoeffding1963} hypergeometric MGF dominance ($\tilde{I} \preceq_{\mathrm{cx}} \Bin(\tilde{u}, \tilde{\beta})$), uniformly for all $k \in [0, m_0]$ and $\beta \in (0, 1]$,
+\begin{equation}\label{eq:hoeff-mgf}
+\Exp_{\tilde{\calV}, \tilde{\calW}}\!\left[e^{4\theta_I(\tilde{I} - \Exp[\tilde{I}])}\right] \;\le\; \exp\!\bigl(16\tilde{\beta}^2 \tilde{n}\theta_I^2\bigr) \;=\; \exp\!\left(O\!\left(\frac{L^8}{n}\right)\right) \;=\; 1 + o(1).
+\end{equation}
+\end{itemize}
+
+\begin{proof}[Proof of Proposition~\ref{prop:stage1}]
+Evaluate the three regions in turn:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item \emph{Diagonal $\calD$ ($k_{\mathrm{full}} = m_0$):} Contributes $1/\Exp_{G(n, M)}[Z_{m_0}^{(s_0)}] = e^{-F_0} = o(1)$.
+\item \emph{Region~I ($\calR_1$):} By Lemma~\ref{lem:rn}(3) at $p_2 = p_M - \frac{2\Delta_M}{\Ntot}$ (no $\sqrt{2\pi\sigma_M^2}$ loss), $Q_{\mathrm{big}} = 0$ (so $\CA(C) = 0$), and $N_2 \le L^3$, $k_{\mathrm{big}} \le 10$:
+\begin{itemize}[nosep]
+\item On $k_{\mathrm{big}} = 0$ ($k_{\mathrm{full}} = N_{\ge 3}^{\mathrm{part}} = 0$), $\epsilon'_n\min(0, m_0) = 0$, $\epsilon_n^{(2)} N_2 \le O(L^{7/2} b_M^{-(s_0 - 1)}) = o(1)$, and~\eqref{eq:V1-poly}--\eqref{eq:hoeff-mgf} give total contribution $\le 1 + o(1)$.
+\item On $1 \le k_{\mathrm{big}} \le 10$, every additional gain from $k_{\mathrm{big}} \le 10$ cells is $O(\binom{10}{2}b_M^{-s_0^2} + 10\eta_c + 10\epsilon'_n + L^2 b_M^{-s_0}) = o(1)$, while $\Prob(k_{\mathrm{big}} \ge 1) \le \sum_{m=3}^{s_0} m_0^2\binom{s_0}{m}^2 m! / (n)_m = O(L^2 / n) = o(1)$.
+\end{itemize}
+Hence $\frac{1}{|\Omega|^2}\sum_{\calR_1} R(\calV, \calW) \le 1 + o(1)$.
+\item \emph{Region~II/III ($\calR_2$):} Apply Lemma~\ref{lem:rn}(4) at $p_2 = p_M - (2 - x^2)\frac{\Delta_M}{\Ntot}$ (costing $\sqrt{2\pi\sigma_M^2} = O(e^L)$) and~\eqref{eq:uncond-drop} for each $k \in \{0, \dots, m_0 - 1\}$.
+\begin{itemize}[nosep]
+\item \emph{Uniform $L^4$ bounds under $(\tilde{\calV}, \tilde{\calW}) \sim \Unif(\Omega(\tilde{n}, \tilde{m}_0, s_0)^2)$:}
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item $\Exp[e^{4\theta_I(\tilde{I} - \Exp\tilde{I})}] = 1 + o(1)$ by~\eqref{eq:hoeff-mgf}.
+\item Separating $N_2$ and $N_{\ge 3}^{\mathrm{part}}$ via Cauchy--Schwarz: any $r$ distinct cells of size~$2$ contain $r$ pairwise vertex-disjoint pairs $\{u_\ell, v_\ell\} \subseteq \tilde{V}_{i_\ell} \cap \tilde{W}_{j_\ell}$, giving $\Prob(N_2 \ge r) \le \frac{1}{r!}(\tilde{m}_0\binom{s_0}{2}\cdot \tilde{m}_0 s_0(s_0 - 1)/(\tilde{n}/e)^2)^r \le (\frac{e^3 s_0^2}{2 r})^r$. Splitting at $r_0 := 20 s_0^2$ gives $\Exp[e^{8\epsilon_n^{(2)} N_2}] \le e^{160 s_0^2 \epsilon_n^{(2)}} + 2^{-20 s_0^2 + 1} = 1 + O(s_0^3 b_M^{-(s_0 - 1)}) = 1 + o(1)$. Similarly, any $r$ distinct partial cells of size $\ge 3$ contain $r$ pairwise vertex-disjoint triples, giving $\Prob(N_{\ge 3}^{\mathrm{part}} \ge r) \le (\frac{e^4 s_0^4}{\tilde{n} r})^r$. For $\tilde{n} \ge n^{0.5}$ this gives $\Exp[e^{8\epsilon_n^{(3)} N_{\ge 3}^{\mathrm{part}}}] \le 1 + O(e^{8\epsilon_n^{(3)}} s_0^4 / \tilde{n}) = 1 + o(1)$ (and for $\tilde{n} < n^{0.5}$, $N_{\ge 3}^{\mathrm{part}} \le \tilde{n}/3$, so $\epsilon_n^{(3)} N_{\ge 3}^{\mathrm{part}} \le O(L^2 b_M^{-s_0})\tilde{m}_0 s_0 \ll \frac{2}{5}\tilde{m}_0(s_0 - 1)L$, absorbed directly into the matched-block barrier below).
+\item For $\CA(C)$: set $q_0 := \lfloor b_M^{0.7 s_0^2}\rfloor$. If $Q_{\mathrm{big}} \le q_0$, then $\CA(C) \le 2 s_0^2 b_M b_M^{-0.3 s_0^2} = o(1)$. If $Q_{\mathrm{big}} > q_0$, then $2 s_0\tilde{m}_0 \ge Q_{\mathrm{big}} > q_0$ forces $\tilde{n} \ge \tilde{m}_0 s_0 \ge \frac{1}{2}b_M^{0.7 s_0^2} \ge n^{0.6}$. Every block in $\tilde{\calV}$ has at most $s_0$ vertices and conflicts with at most $10 s_0^2$ other pairs $(i, i')$ having $a_{ii'} > s_0/10$. Greedy selection yields $t' \ge q_0/(20 s_0^3) \ge n^{0.5}$ vertex- and $W$-block-disjoint pairs with $a_{ii'} \ge h := \lceil s_0/10\rceil$, so $\Prob(Q_{\mathrm{big}} > q_0) \le (\tilde{n}^2(s_0^3/\tilde{n})^h)^{t'} \le \exp(-\Omega(n^{0.5} s_0 L)) \ll \exp(-28 b_M s_0^4 L)$, proving $\Exp[e^{4\,\CA(C)}] = 1 + o(1)$.
+\end{enumerate}
+\item \emph{Summing over $k \in \{0, \dots, m_0 - 1\}$:}
+\begin{itemize}[nosep]
+\item For $11 \le k \le m_0 - 1$: the matched-block factor plus $\epsilon'_n\min(k, m_0 - k)$ satisfies
+\begin{align*}
+&\ln\!\left(\binom{m_0}{k}\frac{N(\tilde{n}, \tilde{m}_0, s_0)}{N(n, m_0, s_0)}\right) + M_{\mathrm{eq}}|\ln(1 - \varepsilon_0)| + k\eta_c - \frac{1}{2} x^2 V_1 + \epsilon'_n\min(k, m_0 - k) \\
+&\qquad\le\; \begin{cases} -\frac{2}{5} k(s_0 - 1)L & (11 \le k \le m_0/2), \\ -F_0 - \frac{2}{5}(m_0 - k)(s_0 - 1)L & (m_0/2 < k \le m_0 - 1). \end{cases}
+\end{align*}
+(Near $k = m_0/2$, the leading coefficient is $-\frac{1}{2} + O(\ln s_0 / L) < -\frac{2}{5}$.) In every case this is at most $-\frac{2}{5}(s_0 - 1)L$, dominating the $\sqrt{2\pi\sigma_M^2} = O(e^L)$ prefactor by at least $\exp(-\frac{1}{3} s_0 L)$, so summing over $k \in [11, m_0 - 1]$ gives $o(1)$.
+\item For $0 \le k \le 10$: since $(\calV, \calW) \notin \calR_1$, at least one of $K_2 > L^3$, $k_{\mathrm{big}} > 10$, or $Q_{\mathrm{big}} \ge 1$ holds. Under $(\tilde{\calV}, \tilde{\calW})$ with $k \le 10$ ($\tilde{n} \ge \frac{1}{2} n$): $\Prob(K_2 > L^3,\, k_{\mathrm{big}} \le 10) \le \Prob(N_2 \ge \frac{1}{2} L^3) \le 2^{-\frac{1}{2} L^3} \ll e^{-10 L}$; for $k = 0$, $\Prob(k_{\mathrm{big}} \ge 11) \le \frac{1}{11!}(O(L^2/n))^{11} = \exp(-11 L + O(\ln L))$ (and for $1 \le k \le 10$ the matched-block factor is already $\le -\frac{2}{5} k(s_0 - 1)L$ while $k_{\mathrm{big}} - k \ge 1$ adds $-L + O(\ln L)$); and $\Prob(Q_{\mathrm{big}} \ge 1) \le 2\tilde{n}^2(s_0^3/\tilde{n})^{\lceil s_0/10\rceil} \le \exp(-\frac{1}{15} s_0 L) \ll e^{-10 L}$. By H\"older's inequality (combining $\Prob(\calR_2)^{1/4} \le e^{-2.75 L}$ with $\sqrt{2\pi\sigma_M^2} = O(e^L)$ and the $L^4$-norms $1 + o(1)$), the contribution of $0 \le k \le 10$ is $O(e^{-1.75 L}) = o(1)$.
+\end{itemize}
+\end{itemize}
+\end{enumerate}
+Summing $\calD$, $\calR_1$, and $\calR_2$ yields~\eqref{eq:stage1-smm}.
+\end{proof}
+
+% =====================================================================
+\section{Stage-2 Fresh-Edge Extension on \texorpdfstring{$U_1$}{U1}}
+\label{sec:stage2}
+% =====================================================================
+
+\begin{proposition}[Stage-2 extension]\label{prop:stage2}
+Fix $p \in (0, 1)$ and $M = p\binom{n}{2} + \xi\sigma_M$ with $|\xi| \le K(n) = o(\ln\ln n)$. Let $t \in \{1, \dots, n\}$ satisfy $s := s(t) \in \{s_0(n, M),\, s_0(n, M) + 1\}$ whenever $F_0(n, M; t) \to \infty$, and suppose that whenever $n_1 := n - m_0(t)s > b_M^{s^2}$,
+\begin{equation}\label{eq:stage2-hyp}
+F_{1|0}(n, M; t) \;\ge\; \max\!\bigl(2 S^2(n, M; t),\; b_M^{s}\bigr),
+\end{equation}
+where $S^2(n, M; t) = m_0(t)\,n_1\,b_M^{-2 s^2 - s}$. Fix any deterministic $\calV_0 \in \Omega(n, m_0(t), s)$ with $U_0 = \bigcup_{i=1}^{m_0(t)} V_i$ and $U_1 = [n] \setminus U_0$ ($|U_1| = n_1 = m_1(t)(s + 1)$). Then, uniformly over $|\xi| \le K(n)$,
+\begin{equation}\label{eq:stage2-conc}
+\Prob_{G(n, M)}\!\bigl(\calE_{\mathrm{ext}}(\calV_0)^c \;\big|\; \calE(\calV_0)\bigr) \;=\; o(1).
+\end{equation}
+Consequently, by Lemma~\ref{lem:ext} and Proposition~\ref{prop:stage1}, $\Prob_{G(n, M)}(h(G) \ge t) = 1 - o(1)$.
+\end{proposition}
+
+Before proving Proposition~\ref{prop:stage2} (writing $s_0 := s$ and $s_1 := s + 1$ throughout the proof), we verify that hypothesis~\eqref{eq:stage2-hyp} holds automatically for every $n \notin \Eexc(M)$ in Regime~A with $s(t) = s_0(n, M)$ and $n_1 > b_M^{s_0^2}$. Write $n = (1 - \delta)\ncrit(s_1)$ ($\delta \ge \dcross$):
+\begin{itemize}[nosep]
+\item If $\delta \ge 2\dcross$: for $\delta \in [2\dcross, 1/2]$, $\ln N(n_1, m_1, s_1) - \lambda_{11} - m_1\eta_c(s_1) \ge (1 - o(1))\delta\frac{s_1 - 1}{s_1} n_1 L$ while $\lambda_{01} \le (1 + o(1))\dcross\frac{s_1 - 1}{s_1} n_1 L$, so $F_{1|0} \ge (1 - o(1))\frac{1}{2}\dcross n_1 L \ge (1 - o(1))b_M^{-s_0} n_1 L \ge b_M^{s_0^2 - s_0} L \gg b_M^{s_0}$; for $\delta > 1/2$, $\lambda_{11} = (1 - \delta + o(1))\ln N(n_1, m_1, s_1)$ and $\lambda_{01} = o(n_1\ln n_1)$, giving $F_{1|0} = \Omega(n_1\ln n_1) \gg b_M^{s_0}$.
+\item If $\dcross \le \delta < 2\dcross$: then $n_1 = (1 - o(1))\ncrit(s_1)$ and $m_0 = (1 - o(1))m_0^*$, so $S^2 = 4 s_0(s_0 - 1)s_1 L^2 b_M^{s_0 + 1}(1 + o(1)) \gg b_M^{s_0}$; since $n \notin \Eexc(M)$ ensures $F_{1|0} \ge 2 S^2$, we again have $F_{1|0} \ge \max(2 S^2, b_M^{s_0})$.
+\end{itemize}
+
+\begin{proof}[Proof of Proposition~\ref{prop:stage2}]
+If $m_1 = 0$, $\calE_{\mathrm{ext}}(\calV_0)$ holds trivially. Assume $m_1 \ge 1$, and set $\Erem := E(U_0, U_1) \cup \binom{U_1}{2}$ and $\Nrem := |\Erem| = \Ntot - \binom{m_0 s_0}{2}$. Because $\calE(\calV_0)$ depends strictly on $G[U_0]$, conditioning on $\calE(\calV_0)$ and $M_0 := e(G[U_0])$ leaves $G \cap \Erem \sim G(\Erem, \Mrem)$ with $\Mrem = M - M_0$, avoiding selection-bias leakage into $\Erem$.
+
+\subsection{Step 6.1: Hypergeometric Edge-Count Concentration of \texorpdfstring{$\Mrem$}{M\_rem}}
+
+Under the tilted product law $G(n, p_1) \mid \calE(\calV_0)$ ($p_1 = p_M - \Delta_M/\Ntot$), $M_0$ and $\Mrem \sim \Bin(\Nrem, p_1)$ are independent and $\Prob_{p_1}(M_0 + \Mrem = M \mid \calE(\calV_0)) = \Theta(n^{-1})$. By Hoeffding's inequality on $\Mrem$, with conditional probability $1 - O(n^{-24})$ under $G(n, M) \mid \calE(\calV_0)$,
+\begin{equation}\label{eq:prem-conc}
+p_{\mathrm{rem}} \;:=\; \frac{\Mrem}{\Nrem} \;=\; p_1 + O\!\left(\sqrt{\frac{L}{\Nrem}}\right) \;=\; p_M - \frac{\Delta_M}{\Ntot} + O\!\left(\sqrt{\frac{L}{n n_1}}\right).
+\end{equation}
+Condition henceforth on any $\Mrem$ satisfying~\eqref{eq:prem-conc}. We treat three exhaustive ranges of $m_1$.
+
+\subsection{Step 6.2: Case 1 (\texorpdfstring{$1 \le m_1 \le b_M^{s_0 / 2}$}{1 <= m1 <= b\_M\textasciicircum(s0/2)}): Deterministic Partition}
+\label{step:case1}
+
+Fix any deterministic partition $\calW_1 = \{W_1, \dots, W_{m_1}\}$ of $U_1$ into $m_1$ sets of size $s_1$. Since $\Nrem \ge \frac{1}{2} n s_1$, \eqref{eq:prem-conc} gives $p_{\mathrm{rem}} = p_M + O(\sqrt{L/n})$. Under $G(\Erem, \Mrem)$, any fixed set $S \subseteq \Erem$ of size $k \le s_1^2$ satisfies $\Prob(S \cap G = \emptyset \mid \Mrem) = \prod_{j=0}^{k-1}\frac{\Nrem - \Mrem - j}{\Nrem - j} \le (1 - p_{\mathrm{rem}})^k = b_M^{-k}(1 + O(L^{3/2} n^{-1/2}))$. By a union bound over all $m_1$ blocks, $m_0 m_1$ cross-pairs, and $\binom{m_1}{2}$ internal pairs,
+\begin{align*}
+\Prob(\calW_1\text{ fails} \mid \Mrem) &\;\le\; \bigl(1 + o(1)\bigr)\!\left[m_1 s_1 b_M^{-(s_1 - 1)} + m_0 m_1 b_M^{-s_0 s_1} + \binom{m_1}{2} b_M^{-s_1^2}\right] \\
+&\;=\; O\!\bigl(s_0 L\,b_M^{-s_0 / 2}\bigr) \;=\; o(1).
+\end{align*}
+
+\subsection{Step 6.3: Case 2a (\texorpdfstring{$b_M^{s_0 / 2} < m_1 \le b_M^{s_0^2} / s_1$}{b\_M\textasciicircum(s0/2) < m1 <= b\_M\textasciicircum(s0\textasciicircum2)/s1}): Monotonicity Sandwich}
+
+Let $Z_2 := \sum_{\calW \in \Omega(U_1)}\bfone_{\calE_2(\calW)}$ count all valid Stage-2 partitions $\calW = \{W_1, \dots, W_{m_1}\}$ of $U_1$ into connected $s_1$-sets pairwise adjacent to each other ($\calA_{11}$) and to every $V_i \in \calV_0$ ($\calA_{01}$). Because $n_1$ can be as small as $s_1 b_M^{s_0/2} = e^{O(\sqrt{L})}$, we avoid any $\sqrt{n n_1}$ local-limit prefactor by exploiting the monotonicity of the increasing event $\calE_{\mathrm{ext}}(\calV_0) = \{Z_2 \ge 1\}$.
+
+Set $p'_{\mathrm{rem}} := p_{\mathrm{rem}} - \sqrt{L/\Nrem} = p_M + O(\sqrt{L/n})$ (with $b' := (1 - p'_{\mathrm{rem}})^{-1} = b_M(1 + O(\sqrt{L/n}))$), and draw $H \sim G(\Erem, p'_{\mathrm{rem}})$. By Hoeffding's inequality, $\Prob(e(H) > \Mrem) \le e^{-2 L} = n^{-2}$. Since $\Prob_{G(\Erem, \Mrem)}(Z_2 \ge 1) \ge \Prob_{G(\Erem, k)}(Z_2 \ge 1)$ for all $k \le \Mrem$,
+\begin{equation}\label{eq:mono-sandwich}
+\Prob_{G(\Erem, \Mrem)}(Z_2 = 0) \;\le\; \frac{\Prob_{G(\Erem, p'_{\mathrm{rem}})}(Z_2 = 0)}{\Prob(e(H) \le \Mrem)} \;=\; \bigl(1 + O(n^{-2})\bigr)\,\Prob_{G(\Erem, p'_{\mathrm{rem}})}(Z_2 = 0).
+\end{equation}
+Under the exact product measure $G(\Erem, p'_{\mathrm{rem}})$, $\ln\Exp[Z_2] = (1 - o(1))\ln N(n_1, m_1, s_1) = \Omega(n_1\ln n_1) \to \infty$, and the inter-block edge sets $\{E(W_a, W_b)\}_{a < b} \cup \{E(V_i, W_a)\}_{i, a}$ are pairwise disjoint, so Lemmas~\ref{lem:na} and~\ref{lem:decoupling} apply directly:
+\begin{itemize}[nosep]
+\item \emph{Diagonal ($k_1 = m_1$):} Contributes $1/\Exp[Z_2] = o(1)$.
+\item \emph{Orthogonal single-vertex cross-overlaps ($W_a \cap W'_b = \{u\}$ sharing $E(V_i, u)$ of size $s_0$):} Summed over all $m_0 n_1$ pairs $(i, u)$,
+\begin{equation}\label{eq:orth-cross}
+m_0 n_1\,(b')^{-2 s_0 s_1}\bigl((b')^{s_0} - 1\bigr) \;\le\; m_0 b_M^{s_0^2}\cdot b_M^{-2 s_0^2 - s_0}\bigl(1 + o(1)\bigr) \;=\; O\!\bigl(s_0 L\,b_M^{-s_0}\bigr) \;=\; o(1).
+\end{equation}
+\item \emph{Connectivity--adjacency decoupling:} Since $\calV_0$ is disjoint from $U_1$, every cross-pair $(V_i, W_a)$ has $a_e = 0$, while for internal pairs on $U_1$ we have $\sum_e a_e \le m_1\binom{s_1}{2} \le \frac{1}{2} n_1 s_1$ and $2\eta_c(s_1)s_1 = O(s_1^2 b_M^{-s_0}) = o(1)$, yielding the deterministic uniform bound
+\[
+\sum_e (b')^{-(s_1^2 - a_e)}\bigl(e^{2\eta_c(s_1)a_e} - 1\bigr) \;\le\; (b')^{-s_1^2 + s_1}\cdot 4\eta_c(s_1)\cdot\frac{1}{2} n_1 s_1 \;\le\; 2 s_1^2 b_M^{-2 s_0} \;=\; o(1).
+\]
+\item \emph{Matched blocks ($1 \le k_1 \le m_1 - 1$) and partial cells ($r_{\mathrm{part}}$):} Because $n_1 > s_1 b_M^{s_0 / 2}$ implies $\ln n_1 > \frac{q}{2} s_0 \gg \ln s_1$, each matched $s_1$-block pays entropy loss at least $\frac{1}{2} s_1\ln n_1 \ge \frac{q}{4} s_0^2 = \frac{1}{4} L$, while gaining at most $m_0(b')^{-s_0 s_1} + m_1(b')^{-s_1^2} + \eta_c(s_1) = O(L b_M^{-s_0}) = o(1)$. Each partial cell $2 \le c \le s_1 - 1$ gains at most $\epsilon_{n_1} := 2\eta_c(s_1) + m_0(b')^{-s_0^2 - 2 s_0} + m_1(b')^{-s_1^2 - s_1} = O(s_0 b_M^{-s_0})$, so by the pair-disjointness bound of Section~\ref{sec:stage1}, $\Exp[e^{\epsilon_{n_1} r_{\mathrm{part}}} \mid k_1] \le e^{20 s_1^2 \epsilon_{n_1}} + 2^{-20 s_1^2 + 1} = 1 + O(s_0^3 b_M^{-s_0}) = 1 + o(1)$.
+\end{itemize}
+Thus $\Exp_{p'_{\mathrm{rem}}}[Z_2^2]/\Exp_{p'_{\mathrm{rem}}}[Z_2]^2 = 1 + o(1)$, whence $\Prob_{p'_{\mathrm{rem}}}(Z_2 = 0) = o(1)$ and~\eqref{eq:mono-sandwich} yields $\Prob_{G(\Erem, \Mrem)}(Z_2 = 0) = o(1)$.
+
+\subsection{Step 6.4: Case 2b (\texorpdfstring{$n_1 > b_M^{s_0^2}$}{n1 > b\_M\textasciicircum(s0\textasciicircum2)}): Exact \texorpdfstring{$(\mathbf{d}, \mathbf{a})$}{(d, a)}-Conditioned Second Moment}
+\label{sec:case2b}
+
+When $n_1 > b_M^{s_0^2}$, the unconditioned sum~\eqref{eq:orth-cross} can exceed~$1$ due to fluctuations of the sizes $a_i := |A_i|$ of the non-neighbor sets $A_i := \{u \in U_1 : e_G(V_i, u) = 0\}$. Condition on
+\[
+\mathbf{d} \;:=\; \bigl(e_G(V_1, U_1), \dots, e_G(V_{m_0}, U_1)\bigr), \qquad \mathbf{a} \;:=\; \bigl(|A_1|, \dots, |A_{m_0}|\bigr).
+\]
+Because $E(V_1, U_1), \dots, E(V_{m_0}, U_1), \binom{U_1}{2}$ are pairwise disjoint and $\sum_i d_i = M_{\mathrm{bip}}$ fixes $M_1 := \Mrem - M_{\mathrm{bip}}$:
+
+\paragraph{1. Exact conditional factorization.}
+Given $(\Mrem, \mathbf{d}, \mathbf{a})$, the random sets $A_1, \dots, A_{m_0} \subseteq U_1$ and the internal graph $G[U_1]$ are mutually independent, with each $A_i \sim \Unif\binom{U_1}{a_i}$ and $G[U_1] \sim G(U_1, M_1)$.
+
+\paragraph{2. Exact single-model probability $f_i(a_i)$ and the Gaussian conditioning cost $-\frac{1}{2} S^2$.}
+Fix $i \in [m_0]$, set $r_i := a_i / n_1$, $\sigma_{a_i}^2 := n_1 r_i(1 - r_i)$, $q_i := (a_i)_{s_1}/(n_1)_{s_1}$, and $f_i(a) := \Prob_{|A_i| = a}(\calA_{01, i}(\calW))$ for any fixed $\calW = \{W_1, \dots, W_{m_1}\} \in \Omega(U_1)$ (where $\calA_{01, i}(\calW) := \{\forall c \in [m_1],\, W_c \not\subseteq A_i\}$). Because $n_1 > b_M^{s_0^2}$, a Chernoff and union bound over all $m_0$ indices gives that with probability $1 - o(1)$, every $i \in [m_0]$ satisfies $a_i = n_1 b_M^{-s_0}(1 + O(b_M^{-s_0^2 / 3})) > b_M^{s_0^2 - s_0}$. Set
+\begin{align*}
+\Delta a_i &\;:=\; -n_1\frac{r_i^{s_1}(1 - r_i)}{1 - r_i^{s_1}}, \\
+\tau_i &\;:=\; \frac{|\Delta a_i|}{\sigma_{a_i}} \;=\; \sqrt{n_1}\,b_M^{-s_0^2 - s_0 / 2}\bigl(1 + o(1)\bigr) \;\le\; O\!\bigl(s_0\sqrt{L}\,b_M^{-0.5 s_0^2 + 0.5 s_0 + 0.5}\bigr).
+\end{align*}
+Under the tilted product law $\hat{r}_i := r_i + |\Delta a_i|/n_1$, the blocks $W_1, \dots, W_{m_1}$ of a single partition $\calW$ are pairwise disjoint, so $|A_i| = \sum_{c=1}^{m_1} |W_c \cap A_i|$ is a sum of $m_1$ i.i.d.\ lattice random variables $Z'_c \sim \Bin(s_1, \hat{r}_i) \mid \{Z'_c < s_1\}$ with mean $a_i - s_1\tau_i^2(1 + O(r_i))$ and variance $\tilde{\sigma}_{a_i}^2 = \sigma_{a_i}^2(1 - (s_1 - 1)r_i^{s_1 - 1} + O(s_1 r_i^{s_1}))$ (where $+r_i^{s_1 - 1}$ comes from $\hat{r}_i(1 - \hat{r}_i)/[r_i(1 - r_i)]$ and $-s_1 r_i^{s_1 - 1}$ comes from truncating $Z'_c < s_1$). By Bayes' rule, $f_i(a_i) = (1 - \hat{r}_i^{s_1})^{m_1} e^{n_1\DKL(r_i \,\|\, \hat{r}_i)} \Prob_{\hat{r}_i}(\sum Z'_c = a_i) / \Prob_{r_i}(\sum Z_c = a_i)$, where $Z_c \sim \Bin(s_1, r_i)$. Expanding $m_1\ln(1 - \hat{r}_i^{s_1}) + n_1\DKL(r_i \,\|\, \hat{r}_i) = m_1\ln(1 - r_i^{s_1}) - \frac{(\Delta a_i)^2}{2\sigma_{a_i}^2} + O(s_1\tau_i^3/\sigma_{a_i})$, we evaluate the lattice-probability ratio via Fourier inversion over $[-\pi, \pi]$. Outside $|t| \le \delta_0 := \sqrt{40 L / a_i}$, cumulant expansion on $[\delta_0, 1/s_1]$ gives $|\varphi_{Z'_c}(t)|^{m_1} \le e^{-\frac{1}{4}\tilde{\sigma}_{a_i}^2 t^2} \le n^{-10}$, while on $[1/s_1, \pi]$ we have $s_1 r_i t^2 \gg r_i^{s_1}$ and hence $|\varphi_{Z'_c}(t)|^{m_1} \le e^{-\Omega(a_i / s_1^2)} \ll n^{-10}$. Inside $|t| \le \delta_0$, $Z'_c$ and $Z_c$ have cumulants $\kappa_3, \kappa_4$ differing by $O(s_1^3 r_i^{s_1})$ and $O(s_1^4 r_i^{s_1})$ respectively; substituting $u = \tilde{\sigma}_{a_i} t$ versus $u = \sigma_{a_i} t$ cancels the $O(1/a_i)$ Edgeworth corrections up to $O(s_1^3 r_i^{s_1 - 1}/a_i)$ (with mean-offset contribution $O(s_1 r_i^{2 s_1 - 2}) \ll s_1 r_i^{s_1}$ and higher-order remainder $O(1/a_i^2)$) and leaves the exact variance ratio $\sigma_{a_i} / \tilde{\sigma}_{a_i} = \exp(+\frac{1}{2}(s_1 - 1)r_i^{s_1 - 1} + O(s_1 r_i^{s_1}))$:
+\begin{equation}\label{eq:fi-exact}
+\ln f_i(a_i) \;=\; m_1\ln(1 - r_i^{s_1}) + \frac{1}{2}(s_1 - 1)r_i^{s_1 - 1} - \frac{(\Delta a_i)^2}{2\sigma_{a_i}^2} + O\!\left(s_1 r_i^{s_1} + \frac{1}{a_i^2} + \frac{s_1^3 r_i^{s_1 - 1}}{a_i} + \frac{s_1\tau_i^3}{\sigma_{a_i}}\right).
+\end{equation}
+Summing~\eqref{eq:fi-exact} over all $i \in [m_0]$ (using $m_0 s_1 r_i^{s_1} = O(L^2 b_M^{-s_0}) = o(1)$, $m_0 / a_i^2 = O(s_0 L b_M^{-s_0^2 + 2 s_0}) = o(1)$, $m_0 s_1^3 r_i^{s_1 - 1}/a_i = O(s_0^4 L b_M^{-s_0^2 + s_0}) = o(1)$, $m_0 s_1\tau_i^3/\sigma_{a_i} = O(s_0^4 L^2 b_M^{-s_0^2 + s_0 + 1}) = o(1)$, and $m_1(q_i - r_i^{s_1}) = -\frac{1}{2}(s_1 - 1)r_i^{s_1 - 1} + O(s_1 r_i^{s_1} + s_1^3 r_i^{s_1 - 1}/a_i)$) yields
+\begin{equation}\label{eq:sum-fi}
+\begin{split}
+\sum_{i=1}^{m_0}\ln f_i(a_i) &\;=\; -\Lambda_{01}(\mathbf{a}) - \frac{1}{2} S^2(\mathbf{a}) + o(1), \\
+\Lambda_{01}(\mathbf{a}) &\;:=\; -m_1\sum_{i=1}^{m_0}\ln(1 - q_i), \qquad S^2(\mathbf{a}) \;:=\; \sum_{i=1}^{m_0}\frac{(\Delta a_i)^2}{\sigma_{a_i}^2} \;=\; S^2\bigl(1 + o(1)\bigr).
+\end{split}
+\end{equation}
+Now measure every fluctuation against $F_{1|0}$ using hypothesis~\eqref{eq:stage2-hyp} ($F_{1|0} \ge \max(2 S^2, b_M^{s_0})$): note that $S^2$ itself may be small ($S^2 \ll 1$) in the lower half of Case~2b ($b_M^{s_0^2} < n_1 \ll b_M^{s_0^2 + s_0}$), whereas $F_{1|0}$ is always at least $\max(2 S^2, b_M^{s_0}) \to \infty$. Consequently, $\SD(\Lambda_{01}(\mathbf{a})) = S(1 + o(1)) \le \sqrt{F_{1|0}/2}$, so an $O(L)$-standard-deviation fluctuation of $\Lambda_{01}(\mathbf{a})$ is $O(L\sqrt{F_{1|0}}) = o(F_{1|0})$ (since $F_{1|0} \ge b_M^{s_0} \gg L^2$); the $M_1$-shift in $\lambda_{11}$ is $O(L^{5/2}) = o(b_M^{s_0}) = o(F_{1|0})$; and $\frac{1}{2} S^2(\mathbf{a}) \le (\frac{1}{4} + o(1))F_{1|0}$. Therefore, with probability $1 - o(1)$ over $(\mathbf{d}, \mathbf{a})$,
+\begin{equation}\label{eq:F2-lower}
+\begin{split}
+F_2 &\;:=\; \ln\Exp[Z_2 \mid \mathbf{d}, \mathbf{a}] \\
+&\;=\; \ln N(U_1) - \Lambda_{01}(\mathbf{a}) - \frac{1}{2} S^2(\mathbf{a}) - \lambda_{11} - m_1\eta_c(s_1) - \frac{1}{2} V_1^{(11)} + o(1) \\
+&\;\ge\; \left(\frac{3}{4} - o(1)\right)F_{1|0} \;\to\; \infty,
+\end{split}
+\end{equation}
+and in particular $F_2 \ge \max\bigl(\frac{3}{2} S^2(\mathbf{a})(1 - o(1)),\, \frac{1}{2} b_M^{s_0}\bigr) \gg L$.
+
+\paragraph{3. Pair upper bound via exact tilt identity, truncated window, and pivotal-vertex bootstrap.}
+Fix any two partitions $\calW, \calW' \in \Omega(U_1)$ with overlap matrix $C = (c_{ab})$, $k_1 = x_1 m_1$ identical $s_1$-blocks, and $r_{\mathrm{part}}$ partial cells ($2 \le c_{ab} \le s_1 - 1$). Set $\calF := \calA_{01, i}(\calW) \cap \calA_{01, i}(\calW')$ (a decreasing event in $A_i \subseteq U_1$) and $g_i(a) := \Prob_{|A_i| = a}(A_i \in \calF)$.
+
+For $X_i \sim \Bin(n_1, r_i)$ and any $r \in (0, 1)$ with $\alpha := \ln\frac{r(1 - r_i)}{r_i(1 - r)}$, we have the exact identity $\Prob_r(X_i = a) = \Psi_i(r)\,e^{\alpha(a - a_i)}\Prob_{r_i}(X_i = a)$, where $\Psi_i(r) := (r/r_i)^{a_i}((1 - r)/(1 - r_i))^{n_1 - a_i} = \exp(-n_1\DKL(r_i \,\|\, r))$. Summing over $a$ and restricting the right-hand side to the truncated window $|X_i - a_i| \le T_i := 4\sqrt{L}\,\sigma_{a_i}$ (valid since $g_i(a) \ge 0$) eliminates any Stirling or $\sqrt{2\pi\sigma_{a_i}^2}$ factor completely:
+\begin{equation}\label{eq:gi-tilt}
+g_i(a_i) \;\le\; \frac{\Prob_{\tilde{r}_i}(\calF)}{\Psi_i(\tilde{r}_i)\cdot\Exp_{r_i}\!\left[\bfone_{|X_i - a_i| \le T_i}\,\frac{g_i(X_i)}{g_i(a_i)}\,e^{\alpha_i(X_i - a_i)}\right]}.
+\end{equation}
+
+We now establish both upper and lower bounds on $g_i(a + 1)/g_i(a)$ uniformly over $|a - a_i| \le T_i + 3 s_1$ (note $T_i / a_i = O(\sqrt{L / a_i}) \ll n^{-0.4}$). Adding a uniformly random vertex $v \in U_1 \setminus A_i$ to $A_i \sim \Unif\binom{U_1}{a}$ yields the exact pivotal-vertex identity
+\[
+1 - \frac{g_i(a + 1)}{g_i(a)} \;=\; \frac{\Exp_{|A_i| = a}[P_i^{\mathrm{out}}(A_i) \mid \calF]}{n_1 - a},
+\]
+where $P_i^{\mathrm{out}}(A) := \#\{v \in U_1 \setminus A : \exists B \in \calB_{\mathrm{tot}},\, B \setminus \{v\} \subseteq A\}$ and $\calB_{\mathrm{tot}} := \calW \cup \calW'$ has $|\calB_{\mathrm{tot}}| = (2 - x_1)m_1$ distinct blocks. Set the exact baseline
+\[
+\mu_i^{\mathrm{ex}}(a) \;:=\; (2 - x_1)n_1\frac{(a)_{s_1 - 1}}{(n_1)_{s_1}} \;=\; (2 - x_1)b_M^{-s_0^2}\bigl(1 + o(1)\bigr).
+\]
+We prove that uniformly for $|a - a_i| \le T_i$,
+\begin{equation}\label{eq:piv-vert-asymp}
+-\ln\frac{g_i(a + 1)}{g_i(a)} \;=\; \mu_i^{\mathrm{ex}}(a)\!\left(1 + O\!\left(s_1 b_M^{-s_0^2} + \frac{r_{\mathrm{part}}}{m_1}\right)\right),
+\end{equation}
+via three steps analogous to Lemma~\ref{lem:rn}(3):
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item \emph{Deterministic a priori bound:} Each block $B \in \calB_{\mathrm{tot}}$ can have at most one outside pivotal vertex $v \in B \setminus A$ on $\calF$, so deterministically $P_i^{\mathrm{out}}(A) \le (2 - x_1)m_1$. Since $n_1 - a = n_1(1 - r_i)(1 + o(1))$ with $r_i = b_M^{-s_0} \to 0$,
+\[
+1 - \frac{g_i(a + 1)}{g_i(a)} \;\le\; \frac{(2 - x_1)m_1}{n_1 - a} \;\le\; \frac{3}{s_1},
+\]
+and hence $1 \le g_i(a - j)/g_i(a) \le (1 - 3/s_1)^{-3 s_1} \le e^{12} = O(1)$ for every $0 \le j \le 3 s_1$.
+\item \emph{Two-pass upper bound:} By union bound over all $B \in \calB_{\mathrm{tot}}$ and $v \in B$,
+\[
+\Exp_{|A| = a}[P_i^{\mathrm{out}}(A) \mid \calF] \;\le\; \sum_{B \in \calB_{\mathrm{tot}}}\sum_{v \in B}\frac{\Prob_{|A| = a}(B \setminus \{v\} \subseteq A,\, v \notin A,\, A \in \calF)}{g_i(a)}.
+\]
+Fix $B \in \calB_{\mathrm{tot}}$ and $v \in B$. Conditioned on $\{B \setminus \{v\} \subseteq A,\, v \notin A\}$ (exact probability $\frac{(n_1 - a)(a)_{s_1 - 1}}{(n_1)_{s_1}}$), the remainder $A' := A \setminus (B \setminus \{v\})$ is uniform in $\binom{U_1 \setminus B}{a'}$ with $a' := a - s_1 + 1$, and $A \in \calF$ implies $A' \in \calF$ (since $A' \subseteq A$ and $\calF$ is decreasing). Let $\calF_B$ be the decreasing event obtained from $\calF$ by dropping all blocks $B' \in \calB_{\mathrm{tot}}$ intersecting $B$ (at most $s_1 + 1$ blocks); since every dropped block meets $B$, $\calF_B$ depends only on $U_1 \setminus B$ and agrees with $\calF$ on subsets of $U_1 \setminus B$. Couple $\tilde{A} \sim \Unif\binom{U_1}{a'}$ to $A' \sim \Unif\binom{U_1 \setminus B}{a'}$ by discarding $\tilde{A} \cap B$ and adding $|\tilde{A} \cap B|$ uniformly random vertices from $(U_1 \setminus B) \setminus \tilde{A}$. Then $\tilde{A} \setminus B \subseteq A'$, so $A' \in \calF \implies \tilde{A} \setminus B \in \calF \iff \tilde{A} \in \calF_B$, giving
+\[
+\Prob_{A'}(A' \in \calF) \;\le\; \Prob_{|\tilde{A}| = a'}(\tilde{A} \in \calF_B) \;\le\; g_i(a') + \sum_{\substack{B' \in \calB_{\mathrm{tot}} \\ B' \cap B \neq \emptyset}} \Prob_{|\tilde{A}| = a'}(B' \subseteq \tilde{A},\, \tilde{A} \in \calF_B).
+\]
+For each dropped block $B'$, conditioned on $B' \subseteq \tilde{A}$ (probability $\frac{(a')_{s_1}}{(n_1)_{s_1}} \le r_i^{s_1}(1 + o(1))$), $\tilde{A}'' := \tilde{A} \setminus B' \sim \Unif\binom{U_1 \setminus B'}{a' - s_1}$. Setting $h := |\tilde{A}'' \cap (B \setminus B')| \in \{0, \dots, s_1 - 1\}$ and $A^*_{\mathrm{sub}} := \tilde{A}'' \setminus B \subseteq U_1 \setminus (B \cup B')$, we have $\tilde{A} \in \calF_B \implies A^*_{\mathrm{sub}} \in \calF_B \iff A^*_{\mathrm{sub}} \in \calF$. Conditioned on $h$, $A^*_{\mathrm{sub}}$ has the law of $T \sim \Unif\binom{U_1}{a' - s_1 - h}$ conditioned on $\{T \cap (B \cup B') = \emptyset\}$. Since $|B \cup B'| \le 2 s_1$, $\Prob(T \cap (B \cup B') = \emptyset) \ge (1 - 2 r_i)^{2 s_1} \ge \frac{1}{2}$, so $\Prob(A^*_{\mathrm{sub}} \in \calF \mid h) \le 2\,g_i(a' - s_1 - h) \le 2\,g_i(a - 3 s_1)$. Summing over the at most $s_1 + 1$ blocks $B'$ yields
+\[
+\Prob_{A'}(A' \in \calF) \;\le\; g_i(a - s_1 + 1) + 2(s_1 + 1)r_i^{s_1}\bigl(1 + o(1)\bigr)\,g_i(a - 3 s_1).
+\]
+In the \emph{first pass} (using step~(i), $g_i(a - j)/g_i(a) \le e^{12}$), summing over all $(2 - x_1)n_1$ pairs $(B, v)$ gives $1 - g_i(a + 1)/g_i(a) = O(\mu_i^{\mathrm{ex}}(a)) = O(b_M^{-s_0^2})$, which immediately upgrades $g_i(a - j)/g_i(a) = 1 + O(s_1 b_M^{-s_0^2})$ for all $0 \le j \le 3 s_1$. In the \emph{second pass}, substituting this back into the same inequality yields
+\[
+1 - \frac{g_i(a + 1)}{g_i(a)} \;\le\; \mu_i^{\mathrm{ex}}(a)\Bigl(1 + O\!\bigl(s_1 b_M^{-s_0^2}\bigr)\Bigr).
+\]
+\item \emph{Matching lower bound:} Let $\calB_{\mathrm{good}} \subseteq \calB_{\mathrm{tot}}$ be the set of blocks not touching any partial cell ($2 \le c_{ab} \le s_1 - 1$). Since each partial cell touches $2$ blocks, $|\calB_{\mathrm{tot}} \setminus \calB_{\mathrm{good}}| \le 2 r_{\mathrm{part}}$, so $|\calB_{\mathrm{good}}| \ge (2 - x_1)m_1 - 2 r_{\mathrm{part}}$. By inclusion--exclusion,
+\[
+P_i^{\mathrm{out}}(A) \;\ge\; \sum_{B \in \calB_{\mathrm{good}}}\sum_{v \in B}\bfone\{B \setminus \{v\} \subseteq A,\, v \notin A\} - P_{\mathrm{dbl}}^{\mathrm{good}}(A),
+\]
+where $P_{\mathrm{dbl}}^{\mathrm{good}}(A)$ counts vertices $v \in U_1 \setminus A$ belonging to two distinct blocks $W_c, W'_d \in \calB_{\mathrm{good}}$ with $(W_c \cup W'_d) \setminus \{v\} \subseteq A$. By definition of $\calB_{\mathrm{good}}$, every such pair is strictly orthogonal ($W_c \cap W'_d = \{v\}$, $|W_c \cup W'_d| = 2 s_1 - 1$). There are at most $n_1$ such vertices $v$; for each, conditioning on $\{(W_c \cup W'_d) \setminus \{v\} \subseteq A,\, v \notin A\}$ (probability $\le (n_1 - a)r_i^{2 s_1 - 2}/n_1$) and applying the same conditioning bound on $\{T \cap (W_c \cup W'_d) = \emptyset\}$ (probability $\ge \frac{1}{2}$) yields $\Exp[P_{\mathrm{dbl}}^{\mathrm{good}}(A) \mid \calF]/(n_1 - a) \le O(r_i^{2 s_1 - 2}) = O(b_M^{-s_0^2}\,\mu_i^{\mathrm{ex}}(a))$.
+
+Now fix $B \in \calB_{\mathrm{good}}$ and $v \in B$, and condition on $\{B \setminus \{v\} \subseteq A,\, v \notin A\}$ so $A' \sim \Unif\binom{U_1 \setminus B}{a'}$. Because $B \in \calB_{\mathrm{good}}$, any block $B' \in \calB_{\mathrm{tot}} \setminus \{B\}$ meeting $B$ meets $B$ in a single vertex; the block meeting $v$ automatically avoids $A$ since $v \notin A$, while each of the at most $s_1 - 1$ orthogonal blocks $B'_u$ meeting $u \in B \setminus \{v\}$ violates $\calF$ iff $E_u := B'_u \setminus \{u\} \subseteq A'$. Thus
+\[
+\Prob_{A'}(A' \cup (B \setminus \{v\}) \in \calF) \;\ge\; \Prob_{A'}(A' \in \calF) - \sum_{u \in B \setminus \{v\}}\Prob_{A'}(E_u \subseteq A',\, A' \in \calF).
+\]
+For the first term, couple $\tilde{A} \sim \Unif\binom{U_1}{a + 1}$ to $A' \sim \Unif\binom{U_1 \setminus B}{a'}$ by choosing $A'$ as a uniformly random $a'$-subset of $\tilde{A} \setminus B$ (valid deterministically since $|\tilde{A} \setminus B| \ge a + 1 - s_1 = a'$). Because $A' \subseteq \tilde{A}$ and $\calF$ is decreasing, $\Prob_{A'}(A' \in \calF) \ge g_i(a + 1) = g_i(a)(1 - O(b_M^{-s_0^2}))$ by step~(ii). For each of the at most $s_1 - 1$ orthogonal failure events, conditioned on $E_u \subseteq A'$ (probability $\frac{(a')_{s_1 - 1}}{(n_1 - s_1)_{s_1 - 1}} = r_i^{s_1 - 1}(1 + o(1))$), $A''' := A' \setminus E_u \sim \Unif\binom{U_1 \setminus (B \cup E_u)}{a' - s_1 + 1}$ satisfies $\Prob(A''' \in \calF) \le 2\,g_i(a' - s_1 + 1) = O(g_i(a))$, summing over $u \in B \setminus \{v\}$ to $O(s_1 r_i^{s_1 - 1})g_i(a) = O(s_1 b_M^{-s_0^2})g_i(a)$. Combining all blocks in $\calB_{\mathrm{good}}$ and subtracting $P_{\mathrm{dbl}}^{\mathrm{good}}$ gives
+\[
+1 - \frac{g_i(a + 1)}{g_i(a)} \;\ge\; \mu_i^{\mathrm{ex}}(a)\!\left(1 - O\!\left(s_1 b_M^{-s_0^2} + \frac{r_{\mathrm{part}}}{m_1}\right)\right).
+\]
+\end{enumerate}
+Since $\mu_i^{\mathrm{ex}}(a) = O(b_M^{-s_0^2})$, converting $1 - g_i(a + 1)/g_i(a)$ to $-\ln(g_i(a + 1)/g_i(a))$ establishes~\eqref{eq:piv-vert-asymp}.
+
+Now choose $\tilde{r}_i$ so that $\alpha_i = \mu_i^{\mathrm{ex}}(a_i)$ identically. Integrating~\eqref{eq:piv-vert-asymp} from $a_i$ to $a_i + t$ ($|t| \le T_i$, noting both signs of $t$ are covered by the two-sided bound~\eqref{eq:piv-vert-asymp}) cancels the linear term $\pm\mu_i^{\mathrm{ex}}(a_i)t$ identically and yields
+\[
+\ln\frac{g_i(a_i + t)}{g_i(a_i)} + \alpha_i t \;\ge\; -\frac{s_1 - 1}{2 a_i}\mu_i^{\mathrm{ex}}(a_i)\,t^2 - O\!\left(\mu_i^{\mathrm{ex}}(a_i)\frac{s_1^2 |t|^3}{a_i^2} + \mu_i^{\mathrm{ex}}(a_i)\!\left(s_1 b_M^{-s_0^2} + \frac{r_{\mathrm{part}}}{m_1}\right)|t|\right).
+\]
+Since $\Prob_{r_i}(|X_i - a_i| > T_i) \le 2 e^{-7 L} = O(n^{-7})$, applying Jensen's inequality to the truncated expectation in~\eqref{eq:gi-tilt} (using $\Exp_{r_i}[t^2] = \sigma_{a_i}^2$, $\Exp_{r_i}[|t|] \le \sigma_{a_i}$, $\Exp_{r_i}[|t|^3] \le 2\sigma_{a_i}^3$, and $\mu_i^{\mathrm{ex}}(a_i)\sigma_{a_i} = (2 - x_1)\tau_i(1 + o(1))$) gives
+\begin{equation}\label{eq:jensen-trunc}
+\ln\Exp_{r_i}\!\left[\bfone_{|t| \le T_i}\frac{g_i(a_i + t)}{g_i(a_i)}\,e^{\alpha_i t}\right] \;\ge\; -\frac{1}{2}(2 - x_1)(s_1 - 1)r_i^{s_1 - 1} - O\!\left(n^{-7} + \frac{s_1^2\tau_i}{a_i} + s_1\tau_i b_M^{-s_0^2} + \frac{\tau_i r_{\mathrm{part}}}{m_1}\right).
+\end{equation}
+Applying Lemma~\ref{lem:na} to the product-measure numerator $\Prob_{\tilde{r}_i}(\calF)$ (on the complements $U_1 \setminus A_i$), substituting~\eqref{eq:jensen-trunc} and $-\ln\Psi_i(\tilde{r}_i) = \frac{1}{2}(2 - x_1)^2\frac{(\Delta a_i)^2}{\sigma_{a_i}^2} + O(\tau_i^3/\sigma_{a_i})$ into~\eqref{eq:gi-tilt}, and dividing by $f_i(a_i)^2$ from~\eqref{eq:fi-exact}:
+\begin{itemize}[nosep]
+\item The coefficient of $\frac{(\Delta a_i)^2}{\sigma_{a_i}^2}$ is $-(2 - x_1)^2 + (1 - x_1) + \frac{1}{2}(2 - x_1)^2 + 1 = \frac{1}{2} x_1(2 - x_1)$ (vanishing identically at $x_1 = 0$, matching the exact double cancellation of $\pm n_1^2/a_i$ and $\pm n_1$ in the orthogonal falling-factorial covariance);
+\item The coefficient of $(s_1 - 1)r_i^{s_1 - 1}$ is $+\frac{1}{2}(2 - x_1) - 1 = -\frac{1}{2} x_1$, combining with $-x_1 m_1\ln(1 - r_i^{s_1})$ to yield $+x_1\Lambda_{01, i} + O(s_1 r_i^{s_1})$;
+\item Summing every remaining error over all $m_0 \le 2 s_0 L b_M^{s_0^2} \le n$ indices (including $S^2(\mathbf{a})\cdot O(s_1^2/a_i + r_i^{s_1}) = O(s_0^3 L^2 b_M^{-s_0^2}) = o(1)$ from $\tilde{r}_i - r_i = (2 - x_1)|\Delta a_i|/n_1(1 + O(s_1^2/a_i + r_i^{s_1}))$) gives
+\begin{align*}
+&O\!\left(m_0 n^{-7} + m_0 s_1 r_i^{s_1} + \frac{m_0}{a_i^2} + \frac{m_0 s_1^3 r_i^{s_1 - 1}}{a_i} + \frac{m_0 s_1^2\tau_i}{a_i} + m_0 s_1\tau_i b_M^{-s_0^2} + \frac{m_0 s_1\tau_i^3}{\sigma_{a_i}}\right) \\
+&\qquad + O\!\left(\frac{m_0\tau_i}{m_1} + m_0 b_M^{-s_0^2 - 2 s_0}\right)r_{\mathrm{part}} \;=\; o(1) + O\!\bigl(s_0 L\,b_M^{-2 s_0}\bigr)r_{\mathrm{part}}.
+\end{align*}
+\end{itemize}
+Therefore, uniformly over all $(\calW, \calW') \in \Omega(U_1)^2$,
+\begin{equation}\label{eq:m3-bound}
+\prod_{i=1}^{m_0}\frac{g_i(a_i)}{f_i(a_i)^2} \;\le\; \exp\!\left(x_1\Lambda_{01}(\mathbf{a}) + \frac{1}{2} x_1(2 - x_1)S^2(\mathbf{a}) + O\!\bigl(s_0 L\,b_M^{-2 s_0}\bigr)r_{\mathrm{part}} + o(1)\right).
+\end{equation}
+
+\paragraph{4. Combining with $G(U_1, M_1)$.}
+Since $G[U_1] \sim G(U_1, M_1)$ is conditionally independent of $(A_1, \dots, A_{m_0})$, combining~\eqref{eq:m3-bound} with Proposition~\ref{prop:stage1}'s $G(U_1, M_1)$ bound (with parameters $n_1, m_1, s_1$) and substituting $\ln N(U_1) = \Lambda_{01}(\mathbf{a}) + \frac{1}{2} S^2(\mathbf{a}) + \lambda_{11}^{\mathrm{eff}} + F_2$ from~\eqref{eq:F2-lower} gives the total Stage-2 matched-block exponent
+\begin{equation}\label{eq:stage2-exp}
+\begin{split}
+&-x_1\ln N(U_1) + x_1^2\lambda_{11}^{\mathrm{eff}} + x_1\Lambda_{01}(\mathbf{a}) + \frac{1}{2} x_1(2 - x_1)S^2(\mathbf{a}) \\
+&\qquad =\; -x_1(1 - x_1)\lambda_{11}^{\mathrm{eff}} - x_1\!\left(F_2 - \frac{1}{2}(1 - x_1)S^2(\mathbf{a})\right).
+\end{split}
+\end{equation}
+Notice that~\eqref{eq:stage2-exp} requires only $F_2 > \frac{1}{2} S^2(\mathbf{a})$ with $F_2 - \frac{1}{2} S^2(\mathbf{a}) \gg L$. By~\eqref{eq:F2-lower} and~\eqref{eq:stage2-hyp}, $F_2 \ge (\frac{3}{4} - o(1))F_{1|0}$ while $\frac{1}{2} S^2(\mathbf{a}) \le (\frac{1}{4} + o(1))F_{1|0}$, so $F_2 - \frac{1}{2}(1 - x_1)S^2(\mathbf{a}) \ge (\frac{1}{2} - o(1))F_{1|0} \ge (\frac{1}{2} - o(1))b_M^{s_0} \gg L$ for every $x_1 \in [0, 1]$. Thus~\eqref{eq:stage2-exp} is strictly negative everywhere on $(0, 1]$, equals $-F_2 \to -\infty$ at $x_1 = 1$, and has slope $\le -(1 - o(1))s_1\ln n_1 \ll -L$ at $k_1 = 1$ (and $\le -F_2 \ll -L$ at $k_1 = m_1 - 1$), yielding $\Var(Z_2 \mid \mathbf{d}, \mathbf{a})/\Exp[Z_2 \mid \mathbf{d}, \mathbf{a}]^2 = o(1)$ and completing~\eqref{eq:stage2-conc}.
+\end{proof}
+
+% =====================================================================
+\section{Closing Regime B Outside \texorpdfstring{$\Eexc(M)$}{E\_exc(M)} and Proof of Theorem~\ref{thm:A}}
+\label{sec:regime-b}
+% =====================================================================
+
+\begin{proposition}[Full spanning second moment in Regime~B outside $\Eexc(M)$]\label{prop:regime-b}
+Fix $p \in (0, 1)$ and $M = p\binom{n}{2} + \xi\sigma_M$ with $|\xi| \le K(n) = o(\ln\ln n)$. Suppose $n = (1 - \delta)\ncrit(s_1)$ lies in Regime~B ($0 < \delta < \dcross$) and $t \in \{t^* - 1, t^*\}$ has $t > n / s_1$ (so $s(t) = s_0$ and $m_0(t) \ge 1$), $F_{\mathrm{full}} := F_{\mathrm{full}}(n, M; t) \to \infty$, and
+\begin{equation}\label{eq:regime-b-hyp}
+A \;:=\; F_0(n, M; t) \;\ge\; 2 S^2(n, M; t) \;=\; 2 m_0 n_1 b_M^{-2 s_0^2 - s_0}.
+\end{equation}
+Then uniformly over $|\xi| \le K(n)$,
+\begin{equation}\label{eq:regime-b-smm}
+\frac{\Exp_{G(n, M)}\!\bigl[(Z_t^{\mathrm{eq}})^2\bigr]}{\Exp_{G(n, M)}\!\bigl[Z_t^{\mathrm{eq}}\bigr]^2} \;=\; 1 + o(1).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Recall from~\eqref{eq:regime-b-AB} that $m_0 \ge 1$, $m_1 = (n - m_0 s_0)/s_1 = (1 - o(1))n/s_1$, $n_1 := m_1 s_1 = n - m_0 s_0$, $u_0 := m_0 s_0 = O(s_0^2 L b_M^{s_0^2}) = O(b_M^{-2 s_0 - 1} n)$,
+\begin{equation}\label{eq:regime-b-bal}
+\begin{split}
+A &\;:=\; \ln N_0 - \lambda_{00}^{\mathrm{eff}} \;\ge\; \max\!\bigl((1 - o(1))s_0 L,\; 2 S^2\bigr), \\
+B &\;:=\; \ln N_1 - \lambda_{11}^{\mathrm{eff}} \;\ge\; \bigl(1 - o(1)\bigr)m_0\cdot 2 s_1 L\,b_M^{s_0 + 1},
+\end{split}
+\end{equation}
+\[
+\ln N_0 + \ln N_1 \;=\; \lambda_{00}^{\mathrm{eff}} + \lambda_{01} + \lambda_{11}^{\mathrm{eff}} + F_{\mathrm{full}},
+\]
+where $\lambda_{00}^{\mathrm{eff}} := \lambda_{00} + m_0\eta_c(s_0)$, $\lambda_{11}^{\mathrm{eff}} := \lambda_{11} + m_1\eta_c(s_1) + \frac{1}{2} V_1$, $V_1 := (\Delta_M^{\mathrm{full}})^2 / \sigma_M^2 = O(L^4)$, $N_0 := N(n, m_0, s_0)$, and $N_1 := N(n_1, m_1, s_1)$. Let $\Omega_{\mathrm{eq}} := \Omega_{\mathrm{eq}}(n; m_0, s_0; m_1, s_1)$ denote the family of spanning equitable partitions $\calV = (\calV_0, \calV_1)$ of~$[n]$, so $|\Omega_{\mathrm{eq}}| = N_0 N_1$.
+
+For any pair $(\calV, \calW) \in \Omega_{\mathrm{eq}}^2$, its $(m_0 + m_1) \times (m_0 + m_1)$ overlap matrix $C = (c_{uv})$ splits into $C^{(00)}$ ($s_0 \times s_0$), $C^{(11)}$ ($s_1 \times s_1$), $C^{(01)}$ ($s_0 \times s_1$), and $C^{(10)}$ ($s_1 \times s_0$). Let $k_0 = x_0 m_0$ be the number of full $s_0$-cells in $C^{(00)}$, $k_1 = x_1 m_1$ the number of full $s_1$-cells in $C^{(11)}$, $k_{\mathrm{cr}}$ the number of full cross-cells of size~$s_0$ in $C^{(01)} \cup C^{(10)}$, $N_2 := \#\{(u, v) : c_{uv} = 2\}$ across all four blocks, $N_{s_0 - 1}^{(00)}$ the number of cells of size $s_0 - 1$ in $C^{(00)}$, $r_{\mathrm{near}, 0} := N_{s_0 - 1}^{(00)} + k_{\mathrm{cr}}$, $N_{\ge 3}^{\mathrm{part}}$ the number of all non-full cells of size $\ge 3$ across all four blocks, $N_{\ge 3}^{\mathrm{rem}} := N_{\ge 3}^{\mathrm{part}} - N_{s_0 - 1}^{(00)}$, $K_2 := \sum_{u, v}\binom{c_{uv}}{2}$, and $Q_{\mathrm{big}} := \#\{e \in \calP_{\calV} : a_e > s_1 / 10\} + \#\{f \in \calP_{\calW} : a'_f > s_1 / 10\}$ (where $a_e, a'_f \in [0, s_1]$ are defined as in Lemma~\ref{lem:decoupling} for mixed block sizes $\{s_0, s_1\}$).
+
+\paragraph{1. Partition of $\Omega_{\mathrm{eq}}^2$ into $\calD$, $\calR_1$, and $\calR_2$, and Region-I Radon--Nikodym bound.}
+Partition $\Omega_{\mathrm{eq}}^2$ into three disjoint regions:
+\begin{itemize}[nosep]
+\item \emph{Diagonal $\calD$:} $k_0 = m_0$ and $k_1 = m_1$ ($\calV = \calW$).
+\item \emph{Region~I ($\calR_1$):} $k_0 = 0$, $k_{\mathrm{cr}} = 0$, $k_1 + N_{\ge 3}^{\mathrm{part}} \le 10$, $K_2 \le L^3$, and $Q_{\mathrm{big}} = 0$.
+\item \emph{Region~II/III ($\calR_2$):} $\Omega_{\mathrm{eq}}^2 \setminus (\calD \cup \calR_1)$.
+\end{itemize}
+We verify that the exact Region-I Radon--Nikodym bound of Lemma~\ref{lem:rn}(3) extends verbatim to every $(\calV, \calW) \in \calR_1$ at $p_2 := p_M - \frac{2\Delta_M^{\mathrm{full}}}{\Ntot}$. Indeed, deterministically $P_{\calE}(G') \le 2\binom{m_0 + m_1}{2} + 2 n \le (n / s_0)^2$, giving $g(k + s_1^2)/g(k) \le e^{3/p} = O(1)$; because every pair $e \in \calP_{\calV}$ has size $s_e \in \{s_0^2, s_0 s_1, s_1^2\} \le s_1^2$, the identical two-pass bootstrap with shift $s_1^2$ yields $\Exp_{G(n, k+1)}[P_{\calE}(G') \mid \calE] \le \frac{2\Delta_M^{\mathrm{full, adj}}}{1 - p_M}(1 + O(L^3/n + s_1 b_M^{-(s_0 - 1)})) + o(n/L)$. For the matching lower bound, let $\calP_{\calV}^{\mathrm{good}}$ be the pairs $e \in \calP_{\calV}$ not touching any cell $c_{uv} \ge 2$ or any $2 \times 2$ all-ones submatrix of~$C$. Because $K_2 \le L^3$, at most $2 L^3$ blocks touch a cell $\ge 2$, removing at most $2 L^3 m_1$ pairs of type~$(11)$ (contributing $O(L^{5.5})$ to $\Delta_M^{\mathrm{full}}$), $2 L^3 m_1$ pairs of type~$(01)$ (contributing $O(L^{5.5} b_M^{s_0 + 1}) \ll n / L$), and $2 L^3 m_0$ pairs of type~$(00)$ (contributing $O(L^{5.5})$). Similarly, $2 \times 2$ all-ones submatrices number at most $\frac{1}{4} n s_1^2$ overall and at most $m_0 s_0^2 s_1$ touching any $\calV_0$-row, contributing $O(L^4) = o(n / L)$. On $\calP_{\calV}^{\mathrm{good}}$, each pair has $d(e, f) \le 1$, $|E_e \cap \binom{W}{2}| \le 1$, and failure probability $O(L b_M^{-s_0^2})$, while double-counted pivotal edges have expectation $O(m_0^2 s_0^2 b_M^{-2 s_0^2 + 1} + m_0 s_0 n b_M^{-2 s_0^2 - s_0 + 1} + \Ntot b_M^{-2 s_1^2 + 1}) = O(L^4 b_M^{s_0 + 1}) = o(n/L)$. Gaussian summation over $|t| \le L\sigma_M$ therefore yields~\eqref{eq:rn-pair} uniformly on $\calR_1$ at $p_2 = p_M - \frac{2\Delta_M^{\mathrm{full}}}{\Ntot}$.
+
+\paragraph{2. Exact 2D matched-block identity and full-cell vs.\ $c = 1$ terms.}
+Substituting $\ln N_0 = \lambda_{00}^{\mathrm{eff}} + A$, $\ln N_1 = \lambda_{11}^{\mathrm{eff}} + B$, and $\lambda_{01} = A + B - F_{\mathrm{full}}$ from~\eqref{eq:regime-b-bal}, the matched-block entropy loss plus matched-pair gain satisfies the exact algebraic identity
+\begin{equation}\label{eq:2d-id}
+\begin{split}
+G(x_0, x_1) &\;:=\; -x_0\ln N_0 - x_1\ln N_1 + x_0^2\lambda_{00}^{\mathrm{eff}} + x_1^2\lambda_{11}^{\mathrm{eff}} + x_0 x_1\lambda_{01} \\
+&\;\equiv\; -x_0(1 - x_0)\lambda_{00}^{\mathrm{eff}} - x_1(1 - x_1)\lambda_{11}^{\mathrm{eff}} - A x_0(1 - x_1) - B x_1(1 - x_0) - x_0 x_1 F_{\mathrm{full}}.
+\end{split}
+\end{equation}
+Since matched blocks gain $k_0\eta_c(s_0) + k_1\eta_c(s_1)$ linearly while~\eqref{eq:2d-id} absorbs $x_0^2 m_0\eta_c(s_0) + x_1^2 m_1\eta_c(s_1)$ through $\lambda_{00}^{\mathrm{eff}}$ and $\lambda_{11}^{\mathrm{eff}}$, the linear gain leaves $x_0(1 - x_0)m_0\eta_c(s_0) + x_1(1 - x_1)m_1\eta_c(s_1) = O(s_0 b_M^{-(s_0 - 1)})(x_0(1 - x_0)m_0 + x_1(1 - x_1)m_1)$, which is negligible against $|G_{\mathrm{tot}}|$. Apply Lemma~\ref{lem:na} at any tilt $p_2 = p_M - c_2\frac{\Delta_M^{\mathrm{full}}}{\Ntot}$ ($c_2 \in [1, 2]$, $\varepsilon_{ab} := b_2^{-s_a s_b}$). For every non-identical pair $(e, f)$ with $E_e \neq E'_f$ (including strict containment $E_e \subsetneq E'_f$ where $\mu(B_f^c)/\Prob(B_f^c) = (1 - \varepsilon_f)^{-1}$, and $E'_f \subsetneq E_e$ where $\varepsilon_e\varepsilon_f(b_2^{s_f} - 1) \le \varepsilon_e$), the log-ratio contribution of $(e, f)$ is uniformly at most $(1 + o(1))b_2^{d(e, f) - s_e - s_f}$ (where $s_e := |E_e|, s_f := |E'_f| \in \{s_0^2, s_0 s_1, s_1^2\}$). For all pairs $(e, f)$ formed by a full cell against a single-vertex overlap ($c = 1$):
+\begin{itemize}[nosep]
+\item \emph{Full $s_0$-cell ($k_0 = x_0 m_0$) vs.\ $c = 1$ in $C^{(11)}$ (at most $(1 - x_1)n_1$ vertices outside the $k_1$ matched $s_1$-blocks):} Each pair has $s_e = s_f = s_0 s_1$ and $d(e, f) = s_0$, contributing $b_2^{-2 s_0^2 - s_0}(1 + o(1))$ and summing to $+x_0(1 - x_1)S^2(1 + o(1))$.
+\item \emph{All other full-cell vs.\ $c = 1$ classes:}
+\begin{itemize}[nosep]
+\item Full $s_1$-cell vs.\ $c = 1$ in $C^{(00)}$: $\le x_1(1 - x_0)\frac{s_0}{s_1} b_M S^2 = O(s_1 b_M^{-s_0^2 + 1})B x_1(1 - x_0)$;
+\item Full $s_1$-cell vs.\ $c = 1$ in $C^{(11)}$: $\le x_1(1 - x_1)\frac{n_1^2}{s_1}b_2^{-2 s_1^2 + s_1} = O(s_1 b_M^{-s_1^2 + s_1})x_1(1 - x_1)\lambda_{11}^{\mathrm{eff}}$;
+\item Full $s_0$-cell vs.\ $c = 1$ in $C^{(00)}$: $\le x_0(1 - x_0)m_0^2 s_0 b_2^{-2 s_0^2 + s_0} = O(s_0 b_M^{-s_0^2 + s_0})x_0(1 - x_0)\lambda_{00}^{\mathrm{eff}}$;
+\item Full $s_0$-cell vs.\ $c = 1$ in $C^{(01)} \cup C^{(10)}$: $\le 2 x_0(1 - x_0)m_0^2 s_0 b_2^{-2 s_0^2} = O(s_0 b_M^{-s_0^2})x_0(1 - x_0)\lambda_{00}^{\mathrm{eff}}$;
+\item Full $s_1$-cell vs.\ $c = 1$ in $C^{(01)} \cup C^{(10)}$: $\le 2 x_1(1 - x_0)m_0 m_1 s_0 b_2^{-s_0 s_1 - s_1^2 + s_1} = O(s_1 b_M^{-s_1^2 + s_1})B x_1(1 - x_0)$.
+\end{itemize}
+\end{itemize}
+Adding $+x_0(1 - x_1)S^2(1 + o(1))$ to~\eqref{eq:2d-id} yields the complete 2D exponent
+\begin{equation}\label{eq:Gtot}
+\begin{split}
+G_{\mathrm{tot}}(x_0, x_1) &\;:=\; -x_0(1 - x_0)\lambda_{00}^{\mathrm{eff}} - x_1(1 - x_1)\lambda_{11}^{\mathrm{eff}} \\
+&\qquad - \bigl(A - (1 + o(1))S^2\bigr)x_0(1 - x_1) - B x_1(1 - x_0) - x_0 x_1 F_{\mathrm{full}}.
+\end{split}
+\end{equation}
+By~\eqref{eq:regime-b-hyp}, $A - (1 + o(1))S^2 \ge (\frac{1}{2} - o(1))A \ge \max((\frac{1}{2} - o(1))s_0 L,\, (1 - o(1))S^2)$, so every term of $G_{\mathrm{tot}}$ is non-positive on $[0, 1]^2$ and strictly negative on $[0, 1]^2 \setminus \{(0, 0)\}$.
+
+\paragraph{3. Exact $d = 1$ edge-type decomposition, exhaustive $d \ge 2$ classification, and decoupling.}
+Set $U_0 := U(\calV_0)$, $U'_0 := U(\calW_0)$, and $I_{00} := |U_0 \cap U'_0| = k_0 s_0 + \tilde{I}_{00}$. Grouping all unmatched $d(e, f) = 1$ pairs by the types of $(e, f)$:
+\begin{itemize}[nosep]
+\item \emph{$(11)$-vs-$(11)$:} The $\binom{|U_1 \cap U'_1|}{2} - \binom{k_1}{2} s_1^2$ edges decompose into $(1 - x_1)^2 V_1^{(11)}(1 + O(b_M^{-2 s_0}))$ (deterministically, with $V_1^{(11)} b_M^{-2 s_0} = O(L^4 b_M^{-2 s_0}) = o(1)$) plus the cross-term $2 x_1(1 - x_1) V_1^{(11)} = O(L^3/n)\,x_1(1 - x_1)\lambda_{11}^{\mathrm{eff}}$ (and $O(L^4/m_1) = o(1)$ for $k_1 \le 10$).
+\item \emph{$(01)$-vs-$(11)$, $(00)$-vs-$(11)$, $(00)$-vs-$(01)$:} Respectively at most $2 u_0 n_1 (b_2 - 1)b_2^{-s_0 s_1 - s_1^2} = O(L^4 b_M^{-s_0})$, $u_0^2(b_2 - 1)b_2^{-s_0^2 - s_1^2} = O(L^4 b_M^{-2 s_0 - 1})$, and $2 u_0^2(b_2 - 1)b_2^{-2 s_0^2 - s_0} = O(L^4 b_M^{-s_0})$---all $o(1)$ deterministically.
+\item \emph{$(01)$-vs-$(01)$:} Pairs with endpoints in $(U_0 \cap U'_1) \times (U_1 \cap U'_0)$ contribute $\le u_0^2(b_2 - 1)b_2^{-2 s_0 s_1} = o(1)$. Pairs with endpoints in $(U_0 \cap U'_0) \times (U_1 \cap U'_1)$ outside matched $(01)$-pairs number at most $(k_0 s_0 + \tilde{I}_{00})(1 - x_1)n_1$, contributing $O(s_0 b_M^{-s_0})\,x_0(1 - x_1)S^2 + \theta_{00}\tilde{I}_{00}$, where $\theta_{00} := (1 - x_1)n_1(b_2 - 1)b_2^{-2 s_0 s_1} \le \tilde{n}(b_2 - 1)b_2^{-2 s_0 s_1}$ (with $\tilde{n} := n - k_0 s_0 - k_1 s_1$).
+\item \emph{$(00)$-vs-$(00)$:} Unmatched edges between the $k_0 s_0$ matched and $\tilde{I}_{00}$ unmatched vertices contribute $\le k_0 s_0(1 - x_0)u_0(b_2 - 1)b_2^{-2 s_0^2} = O(s_0^2 b_M^{-s_0^2})\,x_0(1 - x_0)\lambda_{00}^{\mathrm{eff}}$; unmatched-unmatched edges contribute $\binom{\tilde{I}_{00}}{2}(b_2 - 1)b_2^{-2 s_0^2}$, which is bounded by $\theta'_{00}\tilde{I}_{00}$ (with $\theta'_{00} := \frac{1}{2} u_0(b_2 - 1)b_2^{-2 s_0^2} = O(s_0^2 L b_M^{-s_0^2})$) when $\tilde{n} \ge n/2$, and deterministically by $\frac{1}{2}(1 - x_0)^2 u_0^2(b_2 - 1)b_2^{-2 s_0^2} = O(s_0^2 b_M^{-s_0^2 - s_0 - 1})B x_1(1 - x_0)$ when $\tilde{n} < n/2$ (which forces $x_1 \ge \frac{1}{3}$).
+\end{itemize}
+Next, every remaining non-identical pair $(e, f)$ with $d(e, f) \ge 2$ falls into one of three exhaustive classes (using $w(e, f) = b_2^{d(e, f) - s_e - s_f}$):
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item \emph{$2 \times 2$ all-ones submatrices ($d = 2$):} At most $m_0 s_0^3$ in $(00)$-$(00)$, $m_0 s_0 s_1^2$ in $(01)$-$(00)/(01)$, and $n s_1^2$ involving~$(11)$, summing to $O(L^3 b_M^{-s_0^2 + 2}) = o(1)$.
+\item \emph{No diagonal pair with both entries $\ge 2$, and one non-full/cross cell ($c \ge 2$) vs.\ $c = 1$:} Checking all four blocks of $C$ against all four opposite blocks gives $d \le s_1$ and total weight $\le O(L^2 b_M^{-s_0^2 + s_0 + 1}) = o(1)$ per cell in $N_2 + N_{\ge 3}^{\mathrm{part}} + k_{\mathrm{cr}}$.
+\item \emph{At least one diagonal pair $(c, c')$ with $c, c' \ge 2$:}
+\begin{itemize}[nosep]
+\item \emph{Full $s_1$-cell ($c = s_1$) vs.\ $c' \ge 2$:} Here $d - s_e - s_f = -s_1(u_2 + v_2 - c')$. Only $c' \in N_{s_0 - 1}^{(00)} \cup k_{\mathrm{cr}}$ achieves $u_2 + v_2 - c' = s_1$, giving gain $k_1 b_2^{-s_1^2} = x_1\cdot 2 s_0 L(1 + o(1))$ per cell; since each cell in $r_{\mathrm{near}, 0} = N_{s_0 - 1}^{(00)} + k_{\mathrm{cr}}$ lies in an unmatched $s_0$-block of $\calV_0$ or $\calW_0$, we have $r_{\mathrm{near}, 0} \le 2(1 - x_0)m_0$ deterministically and hence
+\begin{equation}\label{eq:cross-absorb}
+r_{\mathrm{near}, 0}\cdot x_1\cdot 2 s_0 L \;\le\; 4 x_1(1 - x_0)m_0 s_0 L \;=\; O\!\bigl(b_M^{-(s_0 + 1)}\bigr)\cdot B x_1(1 - x_0) \;\ll\; B x_1(1 - x_0).
+\end{equation}
+Every other $c'$ ($2 \le c' \le s_0 - 2$ in $C^{(00)}$, $2 \le c' \le s_0 - 1$ in $C^{(01)} \cup C^{(10)}$, or $2 \le c' \le s_1 - 1$ in $C^{(11)}$) has $u_2 + v_2 - c' \ge s_1 + 1$, giving $\le m_1 b_2^{-s_1^2 - s_1} = O(s_0 L b_M^{-s_1})$ per cell.
+\item \emph{Full $s_0$-cell ($c = s_0$) vs.\ non-full/cross $c' \ge 2$:} Always $u_2 + v_2 - c' \ge s_1$, giving $\le m_0^* b_2^{-s_0 s_1} = O(s_0 L b_M^{-s_0})$ per cell. Moreover, whenever $c' = 2$, we have $u_2 + v_2 - 2 \ge 2 s_0 - 2$, so the full-cell gains from both $c = s_1$ and $c = s_0$ are at most $m_1 b_2^{-s_1(2 s_0 - 2)} + m_0^* b_2^{-s_0(2 s_0 - 2)} = O(L^2 b_M^{-s_0^2 + 2 s_0 + 2})$ per cell.
+\item \emph{Neither $c$ nor $c'$ is a full $s_0$- or $s_1$-cell:} If no cell $\ge 3$ appears in a $\ge 2$ diagonal pair, Lemma~\ref{lem:gap}(3) gives $d \le 2 s_1$, contributing $O(L^2 b_M^{-s_0^2 + 2 s_0 + 2}) N_2$. Otherwise, by convexity of $c c' + c_2 c_1$ (as in Lemma~\ref{lem:gap}(1)): when both lie in $C^{(11)}$, $d - 2 s_1^2 \le -s_1^2 - 2 s_1 + 2$ ($\times \frac{1}{2} n_1$ gives $O(L^2 b_M^{-2 s_1 + 2})$); when one lies in $C^{(00)} \cup C^{(01)} \cup C^{(10)}$ and the other in $C^{(11)}$, $d - s_e - s_f \le -s_1^2 - s_0 + 2$ ($\times \frac{1}{2} n_1$ gives $O(L^2 b_M^{-s_0 + 2})$); and when both lie in $C^{(00)} \cup C^{(01)} \cup C^{(10)}$, $d - s_e - s_f \le -s_0^2 - 2 s_0 + 2$ ($\times 2 u_0$ gives $O(s_0^3 L b_M^{-2 s_0 + 2})$).
+\end{itemize}
+\end{enumerate}
+By Lemma~\ref{lem:decoupling} extended to mixed block sizes $\{s_0, s_1\}$ ($a_e \le s_1$, $\eta_c(s_1) < \eta_c(s_0)$), the small-$a_e$ pairs ($a_e \le s_1/10$) satisfy $\sum_{a_e \le s_1/10} b_2^{-(s_e - a_e)}(e^{2\eta_c(s_0)a_e} - 1) \le O(s_1^4 L b_2^{-0.9 s_0 + 1}) = o(1)$, while the large-$a_e$ pairs contribute $\CA(C) \le \min(C_p s_1^2 b_2^{-s_0^2} Q_{\mathrm{big}}^{(00, 01)} + C_p s_1^2 b_2^{-s_1^2} Q_{\mathrm{big}}^{(11)},\; C'_p s_1^4 L)$. Combining all terms gives a uniform penalty $\epsilon_n^{(2)} N_2 + \epsilon_n^{(3)}(N_{\ge 3}^{\mathrm{rem}} + r_{\mathrm{near}, 0}) + \CA(C)$ with $\epsilon_n^{(2)} := 2\eta_c(s_0) + O(L^2 b_2^{-s_0^2 + 2 s_0 + 2}) = O(s_0 b_2^{-(s_0 - 1)})$ and $\epsilon_n^{(3)} := 2\eta_c(s_0) + O(L^2 b_2^{-s_0 + 2}) = O(L^2 b_2^{-s_0 + 2})$.
+
+\paragraph{4. Exact combinatorial prefactor $P(k_0, k_1)$ and convexity bound.}
+Fixing $(k_0, k_1) \neq (m_0, m_1)$ and dropping $\{k_0(\tilde{\calV}, \tilde{\calW}) = k_1(\tilde{\calV}, \tilde{\calW}) = 0\}$ on the remaining $\tilde{m}_0 := m_0 - k_0$ and $\tilde{m}_1 := m_1 - k_1$ blocks in $\tilde{n} = \tilde{m}_0 s_0 + \tilde{m}_1 s_1 = (1 - x_0)u_0 + (1 - x_1)n_1$ vertices gives, as in~\eqref{eq:uncond-drop},
+\[
+\frac{1}{|\Omega_{\mathrm{eq}}|^2}\sum_{\substack{(\calV, \calW) \in \Omega_{\mathrm{eq}}^2 \\ (k_0, k_1)}} H(\calV, \calW)
+\;\le\; P(k_0, k_1)\,\Exp_{(\tilde{\calV}, \tilde{\calW}) \sim \Unif(\Omega_{\mathrm{eq}}(\tilde{n}; \tilde{m}_0, s_0; \tilde{m}_1, s_1)^2)}\bigl[H(\calV, \calW)\bigr],
+\]
+where $P(k_0, k_1) := \binom{m_0}{k_0}\binom{m_1}{k_1}\frac{\tilde{N}}{N_0 N_1}$ with $\tilde{N} := |\Omega_{\mathrm{eq}}(\tilde{n}; \tilde{m}_0, s_0; \tilde{m}_1, s_1)|$. Expanding $\ln P(k_0, k_1) + x_0\ln N_0 + x_1\ln N_1$ via Stirling's formula cancels all $s_0!$, $s_1!$, linear $-M$, and $M\ln n$ terms identically, leaving
+\[
+\ln P(k_0, k_1) + x_0\ln N_0 + x_1\ln N_1 \;=\; \Delta(x_0, x_1) + (1 - x_1)n_1\ln(1 - x_1) + E_{m_1}(x_1) + E_{m_0}(x_0) + O(L),
+\]
+where $E_m(x) := m(-x\ln x - 2(1 - x)\ln(1 - x))$ and
+\[
+\Delta(x_0, x_1) \;:=\; \tilde{n}\ln\frac{\tilde{n}}{n} + (x_1 - x_0)n_1\ln\frac{n_1}{n} - (1 - x_1)n_1\ln(1 - x_1).
+\]
+We claim $\Delta(x_0, x_1) \le 0$ identically on $[0, 1]^2$. Indeed, since $(1 - x_1)n_1 \le \tilde{n}$,
+\[
+\frac{\partial\Delta}{\partial x_1} \;=\; n_1\ln\frac{(1 - x_1)n_1}{\tilde{n}} \;\le\; 0 \qquad \forall (x_0, x_1) \in [0, 1]^2,
+\]
+so $\Delta(x_0, x_1) \le \Delta(x_0, 0) = \phi(x_0) - x_0\phi(1)$, where $\phi(x) := (n - x u_0)\ln(1 - x u_0 / n)$ satisfies $\phi(0) = 0$ and $\phi''(x) = u_0^2 / (n - x u_0) > 0$; by convexity, $\Delta(x_0, 0) \le 0$ for all $x_0 \in [0, 1]$. Next, since $(1 - x_1)n_1\ln(1 - x_1) \le 0$ dominates the $-2(1 - x_1)m_1\ln(1 - x_1)$ part of $E_{m_1}(x_1)$, the positive part $-m_1 x_1\ln x_1$ is $\le \min(k_1 L,\, 2(1 - x_1)m_1) = O(s_1^{-1})\,x_1(1 - x_1)\lambda_{11}^{\mathrm{eff}}$. Similarly, $E_{m_0}(x_0) = 0$ at $x_0 \in \{0, 1\}$, while for $x_0 \in (0, 1)$: if $x_1 \ge \frac{1}{2}$, then $E_{m_0}(x_0) \le 4(1 - x_0)m_0 L \ll B x_1(1 - x_0)$; if $x_1 < \frac{1}{2}$, then $E_{m_0}(x_0) \le 3\min(k_0, m_0 - k_0)(L + 4) \ll \frac{1}{4}\min(x_0, 1 - x_0)\ln N_0 \le x_0(1 - x_0)\lambda_{00}^{\mathrm{eff}} + \frac{1}{2} A x_0(1 - x_1)$. Hence every Stirling entropy term is $o(1)$ relative to $|G_{\mathrm{tot}}(x_0, x_1)|$ uniformly on $[0, 1]^2$.
+
+\paragraph{5. $G(n, M)$ tilt and uniform $L^8$ MGF bounds.}
+Tilting at $p_2 = p_M - c_2\frac{\Delta_M^{\mathrm{full}}}{\Ntot}$ with $c_2 := 2 - x_1^2 \in [1, 2]$ (using $\Delta_M^{(11)} = (1 - O(b_M^{-s_0}))\Delta_M^{\mathrm{full}}$) combines the $(11)$-vs-$(11)$ baseline $(1 - x_1)^2 V_1$ with the tilt and $-\frac{1}{2} x_1^2 V_1$ terms via~\eqref{eq:V1-poly} to yield $-\frac{1}{2} x_1(1 - x_1)(4 - x_1 - x_1^2)V_1 + O(L^4 b_M^{-s_0}) \le o(1)$ everywhere on $[0, 1]^2$. Under $(\tilde{\calV}, \tilde{\calW}) \sim \Unif(\Omega_{\mathrm{eq}}(\tilde{n}; \tilde{m}_0, s_0; \tilde{m}_1, s_1)^2)$, each random error factor has uniform $L^8$-norm $1 + o(1)$:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item By Hoeffding's hypergeometric MGF dominance on $\tilde{I}_{00} \sim \Hyp(\tilde{n}, \tilde{m}_0 s_0, \tilde{m}_0 s_0)$, $\Exp[e^{8\theta_{00}\tilde{I}_{00}}] \le \exp(O((\tilde{m}_0 s_0)^2 b_M^{-2 s_0 s_1})) = 1 + o(1)$ for all $(k_0, k_1)$, and for $\tilde{n} \ge n/2$, $\Exp[e^{8\theta'_{00}\tilde{I}_{00}}] \le \exp(O(u_0^2 s_0^2 L b_M^{-s_0^2}/n)) = 1 + o(1)$.
+\item Sequential vertex-pair exposure gives $\Prob(N_2 \ge r) \le (e s_1^2 / r)^r$ for $r \le \tilde{n}/4$, so splitting at $r_0 = 20 s_1^2$ (or using $N_2 \le 40 s_1^2$ when $\tilde{n} < 80 s_1^2$) gives $\Exp[e^{8\epsilon_n^{(2)} N_2}] = 1 + O(s_1^3 b_M^{-(s_0 - 1)}) = 1 + o(1)$ for all $\tilde{n} \ge 1$.
+\item Sequential vertex-triple exposure gives $\Prob(N_{\ge 3}^{\mathrm{rem}} + r_{\mathrm{near}, 0} \ge r) \le (e s_1^4 / (\tilde{n} r))^r$ for $r \le \tilde{n}/6$, yielding $\Exp[e^{8\epsilon_n^{(3)}(N_{\ge 3}^{\mathrm{rem}} + r_{\mathrm{near}, 0})}] = 1 + o(1)$ for $\tilde{n} \ge n^{0.5}$; when $\tilde{n} < n^{0.5}$ (forcing $x_1 \ge \frac{1}{3}$), deterministically $\epsilon_n^{(3)}(N_{\ge 3}^{\mathrm{rem}} + r_{\mathrm{near}, 0}) \le \epsilon_n^{(3)}\tilde{n}/3 = o(B x_1(1 - x_0) + x_1(1 - x_1)\lambda_{11}^{\mathrm{eff}})$.
+\item Setting $q_0^{(0)} := \lfloor b_M^{0.7 s_0^2}\rfloor$, $Q_{\mathrm{big}} > q_0^{(0)}$ forces $\tilde{n} \ge \frac{1}{10} b_M^{0.7 s_0^2} \ge n^{0.6}$, and greedy selection of $t' \ge q_0^{(0)} / (20 s_1^3) \ge n^{0.5}$ disjoint pairs with $a_e \ge \lceil s_1/10\rceil$ gives $\Prob(Q_{\mathrm{big}} > q_0^{(0)}) \le \exp(-\Omega(n^{0.5} s_1 L)) \ll \exp(-8 C'_p s_1^4 L)$, proving $\Exp[e^{8\,\CA(C)}] = 1 + o(1)$.
+\end{enumerate}
+
+\paragraph{6. Evaluation on $\calD$, $\calR_1$, and quadrant-by-quadrant summation on $\calR_2$.}
+\begin{itemize}[nosep]
+\item \emph{Diagonal $\calD$:} Contributes $e^{-F_{\mathrm{full}}} = o(1)$.
+\item \emph{Region~I ($\calR_1$):} By Step~1 (no $\sqrt{2\pi\sigma_M^2}$ loss), $k_0 = k_{\mathrm{cr}} = Q_{\mathrm{big}} = 0$, $N_2 \le L^3$, and $k_1 + N_{\ge 3}^{\mathrm{part}} \le 10$. On $k_1 = N_{\ge 3}^{\mathrm{part}} = 0$, every error is $o(1)$ and $\Exp[e^{8(\theta_{00} + \theta'_{00})\tilde{I}_{00}}] = 1 + o(1)$, giving $\le 1 + o(1)$; on $1 \le k_1 + N_{\ge 3}^{\mathrm{part}} \le 10$, the extra gain is $o(1)$ while $\Prob(k_1 + N_{\ge 3}^{\mathrm{part}} \ge 1) = O(L^2 / n) = o(1)$. Thus $\frac{1}{|\Omega_{\mathrm{eq}}|^2}\sum_{\calR_1} R(\calV, \calW) \le 1 + o(1)$.
+\item \emph{Region~II/III ($\calR_2$):} Apply Lemma~\ref{lem:rn}(4) (costing $\sqrt{2\pi\sigma_M^2} = O(e^L)$) and sum over $(k_0, k_1) \neq (m_0, m_1)$:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item At $(k_0, k_1) = (0, 0)$ in $\calR_2$: at least one of $k_{\mathrm{cr}} \ge 1$, $K_2 > L^3$, $N_{\ge 3}^{\mathrm{part}} \ge 11$, or $Q_{\mathrm{big}} \ge 1$ holds. Since $\Prob(k_{\mathrm{cr}} \ge 1) \le 2 m_0 m_1 s_1 / \binom{n}{s_0} \le e^{-(s_0 - 3)L} \ll e^{-11 L}$, $\Prob(K_2 > L^3, N_{\ge 3}^{\mathrm{part}} \le 10) \le 2^{-\frac{1}{2} L^3}$, $\Prob(N_{\ge 3}^{\mathrm{part}} \ge 11) \le e^{-11 L + O(\ln L)}$, and $\Prob(Q_{\mathrm{big}} \ge 1) \le e^{-\frac{1}{15} s_1 L}$, generalized H\"older's inequality against the $L^8$-norms $1 + o(1)$ from Step~5 bounds this contribution by $O(e^{L - \frac{11}{4} L}) = O(e^{-1.75 L}) = o(1)$.
+\item For all $(k_0, k_1) \neq (0, 0), (m_0, m_1)$, Steps~2--5 bound the deterministic exponent by $\frac{1}{2} G_{\mathrm{tot}}(x_0, x_1)$ and the random factor expectation by $1 + o(1)$. Partitioning the non-zero grid into four quadrants:
+\begin{itemize}[nosep]
+\item \emph{$k_0 \le m_0/2,\, k_1 \le m_1/2$ ($k_0 + k_1 \ge 1$):} $\frac{1}{2} G_{\mathrm{tot}} \le -\frac{1}{10}(k_0 + k_1)(s_0 - 1)L$, summing with $O(e^L)$ to $O(e^{L - \frac{1}{10}(s_0 - 1)L}) = o(1)$.
+\item \emph{$k_0 > m_0/2,\, k_1 \le m_1/2$:} $\frac{1}{2} G_{\mathrm{tot}} \le -\frac{1}{16} A - \frac{1}{4} k_1(s_1 - 1)L$. For $m_0 \le 100$, $A \ge (1 - o(1))s_0 L$ and there are $\le 100$ choices of $k_0$; for $m_0 > 100$, either $m_0 \le \frac{1}{2} m_0^*$ (giving $\frac{1}{16} A \ge \frac{1}{32} m_0(s_0 - 1)L \gg 3 L$) or $m_0 > \frac{1}{2} m_0^*$ (giving $\frac{1}{16} A \ge \frac{1}{16} S^2(m_0^*) \gg 3 L$). In both cases the quadrant sum (weighted by $O(e^L)$) is $o(1)$.
+\item \emph{$k_0 \le m_0/2,\, k_1 > m_1/2$:} $\frac{1}{2} G_{\mathrm{tot}} \le -\frac{1}{8} B \le -\frac{1}{5} s_1 L b_M^{s_0 + 1} \ll -3 L$, so multiplying by $O(e^L)\cdot m_0 m_1 \le O(e^{3 L})$ gives $o(1)$.
+\item \emph{$k_0 > m_0/2,\, k_1 > m_1/2$ ($(k_0, k_1) \neq (m_0, m_1)$):} $\frac{1}{2} G_{\mathrm{tot}} \le -\frac{1}{8} F_{\mathrm{full}} - \frac{1}{4}(m_0 - k_0)s_1 L b_M^{s_0 + 1} - \frac{1}{4}(m_1 - k_1)(s_1 - 1)L$, summing geometrically with $O(e^L)$ to $O(e^{L - \frac{1}{4}(s_1 - 1)L}) = o(1)$.
+\end{itemize}
+\end{enumerate}
+\end{itemize}
+Combining $\calD$, $\calR_1$, and $\calR_2$ yields~\eqref{eq:regime-b-smm}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}]
+\emph{Part~(1):} Proposition~\ref{prop:upper} gives $h(G(n, M_n)) \le t^*(n, M_n)$ whp for every~$n$. For $n \notin \Eexc(M)$, consider $t = t^*(n, M_n) - 1$: in Regime~A, $F_0(t) \to \infty$ and~\eqref{eq:stage2-hyp} holds whenever $n_1(t) > b_{M_n}^{s_0^2}$, so Proposition~\ref{prop:stage2} yields $h(G(n, M_n)) \ge t$ whp; in Regime~B, the three exhaustive sub-cases of Section~\ref{sec:phase-diagram} are handled respectively by Proposition~\ref{prop:stage2} for $s_1$ ($t < n/s_1$), Proposition~\ref{prop:stage1} for $s_1$ ($t = n/s_1$), and Proposition~\ref{prop:regime-b} ($t > n/s_1$, where $A \ge 2 S^2$). Finally, $\Eexc(M) \subseteq \Eexc(p, C)$ and $|\Eexc(p, C) \cap [1, N]| \le \exp(2\sqrt{q\ln N} + O(\ln\ln N)) = N^{o(1)}$ by Section~\ref{sec:phase-diagram}.
+
+\emph{Part~(2):} Set $M_0(n) := \lfloor p\binom{n}{2}\rfloor$. For any non-decreasing $\omega(n) \to \infty$ with $\omega(n) = o((\ln n)^2)$, define $\calG_M$ to be the set of integers~$n$ in Regime~A such that $F_0(n, M_0(n); t^*(n, M_0(n))) \ge \omega(n)$ and $F_{1|0}(n, M_0(n); t^*(n, M_0(n))) \ge \max(2 S^2(n, M_0(n); t^*(n, M_0(n))),\, b_{M_0(n)}^{s_0})$ whenever $n_1 > b_{M_0(n)}^{s_0^2}$. By Propositions~\ref{prop:upper}, \ref{prop:stage1}, and~\ref{prop:stage2}, $h(G(n, M_0(n))) = t^*(n, M_0(n))$ whp along $\calG_M$. To bound $|\{n \in [N/2, N] : n \notin \calG_M\}|$ for large~$N$, set $\epsilon_0 := (\omega(N) + \omega_0(N))/(\ln N)^2$:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item On each scale $[\ncrit(s_0), \ncrit(s_1))$ meeting $[N/2, N]$, Regime~B together with the Regime-A crossover buffer occupies a fraction $\dcross + O(S^2 / (\ncrit(s_1)L)) = O(b^{-s_0}) \ll (\ln N)^{-2}$.
+\item In Regime~A, exclude first the thin left strip $[\ncrit(s_0),\, (1 + \epsilon_0)\ncrit(s_0))$ of each scale (contributing at most $O(\epsilon_0 N)$ integers in $[N/2, N]$). On the remainder of each scale, $y := 1 - \beta^*$ satisfies $y(1 - \frac{\ln y}{L}) = \epsilon(1 + o(1))$ with $\epsilon \ge \epsilon_0 \gg L^{-2}$, so $\frac{-\ln y}{L} = O(\frac{\ln L}{L}) = o(1)$ and hence $1 - \beta^* \ge \frac{1}{2}\epsilon_0$. Because $M_0(n) = \lfloor p\binom{n}{2}\rfloor$ differs from $p\binom{n}{2}$ by $O(1)$, replacing $M_0(n)$ by the smooth real value $p\binom{n}{2}$ shifts $m_0^*$ by $O(\sqrt{L}/n)$, negligible compared to $1/L^2$. Writing $m_0^*(n)$ for this smooth threshold and differentiating $F_0(n, p\binom{n}{2}; m_0^*(n), s_0) = 0$ via $\frac{\partial F_0}{\partial n} = -\ln(1 - \beta^*) + O(\frac{1}{n(1 - \beta^*)} + \frac{(\beta^*)^2 L^4}{n})$ and~\eqref{eq:step-m0} yields
+\[
+\frac{dm_0^*}{dn} \;=\; \frac{-\ln(1 - \beta^*)}{(s_0 - 1)L - s_0\ln(1 - \beta^*)}\,\bigl(1 + o(1)\bigr),
+\]
+so $s_0 (m_0^*)'(n) = O(\beta^*/L)$ for $\beta^* \le \frac{1}{2}$ and $O(\ln L / L)$ for $\beta^* \in (\frac{1}{2}, 1 - \frac{1}{2}\epsilon_0]$, giving $\frac{d\beta^*}{dn} = -\frac{\beta^*}{n}(1 + o(1))$ uniformly across $1 - \beta^* \ge \frac{1}{2}\epsilon_0$. Setting $\tilde{t}(n) := (n + m_0^*(n))/s_1$ and $\delta_0(n) := \omega_0(n)/(s_1\STEP_{m_0})$, we have $t^*(n, M_0(n)) = \lfloor \tilde{t}(n) + \delta_0(n)(1 + o(1))\rfloor$; thus for $n \in [N/2, N]$ (where $\omega(n) \le \omega(N)$ and $\omega_0(n) \le \omega_0(N)$ by monotonicity), $F_0(n, M_0(n); t^*) < \omega(n)$ holds only when $\{\tilde{t}(n) + \delta_0(n)\} < \eta := \frac{\omega(N) + \omega_0(N)}{(s_0 - 1)s_1 L}(1 + o(1))$. Setting $\delta_0^+ := \sup_{n \in [N/2, N]} \delta_0(n) = \frac{\omega_0(N)}{(s_0 - 1)s_1 L}(1 + o(1))$, this implies $\{\tilde{t}(n)\}$ falls in the \emph{fixed} cyclic arc $[-\delta_0^+, \eta) \bmod 1$ of length $\delta_0^+ + \eta = \frac{\omega(N) + 2\omega_0(N)}{(s_0 - 1)s_1 L}(1 + o(1))$.
+
+Differentiating implicitly a second time (noting $-\ln(1 - \beta^*) \le \beta^*/(1 - \beta^*)$) gives
+\[
+(m_0^*)''(n) \;=\; -\frac{\beta^*}{(1 - \beta^*)\,n\,(s_0 - 1)L}\bigl(1 + o(1)\bigr) \;=\; -\Theta\!\left(\frac{m_0^*}{(1 - \beta^*)\,n^2 L}\right).
+\]
+Partition $[N/2, N]$ at scale boundaries and dyadically in $n - \ncrit(s_0)$ down to $\epsilon_0\ncrit(s_0)$ (absorbing any leftover subinterval of length $< N/L^2$ into the $O(\epsilon_0 N)$ error), so on each block $[N_1, N_2]$ the ratio $1 - \beta^*$ varies by at most a factor~$2$. Split $n = s_1 k + r$ by residue $r \in \{0, \dots, s_1 - 1\}$; then $g_r(k) := \tilde{t}(s_1 k + r)$ has $g_r''(k) = s_1(m_0^*)''(s_1 k + r) = -\Theta(\lambda)$ with $\lambda := \frac{\beta^*}{(1 - \beta^*)n L} \in [\Omega(b^{-2 s_0 - 1}/(N L)),\, O(L/N)]$, while the block length $H := (N_2 - N_1)/s_1$ satisfies $H\lambda^{1/2} = N^{1/2 - o(1)}$. By van der Corput's second-derivative exponential-sum bound and the Erd\H{o}s--Tur\'an inequality applied to the fixed arc $[-\delta_0^+, \eta) \bmod 1$, the discrepancy of $\{g_r(k)\}$ modulo~$1$ on each block is $O(\lambda^{1/3} + H^{-1}\lambda^{-1/2}) = O(N^{-1/3 + o(1)}) \ll (\ln N)^{-2}$. Summing over all $s_1$ residue classes and dyadic blocks gives an exceptional count in $[N/2, N]$ of at most
+\[
+\left(\frac{\omega(N) + 2\omega_0(N)}{(s_0 - 1)s_1 L}\bigl(1 + o(1)\bigr) + O\!\left(N^{-1/3 + o(1)}\right) + O(\epsilon_0)\right)\frac{N}{2} \;=\; O\!\left(\frac{\omega(N) + \omega_0(N)}{(\ln N)^2}\right)\frac{N}{2}.
+\]
+\end{enumerate}
+Summing this bound over dyadic intervals $[N/2^{k + 1}, N/2^k]$ for $2^k \le N^{1/2}$ (where $\ln(N/2^k) \ge \frac{1}{2}\ln N$ and $\omega(N/2^k) + \omega_0(N/2^k) \le \omega(N) + \omega_0(N)$) and bounding $[1, N^{1/2}]$ trivially by $N^{1/2} \ll N / (\ln N)^2$ shows that $\calG_M$ has natural density~$1$ with exceptional fraction $O((\omega(N) + \omega_0(N))/(\ln N)^2)$.
+
+\emph{Part~(3):} Follows directly from Section~\ref{sec:phase-diagram}: since $\log_b n = s_1^2$ at $n = b^{s_1^2} = \ncrit(s_1)/\allowbreak(2 s_0 s_1 L(1 + o(1)))$, for $n \in [(\ln n)\ncrit(s_0),\allowbreak\, b^{s_1^2 - \varepsilon s_1}]$ we have $\sqrt{\log_b n} \le s_1 - \frac{\varepsilon}{2} + O(1/s_1)$ and $m_0^*/s_1 = O(n/(\ln n)^2)$, so $\frac{n}{\sqrt{\log_b n}} - t^*(n, M) \ge \frac{\varepsilon}{2}\frac{n}{s_1^2}(1 - o(1)) = \Theta(n/\ln n)$. By contrast, for $n \in [b^{s_1^2},\allowbreak\, (1 - \dcross)\ncrit(s_1)]$ we have $s_1 \le \sqrt{\log_b n} \le s_1 + \frac{\log_b(2 s_0 s_1 L)}{2 s_1}$ and $m_0^*/s_1 \le (2 + o(1))L n b^{-2 s_0 - 1} = O(n L b^{-2 s_0})$, yielding $t^*(n, M) - \frac{n}{\sqrt{\log_b n}} = O(n\ln L / s_1^3) = O(n\ln\ln n / (\ln n)^{3/2})$.
+\end{proof}
+
+% =====================================================================
+\section{Proof of Theorem~\ref{thm:B}: Dichotomy and Transition Window in \texorpdfstring{$G(n, p)$}{G(n, p)}}
+\label{sec:thm-b}
+% =====================================================================
+
+Generate $G \sim G(n, p)$ by first sampling $M' := e(G) \sim \Bin(\Ntot, p)$ and then drawing $G \sim G(n, M')$. Set $M_0 := \lfloor p\Ntot\rfloor$ and $\xi := (M' - M_0)/\sigma_M$, so $\xi \xrightarrow{d} \mathcal{N}(0, 1)$ by the De Moivre--Laplace central limit theorem.
+
+\subsection{Step 8.1: Exact Sensitivity of \texorpdfstring{$F_0$}{F0}, \texorpdfstring{$m_0^*(n, M')$}{m0*(n, M')}, and \texorpdfstring{$\tilde{t}(n, M')$}{t-tilde(n, M')}}
+
+For any $|\xi| \le K(n) = o(\ln\ln n)$, $p' := M'/\Ntot = p + \xi\frac{\sigma_M}{\Ntot} + O(n^{-2})$. Differentiating $F_0(n, M'; m_0, s_0)$ with respect to $p'$ at $m_0 = m_0^*$ (noting $\frac{\partial}{\partial p'}(\frac{\Delta_M^2}{2\sigma_M^2}) = O(L^5) \ll \frac{\Delta_M}{p(1 - p)} = \Theta(\beta n L^2)$):
+\begin{equation}\label{eq:dF0}
+\begin{split}
+\Delta F_0(\xi) &\;:=\; F_0(n, M'; m_0^*, s_0) - F_0(n, M_0; m_0^*, s_0) \\
+&\;=\; \xi\frac{\Delta_M}{\sigma_M}\bigl(1 + o(1)\bigr) \;=\; \xi\cdot\beta^* s_0(s_0 - 1)L\sqrt{\frac{2p}{1 - p}}\bigl(1 + o(1)\bigr).
+\end{split}
+\end{equation}
+Dividing by $\STEP_{m_0}$ from~\eqref{eq:step-m0} and by $s_1 = s_0 + 1$ yields, uniformly for all $|\xi| \le K(n)$ whenever $n(1 - \beta^*) \gg s_0^2$,
+\begin{equation}\label{eq:dt-shift}
+\tilde{t}(n, M') - \tilde{t}(n, M_0) \;=\; \xi\cdot\frac{\beta^* s_0(s_0 - 1)L}{(s_0 + 1)\bigl((s_0 - 1)L - s_0\ln(1 - \beta^*)\bigr)}\sqrt{\frac{2p}{1 - p}}\cdot\bigl(1 + o(1)\bigr).
+\end{equation}
+
+\subsection{Step 8.2: Proof of Theorem~\ref{thm:B}(1) (Logarithmic Density~\texorpdfstring{$1$}{1} and Upper Natural Density~\texorpdfstring{$1$}{1})}
+
+Invoke Theorem~\ref{thm:A}(2) with $\omega(n) := \omega_0(n)$ (where $\omega_0(n) = o(\ln n)$, concretely $\omega_0(n) = \ln\ln n$) to obtain $\calG_M$ with exceptional count $E(x) := |\{n \le x : n \notin \calG_M\}| = O(x\omega_0(x)/(\ln x)^2)$, and define the good set by cutting each scale at $c \ge (\ln n)^2$:
+\[
+\calG_p \;:=\; \calG_M \;\cap\; \bigcup_{s_0 \ge 1}\Bigl[\bigl(\ln\ncrit(s_0)\bigr)^2\,\ncrit(s_0),\;\; (1 - 2\dcross)\ncrit(s_0 + 1)\Bigr].
+\]
+For every $n \in \calG_p$, $\beta^* \le (1 + o(1))/L^2$, so by~\eqref{eq:dF0}, $|\Delta F_0(\xi)| \le C_p |\xi|$ for $C_p := \frac{2}{q}\sqrt{\frac{2p}{1 - p}}$. Choose $K(n) := \min\bigl(\frac{1}{4 C_p}\omega_0(n),\, \sqrt{\ln\ln n}\bigr) \to \infty$, so $K(n) = o(\ln\ln n)$ and $\Prob(|\xi| > K(n)) = o(1)$. For every $n \in \calG_p$ and every $|\xi| \le K(n)$:
+\begin{itemize}[nosep]
+\item $F_0(n, M'; t^*(n, M_0)) \ge \omega_0(n) - \frac{1}{4}\omega_0(n) = \frac{3}{4}\omega_0(n) \to +\infty$;
+\item Because $n \le (1 - 2\dcross)\ncrit(s_1)$ and $n_1 \ge (1 - L^{-2})n \gg b_M^{s_0^2}$, we have $F_{1|0}(n, M_0; t^* + 1) \ge (1 - o(1))b_M^{-s_0} n_1 L > 0$, so $g(n, M_0; t^* + 1) < -\omega_0(n)$ forces $F_0(n, M_0; t^* + 1) < -\omega_0(n)$ and hence $F_0(n, M'; t^* + 1) \le -\frac{3}{4}\omega_0(n) \to -\infty$;
+\item Since $F_{1|0}(n, M_0; t^*) \ge \max(2 S^2, b_M^{s_0})$ (in fact $F_{1|0} \ge (1 - o(1))b_M^{-s_0} n_1 L \gg S^2$) and the shift in $F_{1|0}$ from $M_0$ to $M'$ is at most $O(K(n) L^2) = o(b_M^{s_0}) = o(F_{1|0})$, condition~\eqref{eq:stage2-hyp} holds uniformly for all $|\xi| \le K(n)$.
+\end{itemize}
+Applying Propositions~\ref{prop:upper}, \ref{prop:stage1}, and~\ref{prop:stage2} uniformly over $|\xi| \le K(n)$---where Proposition~\ref{prop:upper} is applied at $t = t^*(n, M_0) + 1$ with $\omega' = \frac{3}{4}\omega_0$---gives $\Prob(h(G(n, p)) = t^*(n, M_0)) = 1 - o(1)$ along $\calG_p$.
+
+On each scale $I_{s_0} := [\ncrit(s_0), \ncrit(s_0 + 1))$, the left cut $[\ncrit(s_0), (\ln\ncrit(s_0))^2\ncrit(s_0))$ has logarithmic measure $2\ln\ln\ncrit(s_0) = O(\ln s_0)$, summing over all $O(\sqrt{\ln N})$ scales up to $N$ to $O(\sqrt{\ln N}\ln\ln N)$. By partial summation on $\mathbb{N} \setminus \calG_M$,
+\[
+\sum_{\substack{2 \le n \le N \\ n \notin \calG_M}}\frac{1}{n} \;=\; \frac{E(N)}{N} + \int_2^N \frac{E(x)}{x^2}\,dx \;=\; O\!\left(1 + \int_2^N \frac{\omega_0(x)}{x(\ln x)^2}\,dx\right) \;=\; o(\ln\ln N)
+\]
+(and $O(1)$ for the concrete choice $\omega_0(n) = \ln\ln n$). Dividing by $\ln N$ yields
+\[
+\frac{1}{\ln N}\sum_{\substack{n \le N \\ n \notin \calG_p}}\frac{1}{n} \;=\; O\!\left(\frac{\ln\ln N}{\sqrt{\ln N}}\right) \;\to\; 0,
+\]
+establishing logarithmic density~$1$. Along $N_k := \lfloor (1 - 2\dcross)\ncrit(k + 1)\rfloor$, the excluded initial segment $[1,\allowbreak (\ln\ncrit(k))^2\ncrit(k))$ has size $O(k^4 b^{-2k - 1} N_k) = o(N_k)$, while inside $[(\ln\ncrit(k))^2\ncrit(k),\allowbreak N_k]$ only $\mathbb{N} \setminus \calG_M$ is excluded (fraction $O(\omega_0(N_k)/(\ln N_k)^2)$); hence $|\calG_p \cap [1, N_k]|/N_k \to 1$, giving upper natural density~$1$. By part~(2), taking $N = C\,\ncrit(k)$ for any fixed $C > 1$ forces $\liminf |\calG \cap [1, N]|/N \le 1/C$ for any one-point concentration set $\calG$, so every such set has lower natural density~$0$.
+
+\subsection{Step 8.3: Proof of Theorem~\ref{thm:B}(2) and Corollary}
+
+\paragraph{1. Fixed $c > 1$ and transition window $\kappa \in [0, 1)$.}
+For fixed $c > 1$, $\beta^* = \frac{1}{c}(1 + o(1))$ and $-s_0\ln(1 - \beta^*) = O(s_0)$, so~\eqref{eq:dt-shift} gives $\tilde{t}(n_k, M') - \tilde{t}(n_k, M_0) = \xi\cdot\sigma_{\mathrm{edge}}(p, c)(1 + o(1))$ with $\sigma_{\mathrm{edge}}(p, c) = \frac{1}{c}\sqrt{\frac{2p}{1 - p}}$. For fixed $\kappa \in [0, 1)$ with $n_k / \ncrit(s_0) \to 1$ and $n_k = (1 + n_k^{-\kappa + o(1)})\ncrit(s_0)$, Section~\ref{sec:phase-diagram} gives $\beta^* = 1 - o(1)$ and $-s_0\ln(1 - \beta^*) = (\kappa + o(1))s_0 L$, with $n_k(1 - \beta^*) = \Theta(n_k^{1 - \kappa + o(1)}) \gg s_0^2$; hence~\eqref{eq:dt-shift} gives
+\[
+\tilde{t}(n_k, M') - \tilde{t}(n_k, M_0) \;=\; \xi\cdot\frac{1}{1 + \kappa}\sqrt{\frac{2p}{1 - p}}\bigl(1 + o(1)\bigr) \;=\; \xi\cdot\sigma_{\mathrm{edge}}(p; \kappa)\bigl(1 + o(1)\bigr).
+\]
+In either case, write $\sigma$ for the limiting standard deviation, fix $j \in \mathbb{Z}$ and $\varepsilon > 0$, and choose $K > 0$ with $\Prob(|\xi| > K) < \varepsilon$. Define the open safe interval
+\[
+I_j(\varepsilon) \;:=\; \left(\frac{j - \phi + \varepsilon}{\sigma},\; \frac{j + 1 - \phi - \varepsilon}{\sigma}\right).
+\]
+For every $\xi \in I_j(\varepsilon) \cap [-K, K]$ and sufficiently large $k$, $\tilde{t}(n_k, M') \in (\lfloor\tilde{t}(n_k, M_0)\rfloor + j + \frac{\varepsilon}{2},\, \lfloor\tilde{t}(n_k, M_0)\rfloor + j + 1 - \frac{\varepsilon}{2})$, so $F_0(n_k, M'; \lfloor\tilde{t}\rfloor + j) \ge \frac{\varepsilon}{3} s_0^2 L \to +\infty$ and $F_0(n_k, M'; \lfloor\tilde{t}\rfloor + j + 1) \le -\frac{\varepsilon}{3} s_0^2 L \to -\infty$ (while $n_1 \ll \ncrit(s_1)$ ensures~\eqref{eq:stage2-hyp}). Because Propositions~\ref{prop:upper}, \ref{prop:stage1}, and~\ref{prop:stage2} hold uniformly over $|\xi| \le K$, $\Prob(h(G(n_k, M')) = \lfloor\tilde{t}(n_k, M_0)\rfloor + j) = 1 - o(1)$ uniformly on $I_j(\varepsilon) \cap [-K, K]$, and $o(1)$ uniformly on $[-K, K] \setminus [\frac{j - \phi - \varepsilon}{\sigma}, \frac{j + 1 - \phi + \varepsilon}{\sigma}]$. Integrating against $\xi \xrightarrow{d} \mathcal{N}(0, 1)$ and sending $\varepsilon \to 0^+$ yields the discrete-Gaussian limit law.
+
+\paragraph{2. Exact jump $c = 1$ ($\kappa = 1$, clipped half-Gaussian).}
+Let $n_k = \lfloor\ncrit(s_0)\rfloor$, $t_0 := \lfloor n_k / s_0\rfloor$, and $\rho := n_k - s_0 t_0 \in \{0, \dots, s_0 - 1\}$, so $\phi'_k = \rho/s_0 \to \phi'$. For any fixed integer $r \ge 0$ ($j = -r \le 0$), at $t = t_0 - r$ we have $m_0(t_0 - r) = \frac{n_k}{s_0} - (\phi'_k + r)s_1$. Combining the exact discrete step~\eqref{eq:step-c1} ($F_0(t - 1) - F_0(t) = 2 s_0^2 L(1 + O(\ln s_0 / s_0))$) with the edge-count shift~\eqref{eq:dF0} ($\Delta F_0(\xi) = \xi\cdot s_0^2 L\sqrt{\frac{2p}{1 - p}}(1 + o(1))$):
+\[
+F_0(n_k, M'; t_0 - r) \;=\; 2 s_0^2 L\Bigl(r + \phi'_k + \xi\cdot\sigma_{\mathrm{edge}}(p, 1) + o(1)\Bigr), \qquad \sigma_{\mathrm{edge}}(p, 1) \;=\; \frac{1}{2}\sqrt{\frac{2p}{1 - p}}.
+\]
+\begin{itemize}[nosep]
+\item For $j = -r \le -1$, the safe interval where $F_0(t_0 + j) \ge \varepsilon s_0^2 L$ and $F_0(t_0 + j + 1) \le -\varepsilon s_0^2 L$ is $\xi \in (\frac{j - \phi' + \varepsilon}{\sigma_{\mathrm{edge}}(p, 1)},\, \frac{j + 1 - \phi' - \varepsilon}{\sigma_{\mathrm{edge}}(p, 1)})$. Since $m_1(t_0 + j) = \rho + r s_0 = O(s_0) \ll b^{s_0/2}$, Stage~2 is covered by Step~\ref{step:case1} (Case~1), giving $h(G(n_k, M')) = t_0 + j$ whp uniformly on this interval.
+\item For $j = 0$ ($t = t_0$), on $\xi \in (\frac{-\phi' + \varepsilon}{\sigma_{\mathrm{edge}}(p, 1)},\, K]$ we have $F_0(n_k, M'; t_0) \ge \varepsilon s_0^2 L \to +\infty$ (and Stage~2 is again covered by Step~\ref{step:case1}, or Proposition~\ref{prop:stage1} if $\rho = 0$). Meanwhile at $t_0 + 1 > n_k / s_0$, every $K_{t_0 + 1}$-model requires at least one branch set of size $\le s_0 - 1$ (Regime~B for $(s_0 - 1, s_0)$ with relative deficit $\delta \le O(K L / n_k) \ll b^{-(s_0 - 1)s_0}/L$), incurring $\lambda_{s_0 - 1, s_0} \ge \frac{n_k}{s_0}b^{-(s_0 - 1)s_0} \approx 2 s_0 L b^{s_0}$ against an available surplus of at most $O(K L^2)$, so $F_{\mathrm{full}}(n_k, M'; t_0 + 1) \le -s_0 L b^{s_0} \to -\infty$ and Proposition~\ref{prop:upper} gives $h(G(n_k, M')) \le t_0$ whp.
+\end{itemize}
+Integrating against $\xi \xrightarrow{d} \mathcal{N}(0, 1)$ and sending $\varepsilon \to 0^+$ yields the clipped half-Gaussian with $\sigma_{\mathrm{edge}}(p, 1) = \frac{1}{2}\sqrt{\frac{2p}{1 - p}}$.
+
+\paragraph{3. Corollary.}
+For any $a \in \mathbb{Z}$, $\Prob(h(G(n_k, p)) \in \{a, a + 1\})$ converges to $\Phi((x + 2)/\sigma) - \Phi(x/\sigma)$ for $x = a - \lfloor\tilde{t}\rfloor - \phi$, whose maximum over $x \in \mathbb{R}$ is achieved at $x = -1$ and equals $\Phi(1/\sigma) - \Phi(-1/\sigma) < 1$. \qed
+
+% =====================================================================
+\section{Computational Verification, Lean 4.37.0 Formalization, and Disclosure}
+\label{sec:verification}
+% =====================================================================
+
+\subsection{Non-Circular Numerical and Combinatorial Verification}
+
+The core finite-graph inequalities, algebraic identities, asymptotic constants, and representative parameter regimes of Sections~\ref{sec:first-moment}--\ref{sec:thm-b} were tested independently by the accompanying Python script \texttt{scripts/verify\_hadwiger.py} (run under \texttt{python3 -W error}, exiting~$0$ in $66.5\,\mathrm{s}$ with zero warnings, zero skipped assertions, and adaptive \texttt{mpmath} precision up to $3{,}260$ decimal digits). Table~\ref{tab:verification} summarizes what is directly verified and what is checked asymptotically.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of checks in \texttt{scripts/verify\_hadwiger.py} (exit~$0$, $66.5\,\mathrm{s}$, zero skipped assertions).}
+\label{tab:verification}
+\small
+\begin{tabular}{@{}p{0.10\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.50\textwidth}@{}}
+\toprule
+\textbf{Check} & \textbf{Scope} & \textbf{Observed Receipts} \\
+\midrule
+Check~1 & Exhaustive enumeration of all $2^{15} = 32{,}768$ graphs on $6$ vertices across $4$ non-isomorphic topologies ($p = 0.70$); exhaustive $d(e,f)$ for $s_0 \in [3, 12]$; exact fixed-$|A_i|$ inclusion--exclusion. & NA~\eqref{eq:na-prod}--\eqref{eq:na-factor} holds tightly on all $4$ topologies; decoupling~\eqref{eq:decouple} is strictly non-vacuous ($\mathrm{RHS} < 1$: $0.1221$, $0.2135$, $0.99996$, $0.2430$); pivotal identity~\eqref{eq:piv-id} exact to $1.45 \times 10^{-121}$; $\max d(e,f) = s_0^2 - s_0$ exact; fixed-$|A_i|$ shortfall matches $(\Delta a_i)^2/(2\sigma_{a_i}^2)$ with ratios $1.109$, $1.206$, $1.091$. \\
+\addlinespace[4pt]
+Check~2 & Section~\ref{sec:stage1} bounds: polynomial~\eqref{eq:V1-poly}, $\min(k_{\mathrm{full}}, m_0 - k_{\mathrm{full}})$ term in~\eqref{eq:univ-table}, separated $N_2 / N_{\ge 3}^{\mathrm{part}}$ MGFs, matched-block barrier at $k = m_0/2$, and Section~\ref{sec:upper} $-\frac{1}{3}$ non-equitable penalties ($D_+$, $D_-$) across $p \in \{0.2, 0.5, 0.8\}$, $L \in \{10^4, 2\cdot 10^4\}$. & Polynomial~\eqref{eq:V1-poly} exact to $10^{-110}$ and $\le 0$; $\epsilon'_n\min(k_{\mathrm{full}}, m_0 - k_{\mathrm{full}}) = 0$ at $k_{\mathrm{full}} = 0$; barrier coefficient at $k = m_0/2$ in $[-0.49991, -0.49979] < -2/5$; Section~\ref{sec:upper} penalty ratios in $[-0.9965, -0.9868] < -1/3$ for both $D_+$ and $D_-$; $N_2$ MGF $\le e^{-25.04}$, $N_{\ge 3}$ ratio $\le e^{-9789}$, small-$a_e$ residual $\le e^{-10.16}$. \\
+\addlinespace[4pt]
+Check~3 & Stage-2 crossover audit (AT and OUTSIDE $\Eexc$) and summed error in~\eqref{eq:m3-bound} at asymptotic $(p, s_0) \in \{(0.5, 28),\allowbreak (0.5, 64),\allowbreak (0.5, 80),\allowbreak (0.2, 100),\allowbreak (0.8, 30)\}$; dedicated zero-skip lower-half Case~2b audit ($S^2 < 1$) on $4$ configs up to $(0.2, 180)$; Case~2a decoupling and exact finite binomial tail for~\eqref{eq:mono-sandwich}; exact integer generating-function test of~\eqref{eq:m3-bound} on $30$ cases ($s \in \{3, 4, 5\}$, $n_1 \le 6{,}000$). & At crossover, $(S^2/2)/F_{1|0}$ matches $(s_0 - 1)L$ ($16087$ vs.\ $16111$ at $s_0 = 28$; $185460$ vs.\ $185570$ at $s_0 = 64$; $360528$ vs.\ $360685$ at $s_0 = 80$). Outside $\Eexc$, $F_{1|0}/S^2 \in [2.875, 2.963]$, Case~2a $\CA \le 2.33 \times 10^{-14}$, and summed error in~\eqref{eq:m3-bound} $< 0.01$ across all $5$ asymptotic configs ($\le 1.31 \times 10^{-12}$ at $s_0 \ge 64$; pre-asymptotic small-$s_0$ values $2.58$ at $(0.5, 15)$ and $42.3$ at $(0.2, 50)$ disclosed). All $4/4$ lower-half Case~2b configs run with $S^2 \in [6.41 \times 10^{-7}, 0.269] < 1$ and $F_2/F_{1|0} = 1.0$. Exact GF test: product-law bound $< 0$ in $30/30$ cases; exact falling-factorial $\ln(g/f^2) - \text{bound}$ is slightly positive in $2/30$ cases ($s=4, n_1=3840, x_1 \in \{\frac{3}{4}, 1\}$, max $+1.21 \times 10^{-4}$), well inside the~\eqref{eq:fi-exact}+\eqref{eq:jensen-trunc} error envelope ($6.88 \times 10^{-3}$), so all $30/30$ clear the envelope. \\
+\addlinespace[4pt]
+Check~4 & Non-circular Regime~B check of~\eqref{eq:2d-id} and $G_{\mathrm{tot}}(x_0, x_1)$~\eqref{eq:Gtot} on $11 \times 11$ grid plus explicit boundary points $k_0 = 1$, $k_1 = 1$, $m_0 - 1$, $m_1 - 1$, and $m_0 = 1$. & Inside $\Eexc$, $A/S^2 \in [0.0037, 0.0083] < 1$. Outside $\Eexc$, $A/S^2 \approx 7.49 \ge 2$, exact 2D identity~\eqref{eq:2d-id} error $\le 1.67 \times 10^{-401}$ (down to $1.94 \times 10^{-1421}$), and every non-zero grid and boundary point (including $k_0 = 1$, where $G_{\mathrm{tot}}/(s_0 L) \in [-0.984, -0.961]$) satisfies $G_{\mathrm{tot}} < -\frac{1}{2} s_0 L$. \\
+\addlinespace[4pt]
+Check~5 & Theorem~\ref{thm:B} finite-difference check across $c \in \{1.05, 2.00\}$, explicit $\kappa = 0$ ($\epsilon = L^{-2}$), $\kappa \in \{0.25, 0.50, 0.75\}$, exact $c = 1$ ($\kappa = 1$), and staircase sign-change. & At $p = 0.5, s_0 = 45$: $\sigma_{\mathrm{FD}}/\sigma_{\mathrm{th}} = 0.9688$ ($\kappa = 0$, $\epsilon = L^{-2}$), $0.9737$ ($\kappa = 0.25$), $0.9703$ ($\kappa = 0.50$), $0.9678$ ($\kappa = 0.75$), $0.9684$ ($c = 1$, $\sigma_{\mathrm{FD}} = 0.6848$ vs.\ $\frac{1}{2}\sqrt{2} = 0.7071$), $0.9790$ ($c = 2$). Staircase sign-change confirmed: $(\mathrm{BCE} - t^*)/(n/L) = 0.3447 > 0$ at $b^{s_1^2 - s_1}$ and $(t^* - \mathrm{BCE})/(n\ln L / L^{3/2}) = 0.858 > 0$ at $0.5\,\ncrit(s_1)$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Companion Lean~4.37.0 Formalization}
+
+All asymptotic and probabilistic arguments in Sections~\ref{sec:first-moment}--\ref{sec:thm-b}---including the random-graph spaces $G(n, M)$ and $G(n, p)$, Stirling and local-CLT / Edgeworth asymptotic expansions, contingency-table MGF summation, and the full asymptotic Theorems~\ref{thm:A} and~\ref{thm:B}---are proved on paper, not in Lean. Because the finite algebraic, combinatorial, and real-analytic identities underlying the proof are self-contained and elementary, a companion Lean~4.37.0 formalization with Mathlib (using \texttt{module} headers, zero \texttt{sorry} across all eight built proof, solution, and audit files, zero warnings under \texttt{lake build --wfail}, and strictly the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}) is provided in \texttt{lean/hadwiger-gnp/} and verified end-to-end by \texttt{verify\_all.sh} across five core modules (the separate Mathlib-only challenge statement stub \texttt{PalomarChallenge.lean} intentionally contains $26$ \texttt{sorry} placeholders by design, all $26$ of which are discharged verbatim in \texttt{PalomarSolution.lean}):
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em,itemsep=2pt]
+\item \emph{Block-conditioned negative association} (\texttt{BlockNegativeAssociation.lean}): Formalizes exact product-Bernoulli measures on finite Boolean blocks conditioned on the non-empty event ($\sum \ge 1$), Lemma~\ref{lem:na}(1) covariance inequality $\Cov(f, g \mid \sum \ge 1) \le 0$ on disjoint coordinate sets, finite Joag-Dev--Proschan Property~P7 for independent products of negatively associated measures, induction over $J$ pairwise disjoint slot sets~\eqref{eq:na-prod}, the exact single-block marginal factor~\eqref{eq:na-factor}, and the~\eqref{eq:na-log} log-ratio upper bound.
+\item \emph{Decoupling and pivotal identities} (\texttt{DecouplingAndPivotal.lean}): Formalizes Lemma~\ref{lem:decoupling}(1) overlap and deficit bounds, weighted Cauchy--Schwarz, the independent-Bernoulli exponential MGF identity, Lemma~\ref{lem:decoupling}(2) connectivity--adjacency decoupling~\eqref{eq:decouple}, the exact pivotal-edge double-counting identity over fixed-size edge subsets (Lemma~\ref{lem:rn}(1),~\eqref{eq:piv-id}), edge-count domination, the tilted upper bound (Lemma~\ref{lem:rn}(4)), and Lemma~\ref{lem:ext} ($\Prob(Z_{\mathrm{good}} = 0) \le 4\varepsilon_1 + 2\varepsilon_2$).
+\item \emph{Non-equitable deficit and pair-overlap gap} (\texttt{NonEquitableDeficit.lean}): Formalizes spanning equitable identities, the exact non-equitable deficit identity $k_{s_0} + D_- = m_0 + D_+$~\eqref{eq:deficit}, the Case~II lower bound $k_{s_1} \ge m_1 - 2 D_+$~\eqref{eq:ks1-lower} and $D_+ < m_1/3 \implies k_{s_1} \ge m_1/3$ pigeonhole bound, Case~I small-block bounds, and all three parts of the deterministic pair-overlap gap $d(e, f) \le s_0^2 - s_0$ (Lemma~\ref{lem:gap}) for any contingency table with $s_0 \ge 3$.
+\item \emph{$V_1$ polynomial and Stage-2 cancellation} (\texttt{V1PolynomialAndC2.lean}): Formalizes exact factorization and non-positivity of the Section~\ref{sec:stage1} polynomial $V_1(x) = -\frac{1}{2}x(1 - x)(4 - x - x^2) \le 0$ on $[0, 1]$~\eqref{eq:V1-poly}, exact Section~\ref{sec:stage2} algebraic double-cancellation identities for the $S^2$ coefficient, variance-ratio coefficient, matched-block exponent, and orthogonal falling-factorial covariance cancellation, plus deterministic outside pivotal-vertex uniqueness, $P_i^{\mathrm{out}} \le (2 - x_1)m_1$, decreasing-property pivotal double counting, and $1 - g(a + 1)/g(a) \le 3/s_1$.
+\item \emph{Regime~B 2D identity and Gaussian scale} (\texttt{RegimeBAndGaussianScale.lean}): Formalizes the exact 2D Regime~B algebraic identity~\eqref{eq:2d-id}, $G_{\mathrm{tot}}(x_0, x_1) \le 0$ on $[0, 1]^2$ and strict negativity on $[0, 1]^2 \setminus \{(0, 0)\}$ with cross-match absorption, exact transition-window standard deviation algebra $\sigma_{\mathrm{edge}}(p; \kappa) = \frac{1}{1 + \kappa}\sqrt{\frac{2p}{1 - p}}$ (yielding $\sigma_{\mathrm{edge}}(p, 1) = \frac{1}{2}\sqrt{\frac{2p}{1 - p}}$ and matching $\frac{1}{c}\sqrt{\frac{2p}{1 - p}}$ via~\eqref{eq:dt-shift}), standard normal PDF normalization from Mathlib's \texttt{integral\_gaussian}, and the exact Theorem~\ref{thm:B} Corollary maximization $\Phi((x + 2)/\sigma) - \Phi(x/\sigma) \le \Phi(1/\sigma) - \Phi(-1/\sigma) < 1$ for every $\sigma > 0$ and $x \in \mathbb{R}$.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\caption{Exact file, line, and declaration ledger for the companion Lean~4.37.0 formalization \texttt{lean/hadwiger-gnp/} (97 audited declarations in \texttt{Audit.lean}: 71 core theorems/lemmas + 26 verbatim Palomar twins; strictly standard axioms; zero warnings under \texttt{lake build --wfail}). \texttt{PalomarChallenge.lean} (370 lines) is the Mathlib-only challenge statement stub containing 26 intentional \texttt{sorry} placeholders by design.}
+\label{tab:lean-ledger}
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+File & Lines & Core & Palomar & Pillar coverage \\
+\midrule
+\texttt{HadwigerGnp/BlockNegativeAssociation.lean} & 781 & 15 & 6 & Pillar 1 (block NA, Prop.~P7, \eqref{eq:na-prod}--\eqref{eq:na-factor}, \eqref{eq:na-log}) \\
+\texttt{HadwigerGnp/DecouplingAndPivotal.lean} & 523 & 12 & 5 & Pillar 2 (decoupling~\eqref{eq:decouple}, pivotal~\eqref{eq:piv-id}, Lem.~\ref{lem:ext}) \\
+\texttt{HadwigerGnp/NonEquitableDeficit.lean} & 546 & 14 & 5 & Pillar 3 (deficit~\eqref{eq:deficit}--\eqref{eq:ks1-lower}, gap $d \le s_0^2 - s_0$) \\
+\texttt{HadwigerGnp/V1PolynomialAndC2.lean} & 447 & 16 & 5 & Pillar 4 ($V_1 \le 0$, Stage-2 cancel., $P_i^{\mathrm{out}}$) \\
+\texttt{HadwigerGnp/RegimeBAndGaussianScale.lean} & 478 & 14 & 5 & Pillar 5 (2D Regime~B~\eqref{eq:2d-id}, $\sigma_{\mathrm{edge}}$, $\Phi$ max) \\
+\texttt{HadwigerGnp.lean} & 38 & --- & --- & Root import module \\
+\texttt{PalomarSolution.lean} & 350 & --- & 26 & Pure term-mode verbatim forwarding wrappers \\
+\texttt{Audit.lean} & 221 & --- & --- & \texttt{\#check} + \texttt{\#print axioms} (97 decls) \\
+\midrule
+\textbf{Built subtotal (8 files, 0 \texttt{sorry})} & \textbf{3,384} & \textbf{71} & \textbf{26} & \textbf{97/97 audited in \texttt{Audit.lean}} \\
+\texttt{PalomarChallenge.lean} (stub) & 370 & --- & 26 & Mathlib-only stub (26 \texttt{sorry}s by design) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\subsection*{Acknowledgements and Methodological Disclosure}
+
+This work used AI assistance (Anthropic Claude and Google Gemini) during mathematical exploration, proof drafting, adversarial error auditing, Lean~4 formalization, and verification scripting. All probabilistic and asymptotic theorems (Theorems~\ref{thm:A} and~\ref{thm:B}, Propositions~\ref{prop:upper}, \ref{prop:stage1}, \ref{prop:stage2}, and~\ref{prop:regime-b}, and Sections~\ref{sec:first-moment}--\ref{sec:thm-b}) are proved on paper, supported by the non-circular computational verification script \texttt{scripts/verify\_hadwiger.py} and the companion Lean~4.37.0 formalization of finite algebraic, combinatorial, and real-analytic identities in \texttt{lean/hadwiger-gnp/}, both executed end-to-end by \texttt{verify\_all.sh}.
+
+% =====================================================================
+\begin{thebibliography}{99}\raggedright
+
+\bibitem{AlonKrivelevich1997}
+N.~Alon and M.~Krivelevich,
+The concentration of the chromatic number of random graphs,
+\emph{Combinatorica} \textbf{17} (1997), no.~3, 303--313.
+
+\bibitem{AxenovichSteiner2026}
+M.~Axenovich and R.~Steiner,
+A note on Ramsey numbers for minors,
+preprint (March 2026), \href{https://arxiv.org/abs/2603.10510}{arXiv:2603.10510}.
+
+\bibitem{BohmanHofstad2024a}
+T.~Bohman and J.~Hofstad,
+Two-point concentration of the independence number of the random graph,
+\emph{Forum Math.\ Sigma} \textbf{12} (2024), Paper No.~e24
+(preprint \href{https://arxiv.org/abs/2208.00117}{arXiv:2208.00117}).
+
+\bibitem{BohmanHofstad2024b}
+T.~Bohman and J.~Hofstad,
+A note on two-point concentration of the independence number of $G_{n, m}$,
+preprint (October 2024), \href{https://arxiv.org/abs/2410.05420}{arXiv:2410.05420}.
+
+\bibitem{BollobasCatlinErdos1980}
+B.~Bollob\'as, P.~A.~Catlin, and P.~Erd\H{o}s,
+Hadwiger's conjecture is true for almost every graph,
+\emph{European J.\ Combin.} \textbf{1} (1980), no.~3, 195--199.
+
+\bibitem{BucicFoxSudakov2020}
+M.~Buci\'c, J.~Fox, and B.~Sudakov,
+Clique minors in graphs with a forbidden subgraph,
+\emph{Random Structures Algorithms} \textbf{60} (2022), no.~3, 327--338
+(doi:\href{https://doi.org/10.1002/rsa.21038}{10.1002/rsa.21038}, preprint \href{https://arxiv.org/abs/2002.11100}{arXiv:2002.11100}).
+
+\bibitem{ChenLiuYan2026}
+M.~Chen, R.~Liu, and Z.~Yan,
+Correspondence colourings of dense random graphs,
+preprint (December 2026), \href{https://arxiv.org/abs/2612.27872}{arXiv:2612.27872}.
+
+\bibitem{FountoulakisKuhnOsthus2008}
+N.~Fountoulakis, D.~K\"uhn, and D.~Osthus,
+The order of the largest complete minor in a random graph,
+\emph{Random Structures Algorithms} \textbf{33} (2008), no.~2, 127--141
+(preprint \href{https://arxiv.org/abs/0705.0325}{arXiv:0705.0325}).
+
+\bibitem{Heckel2020}
+A.~Heckel,
+Sharp concentration of the equitable chromatic number of dense random graphs,
+\emph{Combin.\ Probab.\ Comput.} \textbf{29} (2020), no.~2, 213--233
+(preprint \href{https://arxiv.org/abs/1712.07407}{arXiv:1712.07407}).
+
+\bibitem{Heckel2021}
+A.~Heckel,
+Non-concentration of the chromatic number of a random graph,
+\emph{J.\ Amer.\ Math.\ Soc.} \textbf{34} (2021), no.~1, 245--260
+(preprint \href{https://arxiv.org/abs/1906.11808}{arXiv:1906.11808}).
+
+\bibitem{HeckelPanagiotou2024}
+A.~Heckel and K.~Panagiotou,
+Colouring random graphs: Tame colourings,
+preprint (June 2023, revised September 2024), \href{https://arxiv.org/abs/2306.07253}{arXiv:2306.07253}.
+
+\bibitem{HeckelRiordan2023}
+A.~Heckel and O.~Riordan,
+How does the chromatic number of a random graph vary?,
+\emph{J.\ Lond.\ Math.\ Soc.\ (2)} \textbf{108} (2023), no.~5, 1769--1815
+(preprint \href{https://arxiv.org/abs/2103.14014}{arXiv:2103.14014}).
+
+\bibitem{Hoeffding1963}
+W.~Hoeffding,
+Probability inequalities for sums of bounded random variables,
+\emph{J.\ Amer.\ Statist.\ Assoc.} \textbf{58} (1963), no.~301, 13--30.
+
+\bibitem{IllingworthWood2024}
+F.~Illingworth and D.~R.~Wood,
+Dominating $K_t$-Models,
+preprint (May 2024), \href{https://arxiv.org/abs/2405.14299}{arXiv:2405.14299}.
+
+\bibitem{JoagDevProschan1983}
+K.~Joag-Dev and F.~Proschan,
+Negative association of random variables, with applications,
+\emph{Ann.\ Statist.} \textbf{11} (1983), no.~1, 286--295.
+
+\bibitem{KrivelevichSudakov2009}
+M.~Krivelevich and B.~Sudakov,
+Minors in expanding graphs,
+\emph{Geom.\ Funct.\ Anal.} \textbf{19} (2009), no.~1, 294--331
+(preprint \href{https://arxiv.org/abs/0707.0133}{arXiv:0707.0133}).
+
+\bibitem{McDiarmid1989}
+C.~McDiarmid,
+On the method of bounded differences,
+in \emph{Surveys in Combinatorics, 1989},
+London Math.\ Soc.\ Lecture Note Ser., vol.~141,
+Cambridge Univ.\ Press, Cambridge, 1989, pp.~148--188.
+
+\bibitem{ShamirSpencer1987}
+E.~Shamir and J.~Spencer,
+Sharp concentration of the chromatic number on random graphs $G_{n, p}$,
+\emph{Combinatorica} \textbf{7} (1987), no.~1, 121--129.
+
+\bibitem{Wales2021}
+M.~Wales,
+Bipartite clique minors in graphs of large Hadwiger number,
+preprint (July 2021), \href{https://arxiv.org/abs/2107.06716}{arXiv:2107.06716}.
+
+\end{thebibliography}
+
+\end{document}

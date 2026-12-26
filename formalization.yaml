@@ -690,3 +690,38 @@ papers:
         statement: "Uniform two-point concentration of alpha(G(n, d)) across n^{6/5+eps} <= m <= n^{4/3-eps} (including G_{n,d}), Gaussian CLT for alpha(G(n, m)) below m = n^{5/4} ln n extending the refutation of Bohman-Hofstad Conjecture 15 to 6/5 < eta <= 5/4, and Gaussian CLT for alpha(G(n, p)) down to p = n^{-4/5+eps} settling Bohman-Hofstad Question 14 on -4/5 < gamma < -2/3"
         explicit_hypotheses: []
         scope: written_proof_and_deterministic_numerical_verifiers
+
+  - id: 15-hadwiger-number-dense-random-graphs
+    title: "Sharp Concentration and Discrete-Gaussian Dichotomy for the Hadwiger Number of Dense Random Graphs"
+    lean_package: lean/hadwiger-gnp
+    theorems:
+      - name: HadwigerGnp.condCovBlock_nonpos
+        file: lean/hadwiger-gnp/HadwigerGnp/BlockNegativeAssociation.lean
+        statement: "Exact block-conditioned negative association Cov(f, g | sum >= 1) <= 0 on finite Boolean blocks, Joag-Dev-Proschan Property P7 closure under independent finite products, multi-block product upper bound, exact single-block marginal factor, and (b_r^{d(e,f)} - 1) log-ratio upper bound"
+        explicit_hypotheses: []
+        scope: finite_engine_lean4
+      - name: HadwigerGnp.connectivity_adjacency_decoupling_bound
+        file: lean/hadwiger-gnp/HadwigerGnp/DecouplingAndPivotal.lean
+        statement: "Deterministic intra-block overlap a_e <= s_0 and deficit bounds, independent-Bernoulli exponential MGF, Cauchy-Schwarz connectivity-adjacency decoupling, exact pivotal-edge double-counting identity over Finset.powersetCard, edge-count domination, tilted upper bound, and first-moment extension principle"
+        explicit_hypotheses: []
+        scope: finite_engine_lean4
+      - name: HadwigerGnp.contingency_table_pairOverlap_gap
+        file: lean/hadwiger-gnp/HadwigerGnp/NonEquitableDeficit.lean
+        statement: "Spanning equitable parameter identities, exact non-equitable deficit identity k_{s_0} + D_- = m_0 + D_+, Case II lower bound k_{s_1} >= m_1 - 2 D_+ and pigeonhole third bound, Case I small-block bound, and all three parts of the deterministic pair-overlap gap d(e, f) <= s_0^2 - s_0 for s_0 >= 3"
+        explicit_hypotheses: []
+        scope: finite_engine_lean4
+      - name: HadwigerGnp.stage2_pivotal_step_le_three_div_s1
+        file: lean/hadwiger-gnp/HadwigerGnp/V1PolynomialAndC2.lean
+        statement: "Exact V_1 polynomial factorization and non-positivity -(1/2) x(1-x)(4-x-x^2) <= 0 on [0, 1], Stage-2 S^2 and orthogonal falling-factorial double-cancellation identities, and deterministic outside pivotal-vertex bounds P_i^{out} <= (2 - x_1) m_1 and 1 - g(a+1)/g(a) <= 3/s_1"
+        explicit_hypotheses: []
+        scope: finite_engine_lean4
+      - name: HadwigerGnp.stdNormalCDF_two_point_le_symm
+        file: lean/hadwiger-gnp/HadwigerGnp/RegimeBAndGaussianScale.lean
+        statement: "Exact 2D Regime B algebraic identity G_tot(x_0, x_1) < 0 on [0, 1]^2 \\ {(0, 0)} with quantitative grid barrier and cross-match absorption, exact transition-window standard deviation sigma_edge(p; kappa) = (1/(1+kappa)) sqrt(2p/(1-p)), standard normal PDF normalization, and discrete-Gaussian two-point anti-concentration Phi((x+2)/sigma) - Phi(x/sigma) <= Phi(1/sigma) - Phi(-1/sigma) < 1"
+        explicit_hypotheses: []
+        scope: finite_engine_lean4
+      - name: Asymptotic concentration, integer staircase, and discrete-Gaussian dichotomy theorems (Theorems A and B)
+        file: papers/15-hadwiger-number-dense-random-graphs/verify_all.sh
+        statement: "Two-point concentration of h(G(n, M)) outside an explicit N^{o(1)} crossover set E_exc(p, C) and natural-density-1 one-point concentration for M_0 = floor(p C(n,2)) around the explicit staircase t*(n, M); and sharp dichotomy in G(n, p) with log-density-1 / upper-natural-density-1 one-point concentration, failure of two-point concentration for all n, discrete-Gaussian limit law with sigma_edge(p, c) = (1/c) sqrt(2p/(1-p)), continuous transition-window interpolation, and exact c = 1 clipped half-Gaussian"
+        explicit_hypotheses: []
+        scope: written_proof_and_deterministic_numerical_verifiers
