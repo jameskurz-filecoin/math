@@ -1,0 +1,1794 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.98in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{placeins}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\arabic{maintheorem}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Exp}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\pmfun}{\mathrm{pm}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\typ}{\mathrm{typ}}
+\newcommand{\STS}{\mathrm{STS}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\calD}{\mathcal{D}}
+\newcommand{\calF}{\mathcal{F}}
+\newcommand{\calG}{\mathcal{G}}
+\newcommand{\calH}{\mathcal{H}}
+\newcommand{\calT}{\mathcal{T}}
+\newcommand{\calU}{\mathcal{U}}
+\newcommand{\RePart}{\operatorname{Re}}
+
+\title{\Large\bfseries Counting Steiner Triple Systems to Near-Linear Logarithmic Precision\\[3pt]
+via Augmenting Link Matchings and Weighted Matching Entropy}
+
+\author{James Kurz\thanks{Independent Researcher. Email: \texttt{james.kurz@gmail.com}. ORCID: \href{https://orcid.org/0009-0005-1784-7675}{0009-0005-1784-7675}. Verification suite (\texttt{verify\_all.sh} and \texttt{verify/*.py}) and companion Lean~4.37.0 formalization (\nolinkurl{lean/sts-counting/}, $41$ core theorems and $24$ Palomar twins across $8$ built files; $1{,}867$ built lines) are archived at \url{https://github.com/jameskurz-filecoin/math} under \nolinkurl{papers/16-counting-steiner-triple-systems/}.}}
+
+\date{December 2026}
+
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\allowdisplaybreaks
+\emergencystretch=1.8em
+\raggedbottom
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $S_n$ denote the number of labelled Steiner triple systems of admissible order $n \equiv 1, 3 \pmod{6}$, with unordered blocks and $b = n(n-1)/6$. We establish the two-sided logarithmic count
+\[
+  b(\log n - 2) - O(n\log n) \;\le\; \log S_n \;\le\; b(\log n - 2) + O(n),
+\]
+where all logarithms are natural. On the lower side, this improves the previously best error $O(n^{2-a})$ (Keevash 2018; Traverso Gianini 2026) to $O(n\log n)$ without using absorbers or assuming any distributional model for the leave. On the upper side, this improves both the classical $o(n^2)$ entropy bound of Linial--Luria (2013) with $O(n^{3/2})$ rate (Keevash 2018; Kwan 2020) and the natural one-page Kahn--Lov\'asz vertex-exposure baseline of $\frac{1}{24}n\log^2 n$ (proved explicitly in Proposition~\ref{prop:kahn-lovasz}) down to $O(n)$, matching the linear scale of the conjectured second-order correction.
+
+The lower bound proceeds by comparing consecutive partial-packing counts $a_i$ down to logarithmic mean leave degree $h \ge C_0\log N$: alternating-path switches give Bernstein-type concentration and spectral norm control for the uniform leave at every fixed packing size; deleting a vertex and augmenting its link matching along a long alternating path with weights determined solely by the ambient graph $G = A_{-x} + P$ gives an exact reversible double count yielding the consecutive level ratio
+\[
+  \frac{a_{i+1}}{a_i} = \frac{\binom{N}{3} p^3}{i+1}\bigl(1 + O(\varepsilon_h)\bigr)
+\]
+for all $C_0\log N \le h \le N-1$; a two-stage switch balancing procedure then turns typical packings at leave degree $h \asymp \log n$ into $h$-regular expanders, which are completed by Ferber and Jain's $1$-factorization theorem on a reserved set of $h$ vertices. As a direct consequence, combined with an elementary sub-packing upper inequality, we refine the enumeration and mean size of unrestricted partial Steiner triple systems at fugacity $z = 1$ (improving Lee 2026) to
+\[
+  \log Z_n(1) = b(\log(n-2) - 2) + \tfrac{1}{2} n^{5/3} - \tfrac{1}{12} n^{4/3} + O(n\log n), \quad
+  \Exp_1|P| = b - \tfrac{1}{6} n^{5/3} + \tfrac{1}{18} n^{4/3} + O(n),
+\]
+and prove the two-sided middle-range vacancy estimate $\rho_n(t) = 1 - t + O_a(1/n)$ uniformly on $a \le t \le 1 - (\log n)^{20}/(n-1)$.
+
+The $O(n)$ upper bound introduces a codegree-tilted comparison process along a random vertex order together with a second-order weighted perfect-matching upper bound retaining the sharp $+\frac{1}{4}\tr M^2$ trace correction via complex Gaussian Takagi completion. Eight leading $K/D$-scale contributions cancel identically, eliminating the $\log^2 n$ and $\log n$ losses. The finite combinatorial, algebraic, linear-algebraic, and real-integral backbone of both proofs is machine-checked in Lean~4.37.0 (41 core theorems and 24 Palomar-packaged pure term-mode twins, zero \texttt{sorry} in built code, standard axioms only); all asymptotic and probabilistic theorems are proved on paper.
+\end{abstract}
+
+\tableofcontents
+
+% =============================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+% =============================================================================
+
+\subsection{Background and statements of main results}
+
+A \emph{Steiner triple system} of order $n$, denoted $\STS(n)$, is a collection of $b = n(n-1)/6$ unordered $3$-element subsets (blocks) of $[n] = \{1,\dots,n\}$ such that every unordered pair of vertices is contained in exactly one block. By Kirkman's theorem~\cite{Kirkman1847}, $\STS(n)$ exists if and only if $n$ is \emph{admissible}, meaning $n \equiv 1$ or $3 \pmod{6}$. Write $S_n$ for the number of labelled $\STS(n)$ (vertices labelled by $[n]$, blocks unordered). All logarithms in this paper are natural.
+
+Determining the asymptotic behaviour of $S_n$ is a classical problem in combinatorics, originating with Wilson's conjecture~\cite{Wilson1974} that $S_n = \bigl((1 + o(1)) n / \ee^2\bigr)^{n^2/6}$. Linial and Luria~\cite{LinialLuria2013} proved the upper bound $S_n \le \bigl((1 + o(1)) n / \ee^2\bigr)^{n^2/6}$ by the entropy method (see also Luria~\cite{Luria2017} for general Steiner systems). Keevash~\cite{Keevash2018} established the matching lower bound using randomized algebraic constructions and absorbing templates, proving
+\[
+  \log S_n = \frac{n(n-1)}{6}(\log n - 2) + O(n^{2-a})
+\]
+for a small absolute constant $a > 0$, while paraphrasing the Linial--Luria upper bound with error $O(n^{3/2})$. Kwan~\cite[Theorem~3.1]{Kwan2020} gave an explicit proof of the $O(n^{3/2})$ upper error (including for completions of partial systems), and Traverso Gianini~\cite{TraversoGianini2026a,TraversoGianini2026b} obtained general entropy bounds with upper error $O(n^{3/2})$ and lower error $O(n^{2-s})$ ($0 < s < 1/24$).
+
+In fact, as we verify explicitly in Proposition~\ref{prop:kahn-lovasz} below, applying the classical Kahn--Lov\'asz (Alon--Friedland~\cite{AlonFriedland2008}) matching upper bound along a uniform random vertex ordering already reduces the logarithmic upper error to $\frac{1}{24} n \log^2 n + O(n\log n)$ in less than one page (the direct analogue of the Br\`egman bound for Latin squares). Removing the remaining $\log^2 n$ factor on the upper side, and reducing the polynomial $O(n^{2-a})$ lower error all the way to near-linear order without absorbers, have both remained open.
+
+Our main theorem sharpens both sides simultaneously.
+
+\begin{maintheorem}[Two-sided count of Steiner triple systems]
+\label{thm:main-sts}
+For all admissible orders $n \equiv 1, 3 \pmod{6}$ with $b = n(n-1)/6$,
+\begin{equation}
+  b(\log n - 2) - O(n\log n) \;\le\; \log S_n \;\le\; b(\log n - 2) + O(n).
+  \label{eq:main-sts}
+\end{equation}
+\end{maintheorem}
+
+The lower bound in~\eqref{eq:main-sts} is obtained by tracking the exact ratio of consecutive partial-packing counts down to logarithmic mean leave degree. For any integer $N \ge 3$ (not necessarily admissible) and $0 \le i \le \lfloor N(N-1)/6 \rfloor$, let $a_i = a_i(N)$ denote the number of partial Steiner triple systems (linear $3$-uniform hypergraphs, or triangle packings in $K_N$) having exactly $i$ unordered blocks on $[N]$. Set
+\[
+  L = N - 1, \qquad M = \frac{NL}{2}, \qquad h = L - \frac{6i}{N}, \qquad p = \frac{h}{L},
+\]
+so $h$ is the exact mean degree of the uncovered graph (the \emph{leave}) of a packing of size $i$, and $p$ is its edge density. Define the augmenting-path length parameter $j$ and relative error scale $\varepsilon_h$ by
+\begin{equation}
+  j = \left\lceil \frac{120\log N}{\log h} \right\rceil, \qquad
+  \varepsilon_h = \begin{cases}
+    j/h & \text{if } C_0\log N \le h \le (\log N)^{12},\\
+    1/h & \text{if } (\log N)^{12} < h \le L.
+  \end{cases}
+  \label{eq:def-j-eps}
+\end{equation}
+
+\begin{maintheorem}[Consecutive level ratios down to logarithmic leave degree]
+\label{thm:level-ratio}
+There exist absolute constants $C_0, N_0 > 0$ such that for all integers $N \ge N_0$ and all packing sizes $i \ge 0$ whose mean leave degree satisfies $C_0\log N \le h \le N-1$, the level $a_i(N)$ is nonempty and
+\begin{equation}
+  \frac{a_{i+1}(N)}{a_i(N)} = \frac{\binom{N}{3} p^3}{i+1}\bigl(1 + O(\varepsilon_h)\bigr).
+  \label{eq:level-ratio}
+\end{equation}
+Equivalently, under the uniform distribution on packings of size $i$, the expected number of uncovered triangles in the leave is $\binom{N}{3} p^3 \bigl(1 + O(\varepsilon_h)\bigr)$.
+\end{maintheorem}
+
+Theorem~\ref{thm:level-ratio} holds even in the sparse regime $h \asymp \log N$, where a leave contains on average only order $\log^3 N$ triangles (that is, $O(\log^3 N / N)$ per vertex) and where naive switch estimates give an additive error $O(Nh)$ that exceeds the main term $\binom{N}{3} p^3 \asymp h^3$.
+
+Next, let $Z_n(z) = \sum_{i \ge 0} a_i(n) z^i$ be the generating polynomial of all partial Steiner triple systems on $[n]$ (for any integer $n \ge 3$, without divisibility restrictions), and let $\Exp_z$ denote expectation under the Gibbs law $\Prob_z(P) \propto z^{|P|}$. For $t \in (0, 1)$, parameterize the fugacity by $z = t / \bigl(d(1-t)^3\bigr)$ where $d = n - 2$, and let $\rho_n(t) = 1 - \Exp_z|P|/b$ be the probability that a fixed pair of vertices is uncovered (with $b = n(n-1)/6$). Combining Theorem~\ref{thm:level-ratio} with a one-line combinatorial sub-packing inequality (Lemma~\ref{lem:sub-packing}) yields sharp refinements of Lee~\cite[Theorem~2.5]{Lee2026} (who obtained the leading $(1/2 + o(1))n^{5/3}$ term for $\log Z_n(1)$ and $-((1+o(1))/6)n^{5/3}$ for the mean size) as well as a two-sided vacancy formula throughout the middle range.
+
+\begin{maintheorem}[Unrestricted partial triple systems and middle-range vacancy]
+\label{thm:partial-sts}
+For all integers $n \ge 3$ (without divisibility restrictions), with $d = n - 2$ and $b = n(n-1)/6$,
+\begin{align}
+  \log Z_n(1) &= b(\log d - 2) + \frac{1}{2} n^{5/3} - \frac{1}{12} n^{4/3} + O(n\log n), \label{eq:Zn1}\\
+  \Exp_1 |P| &= b - \frac{1}{6} n^{5/3} + \frac{1}{18} n^{4/3} + O(n). \label{eq:E1P}
+\end{align}
+Moreover, for every fixed $a \in (0, 1)$, uniformly over all $t \in \bigl[a,\; 1 - (\log n)^{20}/(n-1)\bigr]$,
+\begin{equation}
+  \rho_n(t) = 1 - t + O_a\!\left(\frac{1}{n}\right).
+  \label{eq:middle-vacancy}
+\end{equation}
+\end{maintheorem}
+
+\subsection{Positioning against prior work and the Kahn--Lov\'asz baseline}
+
+Before outlining the proofs, we place Theorem~\ref{thm:main-sts} accurately against existing baselines and recent developments on sibling combinatorial designs.
+
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
+  \item \emph{Lower bound baselines.} Keevash~\cite{Keevash2018} proved $\log S_n \ge b(\log n - 2) - O(n^{2-a})$ for a small constant $a > 0$, and Traverso Gianini~\cite[Theorem~1.10]{TraversoGianini2026a}, \cite{TraversoGianini2026b} obtained error $O(n^{2-s})$ ($0 < s < 1/24$). Theorem~\ref{thm:main-sts} improves the lower logarithmic error from $O(n^{2-a})$ down to $O(n\log n)$. Our proof uses no absorbing templates and makes no distributional hypothesis on the leave graph.
+  \item \emph{Upper bound baselines.} Linial--Luria~\cite{LinialLuria2013} and Luria~\cite{Luria2017} give logarithmic upper error $o(n^2)$, while Keevash~\cite{Keevash2018}, Kwan~\cite[Theorem~3.1]{Kwan2020}, and Traverso Gianini~\cite{TraversoGianini2026a,TraversoGianini2026b} give $O(n^{3/2})$. However, the honest benchmark for an upper bound is $O(n\log^2 n)$, because combining the Kahn--Lov\'asz matching bound with a uniform random vertex ordering already gives $\frac{1}{24} n\log^2 n$ in one page (Proposition~\ref{prop:kahn-lovasz} below). Thus the genuine improvement on the upper side is from $\Theta(n\log^2 n)$ down to $O(n)$. Because the conjectured linear correction beyond $b(\log n - 2)$ is nonzero ($\approx 0.43 n$; see Remark~\ref{rem:conjecture}), $O(n)$ is the sharpest possible order without determining the exact linear coefficient.
+  \item \emph{Partial triple systems.} Theorem~\ref{thm:partial-sts} refines the recent theorem of Lee~\cite[Theorem~2.5]{Lee2026}, resolving the secondary $-\frac{1}{12} n^{4/3}$ term in $\log Z_n(1)$ and $+\frac{1}{18} n^{4/3}$ term in $\Exp_1|P|$ with near-linear and linear error respectively; see also McKay--Tian~\cite{McKayTian2020} for sparse linear hypergraphs and van der Hofstad--Pendavingh--van der Pol~\cite{vdHPP2019} for partial Steiner systems.
+  \item \emph{Sibling design problems.} Recent preprints by Mira~\cite{Mira2026} (Latin squares) and Vine~\cite{Vine2026a,Vine2026b} (one-factorizations and Hamilton decompositions of $K_n$) claim full relative $(1 + o(1))$ asymptotics for those regular-layer structures. Their methods rely on removing one regular factor at a time so that every intermediate host graph is regular and exchangeable across layers. For Steiner triple systems, exposing a single vertex reveals a perfect matching on a \emph{variable} neighborhood $N_G(v)$ whose size is random and whose deletion produces an irregular host graph; there is no uniform regular-graph layer. Consequently, neither our upper bound nor our lower bound uses regular-layer comparison. A brief consistency remark relating our matching upper bound to the logarithmic terms of Latin squares and one-factorizations is given in Remark~\ref{rem:siblings}.
+\end{enumerate}
+
+To establish the $O(n\log^2 n)$ benchmark cleanly, we prove the one-page Kahn--Lov\'asz bound right away.
+
+\begin{proposition}[Kahn--Lov\'asz random-vertex-order baseline]
+\label{prop:kahn-lovasz}
+For all admissible orders $n \equiv 1, 3 \pmod{6}$ with $b = n(n-1)/6$,
+\[
+  \log S_n \;\le\; b(\log n - 2) + \left(\frac{1}{24} + o(1)\right) n \log^2 n.
+\]
+\end{proposition}
+
+\begin{proof}
+Assign vertices $v \in [n]$ independent $\mathrm{Unif}[0,1]$ marks, independent of a uniformly chosen $\STS(n)$, and expose vertices in decreasing order of mark. When vertex $v$ of mark $p \in (0,1)$ is processed, let $R$ be the set of $v$ and all vertices of smaller mark, $G$ the graph of pairs in $R$ not yet covered by earlier blocks, $I = N_G(v)$, $k = |I|$, $H = G[I]$, and $d_x = \deg_H(x)$ for $x \in I$. Conditional on the prefix, the blocks through $v$ form a perfect matching of $H$, so by the chain rule for Shannon entropy, $\log S_n \le \sum_{v=1}^n \Exp[\log \pmfun(\one_H)]$, where $\pmfun(\one_H)$ counts perfect matchings of $H$.
+
+For any fixed $\STS(n)$ and fixed mark $p$ of $v$, the other $n-1$ indicators $R_z = \one\{p_z < p\}$ are i.i.d.\ $\mathrm{Bernoulli}(p)$. A vertex $x \ne v$ lies in $I$ if and only if both $x$ and its third point $vx$ in the $\STS(n)$ are retained, so $\Exp[k \mid p] = \mu_I := (n-1)p^2$. Given $x \in I$, its planted mate $vx$ contributes $1$ to $d_x$, and each of the $n - 3$ vertices $w \notin \{v, x, vx\}$ contributes $R_w R_{vw} R_{xw}$ (three distinct independent indicators), giving $\Exp[d_x \mid x \in I, p] = 1 + (n-3)p^3 = D + 1 - 3p^3$, where $D = np^3$.
+
+Apply the Kahn--Lov\'asz (Alon--Friedland~\cite{AlonFriedland2008}) bound $\pmfun(\one_H) \le \prod_{x \in I} (d_x!)^{1/(2d_x)}$. By Stirling's inequality $\frac{1}{2d}\log(d!) \le \frac{1}{2}(\log d - 1) + \frac{\log(2\pi d)}{4d} + O(d^{-2})$ for $d \ge 1$. For $p \ge n^{-1/3}$ (so $D \ge 1$), concavity of $x \mapsto \log x$ gives $\Exp[\log d_x \mid x \in I, p] \le \log(D + 1) \le \log D + 1/D$, and concentration of $d_x$ around $D$ (Lemma~\ref{lem:retention-moments} below) gives $\Exp\bigl[\frac{\log(2\pi d_x)}{4 d_x} \mid x \in I, p\bigr] \le \frac{\log D}{4 D} + O(D^{-1})$. Multiplying by $\Exp[k \mid p] = \mu_I = (n-1)p^2$ yields, for $p \ge n^{-1/3}$,
+\[
+  \Exp[\log \pmfun(\one_H) \mid p] \le \frac{(n-1)p^2}{2}\bigl(\log(np^3) - 1\bigr) + \frac{(n-1)p^2 \log(np^3)}{4 np^3} + O\!\left(\frac{1}{p}\right).
+\]
+For $p < n^{-1/3}$, the trivial bound $\log \pmfun(\one_H) \le \sum_{x \in I} d_x$ has conditional expectation $O(\mu_I(D + 1)) = O(n p^2)$, whose integral over $[0, n^{-1/3}]$ is $O(1)$. Integrating the first term over $[0, 1]$ gives (verified formally in Lean as \texttt{sts\_main\_entropy\_integral})
+\[
+  \frac{n(n-1)}{2} \int_0^1 p^2\bigl(\log(np^3) - 1\bigr)\,\dd p = \frac{n(n-1)}{6}(\log n - 2) = b(\log n - 2),
+\]
+while integrating the second term over $[n^{-1/3}, 1]$ gives (formally verified in Lean as \texttt{kahn\_lovasz\_\allowbreak baseline\_integral})
+\[
+  n \int_{n^{-1/3}}^{1} \frac{\log(np^3)}{4 p}\,\dd p = \frac{1}{24} n \log^2 n.
+\]
+The $O(1/p)$ remainder integrates to $O(n\log n)$, completing the proof.
+\end{proof}
+
+\subsection{Proof architecture, global notation, and constant hierarchy}
+
+The paper is organized in two self-contained parts.
+
+\medskip
+\noindent\textbf{Part I (Sections~\ref{sec:switches}--\ref{sec:partial}): Lower bound, consecutive level ratios, and partial systems.}
+Section~\ref{sec:switches} establishes the alternating-path switch involution, the exact two-endpoint Laplacian identity (with no opposite-sign cancellation), Bernstein-type concentration for linear statistics of the uniform leave, and spectral norm concentration via the deterministic heavy-couples lemma of Cook, Goldstein, and Johnson~\cite{CookGoldsteinJohnson2018}. Section~\ref{sec:local} proves two conditional local refinements (polylogarithmic neighborhood degree fluctuations and intermediate-range two-step returns) and fixes a single unified definition of typical packings across all regimes. Section~\ref{sec:scaling} constructs vertex multipliers $f$ depending solely on the ambient graph $G = A_{-x} + P$ after deleting a vertex $x$, making weighted augmenting-path double counting \emph{exactly reversible}. Section~\ref{sec:paths} estimates the forward and reverse path counts, controls path simplicity across all gap lengths, proves root-averaged codegree centering, and completes Theorem~\ref{thm:level-ratio}. Section~\ref{sec:balancing} integrates the level ratios down to $h \asymp \log n$, balances typical leaves into $h$-regular $h^{0.9}$-expanders via a two-stage switch transformation with multiplicity $\exp(O(N\sqrt{h}\log h))$, and completes them on a reserved set of $h$ vertices using Ferber--Jain's $1$-factorization theorem~\cite{FerberJain2018}, establishing the lower bound in Theorem~\ref{thm:main-sts}. Section~\ref{sec:partial} combines Theorem~\ref{thm:level-ratio} with the elementary sub-packing inequality to prove Theorem~\ref{thm:partial-sts}.
+
+\medskip
+\noindent\textbf{Part II (Sections~\ref{sec:matching-lemma}--\ref{sec:cancellation}): Linear-error upper bound.}
+Section~\ref{sec:matching-lemma} proves a general weighted perfect-matching upper bound (Proposition~\ref{prop:matching-lemma}) retaining the sharp $+\frac{1}{4}\tr M^2$ correction via complex Gaussian Takagi completion and Pisier's rotation inequality. Section~\ref{sec:exposure} sets up the random-vertex-order codegree-tilted comparison process and bounds the exposure moments and traces of the normalized weight matrix $M$ uniformly for every fixed design. Section~\ref{sec:cancellation} verifies the exact eight-term cancellation at scale $K/D$ and integrates over $p \in [0, 1]$ to prove the $O(n)$ upper bound in Theorem~\ref{thm:main-sts}.
+
+Section~\ref{sec:verification} summarizes the Lean~4.37.0 formalization, the standalone numerical verification suite, and concluding remarks on sibling problems and the conjectured relative asymptotic constant.
+
+Parts~I and~II are self-contained and follow their own local symbol conventions (for instance, $h$, $I$, $U$, $P$, $T$, and $\mu$ play distinct roles in the two parts); Table~\ref{tab:notation} summarizes the principal notation by scope, and Table~\ref{tab:regimes} lists the four leave-degree regimes of Part~I.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}llp{9.2cm}@{}}
+\toprule
+Symbol & Scope & Meaning \\
+\midrule
+$n,\, d,\, m,\, b$ & Global & Order $n$, $d = n-2$, $m = \binom{n}{2}$, $b = m/3 = n(n-1)/6$ \\
+$S_n,\, a_i(N),\, Z_n(z)$ & Global & Count of $\STS(n)$, $i$-block packings on $[N]$, $\sum_i a_i(n) z^i$ \\
+$N,\, L,\, M,\, B_{\max}$ & Part~I & Ground size $N$, $L = N-1$, $M = NL/2$, $B_{\max} = M/3$ \\
+$h,\, p,\, A,\, d_y,\, \delta_y$ & Part~I & Mean leave degree $L - 6i/N$, $p = h/L$, leave matrix $A$, $\delta_y = d_y - h$ \\
+$\calD,\, G,\, P,\, W,\, T,\, T_*$ & Part~I & Line-graph Laplacian $\calD$; $G = A_{-x} + P$; $W_{ab} = G_{ab} f_a f_b / h$; $T = W_{SS} - P \odot W_{SS}$ \\
+$U,\, S,\, \ell,\, s,\, \alpha,\, \Psi_x$ & Part~I & $U = N_A(x)$, $S = [N]\setminus(U \cup \{x\})$, $\ell = |U|$, $s = |S|$, $\alpha = s/L$, $\Psi_x = \one^T c$ \\
+$j,\, \varepsilon_h,\, \eta,\, r_*$ & Part~I & Path parameter $\lceil 120\log N / \log h\rceil$, error $\varepsilon_h$, $\eta = \sqrt{\log N / h}$, row bound $r_*$ \\
+$\Lambda,\, \delta_{\rm cut},\, M_{\rm hi},\, M_{\rm lo}$ & Part~II & Free parameter $\Lambda$ in Prop.~\ref{prop:matching-lemma}; cutoff $\delta_{\rm cut}$; spectral split $M = M_{\rm hi} + M_{\rm lo}$ \\
+$D,\, \mu_I,\, I,\, H,\, d_x,\, c_{xy}$ & Part~II & $D = np^3$, $\mu_I = (n-1)p^2$, $I = N_G(v)$, $H = G[I]$, $d_x = \deg_H(x)$, $c_{xy} = |N_G(x)\cap N_G(y)|$ \\
+$t_x,\, u_{xy},\, X_{xy},\, \psi(s)$ & Part~II & Clipped deviations $t_x = [d_x/D - 1]$, $u_{xy} = [c_{xy}/D - 1]$, $X_{xy} = t_x + t_y + u_{xy}$; CGF $\psi(s)$ \\
+\bottomrule
+\end{tabular}
+\caption{Principal notation by scope in Parts~I and~II (local symbols are scoped within each part).}
+\label{tab:notation}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Regime & Range of $h$ & $j$ & $\varepsilon_h$ & Scaling method & Events in $\calT_i$ \\
+\midrule
+I (Polylog) & $C_0\log N \le h \le (\log N)^{12}$ & $\asymp \frac{\log N}{\log h}$ & $j/h$ & Explicit 2-step (Lem.~\ref{lem:scaling-polylog}) & (C), (D) \\
+II (Interm.) & $(\log N)^{12} < h \le N^{1/5}$ & $\le \frac{10\log N}{\log\log N}$ & $1/h$ & Contraction (Lem.~\ref{lem:scaling-large}) & (C), (F) \\
+III (Poly.) & $N^{1/5} < h \le L/2$ & $\le 600$ & $1/h$ & Contraction + $u^0$ (Prop.~\ref{prop:centering}) & (C) \\
+IV (Dense) & $L/2 < h \le L$ & n/a & $1/N$ & 2-anchor switch (Lem.~\ref{lem:two-anchor}) & (C) \\
+\bottomrule
+\end{tabular}
+\caption{The four leave-degree regimes in Part~I.}
+\label{tab:regimes}
+\end{table}
+
+\medskip
+\noindent\textbf{Constant dependency order.}
+Throughout Part~I, absolute constants are chosen in the strict order
+\begin{align*}
+  \bigl(c_* \text{ (Prop.~\ref{prop:bernstein})},\; (c_0, C_1) \text{ (Lem.~\ref{lem:cond-E})}\bigr)
+  &\;\longrightarrow\; (K_{\rm deg}, K_{\rm spec}) \text{ (Prop.~\ref{prop:spectrum})}
+  \;\longrightarrow\; c' \;\longrightarrow\; c'' \\
+  &\;\longrightarrow\; (K_{\rm loc}, K'_{\rm loc}) \text{ (Prop.~\ref{prop:local-D})}
+  \;\longrightarrow\; (C_{\rm row}, C_r) \text{ (\S\ref{sec:scaling}--\S\ref{sec:paths})} \\
+  &\;\longrightarrow\; K_{\rm ret} \text{ (Prop.~\ref{prop:two-step-F})}
+  \;\longrightarrow\; C_0 \;\longrightarrow\; N_0.
+\end{align*}
+Every high-probability event in Part~I holds with failure probability at most $O(N^{-12})$ once $C_0$ and $N_0$ are chosen sufficiently large. Matrix norms $\|\cdot\|$ without a subscript denote the Euclidean spectral ($\ell^2 \to \ell^2$) norm; $\|\cdot\|_F$ denotes the Frobenius norm; vector norms $\|\cdot\|$ denote the unnormalized Euclidean norm.
+
+% =============================================================================
+\part*{Part I: Lower Bound, Consecutive Level Ratios, and Partial Systems}
+\addcontentsline{toc}{part}{Part I: Lower Bound, Consecutive Level Ratios, and Partial Systems}
+% =============================================================================
+
+% =============================================================================
+\section{Fixed-Size Leaves, Switches, Concentration, and Spectrum}
+\label{sec:switches}
+% =============================================================================
+
+Throughout Sections~\ref{sec:switches}--\ref{sec:paths}, fix an integer $N \ge N_0$ and a nonempty packing level $i$ with mean leave degree $h = L - 6i/N \ge C_0\log N$ and leave density $p = h/L$, where $L = N - 1$. All probabilities and expectations in Sections~\ref{sec:switches}--\ref{sec:paths} are with respect to the uniform measure on the set $\Omega_i$ of all partial Steiner triple systems of size $i$ on $[N]$ (with no distributional assumption on the leave graph $A$).
+
+\subsection{The alternating-path switch involution}
+
+\begin{lemma}[Alternating-path switch involution; Bryant--Horsley~\cite{BryantHorsley2006}]
+\label{lem:switch-involution}
+Let $P \in \Omega_i$ be a packing of size $i$ on $[N]$ with leave adjacency matrix $A$, and let $y, z \in [N]$ be distinct anchor vertices. Let $M_y, M_z$ be the link matchings of $y$ and $z$ on $[N]\setminus\{y,z\}$ obtained by taking all blocks containing $y$ (respectively $z$) and ignoring any single block containing both $y$ and $z$. Then:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+  \item The multigraph $M_y \cup M_z$ decomposes into alternating cycles and alternating paths. A vertex $w \notin \{y, z\}$ has degree $1$ in $M_y \cup M_z$ (hence is an endpoint of a nontrivial alternating path) if and only if $A_{yw} \ne A_{zw}$. In particular, every nontrivial alternating path has at least one edge and two distinct endpoints $w, w' \in [N]\setminus\{y, z\}$.
+  \item For any endpoint $w$ with $A_{yw} \ne A_{zw}$, let $s_{y,z,w}(P)$ be obtained from $P$ by exchanging the anchors $y$ and $z$ on every block corresponding to an edge of the alternating path component starting at $w$. Then $s_{y,z,w}(P) \in \Omega_i$, the map $s_{y,z,w}$ is an involution on $\Omega_i$ preserving the marked start $w$ and its partner endpoint $w'$, and its leave matrix $A' = A(s_{y,z,w}(P))$ differs from $A$ solely in the four unordered pairs $\{y,w\}, \{z,w\}, \{y,w'\}, \{z,w'\}$, where
+  \[
+    A'_{yw} = A_{zw}, \quad A'_{zw} = A_{yw}, \quad A'_{yw'} = A_{zw'}, \quad A'_{zw'} = A_{yw'}.
+  \]
+  \item Every vertex $u \notin \{y, z\}$ (including both endpoints $w, w'$ and all internal path vertices) has unchanged leave degree $d'_u = d_u$, while $d_y - d'_y = (A_{yw} - A_{zw}) + (A_{yw'} - A_{zw'}) \in \{-2, 0, 2\}$ and $d'_z - d_z = d_y - d'_y$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+After ignoring a block containing both $y$ and $z$ (whose third vertex $t$ has both $\{y, t\}$ and $\{z, t\}$ covered, hence $A_{yt} = A_{zt} = 0$ and degree $0$ in $M_y \cup M_z$), any other vertex $w \notin \{y,z\}$ has degree $(1 - A_{yw}) + (1 - A_{zw})$ in $M_y \cup M_z$, which equals $1$ if and only if $A_{yw} \ne A_{zw}$. Because $M_y$ and $M_z$ are matchings, every component of $M_y \cup M_z$ is a cycle or path alternating between $M_y$ and $M_z$, and every degree-$1$ vertex has a unique distinct opposite endpoint $w'$. Swapping the anchor labels $y \leftrightarrow z$ along the path replaces covered pairs $\{y, u\}, \{z, u\}$ at every internal vertex $u$ by themselves (preserving both incidences and keeping the triple count $i$ invariant), while swapping the single covered/uncovered anchor incidence at each endpoint $w, w'$. Reapplying the swap from the same marked start $w$ traverses the same path with reversed colours and restores $P$. The matrix-level involution, total-edge conservation, and degree-change formulas are also machine-checked in Lean~4.37.0 (\texttt{switchMatrix\_involutive}, \texttt{switchMatrix\_preserves\_nonanchor\_degree}, \texttt{switchMatrix\_anchor\_degree\_change}).
+\end{proof}
+
+For non-endpoints ($A_{yw} = A_{zw}$), we set $s_{y,z,w}(P) = P$.
+
+\subsection{Two-endpoint Laplacian identity and Bernstein concentration}
+
+For any symmetric real weights $g_{uv} = g_{vu}$ with zero diagonal, write $F(A) = \frac{1}{2}\sum_{u,v} g_{uv} A_{uv} = \sum_{e} g_e A_e$ (summed over unordered pairs $e \in \binom{[N]}{2}$). Let $\calD$ denote the unnormalized Laplacian of the line graph $L(K_N)$, defined on vectors $g \in \mathbb{R}^{\binom{[N]}{2}}$ by $(\calD g)_e = \sum_{f \sim e} (g_e - g_f)$, where $e \sim f$ means $|e \cap f| = 1$.
+
+\begin{lemma}[Exact two-endpoint Laplacian identity, double count, and square bound]
+\label{lem:two-endpoint-laplacian}
+Let $P \in \Omega_i$ with leave matrix $A$, and let $g \in \mathbb{R}^{\binom{[N]}{2}}$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+  \item For every unordered anchor pair $\{y, z\}$ and every starting endpoint $w \notin \{y, z\}$ with partner endpoint $w'$, setting $D_s F = F(A) - F(A \circ s)$ for $s = s_{y,z,w}$,
+  \begin{equation}
+    F(A) - F\bigl(A(s_{y,z,w}(P))\bigr) = (g_{yw} - g_{zw})(A_{yw} - A_{zw}) + (g_{yw'} - g_{zw'})(A_{yw'} - A_{zw'}).
+    \label{eq:two-endpoint}
+  \end{equation}
+  In particular, even when $A_{yw} - A_{zw}$ and $A_{yw'} - A_{zw'}$ have opposite signs, each endpoint carries its own signed product with no cross-cancellation.
+  \item Summing over all marked switches $s = s_{y,z,w}$ (unordered $\{y, z\}$, $w \notin \{y, z\}$) gives
+  \begin{equation}
+    \sum_s D_s F = 2\, g^T \calD A, \qquad
+    \sum_s (D_s F)^2 \le 4 \sum_{e \sim f} (g_e - g_f)^2 (A_e + A_f),
+    \label{eq:laplacian-double-count}
+  \end{equation}
+  where the second sum runs over unordered adjacent pairs $e \sim f$ in $L(K_N)$.
+  \item If $Y = \sum_e c_e A_e$ with mean $\bar{c} = M^{-1}\sum_e c_e$, and $g \perp \one$ solves $\calD g = c - \bar{c}\one$, then $\sum_s D_s F = 2(Y - \bar{c}\sum_e A_e) = 2(Y - \Exp Y)$, where the last equality holds because $\Exp A_e = p$ for every pair $e$ by vertex-permutation symmetry of $\Omega_i$.
+  \item The nonzero eigenvalues of $\calD$ are $N$ and $2N - 2$; hence $g^T \calD g \le \|c\|_2^2 / N$ and $c^T \calD c \le 2N \|c\|_2^2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(i) follows immediately from Lemma~\ref{lem:switch-involution}(ii): only the four unordered pairs $\{y,w\}, \{z,w\}, \{y,w'\}, \{z,w'\}$ change, contributing $g_{yw}(A_{yw} - A_{zw}) + g_{zw}(A_{zw} - A_{yw}) = (g_{yw} - g_{zw})(A_{yw} - A_{zw})$ at $w$ and the identical expression at $w'$.
+
+For Part~(ii), note that if $A_{yw} = A_{zw}$ then $D_s F = 0$ and $(g_{yw} - g_{zw})(A_{yw} - A_{zw}) = 0$. On the active endpoints $\{w \notin \{y, z\} : A_{yw} \ne A_{zw}\}$, the map $w \mapsto w'$ is a fixed-point-free involution. Summing~\eqref{eq:two-endpoint} over all $w \notin \{y, z\}$ therefore visits every unordered adjacent pair $\{yw, zw\}$ twice (once as $w$ and once as $w'$), yielding $2\sum_{\{y,z\}}\sum_{w \notin \{y,z\}}(g_{yw} - g_{zw})(A_{yw} - A_{zw}) = 2 g^T \calD A$. For the square bound, $(a + b)^2 \le 2(a^2 + b^2)$ and $(A_e - A_f)^2 \le A_e + A_f$ for $A_e, A_f \in \{0,1\}$ give $(D_s F)^2 \le 2\bigl[(g_{yw} - g_{zw})^2(A_{yw} + A_{zw}) + (g_{yw'} - g_{zw'})^2(A_{yw'} + A_{zw'})\bigr]$; summing over $s$ visits each unordered $e \sim f$ twice and multiplies the factor $2$ to $4$. The finite algebraic identities in Parts~(i)--(iii)---given an abstract fixed-point-free endpoint pairing and the bilinear form of $\calD g = c - \bar{c}\one$---are formally verified in Lean~4.37.0 (\texttt{two\_endpoint\_laplacian\_identity}, \texttt{laplacian\_double\_count\_sum}, \texttt{laplacian\_global\_square\_bound}, \texttt{laplacian\_centered\_linear\_stat}), while existence of the path partner $w'$ and the symmetry relation $\Exp A_e = p$ are proved on paper above.
+
+For Part~(iii), $2 g^T \calD A = 2 (\calD g)^T A = 2(c - \bar{c}\one)^T A = 2(Y - \bar{c}\sum_e A_e)$. Since $\sum_e A_e = M p$ is deterministic on $\Omega_i$ and $\Omega_i$ is invariant under $S_N$, every pair $e$ satisfies $\Exp A_e = p$, so $\bar{c}\sum_e A_e = p\sum_e c_e = \Exp Y$.
+
+For Part~(iv), $L(K_N)$ is $(2N-4)$-regular with adjacency matrix $B_{\rm inc}^T B_{\rm inc} - 2I$, where $B_{\rm inc}$ is the $N \times M$ vertex-pair incidence matrix. Since $B_{\rm inc} B_{\rm inc}^T = (N - 2)I + J$ has eigenvalues $2N - 2$ (on $\one$) and $N - 2$ (on $\one^\perp$), the eigenvalues of $A(L(K_N))$ are $2N - 4$, $N - 4$, and $-2$, so the eigenvalues of $\calD = (2N-4)I - A(L(K_N))$ are $0$, $N$, and $2N - 2$. Consequently $\lambda_{\min}^+(\calD) = N$ and $\lambda_{\max}(\calD) = 2N - 2 \le 2N$, giving $g^T \calD g = (c - \bar{c}\one)^T \calD^+ (c - \bar{c}\one) \le \|c\|_2^2 / N$ and $c^T \calD c \le 2N \|c\|_2^2$.
+\end{proof}
+
+\begin{proposition}[Switch concentration for linear statistics]
+\label{prop:bernstein}
+Let $c \in \mathbb{R}^{\binom{[N]}{2}}$, $Y = \sum_e c_e A_e$, and $a = \max_e |c_e| > 0$. Let $\Exp_\theta$ denote expectation under the exponential tilt $\propto \exp(\theta Y)$ on $\Omega_i$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+  \item For every $\theta \ge 0$, $\max_e \Exp_\theta A_e \le p\,\ee^{8a\theta}$. If $c_e \ge 0$ for all $e$, then
+  \begin{equation}
+    \log \Exp[\ee^{\theta Y}] \;\le\; p\left(\sum_e c_e\right) \frac{\ee^{8a\theta} - 1}{8a},
+    \label{eq:nonneg-mgf}
+  \end{equation}
+  with the continuous convention at $\theta = 0$.
+  \item There exists an absolute constant $c_* > 0$ such that for arbitrary real signs $c_e$ and every $r > 0$,
+  \begin{equation}
+    \Prob\bigl(|Y - \Exp Y| > r\bigr) \;\le\; 2\exp\!\left\{-c_* \min\!\left(\frac{r^2}{p\sum_e c_e^2},\; \frac{r}{a}\right)\right\}.
+    \label{eq:bernstein-B}
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For any two incident pairs $e = \{y, w\}$ and $f = \{z, w\}$, the involution $s = s_{y,z,w}$ bijects $\{A_e = 1, A_f = 0\}$ onto $\{A_e = 0, A_f = 1\}$ while modifying at most four entries of $A$, so $|Y(P) - Y(s(P))| \le 4a$. Comparing tilted weights on paired configurations yields $\Exp_\theta[A_e(1 - A_f)] \le \ee^{4a\theta}\Exp_\theta[A_f(1 - A_e)]$, hence $\Exp_\theta A_e \le \ee^{4a\theta} \Exp_\theta A_f$. Since $L(K_N)$ has diameter $2$, $\Exp_\theta A_e \le \ee^{8a\theta}\Exp_\theta A_{e'}$ for all pairs $e, e'$. Averaging over $e'$ and using $M^{-1}\sum_{e'} A_{e'} = p$ gives $\max_e \Exp_\theta A_e \le p\,\ee^{8a\theta}$. If $c_e \ge 0$, integrating $\frac{\dd}{\dd\theta}\log \Exp[\ee^{\theta Y}] = \sum_e c_e \Exp_\theta A_e \le p(\sum_e c_e)\ee^{8a\theta}$ from $0$ to $\theta$ gives~\eqref{eq:nonneg-mgf}.
+
+For arbitrary signs, let $g \perp \one$ solve $\calD g = c - \bar{c}\one$ and set $F = \sum_e g_e A_e$. By Lemma~\ref{lem:two-endpoint-laplacian}(iii), $2(\Exp_\theta Y - \Exp Y) = \Exp_\theta[\sum_s D_s F]$. Pairing each configuration $P$ with $s(P)$ under the measure-preserving involution $s$ gives
+\[
+  \Exp_\theta[D_s F] = \frac{1}{2 Z_\theta} \sum_{P \in \Omega_i} \bigl(F(P) - F(s(P))\bigr)\bigl(\ee^{\theta Y(P)} - \ee^{\theta Y(s(P))}\bigr).
+\]
+Using $|\ee^u - \ee^v| \le |u - v|(\ee^u + \ee^v)/2$ (for $u, v \in \mathbb{R}$, by convexity of $\ee^t$), Cauchy--Schwarz over $(P, s)$, and Lemma~\ref{lem:two-endpoint-laplacian}(ii),(iv) together with $\max_e \Exp_\theta A_e \le p\,\ee^{8a\theta}$ gives
+\begin{align*}
+  |\Exp_\theta Y - \Exp Y|
+  &\le \frac{\theta}{2}\sqrt{\Exp_\theta\sum_s (D_s F)^2\;\cdot\;\Exp_\theta\sum_s (D_s Y)^2} \\
+  &\le 2\theta \sqrt{\left(2 p \ee^{8a\theta}\, g^T \calD g\right)\left(2 p \ee^{8a\theta}\, c^T \calD c\right)}
+   \;\le\; 4\sqrt{2}\,\theta p\,\ee^{8a\theta}\sum_e c_e^2.
+\end{align*}
+Integrating over $\theta \in [0, 1/a]$ yields $\log \Exp[\ee^{\theta(Y - \Exp Y)}] \le C \theta^2 p \sum_e c_e^2$ for all $0 \le \theta \le 1/a$. Applying Markov's inequality, optimizing $\theta \in [0, 1/a]$, and repeating for $-c$ proves~\eqref{eq:bernstein-B}.
+\end{proof}
+
+\subsection{Spectral norm concentration via heavy couples}
+
+To bound the spectral norm $\|A - (h/N) J\|$, we invoke the deterministic heavy-couples lemma of Cook, Goldstein, and Johnson~\cite[Lemma~6.6]{CookGoldsteinJohnson2018}. We quote their exact hypotheses and conclusion.
+
+\begin{theorem}[Cook--Goldstein--Johnson~\cite{CookGoldsteinJohnson2018}, Lemma~6.6]
+\label{thm:cgj}
+Let $M_0$ be a nonnegative symmetric $N \times N$ matrix whose row sums are all at most $D_{\rm row} > 0$, and suppose $M_0$ satisfies the discrepancy property $\mathrm{DP}(\delta_{\rm dp}, \kappa_1, \kappa_2)$ with $\delta_{\rm dp} = C_{\rm dp} D_{\rm row}/N$, $\kappa_1 > 1$, and $\kappa_2 \ge 0$: for all nonempty $S, T \subseteq [N]$, setting $e_{M_0}(S, T) = \one_S^T M_0 \one_T$, either
+\[
+  e_{M_0}(S, T) \le \kappa_1 \delta_{\rm dp} |S|\,|T|
+  \qquad\text{or}\qquad
+  e_{M_0}(S, T)\log\frac{e_{M_0}(S, T)}{\delta_{\rm dp}|S|\,|T|} \le \kappa_2 \max(|S|, |T|)\log\frac{\ee N}{\max(|S|, |T|)}.
+\]
+Then there exists a constant $\alpha_0 = \alpha_0(C_{\rm dp}, \kappa_1, \kappa_2) > 0$ such that for every unit vector $v \in \mathbb{R}^N$,
+\[
+  \sum_{\substack{a, b \in [N] \\ |v_a v_b| > \sqrt{D_{\rm row}}/N}} |v_a v_b|\, (M_0)_{ab} \;\le\; \alpha_0 \sqrt{D_{\rm row}}.
+\]
+\end{theorem}
+
+\begin{proposition}[Degree and spectral concentration \textup{(C)}]
+\label{prop:spectrum}
+There exist absolute constants $K_{\rm deg}, K_{\rm spec}, C_0 > 0$ such that whenever $C_0\log N \le h \le L$, with probability at least $1 - O(N^{-12})$ over $\Omega_i$,
+\begin{equation}
+  \|\delta\|_\infty \le K_{\rm deg}\sqrt{h\log N} \le \frac{h}{10}, \qquad
+  \left\|A - \frac{h}{N} J\right\| \le K_{\rm spec}\sqrt{h}, \qquad
+  \|\delta\|_2 \le K_{\rm spec}\sqrt{N h}.
+  \label{eq:event-C}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For any fixed vertex $y$, $d_y = \sum_{w \ne y} A_{yw}$ has $a = 1$ and $\sum_e c_e^2 = L$, so $p\sum_e c_e^2 = h$. Applying~\eqref{eq:bernstein-B} with $r = K_{\rm deg}\sqrt{h\log N}$ and taking $K_{\rm deg}$ large (and $C_0 \ge 100 K_{\rm deg}^2$) gives $\Prob(|\delta_y| > r) \le 2 N^{-13}$; a union bound over $y \in [N]$ proves the first inequality in~\eqref{eq:event-C}. In particular, every row sum of $A$ is at most $D_{\rm row} := 2h$.
+
+Next, for any nonempty $S, T \subseteq [N]$, set $E = \one_S^T A \one_T$, $\mu = D_{\rm row}|S|\,|T|/N$, and $k = \max(|S|, |T|)$. Here $E = \sum_e c_e A_e$ with $c_e \in \{0, 1, 2\}$ ($a \le 2$) and $p\sum_e c_e = p(|S|\,|T| - |S \cap T|) \le p|S|\,|T| \le 2h|S|\,|T|/N = \mu$ (since $h/(N - 1) \le 2h/N$ and $D_{\rm row} = 2h$). By~\eqref{eq:nonneg-mgf}, for any $\theta \ge 0$ and $r > 0$,
+\[
+  \Prob(E \ge r) \le \exp\!\left(-\theta r + \mu \frac{\ee^{16\theta} - 1}{16}\right).
+\]
+Choosing $\theta = \frac{1}{16}\log(r/\mu)$ for $r \ge \kappa_1 \mu$ ($\kappa_1$ large) gives $\Prob(E \ge r) \le \exp\bigl(-c_1 r\log(r/\mu)\bigr)$ for an absolute constant $c_1 > 0$. Since $\binom{N}{|S|}\binom{N}{|T|} \le (\ee N/k)^{2k}$, a union bound over all nonempty $S, T \subseteq [N]$ shows that with probability $1 - O(N^{-12})$ (using $h \ge C_0\log N$ to absorb small $k$ when $r = \kappa_1\mu$ or choosing $\kappa_2$ large so $c_1\kappa_2 \ge 15$ for every $k \ge 1$), the matrix $A$ satisfies $\mathrm{DP}(D_{\rm row}/N, \kappa_1, \kappa_2)$. By Theorem~\ref{thm:cgj}, on this event every unit vector $v$ satisfies $\sum_{|v_a v_b| > \sqrt{D_{\rm row}}/N} |v_a v_b| A_{ab} \le \alpha_0 \sqrt{D_{\rm row}}$. The same heavy-couple sum for the mean matrix $\Exp A = p(J - I)$ is bounded by $\frac{D_{\rm row}}{N}\sum_{|v_a v_b| > \sqrt{D_{\rm row}}/N} |v_a v_b| \le \sqrt{D_{\rm row}}\sum_{a,b} v_a^2 v_b^2 = \sqrt{D_{\rm row}}$.
+
+On the light couples $\mathcal{L}(v) = \{(a, b) : a \ne b,\; |v_a v_b| \le \sqrt{D_{\rm row}}/N\}$, let $\mathcal{N}$ be a $1/4$-net of the unit sphere $S^{N-1}$ of size $|\mathcal{N}| \le 9^N$. For each $v \in \mathcal{N}$, $Y_v = \sum_{\{a,b\} \in \mathcal{L}(v)} (2 v_a v_b) A_{ab}$ has $a_v \le 2\sqrt{D_{\rm row}}/N$ and $\sum c_e^2 \le 2\sum_{a,b} v_a^2 v_b^2 = 2$. By~\eqref{eq:bernstein-B}, for $r = K''\sqrt{D_{\rm row}}$,
+\[
+  \frac{r^2}{p\sum c_e^2} \ge \frac{(K'')^2 (2h)}{2(h/L)} = (K'')^2 L, \qquad
+  \frac{r}{a_v} \ge \frac{K'' \sqrt{D_{\rm row}}}{2\sqrt{D_{\rm row}}/N} = \frac{K'' N}{2}.
+\]
+Choosing $K''$ large enough that $c_* K'' / 2 > \log 9 + 1$, a union bound over $\mathcal{N}$ gives $\max_{v \in \mathcal{N}} |Y_v - \Exp Y_v| \le K''\sqrt{D_{\rm row}}$ with probability $1 - \ee^{-\Omega(N)}$. For a symmetric matrix $M_1$, $\|M_1\| \le 2\sup_{v \in \mathcal{N}} |v^T M_1 v|$ (using $|v^T M_1 v - w^T M_1 w| \le \|M_1\|\|v - w\|(\|v\| + \|w\|) \le \frac{1}{2}\|M_1\|$). Combining the heavy and light parts with $\|\Exp A - (h/N) J\| = \|p(J - I) - (h/N) J\| = p \le 1$ yields $\|A - (h/N)J\| \le K_{\rm spec}\sqrt{h}$. Finally, $\delta = (A - (h/N)J)\one$, so $\|\delta\|_2 \le \|A - (h/N)J\|\sqrt{N} \le K_{\rm spec}\sqrt{N h}$.
+\end{proof}
+
+% =============================================================================
+\section{Conditional Local Estimates and Unified Typicality}
+\label{sec:local}
+% =============================================================================
+
+We establish two local conditional refinements needed for scaling multipliers and controlling two-step path returns, then combine them with~\eqref{eq:event-C} into a single formal definition of typical configurations at every level.
+
+\subsection{Conditional tilted degree bounds and polylogarithmic neighborhood fluctuations}
+
+\begin{lemma}[Conditional tilted degree MGF \textup{(E)}]
+\label{lem:cond-E}
+Fix a subset $F \subseteq [N]$ and condition $\Omega_i$ on all leave entries $A_{uv}$ with $\{u, v\} \cap F \ne \emptyset$ (assuming the conditioned event is nonempty). Let $R = [N]\setminus F$, $b_u = \deg_A(u, F)$ for $u \in R$, $\bar{b}_R = |R|^{-1}\sum_{u \in R} b_u$, and $\bar{d}_R = |R|^{-1}\sum_{u \in R} d_u$ (which is deterministic given the conditioning). Assume $|F| \le 2h + 1$, $\bar{d}_R \le 2h$, $\max_{u \in R} b_u \le 3h$, and $|R| \ge N/2$. Then there exist absolute constants $c_0, C_1 > 0$ such that for any real weights $(a_u)_{u \in R}$ and any $t \ge 0$ with $t\|a\|_\infty \le c_0$,
+\begin{equation}
+  \log \Exp\!\left[\exp\!\left(t \sum_{u \in R} a_u (d_u - \bar{d}_R)\right) \;\middle|\; \calF_F\right]
+  \;\le\; C_1 t \sum_{u \in R} |a_u| (b_u + \bar{b}_R) + C_1 t^2 h \sum_{u \in R} a_u^2.
+  \label{eq:cond-E}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $\Exp_t$ for the conditional expectation further tilted by $\exp\bigl(t\sum_{u \in R} a_u d_u\bigr)$. Fix distinct $u, v \in R$. In the alternating-path decomposition of $M_u \cup M_v$ (Lemma~\ref{lem:switch-involution}), each alternating path contributes $0$ or $\pm 2$ to $d_u - d_v$, and $d_u - d_v$ equals the sum of these path contributions. At most $b_u + b_v$ paths have at least one endpoint in $F$, contributing at most $2(b_u + b_v)$ in absolute value. For every path with both endpoints in $R$, all four changed leave entries lie inside $R \times R$ (even if some internal path vertices lie in $F$, since internal vertices preserve both anchor incidences). Hence switching such a path preserves the conditioning $\calF_F$ exactly, reverses its $\pm 2$ contribution to $d_u - d_v$, and changes the tilt exponent by at most $2t|a_u - a_v|$. Pairing the two orientations (counting each path once via a canonical endpoint) yields
+\[
+  \bigl|\Exp_t[d_u - d_v]\bigr| \;\le\; 2(b_u + b_v) + C t |a_u - a_v|\,\Exp_t[d_u + d_v]
+\]
+for an absolute constant $C$ whenever $2t\|a\|_\infty \le 1$. Averaging over $v \in R$ and using $\bar{d}_R \le 2h$, $\max_{u \in R} b_u \le 3h$, and $C t \|a\|_\infty \le 1/4$ (choosing $c_0$ small) absorbs the multiple of $\Exp_t d_u$ and gives $\max_{u \in R}\Exp_t d_u \le C' h$. Substituting this back, multiplying by $(a_u - a_v)/|R|$, and summing over $u, v \in R$ gives
+\begin{align*}
+  \frac{\dd}{\dd t}\log \Exp\!\left[\exp\!\left(t \sum_{u \in R} a_u (d_u - \bar{d}_R)\right) \;\middle|\; \calF_F\right]
+  &= \frac{1}{2|R|}\sum_{u,v \in R}(a_u - a_v)\,\Exp_t[d_u - d_v] \\
+  &\le C_1 \sum_{u \in R}|a_u|(b_u + \bar{b}_R) + 2 C_1 t h \sum_{u \in R} a_u^2.
+\end{align*}
+Integrating from $0$ to $t$ establishes~\eqref{eq:cond-E}.
+\end{proof}
+
+\begin{proposition}[Polylogarithmic neighborhood degree bounds \textup{(D)}]
+\label{prop:local-D}
+There exist absolute constants $K_{\rm loc}, K'_{\rm loc}, C_0 > 0$ (chosen in the explicit order $c' \to c'' \to K_{\rm loc}, K'_{\rm loc} \to C_0$) such that whenever $C_0\log N \le h \le (\log N)^{12}$, with probability at least $1 - O(N^{-12})$ simultaneously for all $v \in [N]$,
+\begin{equation}
+  \sum_{w \in N_A(v)} \delta_w^2 \;\le\; K_{\rm loc}^2 h^2, \qquad
+  \sum_{w \in N_A(v)} |(A\delta)_w| \;\le\; K'_{\rm loc} h^2.
+  \label{eq:event-D}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+We never condition on a global spectral event when invoking Lemma~\ref{lem:cond-E}; instead we condition solely on explicit leave rows and discard boundary configurations violating~\eqref{eq:event-C}, whose total probability is $O(N^{-12})$.
+
+\smallskip
+\noindent\emph{Step 1: Squared-norm bound.} Fix $v \in [N]$ and condition on the single row $F = \{v\}$, which fixes $U = N_A(v)$. On valid boundary data we have $|U| \le 2h$, $\max_{u \in R} b_u \le 1$, $\bar{b}_R \le 2h/N$, and $|\bar{d}_R - h| = O(h/N)$. If $\|\delta_U\|_2 > K_{\rm loc} h$ while $\|\delta\|_\infty \le h/10$, round each coordinate $\delta_u$ ($u \in U$) to the nearest integer multiple of $\sqrt{h}$ to produce $w \in (\sqrt{h}\mathbb{Z})^U$. Then $\|w - \delta_U\|_2 \le \sqrt{2h \cdot h/4} < h$, so $\|w\|_2 \ge (K_{\rm loc} - 1)h$, $\|w\|_\infty \le 2h$, and $\langle w, \delta_U \rangle = \|w\|_2^2 + \langle w, \delta_U - w \rangle \ge \|w\|_2^2 - h\|w\|_2 \ge \frac{1}{2}\|w\|_2^2$ (for $K_{\rm loc} \ge 3$). Extend $w$ by $0$ on $R \setminus U$ and apply Lemma~\ref{lem:cond-E} with $a = w$ and $t = c'/h$, where $c' = \min(c_0/2, 1/(16 C_1))$. Then $t\|w\|_\infty \le 2c' \le c_0$, the linear error in~\eqref{eq:cond-E} is $C_1 (c'/h)\sum_{u \in U}|w_u|(1 + 2h/N) \le 2 C_1 c' \sqrt{2/h}\|w\|_2 \le \frac{1}{8}(c'/h)\|w\|_2^2$, and the quadratic term is $C_1 (c'/h)^2 h \|w\|_2^2 = C_1 (c')^2 \|w\|_2^2 / h \le \frac{1}{16}(c'/h)\|w\|_2^2$. Since $|\langle w, (\bar{d}_R - h)\one_U\rangle| = O(h^{3/2}\|w\|_2/N) = o(\|w\|_2^2/h)$, Markov's inequality gives, with $c'' := c'/4$ fixed solely by $c'$,
+\[
+  \Prob\!\left(\langle w, \delta_U \rangle \ge \frac{1}{2}\|w\|_2^2 \;\middle|\; \calF_{\{v\}}\right) \;\le\; \exp\!\left(-c'' \frac{\|w\|_2^2}{h}\right).
+\]
+Writing $w_u = \sqrt{h}\,m_u$ with $m \in \mathbb{Z}^U$ and $\sum_{u \in U} m_u^2 \ge (K_{\rm loc} - 1)^2 h$, summing over all such lattice points yields
+\[
+  \sum_{\|m\|_2^2 \ge (K_{\rm loc}-1)^2 h} \ee^{-c'' \|m\|_2^2}
+  \;\le\; \ee^{-c'' (K_{\rm loc}-1)^2 h / 2} \left(\sum_{j \in \mathbb{Z}} \ee^{-c'' j^2 / 2}\right)^{2h}.
+\]
+Note the strict constant order: $c'$ determines $c''$, which fixes $\Theta(c'') := \sum_{j \in \mathbb{Z}} \ee^{-c'' j^2/2}$; we then choose $K_{\rm loc}$ large enough that $\frac{1}{2} c'' (K_{\rm loc} - 1)^2 - 2\log\Theta(c'') \ge 1$, and finally choose $C_0 \ge 14$ so that $\ee^{-h} \le N^{-14}$. A union bound over $v \in [N]$ proves the first inequality of~\eqref{eq:event-D}.
+
+\smallskip
+\noindent\emph{Step 2: $\ell^1$ bound on $A\delta$.} Still with $v$ fixed and $U = N_A(v)$ revealed, next condition on all leave entries touching $F := U \cup \{v\}$. On~\eqref{eq:event-C} and Step~1, we have $|F| \le 2h + 1$, $\|\delta_F\|_2 \le (K_{\rm loc} + 1)h$, and $\|A\one_F\|_2^2 = \sum_{u \in [N]} \deg_A(u, F)^2 \le (\|A - (h/N)J\| + (h/N)\sqrt{N|F|})^2 |F| \le C_2 h^2$ (using $h \le (\log N)^{12}$ so $h^2/N = o(1)$). Discard boundary data violating these deterministic inequalities on $\calF_F$. For $i \in U$, split $(A\delta)_i = \sum_{j \in F} A_{ij}\delta_j + \sum_{j \in R} A_{ij}\delta_j$. By Cauchy--Schwarz and nonnegativity of $A$,
+\[
+  \sum_{i \in U}\left|\sum_{j \in F} A_{ij}\delta_j\right| \le \sum_{j \in F} \deg_A(j, U)|\delta_j| \le \|A\one_U\|_2 \|\delta_F\|_2 \le C_3 h^2.
+\]
+For the $R$-part, write $\sum_{i \in U} |\sum_{j \in R} A_{ij}\delta_j| = \max_{\epsilon \in \{-1, 1\}^U} \sum_{j \in R} a_j \delta_j$, where $a_j = \sum_{i \in U} \epsilon_i A_{ij}$. For every sign vector $\epsilon \in \{-1, 1\}^U$, $|a_j| \le b_j := \deg_A(j, F) \le 2h$, $\sum_{j \in R} b_j^2 \le \|A\one_F\|_2^2 \le C_2 h^2$, $\sum_{j \in R} b_j \le |F|\cdot 2h \le 5h^2$, and $|\bar{d}_R - h| = O(h^2/N)$. Applying Lemma~\ref{lem:cond-E} at $t = c'/h$ gives
+\[
+  \log \Exp\!\left[\exp\!\left(\frac{c'}{h}\sum_{j \in R} a_j(d_j - \bar{d}_R)\right) \;\middle|\; \calF_F\right]
+  \le \frac{C_1 c'}{h}\left(\sum_{j \in R} b_j^2 + \bar{b}_R \sum_{j \in R} b_j\right) + \frac{C_1 (c')^2}{h} \sum_{j \in R} b_j^2
+  \le C_4 h.
+\]
+Choosing $K'_{\rm loc}$ large enough that $c'(K'_{\rm loc} - C_3) > C_4 + 2\log 2 + 1$ (and $C_0 \ge 14$) absorbs both the $2^{2h}$ sign choices and the union over $v \in [N]$, proving the second inequality of~\eqref{eq:event-D}.
+\end{proof}
+
+\subsection{Intermediate-range two-step return estimate}
+
+\begin{proposition}[Two-step return and common-neighbor estimates \textup{(F)}]
+\label{prop:two-step-F}
+Suppose $\frac{1}{2}(\log N)^{12} \le h \le 2 N^{1/5}$. For any vertex $x \in [N]$, let $S_x = [N]\setminus(N_A(x) \cup \{x\})$ be its covered neighbors and let $P_x : S_x \to S_x$ be its link-matching involution. Then there exists an absolute constant $K_{\rm ret} > 0$ such that with probability at least $1 - O(N^{-12})$ over $\Omega_i$, simultaneously for all $x \in [N]$ and all $y \in S_x$ (with $r = P_x y$),
+\begin{equation}
+  \bigl|N_A(r) \cap P_x\bigl(N_A(y) \cap S_x\bigr)\bigr| + \bigl|N_A(r) \cap N_A(y)\bigr| \;\le\; K_{\rm ret}\log N,
+  \label{eq:event-F}
+\end{equation}
+and simultaneously for all distinct $v, w \in [N]$,
+\begin{equation}
+  \bigl|N_A(v) \cap N_A(w)\bigr| \;\le\; K_{\rm ret}\log N.
+  \label{eq:common-nbr}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Fix distinct $x, y, r \in [N]$ and condition on the full link matching of $x$ (restricting to configurations where $y \in S_x$ and $P_x y = r$) and on the full leave row of $y$. This conditioning determines both target sets $T_1 = P_x(N_A(y) \cap S_x)$ and $T_2 = N_A(y)$ on the left-hand side of~\eqref{eq:event-F}. Fix $T \in \{T_1, T_2\}$, omit $r$ from $T$ (since $A_{rr} = 0$), and condition further on the leave degrees $\{d_u : u \in T\}$ of all vertices in $T$. Discard boundary data violating $|T| \le 2h$ or $\sum_{u \in T} d_u \le 4h^2$ (covered by~\eqref{eq:event-C}).
+
+Set $Y = \deg_A(r, T) = \sum_{u \in T} A_{ru}$, and let $\Exp_*$ denote the conditional expectation further tilted by $\ee^Y$. For any vertex $z \notin T \cup \{x, y, r\}$, consider the alternating-path switches $s_{r, z, w}$ with anchors $r$ and $z$. We skip at most two alternating paths of $M_r \cup M_z$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=1pt]
+  \item the unique path (if any) containing vertex $x$ (whether as an internal vertex or an endpoint; note that the block $\{x, y, r\}$ itself contains $x$, and if a block $\{r, z, x\}$ exists, $x$ is ignored by the decomposition); and
+  \item the unique path (if any) having $y$ as an endpoint.
+\end{enumerate}
+Every remaining alternating path of $M_r \cup M_z$ avoids $x$ completely and does not have $y$ as an endpoint. Switching any such path therefore preserves: (a) every block incident to $x$ (hence the full link of $x$), (b) every leave entry incident to $y$ (since $y$ is neither an anchor nor an endpoint), and (c) the leave degree $d_u$ of every vertex $u \in T$ (by Lemma~\ref{lem:switch-involution}(iii), as $r, z \notin T$).
+
+Now compare $Y = \deg_A(r, T)$ with $\deg_A(z, T)$. Common neighbors $u \in N_A(r) \cap N_A(z) \cap T$ cancel in $Y - \deg_A(z, T)$; the at most two skipped paths have at most $4$ endpoints in $T$; the anchors $r, z$ contribute at most $2$ (actually $0$ since $r, z \notin T$); and every allowed path switch changes $Y$ by at most $2$, hence changes the tilt weight $\ee^Y$ by at most $\ee^2$. Pairing orientations of all allowed paths yields
+\[
+  \Exp_*[Y] \;\le\; 4 + \ee^2 \Exp_*[\deg_A(z, T)].
+\]
+Averaging over all $z \notin T \cup \{x, y, r\}$ (at least $N - 2h - 3 \ge N/2$ vertices) and using the frozen degree sum $\sum_{z \notin T \cup \{x,y,r\}} \deg_A(z, T) \le \sum_{u \in T} d_u \le 4h^2$ gives
+\[
+  \Exp_*[Y] \;\le\; 4 + \ee^2 \frac{4h^2}{N/2} \;\le\; 4 + \frac{8\ee^2 (2 N^{1/5})^2}{N} = O(1).
+\]
+Because the derivative $\theta \mapsto \frac{\dd}{\dd\theta}\log \Exp[\ee^{\theta Y} \mid \text{cond}]$ is nondecreasing in $\theta$, the bound at $\theta = 1$ implies $\log \Exp[\ee^Y \mid \text{cond}] \le \Exp_*[Y] = O(1)$. Applying Markov's inequality $\Prob(Y > K_{\rm ret}\log N) \le \ee^{O(1)} N^{-K_{\rm ret}}$ with $K_{\rm ret} \ge 16$ and taking a union bound over all triples $(x, y, r)$ proves~\eqref{eq:event-F}.
+
+Finally,~\eqref{eq:common-nbr} follows by the identical argument without freezing any link of $x$: freeze only the leave row of $w$ (setting $T = N_A(w)\setminus\{v\}$) and the degrees $\{d_u : u \in T\}$, and apply switches at $(v, z)$ for $z \notin T \cup \{v, w\}$, skipping only the at most one path ending at $w$.
+\end{proof}
+
+\subsection{Unified definition of typical packings}
+
+We now fix once and for all a single formal notion of typicality at every level.
+
+\begin{definition}[Typical packings $\calT_i$ and target tolerance $\calT_i^+$]
+\label{def:typical}
+Let $i$ be a packing level with mean leave degree $h = L - 6i/N \ge C_0\log N$. A packing $P \in \Omega_i$ is \emph{typical} (written $P \in \calT_i$) if:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+  \item $A = A(P)$ satisfies~\eqref{eq:event-C} with constants $(K_{\rm deg}, K_{\rm spec})$;
+  \item if $C_0\log N \le h \le (\log N)^{12}$, $A$ also satisfies~\eqref{eq:event-D} with constants $(K_{\rm loc}, K'_{\rm loc})$;
+  \item if $(\log N)^{12} < h \le N^{1/5}$, $P$ also satisfies~\eqref{eq:event-F} and~\eqref{eq:common-nbr} with constant $K_{\rm ret}$.
+\end{enumerate}
+For analyzing targets at level $i + 1$ relative to source mean degree $h$ (where the true target mean degree is $h' = h - 6/N$), we say $P' \in \Omega_{i+1}$ lies in $\calT_{i+1}^+$ if it satisfies the same conditions (a)--(c) for the regime of $h$ with $\delta_y := d_y - h$ (so $\sum_y \delta_y = -6$) and with all constants $(K_{\rm deg}, K_{\rm spec}, K_{\rm loc}, K'_{\rm loc}, K_{\rm ret})$ enlarged by a factor of $2$.
+\end{definition}
+
+By Propositions~\ref{prop:spectrum}, \ref{prop:local-D}, and~\ref{prop:two-step-F} (noting that Proposition~\ref{prop:two-step-F} applies on $[\frac{1}{2}(\log N)^{12}, 2 N^{1/5}]$ and Proposition~\ref{prop:local-D} applies down to $\frac{1}{2} C_0\log N$), we have both $\Prob_{\Omega_i}(\Omega_i \setminus \calT_i) = O(N^{-12})$ and $\Prob_{\Omega_{i+1}}(\Omega_{i+1} \setminus \calT_{i+1}^+) = O(N^{-12})$ whenever $\Omega_{i+1}$ is nonempty.
+
+% =============================================================================
+\section{Scaled Link Graph and Exact Augmenting-Path Reversibility}
+\label{sec:scaling}
+% =============================================================================
+
+Fix a source level $i$ with $C_0\log N \le h \le L/2$ and a marked root vertex $x \in [N]$. Set
+\[
+  U = N_A(x), \qquad \ell = |U|, \qquad S = [N] \setminus (U \cup \{x\}), \qquad s = |S| = L - \ell, \qquad \alpha = \frac{s}{L}.
+\]
+Let $P$ denote both the link matching of $x$ on $S$ and its $s \times s$ symmetric permutation matrix (extended by $0$ on $U$). Delete all triples containing $x$. The leave adjacency matrix on the remaining $L$ vertices $[N]\setminus\{x\}$ is the symmetric $\{0, 1\}$-matrix
+\begin{equation}
+  G = A_{-x} + P,
+  \label{eq:def-G}
+\end{equation}
+where $A_{-x}$ is the principal submatrix of $A$ on $[N]\setminus\{x\}$. Because every pair in $[N]\setminus\{x\}$ is either uncovered ($A_{-x} = 1$) or covered by a block (and $P = 1$ only on pairs covered by a block through $x$), $A_{-x}$ and $P$ are edge-disjoint ($A_{-x} \odot P = 0$). Any matching of $G$ gives a valid replacement link for $x$, and crucially \emph{replacing the link of $x$ by any other matching of $G$ leaves $G$ completely unchanged} (machine-checked in Lean~4.37.0 as \texttt{augment\_swap\_preserves\_sum} and \texttt{augment\_swap\_preserves\_disjoint}).
+
+On any configuration in $\calT_i$ or $\calT_{i+1}^+$, we have $\ell = h(1 + O(\sqrt{\log N / h})) \in [\frac{1}{2} h, \frac{3}{2} h]$, $s \ge 0.4 L$, and $\|G - A_{-x}\| = \|P\| \le 1$, so $\|G - (h/L)J\| \le C\sqrt{h}$.
+
+\subsection{Multiplier scaling determined solely by \texorpdfstring{$G$}{G}}
+
+We construct positive vertex multipliers $f = (f_a)_{a \in [N]\setminus\{x\}}$ using \emph{only} $(G, h, N)$ (never $P$ or $A_{-x}$ separately), and define the symmetric scaled weight matrix
+\begin{equation}
+  W_{ab} = \frac{G_{ab} f_a f_b}{h}, \qquad a, b \in [N]\setminus\{x\}.
+  \label{eq:def-W}
+\end{equation}
+Let $\eta = \sqrt{\log N / h}$ and write $\gamma_a = D_a - h$ where $D_a = \deg_G(a)$.
+
+\begin{lemma}[Polylogarithmic two-step scaling]
+\label{lem:scaling-polylog}
+Suppose $C_0\log N \le h \le (\log N)^{12}$. Define $f^0_a = h / D_a$, $W^0_{ab} = G_{ab} f^0_a f^0_b / h$, $r_a = (W^0 \one)_a - 1$, and $f_a = f^0_a / (1 + r_a)$ whenever $D_a > 0$ and $1 + r_a > 0$. Then on every input in $\calT_i \cup \calT_{i+1}^+$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+  \item $f_a \in [1/2, 2]$ for all $a \in [N]\setminus\{x\}$, and $\|f - \one\|_2 \le C\sqrt{N/h}$;
+  \item $\|W - J/L\| \le C / \sqrt{h}$;
+  \item $W\one = \one + e$ with $\|e\|_\infty \le C / h$.
+\end{enumerate}
+\textup{(}Remark: near $h = C_0\log N$, the bound $\max_a |f_a - 1| \le C j \eta$ used in the larger range is vacuous because $j\eta \gg 1$; here the two-sided control $f_a \in [1/2, 2]$ follows directly from~\eqref{eq:event-C} since $|\gamma_a| \le h/10 + 1$ and $\|r\|_\infty = O(h^{-1/2})$.\textup{)}
+\end{lemma}
+
+\begin{proof}
+Because $G = A_{-x} + P$ deletes one vertex $x$ and adds one matching $P$ to $A$, each degree changes by at most $1$ ($|\gamma_a - \delta_a| \le 1$), each row changes in at most $2$ entries, and each vertex gains at most one extra neighbor (its mate under $P$). Let us verify the analogues of~\eqref{eq:event-D} for $(G, \gamma)$: for every $a$, $\sum_{b \sim_G a} \gamma_b^2 \le C h^2$ (adding one vertex of squared deviation $\le h^2/25$ and shifting $\delta_b$ by $\pm 1$), and by Cauchy--Schwarz $|(G\gamma)_a| \le \sqrt{D_a} \sqrt{\sum_{b \sim_G a} \gamma_b^2} = O(h^{3/2})$. Moreover,
+\[
+  \sum_{b \sim_G a} |(G\gamma)_b| \le \sum_{b \sim_A a} |(A\delta)_b| + O(h^2) + |(G\gamma)_{Pa}| \le C h^2
+\]
+since changing each old neighbor's row in $O(1)$ entries shifts $(A\delta)_b$ by $O(h)$, summing to $O(h^2)$ over $O(h)$ neighbors, and the single extra neighbor $Pa$ contributes $O(h^{3/2}) \le O(h^2)$.
+
+Now expand $f^0_b = h / (h + \gamma_b) = 1 - \gamma_b/h + O(\gamma_b^2 / h^2)$. Summing over $b \sim_G a$ gives
+\[
+  1 + r_a = \frac{1}{D_a}\sum_{b \sim_G a} f^0_b = 1 - \frac{(G\gamma)_a}{h D_a} + O\!\left(\frac{1}{h^3}\sum_{b \sim_G a} \gamma_b^2\right)
+  = 1 - \frac{(G\gamma)_a}{h D_a} + O\!\left(\frac{1}{h}\right).
+\]
+Consequently $\|r\|_\infty \le C / \sqrt{h}$ (so $1 + r_a \in [3/4, 5/4]$ and $f_a \in [1/2, 2]$ by~\eqref{eq:event-C} for large $N$) and $\sum_{b \sim_G a} |r_b| \le C h^{-2}\sum_{b \sim_G a}|(G\gamma)_b| + O(1) \le C$. Dividing $f^0_a$ by $1 + r_a$ produces row sums
+\[
+  (W\one)_a = \frac{f^0_a}{h(1 + r_a)}\sum_{b \sim_G a} \frac{f^0_b}{1 + r_b}
+  = \frac{1}{1 + r_a}\left(1 + r_a + O\!\left(\frac{1}{D_a}\sum_{b \sim_G a} |r_b|\right)\right)
+  = 1 + O\!\left(\frac{1}{h}\right),
+\]
+proving (iii). For $\|f - \one\|_2$, write $f_a - 1 = -\gamma_a / h + O(\gamma_a^2/h^2 + |r_a|)$ and note $\|r\|_2 \le C h^{-2}\|G\gamma\|_2 + O(\sqrt{N}/h) = O(\sqrt{N}/h)$ by~\eqref{eq:event-C}, while $\|\gamma\|_2 \le \|\delta\|_2 + \sqrt{N} = O(\sqrt{Nh})$, giving $\|f - \one\|_2 \le C\sqrt{N/h}$. Finally, writing $W = \diag(f)(G/h)\diag(f)$, $G/h = J/L + E_G$ with $\|E_G\| \le C/\sqrt{h}$, and $\diag(f)(J/L)\diag(f) - J/L = L^{-1}(f\one^T + \one f^T - 2\one\one^T + (f - \one)(f - \one)^T)$ has spectral norm $O(\|f - \one\|_2/\sqrt{N} + \|f - \one\|_2^2/N) = O(h^{-1/2})$, proving (ii).
+\end{proof}
+
+\begin{lemma}[Contraction scaling for $h > (\log N)^{12}$]
+\label{lem:scaling-large}
+Suppose $(\log N)^{12} < h \le L/2$, and set $K_{\rm mat} = G/h$ and $a = K_{\rm mat}\one - \one = \gamma/h$. Then on every input in $\calT_i \cup \calT_{i+1}^+$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+  \item $I + K_{\rm mat}$ is invertible with $\|(I + K_{\rm mat})^{-1}\| \le 2$ and $\|(I + K_{\rm mat})^{-1}\|_{\infty \to \infty} \le C j$.
+  \item The fixed-point map $\Phi(u) = (I + K_{\rm mat})^{-1}\bigl[-a - u \odot (a + K_{\rm mat} u)\bigr]$ maps the $\ell^\infty$ ball $\{u : \|u\|_\infty \le C_1 j \eta\}$ into itself and is a contraction there, converging from $u^{(0)} = 0$ to a unique solution $f = \one + u$ of $f_b (K_{\rm mat} f)_b = 1$ (so $W\one = \one$ exactly, i.e., $e = 0$).
+  \item The solution satisfies
+  \begin{equation}
+    \|f - \one\|_\infty \le C j \eta = o(1), \qquad
+    \|f - \one\|_2 \le C\sqrt{N/h}, \qquad
+    \|W - J/L\| \le \frac{C}{\sqrt{h}},
+    \label{eq:event-H}
+  \end{equation}
+  and admits the linear expansion
+  \begin{equation}
+    f_b = 1 - \frac{\delta_b}{h} + v_b, \qquad \sum_{b \in [N]\setminus\{x\}} |v_b| \le \frac{C N}{h}.
+    \label{eq:event-I}
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $\|K_{\rm mat} - J/L\| \le C/\sqrt{h}$, $K_{\rm mat}$ has a unique top eigenvalue $\lambda_1 = 1 + O(h^{-1/2})$ with unit eigenvector $\phi_1$, and all other eigenvalues have magnitude at most $C/\sqrt{h}$. Thus $(I + K_{\rm mat})^{-1}$ has Euclidean norm at most $(1 - C/\sqrt{h})^{-1} \le 2$. To bound its $\ell^\infty \to \ell^\infty$ norm, note that for every $0 \le r \le 2j$, $\|K_{\rm mat}^r\|_{\infty \to \infty} \le (1 + C\eta)^{2j} = O(1)$ because $j\eta \le C (\log N)^{3/2} / \sqrt{h} = o(1)$ for $h > (\log N)^{12}$. Let $\Pi_1 = \phi_1 \phi_1^T$ be the orthogonal projection onto $\phi_1$. Approximating $\Pi_1$ by $\lambda_1^{-2j} K_{\rm mat}^{2j}$ yields
+\[
+  \bigl\|\Pi_1 - \lambda_1^{-2j} K_{\rm mat}^{2j}\bigr\|_{\infty \to \infty}
+  \le \sqrt{L} \bigl\|\Pi_1 - \lambda_1^{-2j} K_{\rm mat}^{2j}\bigr\|
+  \le \sqrt{L}\,(C/\sqrt{h})^{2j} = O(N^{-10}),
+\]
+so $\|\Pi_1\|_{\infty \to \infty} = O(1)$. On $\phi_1^\perp$, set $K_\perp = K_{\rm mat}(I - \Pi_1)$. Expanding $(I + K_{\rm mat})^{-1} = (1 + \lambda_1)^{-1}\Pi_1 + \sum_{r=0}^{2j-1}(-K_\perp)^r (I - \Pi_1) + (I + K_\perp)^{-1}(-K_\perp)^{2j}(I - \Pi_1)$ and bounding the first $2j$ terms in $\ell^\infty \to \ell^\infty$ by $O(1)$ each and the tail via $\sqrt{L}(C/\sqrt{h})^{2j} = O(N^{-10})$ proves $\|(I + K_{\rm mat})^{-1}\|_{\infty \to \infty} \le C j$.
+
+For (ii), expanding $f_b (K_{\rm mat} f)_b = (1 + u_b)(1 + a_b + (K_{\rm mat} u)_b) = 1$ gives precisely $u + K_{\rm mat} u = -a - u \odot (a + K_{\rm mat} u)$, i.e., $u = \Phi(u)$. Since $\|a\|_\infty \le C\eta$ and $j^2 \eta \le C (\log N)^{5/2} / \sqrt{h} = o(1)$ on $h > (\log N)^{12}$, on the ball $\|u\|_\infty \le C_1 j \eta$ we have $\|\Phi(u)\|_\infty \le C j (C\eta + C_1^2 j^2 \eta^2) \le C_1 j \eta$ for $C_1 = 2C^2$, and the Lipschitz constant of $\Phi$ is at most $C' j^2 \eta = o(1)$. Hence the iteration from $u^{(0)} = 0$ converges uniquely to $u$ with $\|u\|_\infty \le C_1 j \eta$.
+
+For (iii), taking Euclidean norms in $u = \Phi(u)$ gives $\|u\|_2 \le 2(\|a\|_2 + \|u\|_\infty (\|a\|_2 + 2\|u\|_2))$, so absorbing $4\|u\|_\infty \|u\|_2 \le \frac{1}{2}\|u\|_2$ gives $\|u\|_2 \le 4\|a\|_2 \le C\sqrt{N/h}$. Next, summing $u_b + (K_{\rm mat} u)_b = -a_b - u_b(a_b + (K_{\rm mat} u)_b)$ over $b$ and using $\one^T K_{\rm mat} = \one^T + a^T$ gives
+\[
+  2\sum_b u_b + \sum_b a_b u_b = -\sum_b a_b - \sum_b u_b(a_b + (K_{\rm mat} u)_b).
+\]
+Since $\sum_b a_b = h^{-1}\sum_b \gamma_b = O(N/h)$ (as $\sum_b \delta_b \in \{0, -6\}$ and $|\gamma_b - \delta_b| \le 1$) and each of $\|a\|_2$, $\|u\|_2$, and $\|K_{\rm mat} u\|_2$ is $O(\sqrt{N/h})$, Cauchy--Schwarz gives $|\sum_b u_b| = O(N/h)$. Hence
+\[
+  \|K_{\rm mat} u\|_2 \le \left\|\left(K_{\rm mat} - \frac{1}{L} J\right) u\right\|_2 + \frac{1}{\sqrt{L}}\left|\sum_b u_b\right|
+  \le \frac{C}{\sqrt{h}}\sqrt{\frac{N}{h}} + \frac{C\sqrt{N}}{h} = O\!\left(\frac{\sqrt{N}}{h}\right).
+\]
+From $u = -a - K_{\rm mat} u - u \odot (a + K_{\rm mat} u)$ and $|a_b - \delta_b/h| \le 1/h$, we obtain $v_b := u_b + \delta_b/h$ with $\|v\|_1 \le \sqrt{L}\|K_{\rm mat} u\|_2 + \|u\|_2(\|a\|_2 + \|K_{\rm mat} u\|_2) + L/h = O(N/h)$, proving~\eqref{eq:event-I}. The spectral norm bound on $W - J/L$ follows identically to Lemma~\ref{lem:scaling-polylog}.
+\end{proof}
+
+We adopt the following global convention: for any $G$ (not necessarily from a typical input), run the explicit formula of Lemma~\ref{lem:scaling-polylog} (when $h \le (\log N)^{12}$) or the contraction iteration of Lemma~\ref{lem:scaling-large} (when $h > (\log N)^{12}$). If the resulting multipliers $f$ satisfy $f_a \in [1/2, 2]$ for all $a$ and $\|W\one - \one\|_\infty \le C_{\rm row}/h$ (for a fixed constant $C_{\rm row}$), accept $G$ and use $f$; otherwise assign zero weight to all paths on $G$. Because this acceptance condition and the vector $f$ depend \emph{only} on $(G, h, N)$, they are strictly invariant under replacing the link of $x$, and hold automatically on every input in $\calT_i \cup \calT_{i+1}^+$.
+
+\subsection{Exact augmenting-path reversibility and forward/reverse walk matrices}
+
+\begin{lemma}[Exact augmenting-path reversibility]
+\label{lem:reversibility}
+Fix a root $x \in [N]$ and a path length $j \ge 1$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+  \item An \emph{oriented simple augmenting path} from $P_{\rm src} \in \Omega_i$ at root $x$ is a sequence of $2j + 2$ distinct vertices $(v_0, v_1, \dots, v_{2j+1})$ in $[N]\setminus\{x\}$ such that $v_0, v_{2j+1} \in U$, $v_1, \dots, v_{2j} \in S$, each even step $\{v_{2k}, v_{2k+1}\}$ ($0 \le k \le j$) is an edge of $A_{-x}$, and each odd step $\{v_{2k+1}, v_{2k+2}\}$ ($0 \le k \le j-1$) is an edge of the link matching $P$. Replacing the $j$ matching triples $\{x, v_{2k+1}, v_{2k+2}\}$ by the $j + 1$ triples $\{x, v_{2k}, v_{2k+1}\}$ produces a valid packing $P_{\rm tgt} \in \Omega_{i+1}$ with the same ambient graph $G = A_{-x} + P$.
+  \item Assign the oriented forward path the weight $\omega_{\rm fwd}(v) := \prod_{k=0}^{j} W_{v_{2k}, v_{2k+1}}$, and assign the same oriented vertex sequence viewed in reverse from $P_{\rm tgt}$ (where the $j+1$ even steps are now matching edges of $P_{\rm tgt}$ and the $j$ odd steps are leave edges of $A'_{-x}$) the weight $\omega_{\rm rev}(v) := \frac{f_{v_0} f_{v_{2j+1}}}{h} \prod_{k=0}^{j-1} W_{v_{2k+1}, v_{2k+2}}$. Then identically:
+  \begin{equation}
+    \omega_{\rm fwd}(v) = \omega_{\rm rev}(v).
+    \label{eq:exact-reversibility}
+  \end{equation}
+  \item Define the $S \times S$ matrix $T = W_{SS} - (P \odot W_{SS})$ (zeroing both the diagonal and the matching edges of $P$), the vector $c = W_{SU}\one \in \mathbb{R}^S$, and the scalar $\Psi_x = \one^T c$. Allowing vertex repetitions, the total unrestricted forward and reverse walk weights at root $x$ are respectively
+  \begin{equation}
+    F_x = c^T P (T P)^{j-1} c, \qquad
+    H_x = \frac{1}{h} f_S^T P (T P)^j f_S.
+    \label{eq:Fx-Hx}
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Because $G = A_{-x} + P$ is invariant under the swap and $f$ depends only on $(G, h, N)$, the weights $W_{ab} = G_{ab} f_a f_b / h$ are identical at $P_{\rm src}$ and $P_{\rm tgt}$. Along $(v_0, \dots, v_{2j+1})$, the $j + 1$ edges $\{v_{2k}, v_{2k+1}\}$ cover every vertex $v_0, \dots, v_{2j+1}$ exactly once, while the $j$ edges $\{v_{2k+1}, v_{2k+2}\}$ cover the $2j$ interior vertices $v_1, \dots, v_{2j}$ exactly once; thus
+\[
+  \omega_{\rm fwd}(v) = h^{-(j+1)}\prod_{r=0}^{2j+1} f_{v_r}
+  = \frac{f_{v_0} f_{v_{2j+1}}}{h} \cdot h^{-j} \prod_{r=1}^{2j} f_{v_r} = \omega_{\rm rev}(v).
+\]
+This identity is formally verified in Lean~4.37.0 for every $j \in \mathbb{N}$ (\texttt{augmenting\_\allowbreak path\_\allowbreak weight\_\allowbreak reversibility}). For~(iii), note that in $F_x$ the first step maps $U \to S$ via $W_{SU}$ (giving $c$), followed by $j$ matching steps $P$ alternating with $j - 1$ non-matching leave steps $T$ inside $S$, and a final step $S \to U$ via $W_{US}$ (giving $c^T$). In $H_x$ there are $j + 1$ matching steps $P$ alternating with $j$ non-matching leave steps $T$, weighted at the endpoints by $f_S / \sqrt{h}$.
+\end{proof}
+
+Crucially, note the handling of atypical configurations without any change-of-measure assumption: on any accepted graph $G$ (whether typical or not), $f_a \in [1/2, 2]$ and $\|W\one\|_\infty \le 1 + C_{\rm row}/h$, so $H_x \le C N (1 + C_{\rm row}/h)^j = O(N)$ and $F_x \le C N$ uniformly. Thus, in either direction, restricting one side to typical packings and discarding paths landing on atypical packings on the other side affects the averaged mass by at most $O(N \cdot N^{-12}) = O(N^{-11})$, which is completely negligible relative to the main scales $h^2/N$ and $N/h$.
+
+% =============================================================================
+\section{Path-Count Asymptotics, Simplicity, and Proof of Theorem~\ref{thm:level-ratio}}
+\label{sec:paths}
+% =============================================================================
+
+All deterministic estimates in Sections~\ref{sec:paths-mix}--\ref{sec:paths-simplicity} are for configurations in $\calT_i \cup \calT_{i+1}^+$ with $C_0\log N \le h \le L/2$. Set
+\[
+  \beta_0 = 1 - \frac{1}{h}, \qquad
+  r_* = \begin{cases}
+    C_r / h & \text{if } h \le (\log N)^{12},\\
+    C_r j\eta / h & \text{if } h > (\log N)^{12},
+  \end{cases}
+  \qquad \beta = \beta_0 + r_*,
+\]
+where $C_r$ is chosen so that $T\one = \beta_0\one - c + e'$ with $\|e'\|_\infty \le r_*$. Indeed, for $a \in S$, $(T\one)_a = (W\one)_a - c_a - W_{a, Pa} = 1 + e_a - c_a - f_a f_{Pa}/h$, where $|f_a f_{Pa} - 1|$ is $O(1)$ in the polylogarithmic range (so $1 - W_{a,Pa} = \beta_0 + O(1/h)$) and at most $C j \eta$ in the larger range (so $1 - W_{a,Pa} = \beta_0 + O(j\eta/h)$). In particular, $j r_* = O(\varepsilon_h)$ uniformly across all regimes. Define the diagonally adjusted matrix
+\[
+  T_* = T + \diag(r_*\one - e').
+\]
+Then $T_* \ge T$ entrywise and $T_*\one = \beta\one - c$ exactly. By Lemma~\ref{lem:scaling-polylog} and Lemma~\ref{lem:scaling-large}, writing $\Psi_x = \one^T c = \ell + \sum_{a \in U} e_a - \one_U^T W \one_U$, the spectral bound $\|W - J/L\| \le C/\sqrt{h}$ immediately gives
+\begin{equation}
+  |\Psi_x - \ell\alpha| \le \frac{C\ell}{\sqrt{h}}, \qquad
+  \left\|c - \frac{\Psi_x}{s}\one\right\|_2 \le C\sqrt{\frac{\ell}{h}} = O(1),
+  \label{eq:event-K}
+\end{equation}
+where the second inequality follows by projecting $(W\one_U)_S = (J/L)\one_U|_S + (W - J/L)\one_U|_S$ orthogonal to constants on $S$.
+
+\subsection{Mixing and removal of the diagonal adjustment}
+\label{sec:paths-mix}
+
+\begin{lemma}[Uniform entry mixing \textup{(L)} and diagonal removal]
+\label{lem:mixing-L}
+On any configuration in $\calT_i \cup \calT_{i+1}^+$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+  \item For every $1 \le k \le j + 1$, every sequence $T_1, \dots, T_k \in \{T, T_*\}$, and every pair of vertices $a, b \in S$,
+  \begin{equation}
+    \bigl((T_1 P)(T_2 P)\cdots(T_{k-1} P) T_k\bigr)_{ab} \;\le\; C\left(\frac{1}{N} + \left(\frac{C}{\sqrt{h}}\right)^k\right).
+    \label{eq:event-L}
+  \end{equation}
+  In particular, for every $k \ge j/5$ and all sufficiently large $N$, every entry of this product is $O(1/N)$.
+  \item Replacing $T$ by $T_*$ in the forward and reverse walk expressions costs at most
+  \[
+    \bigl|c^T P(T_* P)^{j-1} c - F_x\bigr| \le O\!\left(j r_* \frac{\ell^2}{N}\right), \qquad
+    \bigl|h^{-1} f_S^T P(T_* P)^j f_S - H_x\bigr| \le O\!\left(j r_* \frac{N}{h}\right).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Extend $P$ by the identity on $U$, and on all $L$ vertices define a symmetric nonnegative matrix $\widehat{W}$ by starting with $W$, adding $\diag(r_*\one - e')$ on $S$, and padding the diagonal on $[N]\setminus\{x\}$ so every row sum equals a common value $\sigma = 1 + O(1/h + r_*)$. Then $\widehat{W}$ dominates both $T$ and $T_*$ entrywise on $S \times S$, and $\sigma^{-1}\widehat{W}$ fixes $\one$ while contracting $\one^\perp$ in spectral norm by at most $C/\sqrt{h}$ (and multiplication by the permutation matrix $P$ preserves both $\one$ and $\one^\perp$ isometrically). Hence for any unit coordinate vectors $e_a, e_b$,
+\[
+  e_a^T \widehat{W} P \cdots P \widehat{W} e_b \le \sigma^k \left(\frac{1}{L} + \left(\frac{C}{\sqrt{h}}\right)^k\right).
+\]
+Because $j/h = o(1)$ and $jr_* = o(1)$, we have $\sigma^k = O(1)$ uniformly for $k \le j + 1$, proving~\eqref{eq:event-L}. Since $j \ge 120\log N / \log h$, for $k \ge j/5$ we have $(C/\sqrt{h})^k \le C^{j/5} h^{-j/10} \le C^{j/5} N^{-12} \ll N^{-1}$.
+
+For~(ii), telescope $c^T P((T_* P)^{j-1} - (T P)^{j-1})c$ across the $j - 1$ steps. At each step $m$, the diagonal perturbation $T_* - T$ has $\ell^\infty$ norm at most $2 r_*$. At least one of the two sides (left or right of step $m$) contains at least $j/5$ free steps, so by~\eqref{eq:event-L} the propagated vector on that side has $\ell^\infty$ norm at most $C \ell / N$ (since $\|c\|_1 = \Psi_x \le C\ell$). The opposite side has $\ell^1$ norm at most $C\|c\|_1 = O(\ell)$ by bounded column/row sums of $T_*$. Multiplying gives $O(r_* \ell^2 / N)$ per step, hence $O(j r_* \ell^2 / N)$ overall. The reverse telescoping is identical with $\|f_S\|_\infty \le 2$ and $\|f_S\|_1 = O(N)$, giving $O(j r_* N / h)$ after multiplying by $h^{-1}$.
+\end{proof}
+
+\subsection{Constant-direction expansion}
+
+\begin{lemma}[Constant-direction expansion \textup{(M)} and walk estimates \textup{(N)}]
+\label{lem:constant-dir}
+Let $e_0 = \one_S / \sqrt{s}$ and $\mu = \beta - \Psi_x / s$. Then on any configuration in $\calT_i \cup \calT_{i+1}^+$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+  \item $\mu \ge 0.3$ for all sufficiently large $N$, and $\mu^j$ is bounded below by an absolute positive constant across all regimes $C_0\log N \le h \le L/2$. \textup{(}Specifically, $j(1 - \mu) = o(1)$ for $h \le N^{1/5}$, while for $N^{1/5} < h \le L/2$ we have $j \le 600$ and $\mu^j \ge 0.3^{600}$; thus the absolute constants below are explicit but astronomically small.\textup{)}
+  \item For every nonnegative vector $v \in \mathbb{R}^S$ with $a_v = e_0^T v$ and $R_v = \|v - a_v e_0\|_2$, and for $k \in \{j - 1, j\}$,
+  \begin{equation}
+    v^T P (T_* P)^k v = \mu^k a_v^2 + O\!\left(\frac{j a_v^2}{N} + \frac{a_v R_v}{\sqrt{N}} + \frac{R_v^2}{N} + \left(\frac{C}{\sqrt{h}}\right)^k R_v^2\right).
+    \label{eq:event-M}
+  \end{equation}
+  \item Consequently, writing $\bar{f}_S = s^{-1}\sum_{b \in S} f_b$,
+  \begin{equation}
+    F_x = \frac{\Psi_x^2}{s}\left(\beta - \frac{\Psi_x}{s}\right)^{j-1} + O\!\left(\varepsilon_h \frac{h^2}{N}\right), \qquad
+    H_x = \frac{s}{h}\bar{f}_S^2 \left(\beta - \frac{\Psi_x}{s}\right)^j + O\!\left(\varepsilon_h \frac{N}{h}\right).
+    \label{eq:event-N}
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $s \ge 0.4 L$ and $\Psi_x / s = (h/L)(1 + o(1)) \le 0.55$, we have $\mu = \beta - \Psi_x / s \ge 1 - 0.55 - o(1) \ge 0.3$. For $h \le N^{1/5}$, $j(1 - \mu) = O(j/h + j h / N) = o(1)$, so $\mu^j = 1 - o(1)$; for $N^{1/5} < h \le L/2$, $j = \lceil 120\log N / \log h \rceil \le 600$, so $\mu^j \ge 0.3^{600}$.
+
+Decompose $\mathbb{R}^S = \mathrm{span}(e_0) \oplus e_0^\perp$. Since $P$ is a symmetric permutation matrix fixing $e_0$, $P$ preserves both subspaces isometrically. In this block decomposition, $T_* P$ has $(1, 1)$ entry $e_0^T T_* e_0 = \beta - \Psi_x / s = \mu$, off-diagonal blocks of norm $\|(I - e_0 e_0^T) T_* e_0\|_2 = \|c - (\Psi_x/s)\one\|_2 / \sqrt{s} \le C/\sqrt{N}$ by~\eqref{eq:event-K}, and $(2, 2)$ block of norm at most $C/\sqrt{h}$ by~\eqref{eq:event-H} (and Lemma~\ref{lem:scaling-polylog}). Expand $v^T P(T_* P)^k v$ as a sum over sequences of transitions between the two subspaces:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item Staying in $\mathrm{span}(e_0)$ throughout gives $\mu^k a_v^2$.
+  \item Each excursion of length $m \ge 2$ from $\mathrm{span}(e_0)$ into $e_0^\perp$ and back costs at most $(C/\sqrt{N})^2 \cdot (C/\sqrt{h})^{m-2}$; summing over $m \ge 2$ gives $O(1/N)$ per excursion. A sequence with $r \ge 1$ excursions has at most $\binom{k}{r} \le j^r / r!$ starting-position choices, and each remaining scalar factor satisfies $\mu \le 1 + O(r_*)$, so the product of scalar factors is at most $(1 + O(r_*))^j = O(1)$; summing over $r \ge 1$ yields $O(j a_v^2 / N)$ because $j/N = o(1)$.
+  \item Sequences beginning or ending in $e_0^\perp$ and visiting $\mathrm{span}(e_0)$ pay $C/\sqrt{N}$ at each incomplete end interval, contributing $O(a_v R_v / \sqrt{N} + R_v^2 / N)$.
+  \item Staying entirely in $e_0^\perp$ contributes at most $(C/\sqrt{h})^k R_v^2$.
+\end{itemize}
+This proves~\eqref{eq:event-M}.
+
+Applying~\eqref{eq:event-M} to $v = c$ (where $a_c = \Psi_x / \sqrt{s} \asymp h/\sqrt{N}$ and $R_c = O(1)$ by~\eqref{eq:event-K}) and $v = f_S$ (where $a_f = \sqrt{s}\,\bar{f}_S \asymp \sqrt{N}$ and $R_f \le \|f - \one\|_2 = O(\sqrt{N/h})$), and using $j h / N = O(1)$ (which holds for $h \le L/2$ since $j \le 600$ for $h > N^{1/5}$), every error term in~\eqref{eq:event-M} is $O(1/h)$ relative to the main scale. Combining with Lemma~\ref{lem:mixing-L}(ii) (and noting $j r_* = O(\varepsilon_h)$) yields~\eqref{eq:event-N}.
+\end{proof}
+
+\subsection{Simplicity in the forward and reverse counts}
+\label{sec:paths-simplicity}
+
+Let $F_x^{\rm simple}$ and $H_x^{\rm simple}$ denote the sums over \emph{simple} oriented augmenting paths (all $2j + 2$ vertices distinct) at root $x$.
+
+\begin{proposition}[Average simplicity loss]
+\label{prop:simplicity}
+For $C_0\log N \le h \le L/2$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+  \item Averaged over all roots $x \in [N]$ and all typical source packings $P_{\rm src} \in \calT_i$,
+  \[
+    \frac{1}{N|\Omega_i|}\sum_{P_{\rm src} \in \calT_i}\sum_{x=1}^N \bigl(F_x - F_x^{\rm simple}\bigr) \;=\; O\!\left(\varepsilon_h \frac{h^2}{N}\right).
+  \]
+  \item Averaged over all roots $x \in [N]$ and all typical target packings $P_{\rm tgt} \in \calT_{i+1}^+$,
+  \[
+    \frac{1}{N|\Omega_{i+1}|}\sum_{P_{\rm tgt} \in \calT_{i+1}^+}\sum_{x=1}^N \bigl(H_x - H_x^{\rm simple}\bigr) \;=\; O\!\left(\varepsilon_h \frac{N}{h}\right).
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Because $U$ and $S$ are disjoint and $P$ is a matching on $S$, a walk counted in $F_x$ fails to be simple if and only if either (a) its two free endpoints in $U$ coincide ($v_0 = v_{2j+1}$), or (b) two of its $j$ traversed matching edges coincide. A walk counted in $H_x$ fails to be simple if and only if two of its $j + 1$ traversed matching edges coincide.
+
+\smallskip
+\noindent\emph{Case (a): Equal free endpoints in $F_x$.} For a fixed $u \in U$, the contribution with $v_0 = v_{2j+1} = u$ is $(W_{US} P (T P)^{j-1} W_{SU})_{uu}$. Applying~\eqref{eq:event-L} across the $j + 1$ free steps gives entry bound $O(1/N)$ per endpoint $u$, so summing over $u \in U$ costs $O(\ell / N) = O(h / N) = O(\frac{1}{h} \cdot \frac{h^2}{N})$.
+
+\smallskip
+\noindent\emph{Case (b): Repeated matched pair in $F_x$.} Index the $j$ traversed matched pairs in order $1 \le t_1 < t_2 \le j$, recording the \emph{entry} vertex $y_t \in S$ (so the pair is traversed as $y_t \to P y_t$). Set $k = t_2 - t_1 \ge 1$. A gap $k = 1$ is impossible because both loops and matching edges of $P$ are excluded from $T$. For $k \ge 2$, the second entry $y_{t_2}$ must equal either $y_{t_1}$ (a \emph{return to $y$}) or $P y_{t_1}$ (a \emph{return to $Py$}). We consider three subcases for $k$:
+
+\begin{itemize}[leftmargin=1.8em,itemsep=3pt]
+  \item \emph{Subcase $k \ge j/3$.} By Lemma~\ref{lem:mixing-L}(i), both return entries $(T P)^k_{P y, y}$ and $(T P)^k_{P y, P y}$ are bounded by $O(1/N)$. Summing over the repeated entry $y \in S$, the product of the two external propagated vectors is bounded by $C \|c\|_2^2$ via Cauchy--Schwarz and bounded row/column sums of $T$ (including when the return is to $Py$, since $P$ is an isometry). By~\eqref{eq:event-K}, $\|c\|_2^2 = \Psi_x^2 / s + \|c - (\Psi_x/s)\one\|_2^2 = O(h^2/N + 1)$. Summing over the $O(j^2)$ position pairs $(t_1, t_2)$ gives an absolute loss of $O\bigl(j^2(h^2/N + 1)/N\bigr)$, which relative to $h^2/N$ is $O(j^2/N + j^2/h^2) = O(\varepsilon_h)$ in every regime.
+
+  \item \emph{Subcase $3 \le k < j/3$.} At least one of the two external stretches (before $t_1$ or after $t_2$) has length at least $j/5$, giving a uniform sup bound $C \ell / N$ on the propagated vector from that end by~\eqref{eq:event-L}, while the other external vector has $\ell^1$ norm $O(\ell)$. By~\eqref{eq:event-L}, each return entry for gap $k \ge 3$ is at most $C(N^{-1} + (C/\sqrt{h})^k)$. Summing over $k \ge 3$ and the $O(j)$ starting positions $t_1$ gives an absolute loss of $O\bigl((j^2/N + j h^{-3/2}) h^2/N\bigr)$, i.e., relative loss $O(j^2/N + j h^{-3/2}) = O(\varepsilon_h)$ (using $j \le 600$ for $h > N^{1/5}$ and $j/\sqrt{h} = o(1)$ for $h > (\log N)^{12}$).
+
+  \item \emph{Subcase $k = 2$.} Again one external stretch has length at least $j/5$ (giving sup bound $C h / N$) and the other has $\ell^1$ norm $O(h)$. For a single choice of $t_1$, the crude return bound $(T P T)_{P y, z} \le C/h$ yields an absolute loss $O(h^2 / (N h))$ per position, hence $O(j/h)$ relative loss over the $O(j)$ positions. This already satisfies $O(\varepsilon_h)$ in both Regime~I (polylogarithmic, where $\varepsilon_h = j/h$) and Regime~III (polynomial, where $j \le 600$ and $\varepsilon_h = 1/h$).
+
+  It remains to sharpen $k = 2$ in Regime~II ($(\log N)^{12} < h \le N^{1/5}$), where $\varepsilon_h = 1/h$ while $j$ grows. Starting from the exit $r := P y$ of pair $t_1$, two free steps and one matching step reach an intermediate vertex $a \in N_A(r) \cap S$ followed by $P a$ adjacent in $A_{-x}$ to either $y$ or $r = Py$:
+  \begin{enumerate}[label=(\roman*),leftmargin=1.8em,itemsep=2pt]
+    \item \emph{Return to $y$:} We require $a \in N_A(r) \cap P_x(N_A(y) \cap S_x)$ (substituting $r = P_x y$ directly into~\eqref{eq:event-F}). By~\eqref{eq:event-F}, there are at most $K_{\rm ret}\log N$ choices for $a$, and each two-step transition carries weight $O(h^{-2})$. Thus the return entry is $O(\log N / h^2)$, giving an absolute loss $O(j \frac{\log N}{h^2} \cdot \frac{h^2}{N})$ and a relative loss $O(j\log N / h^2) = O(1/h) = O(\varepsilon_h)$.
+    \item \emph{Return to $r = Py$ (same-row case):} Let $Y_{x,r} = |N_A(r) \cap P_x(N_A(r) \cap S_x)|$ be the number of choices for $a$. Deterministically on~\eqref{eq:event-C},
+    \[
+      \sum_{x=1}^N \sum_{r \in S_x} Y_{x,r} \;\le\; \sum_{r=1}^N d_r^2 \;\le\; C N h^2,
+    \]
+    because every ordered pair $(a, b) \in N_A(r) \times N_A(r)$ belongs to at most one triple $\{x, a, b\}$ of the packing, determining $x$ uniquely. Moreover, by~\eqref{eq:common-nbr}, every $v \in S_x$ has $c_v = \sum_{u \in U} W_{vu} \le C |N_A(v) \cap N_A(x)| / h \le C\log N / h$, so $\|c\|_\infty \le C\log N / h$ uniformly in the root $x$, and propagation along the shorter external stretch preserves this $\ell^\infty$ bound up to a constant factor by bounded row sums of $T$. The longer external stretch (length $\ge j/5$) gives sup bound $C h / N$ by~\eqref{eq:event-L}. Each two-step transition carries weight $O(h^{-2})$. Averaging over the root $x \in [N]$, the \emph{absolute} same-row loss for a fixed position $t_1$ is therefore at most
+    \[
+      C \left(\frac{\log N}{h}\right)\left(\frac{h}{N}\right)\frac{1}{h^2} \cdot \frac{1}{N} \sum_{x=1}^N \sum_{r \in S_x} Y_{x,r}
+      \;\le\; C' \frac{\log N}{N}.
+    \]
+    Multiplying this absolute bound by $N / h^2$ (to normalize by the main scale $h^2 / N$) and summing over the $O(j)$ choices of $t_1$ yields a relative loss of $O(j \log N / h^2) = O(1/h) = O(\varepsilon_h)$.
+  \end{enumerate}
+\end{itemize}
+This proves Part~(i).
+
+For Part~(ii) (simplicity in $H_x$ on $\calT_{i+1}^+$), the analysis is even simpler because both external vectors start from $f_S$, which already has uniform $\ell^\infty$ bound $\|f_S\|_\infty \le 2$ (preserved under propagation by bounded row sums of $T$). A gap of $k = 1$ is impossible; gaps $k \ge 3$ cost at most $O((j^2/N + j h^{-3/2}) N/h) = O(\varepsilon_h N/h)$ by~\eqref{eq:event-L}; and for $k = 2$ the crude bound $O(j/h)$ suffices in Regimes~I and~III, while in Regime~II the return to $y$ costs $O(j\log N / h^2) \cdot (N/h)$ by~\eqref{eq:event-F}, and the return to $r = Py$ costs (including the $1/h$ prefactor in~\eqref{eq:Fx-Hx} and the $h^{-2}$ weight of two free steps) an absolute averaged loss at most
+\[
+  O\!\left(j \cdot \frac{1}{h} \cdot \frac{1}{h^2} \cdot \frac{1}{N}\sum_{x, r} Y_{x, r}\right) = O\!\left(\frac{j}{h}\right) = O\!\left(\frac{j}{N} \cdot \frac{N}{h}\right) = O\!\left(\varepsilon_h \frac{N}{h}\right). \qedhere
+\]
+\end{proof}
+
+\subsection{Two-anchor switch estimate, root-averaged centering, and proof of Theorem~\ref{thm:level-ratio}}
+
+\begin{lemma}[Two-anchor switch triangle estimate \textup{(O)}]
+\label{lem:two-anchor}
+For all $C_0\log N \le h \le L$,
+\begin{equation}
+  \bigl|\Exp_{\Omega_i}[\tr A^3] - N L (L - 1) p^3\bigr| \;=\; O(N h).
+  \label{eq:event-O}
+\end{equation}
+In particular, for $h > L/2$, Theorem~\ref{thm:level-ratio} holds with relative error $O(1/N)$.
+\end{lemma}
+
+\begin{proof}
+Fix distinct anchors $x, y \in [N]$. Let $a, b \in \{0, 1\}^{[N]\setminus\{x,y\}}$ be the restrictions of rows $x, y$ of $A$ to $[N]\setminus\{x,y\}$, and let $A'$ be the principal submatrix of $A$ on $[N]\setminus\{x,y\}$. Condition on the uncoloured alternating-path components of $M_x \cup M_y$, on all triples not containing $x$ or $y$ (which determines $A'$ completely), and on any triple containing both $x$ and $y$. Conditional on this data, each alternating path has independent fair orientation (swapping its anchor colours is a bijection on $\Omega_i$), so the coordinates of $a - b$ on distinct path components are independent mean-$0$ random vectors, while coordinates on a single path of endpoints $w, w'$ satisfy $|(a_w - b_w)(a_{w'} - b_{w'}) A'_{ww'}| \le 1$. Since the diagonal of $A'$ is zero,
+\[
+  \bigl|\Exp[(a - b)^T A' (a - b)]\bigr| \;\le\; \Exp[d_x + d_y] = 2h.
+\]
+Expanding $(a - b)^T A' (a - b) = a^T A' a + b^T A' b - 2 a^T A' b$ and summing over all ordered pairs $(x, y)$ of distinct vertices:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item Each diagonal term $a^T A' a$ sums to $(N - 3)\tr A^3$ (as each ordered leave triangle $(x, u, v)$ avoids $y$ for $N - 3$ choices of $y$).
+  \item The mixed term $\sum_{x \ne y} a^T A' b$ counts oriented $3$-edge leave paths $(x, u, v, y)$ with all four vertices distinct. It differs from $\sum_{u, v} A_{uv} d_u d_v$ by at most $2\sum_u d_u^2 + \tr A^3$, which has expectation $O(N h^2)$ by~\eqref{eq:event-C} (bounding the $O(N^{-12})$ exceptional event trivially by $N^4$).
+\end{itemize}
+Expanding $d_u = h + \delta_u$ gives $\sum_{u,v} A_{uv} d_u d_v = h^2(Nh) + 2h \one^T A \delta + \delta^T A \delta$. Since $\sum_u \delta_u = 0$, on~\eqref{eq:event-C} we have $|\one^T A \delta| = |\delta^T \delta| \le K_{\rm spec}^2 N h$ and $|\delta^T A \delta| = |\delta^T (A - \frac{h}{N}J)\delta| \le K_{\rm spec}^3 N h^{3/2} = O(N h^2)$. Therefore $\Exp[\sum_{u,v} A_{uv} d_u d_v] = N h^3 + O(N h^2)$. Combining the diagonal and mixed sums (the switch bound summed over $N(N - 1)$ ordered pairs contributes $O(N^2 h)$) gives $|(N - 3)\Exp[\tr A^3] - N h^3| = O(N^2 h)$. Dividing by $N - 3$ and noting $N h^3 / (N - 3) = N L(L - 1) p^3 + O(Nh)$ proves~\eqref{eq:event-O}.
+
+Finally, $\tr A^3 / 6$ is the number of uncovered triangles in $A$, so $\Exp_{\Omega_i}[\tr A^3 / 6] = (i + 1) a_{i+1} / a_i$ by double counting pairs $(P, T)$ with $P \in \Omega_i$ and $T$ an uncovered triangle. For $h > L/2$, $N L(L - 1) p^3 \asymp N^3$ while $N h \asymp N^2$, giving~\eqref{eq:level-ratio} with relative error $O(1/N)$.
+\end{proof}
+
+\begin{proposition}[Root-averaged codegree centering \textup{(P)}]
+\label{prop:centering}
+For $C_0\log N \le h \le L/2$, on both the source level $\Omega_i$ (with $\one_{\calT_i}$) and the target level $\Omega_{i+1}$ (with $\one_{\calT_{i+1}^+}$), averaging over a uniform root $x \in [N]$ and uniform packing gives
+\begin{equation}
+  \bigl|\Exp\bigl[(\Psi_x - \ell\alpha)\one_{\typ}\bigr]\bigr| \;\le\; C.
+  \label{eq:event-P}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Recall $\Psi_x = \ell + \sum_{y \in U} e_y - \one_U^T W \one_U$ and $\ell \alpha = \ell - \ell^2 / L$, so
+\[
+  \Psi_x - \ell\alpha = \frac{\ell^2}{L} - \one_U^T W \one_U + \sum_{y \in U} e_y.
+\]
+By Lemma~\ref{lem:scaling-polylog} and Lemma~\ref{lem:scaling-large}, $|\sum_{y \in U} e_y| \le \ell \cdot O(1/h) = O(1)$ on typical inputs. Also $\Exp[(\ell^2/L)\one_{\typ}] = h^2/L + O(1)$ since $\Exp[(\ell - h)^2 \one_{\typ}] = N^{-1}\Exp[\|\delta\|_2^2 \one_{\typ}] = O(h)$ by~\eqref{eq:event-C} (and $|\Exp[\ell - h]| \le 6/N$ at the target level).
+
+If $h \le N^{1/5}$, then $f_y \in [1/2, 2]$ gives $\one_U^T W \one_U = O(h^{-1}\one_U^T A_{-x} \one_U)$. By Lemma~\ref{lem:two-anchor} (applicable at both $\Omega_i$ and $\Omega_{i+1}$), $\Exp[\one_U^T A_{-x} \one_U] = N^{-1}\Exp[\tr A^3] = L(L - 1) p^3 + O(h)$, so dividing by $h$ gives $O(h^2/N + 1) = O(1)$, and since $h^2/L \le N^{-3/5} \le 1$,~\eqref{eq:event-P} holds immediately.
+
+Now suppose $N^{1/5} < h \le L/2$, so $j \le 600$ and $e = 0$. Write $f_y = 1 + u_y$, so $W_{yz} = h^{-1} A_{yz}(1 + u_y + u_z + u_y u_z)$ for $y, z \in U$ (as $G_{UU} = A_{UU}$). To avoid $x$-dependence in $u_y$ when averaging over the root $x$, solve the \emph{root-free} scaling equation $f^0_y ((A/h) f^0)_y = 1$ on the entire leave matrix $A$ (with $f^0 = \one + u^0$); its proof is identical to Lemma~\ref{lem:scaling-large}, yielding $\|u^0\|_2 \le C\sqrt{N/h}$ and $u^0_y = -\delta_y / h + v^0_y$ with $\sum_{y=1}^N |v^0_y| \le C N / h$. When we delete $x$ and add the matching $P$ to form $G = A_{-x} + P$, restricting $u^0$ to $[N]\setminus\{x\}$ solves the $G$-scaling equation up to $\ell^\infty$ residual $C/h$. Because $j \le 600$, both $\|(I + K_{\rm mat})^{-1}\|_{\infty\to\infty}$ and the contraction factor are bounded by absolute constants, so $\|u - u^0_{-x}\|_\infty \le C/h$.
+
+Hence for every $y \in U$, $|u_y + \delta_y/h| \le |v^0_y| + C/h$ and $u_y^2 \le 2(u^0_y)^2 + C/h^2$. Using $2|u_y u_z| \le u_y^2 + u_z^2$ and averaging over $x \in [N]$ (noting each $y$ belongs to $U = N_A(x)$ for exactly $d_y = O(h)$ choices of $x$),
+\begin{align*}
+  \frac{1}{N}\sum_{x=1}^N \frac{1}{h}\sum_{y, z \in U} A_{yz}|v_y|
+  &\le \frac{C}{N h} \sum_{y=1}^N d_y^2 \left(|v^0_y| + \frac{1}{h}\right)
+   \le \frac{C h}{N}\sum_{y=1}^N |v^0_y| + O(1) = O(1),\\
+  \frac{1}{N}\sum_{x=1}^N \frac{1}{h}\sum_{y, z \in U} A_{yz} u_y^2
+  &\le \frac{C}{N h} \sum_{y=1}^N d_y^2 \left((u^0_y)^2 + \frac{1}{h^2}\right)
+   \le \frac{C h}{N}\|u^0\|_2^2 + O(1) = O(1).
+\end{align*}
+Thus, up to $O(1)$ after root averaging, we may replace $\one_U^T W \one_U$ by
+\[
+  \frac{1}{h}\one_U^T A_{-x} \one_U - \frac{2}{h^2}\sum_{y \in U} \delta_y \deg_A(y, U).
+\]
+Summing the signed correction over all roots $x \in [N]$ gives $-\frac{2}{N h^2}\sum_{y=1}^N \delta_y \tau_y$, where $\tau_y = \one_{N_A(y)}^T A \one_{N_A(y)}$. By~\eqref{eq:event-C}, $\tau_y = \frac{h}{N} d_y^2 + O(h^{3/2})$. Expanding $d_y^2 = h^2 + 2h\delta_y + \delta_y^2$ and using $|\sum_y \delta_y| \le 6$, $\sum_y \delta_y^2 \le C N h$, and $\|\delta\|_\infty \le h$,
+\[
+  \left|\sum_{y=1}^N \delta_y \tau_y\right|
+  \le \frac{h}{N}\left(h^2 \cdot 6 + 2h \sum_y \delta_y^2 + h\sum_y \delta_y^2\right) + O(h^{3/2}\sqrt{N}\|\delta\|_2)
+  \le C N h^2.
+\]
+Hence the signed correction contributes $O(1)$ after dividing by $N h^2$. Finally, by Lemma~\ref{lem:two-anchor}, $\Exp[\frac{1}{h}\one_U^T A_{-x}\one_U \one_{\typ}] = (L - 1)h^2/L^2 + O(1) = h^2/L + O(1)$, cancelling $\Exp[(\ell^2/L)\one_{\typ}] = h^2/L + O(1)$ and proving~\eqref{eq:event-P}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:level-ratio}]
+For $h > L/2$, Lemma~\ref{lem:two-anchor} gives~\eqref{eq:level-ratio} with relative error $O(1/N)$. Assume now $C_0\log N \le h \le L/2$, and set $\alpha_0 = 1 - h/L$.
+
+We first prove the lower bound $\frac{a_{i+1}}{a_i} \ge \frac{\binom{N}{3} p^3}{i+1}(1 - O(\varepsilon_h))$ (which in particular guarantees $a_{i+1} > 0$). Evaluate the expectation of the main term of $F_x$ in~\eqref{eq:event-N} on $\calT_i$.
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item If $N^{1/5} < h \le L/2$, $j \le 600$ is bounded and replacing $\beta$ by $\beta_0$ costs relative $O(j r_*) = O(1/h)$. Set $\xi_1 = (\ell - h)/h$ and $\xi_2 = (\Psi_x - \ell\alpha)/h$. Taylor expanding $\frac{\Psi_x^2}{s}(\beta_0 - \frac{\Psi_x}{s})^{j-1} / (h^2/L)$ about $(\xi_1, \xi_2) = (0, 0)$ (where $\alpha_0 \ge 1/2$ ensures bounded second derivatives) gives main value $\alpha_0^j \beta_0^{j-1}(1 + O(1/h))$: indeed at $\ell = h$, $s = L\alpha_0$, and $\Psi_x = h\alpha_0$, we have $\Psi_x^2/s = (h^2/L)\alpha_0$ and $\beta_0 - \Psi_x/s = \beta_0 - h/L = \alpha_0 - 1/h = \alpha_0 \beta_0 (1 + O(1/h))$, so the product is $(h^2/L)\alpha_0^j \beta_0^{j-1}(1 + O(j/h))$ with $j/h = O(1/h)$. The linear terms in $\xi_1, \xi_2$ have expectation $O(1/h)$ by $\Exp[\ell - h] = 0$ and Proposition~\ref{prop:centering}, while the quadratic terms have expectation $O(1/h)$ by~\eqref{eq:event-C} and~\eqref{eq:event-K}.
+  \item If $C_0\log N \le h \le N^{1/5}$, we have $\Psi_x / s = O(h/N)$ and $j h / N \le C(\log N) N^{-4/5} \ll 1/h$, so $(\beta - \Psi_x/s)^{j-1} = \beta_0^{j-1}(1 + O(jr_* + jh/N)) = \alpha_0^{j-1}\beta_0^{j-1}(1 + O(\varepsilon_h))$ since $\alpha_0 = 1 - h/L$ has $\alpha_0^j = 1 - O(jh/N)$. Applying the same two-variable Taylor expansion to $\Psi_x^2 / s$ gives $(h^2/L)\alpha_0 (1 + O(1/h))$, so the product is $(h^2/L)\alpha_0^j \beta_0^{j-1}(1 + O(\varepsilon_h))$.
+\end{itemize}
+Combining with Proposition~\ref{prop:simplicity}(i) gives
+\[
+  \Exp_{\Omega_i}\bigl[F_x^{\rm simple}\one_{\calT_i}\bigr] \;\ge\; \frac{h^2}{L}\alpha_0^j \beta_0^{j-1}\bigl(1 - O(\varepsilon_h)\bigr).
+\]
+For the reverse side (counting only reverse paths back to typical sources $\calT_i$), dropping simplicity is an upper bound, and atypical targets contribute at most $O(N \cdot N^{-12}) = O(N^{-11})$ because every accepted ambient graph $G$ satisfies $H_x \le O(N)$. On $\calT_{i+1}^+$, expand the main term of $H_x$ in~\eqref{eq:event-N} identically: at $\ell = h$, $\Psi_x = h\alpha_0$, $s = L\alpha_0$, and $\bar{f}_S = 1$, we obtain $(L/h)\alpha_0^{j+1}\beta_0^j(1 + O(\varepsilon_h))$. Here $\Exp[(\bar{f}_S - 1)\one_{\calT_{i+1}^+}] = O(1/h)$ because: (a) for $h > (\log N)^{12}$,~\eqref{eq:event-I} gives $\sum_{y \in S_x}(f_y - 1) = -\frac{1}{h}\sum_{y \in S_x}\delta_y + O(N/h)$, whose root average is $-\frac{1}{Nh}\sum_y (L - d_y)\delta_y + O(N/h) = O(N/h)$ by~\eqref{eq:event-C}; (b) for $h \le (\log N)^{12}$, summing $f_y(K_{\rm mat} f)_y = 1 + O(1/h)$ gives $\sum_y(f_y - 1) = O(N/h)$ and omitting the $O(h)$ vertices in $U$ costs $O(h/N)$; and (c) $\Exp[(\bar{f}_S - 1)^2 \one_{\calT_{i+1}^+}] \le N^{-1}\Exp[\|f - \one\|_2^2 \one_{\calT_{i+1}^+}] = O(1/h)$. Thus
+\[
+  \Exp_{\Omega_{i+1}}\bigl[H_x^{\rm used}\bigr] \;\le\; \frac{L}{h}\alpha_0^{j+1}\beta_0^j\bigl(1 + O(\varepsilon_h)\bigr).
+\]
+By Lemma~\ref{lem:reversibility}(ii), the total forward mass $a_i N\,\Exp_{\Omega_i}[F_x^{\rm simple}\one_{\calT_i}]$ equals identically the total reverse mass $a_{i+1} N\,\Exp_{\Omega_{i+1}}[H_x^{\rm used}]$. (In particular, if $a_{i+1} = 0$, positive forward mass gives a contradiction.) Dividing the two inequalities and using the exact ratio identity (verified in Lean as \texttt{path\_ratio\_main\_term\_identity})
+\[
+  \frac{(h^2/L)\alpha_0^j \beta_0^{j-1}}{(L/h)\alpha_0^{j+1}\beta_0^j} = \frac{h^3}{L^2 \alpha_0 \beta_0} = \frac{\binom{N}{3} p^3}{i+1}\bigl(1 + O(1/h)\bigr)
+\]
+(since $i = N L \alpha_0 / 6$ and $\binom{N}{3} = N L (L - 1) / 6$) proves the lower bound in~\eqref{eq:level-ratio}.
+
+For the matching upper bound in~\eqref{eq:level-ratio}, reverse the roles of source and target: restrict to typical targets $P_{\rm tgt} \in \calT_{i+1}^+$ and count all simple reverse paths. Proposition~\ref{prop:simplicity}(ii) and the identical Taylor expansion give $\Exp_{\Omega_{i+1}}[H_x^{\rm simple}\one_{\calT_{i+1}^+}] \ge \frac{L}{h}\alpha_0^{j+1}\beta_0^j(1 - O(\varepsilon_h))$, while on the source side dropping simplicity and using the $O(N^{-11})$ atypical-source bound gives $\Exp_{\Omega_i}[F_x^{\rm used}] \le \frac{h^2}{L}\alpha_0^j \beta_0^{j-1}(1 + O(\varepsilon_h))$. Equating total masses yields the upper bound in~\eqref{eq:level-ratio} and completes the proof of Theorem~\ref{thm:level-ratio}.
+\end{proof}
+
+% =============================================================================
+\section{Level Integration, Degree Balancing, and Proof of Theorem~\ref{thm:main-sts} (Lower Bound)}
+\label{sec:balancing}
+% =============================================================================
+
+\subsection{Integration in the number of triples}
+
+\begin{proposition}[Integrated level count \textup{(T)}]
+\label{prop:integration-T}
+For every integer $N \ge N_0$ and every positive integer $I$ whose mean leave degree $h_I = L - 6I/N$ satisfies $h_I \ge C_0\log N$, setting $r = B_{\max} - I = N h_I / 6$ and $p_I = r / B_{\max} = h_I / L$,
+\begin{equation}
+  \log a_I(N) = I\bigl(\log(N - 2) - 2 - \log(1 - p_I)\bigr) - 3r\log p_I + O(N\log N).
+  \label{eq:level-T}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Starting from $a_0(N) = 1$, taking logarithms of Theorem~\ref{thm:level-ratio} for $0 \le i \le I - 1$ yields
+\[
+  \log a_I(N) = I\log\binom{N}{3} - \log(I!) + 3\sum_{i=0}^{I-1}\log\left(\frac{B_{\max} - i}{B_{\max}}\right) + O\!\left(\sum_{i=0}^{I-1} \varepsilon_{h_i}\right).
+\]
+Since $h_i = L - 6i/N$ decreases with mesh $6/N$, the accumulated error satisfies
+\[
+  \sum_{i=0}^{I-1} \varepsilon_{h_i}
+  \;\le\; \frac{C N}{6}\int_{C_0\log N - 1}^{L}\frac{\dd h}{h}
+        + C N \log N \int_{C_0\log N - 1}^{(\log N)^{12} + 1}\frac{\dd h}{h\log h}.
+\]
+The first integral is $O(\log N)$ and the second integral equals $\log\bigl(\frac{12\log\log N}{\log(C_0\log N)}\bigr) + O(1) = O(1)$ (which is why tightening $\varepsilon_h$ from $j/h$ to $1/h$ above $(\log N)^{12}$ is essential: keeping $j/h$ up to polynomial degrees would have lost a factor of $\log\log N$). Thus the total error is $O(N\log N)$.
+
+For the main term, $\sum_{i=0}^{I-1}\log(B_{\max} - i) = \log\Gamma(B_{\max} + 1) - \log\Gamma(r + 1)$. By Stirling's formula,
+\[
+  \log\Gamma(B_{\max} + 1) - \log\Gamma(r + 1) - I\log B_{\max} = -I - r\log p_I + O(\log N),
+\]
+and $\log(I!) = I\log I - I + O(\log N) = I\log B_{\max} + I\log(1 - p_I) - I + O(\log N)$. Combining with $\binom{N}{3} = B_{\max}(N - 2)$ yields~\eqref{eq:level-T}.
+\end{proof}
+
+\subsection{Admissible residue arithmetic and balancing integrality}
+
+Let $n \equiv 1, 3 \pmod{6}$ be a sufficiently large admissible order. Choose an admissible integer $h \equiv 1, 3 \pmod{6}$ in the interval $[2 C_0\log n,\; 2 C_0\log n + 6]$ (so $h \ge D(1/2)$ for Ferber--Jain's theorem below once $n$ is large), and set $N = n - h$ and $I = N(N - 1 - h)/6$.
+
+\begin{lemma}[Residue integrality and leave-degree parity]
+\label{lem:residue-parity}
+For every pair of admissible integers $n, h \equiv 1, 3 \pmod{6}$ with $2h + 1 \le n$ and $N = n - h$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+  \item $N$ is even, $2 \mid Nh$, $6 \mid N(N - 1 - h)$ (so $I \in \mathbb{N}$ is an exact integer), and
+  \[
+    b = \frac{n(n-1)}{6} = I + \frac{Nh}{2} + \frac{h(h-1)}{6}.
+  \]
+  \item For every partial Steiner triple system $P \in \Omega_I(N)$, the mean leave degree equals $h_I = h$ identically, every vertex $v \in [N]$ has odd leave degree $d_v \equiv h \pmod{2}$ (so every deviation $\delta_v = d_v - h$ is even), and the total positive excess equals the total negative deficit:
+  \[
+    \sum_{v : d_v > h} (d_v - h) = \sum_{v : d_v < h} (h - d_v) = 2 r_{\rm bal} \in 2\mathbb{N}.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Every admissible integer is odd, so $N = n - h$ is even and $2 \mid Nh$. Since $6 \mid n(n-1)$, $6 \mid h(h-1)$, and $6 \mid 3 N h$, the identity $N(N - 1 - h) + 3 N h + h(h - 1) = n(n - 1)$ implies $6 \mid N(N - 1 - h)$ and exact block-count conservation $b = I + Nh/2 + h(h-1)/6$. On an even vertex set $[N]$, every block through $v$ covers $2$ incident pairs, so $d_v = (N - 1) - 2 t_v$ is odd, hence $d_v - h$ is even. Summing $\sum_v (d_v - h) = 0$ equates the positive and negative parts, both even integers. The modular divisibility, block-conservation, degree-parity, and excess-deficit identities of this lemma are formally verified in Lean~4.37.0 (\texttt{complement\_\allowbreak even\_\allowbreak of\_\allowbreak admissible}, \texttt{six\_dvd\_\allowbreak packing\_\allowbreak level\_I}, \texttt{admissible\_\allowbreak block\_\allowbreak conservation}, \texttt{leave\_\allowbreak degree\_\allowbreak deviation\_even}, and \texttt{balancing\_\allowbreak excess\_\allowbreak eq\_deficit}), while the mean-degree identity $h_I = h$ and the passage from packings to vertex degrees $d_v = (N - 1) - 2 t_v$ are verified on paper above.
+\end{proof}
+
+\subsection{Formal oriented net-change matrix and two-stage degree balancing}
+
+To transform typical leaves at level $I$ into $h$-regular graphs with spectral expansion $\le h^{0.9}$ while controlling multiplicity, we first formalize the spectral perturbation incurred by an arbitrary legal sequence of alternating-path switches.
+
+\begin{definition}[Oriented net-change matrix of a switch history]
+\label{def:net-change}
+Let $P^{(0)}, P^{(1)}, \dots, P^{(T)} \in \Omega_I(N)$ be a sequence of packings with leave adjacency matrices $A^{(0)}, \dots, A^{(T)}$ where each step $t \in \{1, \dots, T\}$ applies an alternating-path switch $s_{y_t, z_t, w_t}$ (with opposite endpoint $w'_t$, donor anchor $y_t$, and receiver anchor $z_t$ such that $d_{y_t}^{(t-1)} \ge d_{z_t}^{(t-1)} + 2$ and $d_{y_t}^{(t)} = d_{y_t}^{(t-1)} - 2$, $d_{z_t}^{(t)} = d_{z_t}^{(t-1)} + 2$). Let $E_{\rm add} = \{\{u, v\} : A^{(0)}_{uv} = 0,\; A^{(T)}_{uv} = 1\}$ be the set of \emph{net added} edges and $E_{\rm del} = \{\{u, v\} : A^{(0)}_{uv} = 1,\; A^{(T)}_{uv} = 0\}$ the set of \emph{net deleted} edges, so $A^{(T)} - A^{(0)} = \one_{E_{\rm add}} - \one_{E_{\rm del}}$.
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item For each $\{u, v\} \in E_{\rm add}$, let $t_+(u, v) = \max\{t : A^{(t)}_{uv} = 1,\; A^{(t-1)}_{uv} = 0\}$ be the \emph{last} step adding $\{u, v\}$; necessarily $\{u, v\} = \{z_{t_+}, w\}$ with $w \in \{w_{t_+}, w'_{t_+}\}$. Orient $\{u, v\}$ from its active anchor $z_{t_+}$ to its passive endpoint $w$, forming the $\{0, 1\}$-matrix $\overrightarrow{\Delta}^+$ with $(\overrightarrow{\Delta}^+)_{z_{t_+}, w} = 1$.
+  \item For each $\{u, v\} \in E_{\rm del}$, let $t_-(u, v) = \max\{t : A^{(t)}_{uv} = 0,\; A^{(t-1)}_{uv} = 1\}$ be the \emph{last} step deleting $\{u, v\}$; necessarily $\{u, v\} = \{y_{t_-}, w\}$ with $w \in \{w_{t_-}, w'_{t_-}\}$. Orient $\{u, v\}$ from its active anchor $y_{t_-}$ to its passive endpoint $w$, forming the $\{0, 1\}$-matrix $\overrightarrow{\Delta}^-$ with $(\overrightarrow{\Delta}^-)_{y_{t_-}, w} = 1$.
+\end{itemize}
+Then $A^{(T)} - A^{(0)} = (\overrightarrow{\Delta}^+ + (\overrightarrow{\Delta}^+)^T) - (\overrightarrow{\Delta}^- + (\overrightarrow{\Delta}^-)^T)$.
+\end{definition}
+
+\begin{lemma}[Spectral perturbation for arbitrary legal balancing histories]
+\label{lem:net-change-spec}
+Let $A^{(0)}$ satisfy~\eqref{eq:event-C} with exceptional vertex set $E = \{v \in [N] : |\delta_v^{(0)}| > h^{2/3}\}$ of size $|E| \le N h^{-6}$. Consider ANY two-stage legal balancing history $P^{(0)} \to P^{(T_1)} \to P^{(T)}$ satisfying:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em,itemsep=2pt]
+  \item \emph{Stage 1 (cleaning $E$, steps $1 \le t \le T_1$):} Every step pairs one anchor in $E$ with one \emph{fresh} anchor in $[N]\setminus E$ (each fresh anchor is used at most once in Stage~1); every degree stays in $[0, 3h]$; and whenever an exceptional anchor $z \in E$ gains two edges, neither passive endpoint has previously served as a passive endpoint for exceptional gains $\lceil h^{2/3} \rceil$ times. At step $T_1$, every vertex satisfies $|d_v^{(T_1)} - h| \le h^{2/3}$.
+  \item \emph{Stage 2 (monotone balancing, steps $T_1 < t \le T$):} Every step transfers $2$ units from a vertex with $d_y > h$ to a vertex with $d_z < h$ monotonically until $A^{(T)}$ is $h$-regular.
+\end{enumerate}
+Then $\|A^{(T)} - A^{(0)}\| = O(h^{5/6})$. Consequently, for sufficiently large $h$, every nonprincipal eigenvalue of the $h$-regular graph $A^{(T)}$ has magnitude at most $h^{0.9}$.
+\end{lemma}
+
+\begin{proof}
+Recall that for any nonnegative matrix $B$, $\|B\| \le \sqrt{\|B\|_{\infty\to\infty} \|B\|_{1\to 1}}$ (Schur's test: square root of maximum row sum times maximum column sum), and zeroing entries of a nonnegative matrix cannot increase its spectral norm (by testing nonnegative unit vectors).
+
+\smallskip
+\noindent\emph{Stage 1 perturbation $A^{(T_1)} - A^{(0)}$.} Decompose $\overrightarrow{\Delta}_1^+$ and $\overrightarrow{\Delta}_1^-$ by whether the active anchor (row index) lies in $E$ or in $[N]\setminus E$:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Net additions with anchor in $E$:} Each row $z \in E$ has sum at most $d_z^{(T_1)} = O(h)$, while each column $w$ has sum at most $\lceil h^{2/3} \rceil = O(h^{2/3})$ by the passive cap in~(1). By Schur's test, this matrix has norm $O(\sqrt{h \cdot h^{2/3}}) = O(h^{5/6})$.
+  \item \emph{Net deletions with anchor in $E$:} Every edge in $E_{\rm del}$ was already present in $A^{(0)}$, so this matrix is entrywise dominated by the restriction $A^{(0)}_E$ of $A^{(0)}$ to rows in $E$. Since $\|A^{(0)} - (h/N) J\| \le C\sqrt{h}$ and $|E| \le N h^{-6}$, we have
+  \[
+    \|A^{(0)}_E\| \;\le\; \left\|\left(A^{(0)} - \frac{h}{N}J\right)_E\right\| + \frac{h}{N}\sqrt{N|E|}
+    \;\le\; C\sqrt{h} + h^{-2} = O(\sqrt{h}).
+  \]
+  \item \emph{Net additions and deletions with fresh anchor in $[N]\setminus E$:} Each fresh anchor is used at most once, so each row has sum at most $2 = O(1)$. Each column $w$ has sum at most $d_w^{(0)} + d_w^{(T_1)} = O(h)$ (every net edge incident to $w$ belongs to $A^{(0)} \cup A^{(T_1)}$). By Schur's test, these matrices have norm $O(\sqrt{1 \cdot h}) = O(\sqrt{h})$.
+\end{itemize}
+Adding transposes gives $\|A^{(T_1)} - A^{(0)}\| = O(h^{5/6})$.
+
+\smallskip
+\noindent\emph{Stage 2 perturbation $A^{(T)} - A^{(T_1)}$.} Because degrees move monotonically toward $h$ during Stage~2 and $|d_v^{(T_1)} - h| \le h^{2/3}$ for all $v$, each vertex serves as an active donor or receiver anchor at most $\frac{1}{2} h^{2/3}$ times, giving row sum at most $h^{2/3}$ for both $\overrightarrow{\Delta}_2^+$ and $\overrightarrow{\Delta}_2^-$. Every column sum is at most $d_w^{(T_1)} + d_w^{(T)} = O(h)$. By Schur's test, both oriented matrices have norm $O(\sqrt{h^{2/3} \cdot h}) = O(h^{5/6})$.
+
+By the triangle inequality, $\|A^{(T)} - A^{(0)}\| = O(h^{5/6})$. Since $A^{(T)}$ is $h$-regular, $\one$ is an eigenvector of $A^{(T)}$ and $(A^{(T)} - \frac{h}{N}J)\big|_{\one^\perp} = A^{(T)}\big|_{\one^\perp}$, whence
+\[
+  \max_{\lambda \in \mathrm{spec}(A^{(T)}|_{\one^\perp})} |\lambda|
+  \;\le\; \left\|A^{(0)} - \frac{h}{N}J\right\| + \left\|A^{(T)} - A^{(0)}\right\|
+  \;=\; O(\sqrt{h}) + O(h^{5/6}) \;\le\; h^{0.9}
+\]
+for sufficiently large $h$.
+\end{proof}
+
+\begin{proposition}[Counting balanced regular expanding leaves]
+\label{prop:balancing-count}
+Let $n, h, N, I$ be as in Lemma~\ref{lem:residue-parity} with $h \in [2 C_0\log n, 2 C_0\log n + 6]$. Let $\Omega_I^{\rm reg, exp}(N) \subseteq \Omega_I(N)$ be the set of packings whose leave is $h$-regular with all nonprincipal eigenvalues bounded in magnitude by $h^{0.9}$. Then
+\begin{equation}
+  |\Omega_I^{\rm reg, exp}(N)| \;\ge\; a_I(N)\,\exp\!\bigl(-O(N\sqrt{h}\log h)\bigr).
+  \label{eq:balancing-count}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Call $P^{(0)} \in \Omega_I(N)$ a \emph{good starting packing} if $A^{(0)}$ satisfies~\eqref{eq:event-C} and $|E| \le N h^{-6}$, where $E = \{v : |\delta_v^{(0)}| > h^{2/3}\}$. By Proposition~\ref{prop:bernstein}, $\Prob(|\delta_v| > h^{2/3}) \le 2\exp(-c_* h^{1/3})$, so by linearity of expectation and Markov's inequality, $|E| \le N h^{-6}$ holds with probability $1 - o(1)$. Thus at least $\frac{1}{2} a_I(N)$ packings are good starting packings.
+
+First note that for any two anchors $y, z$ with $d_y \ge d_z + 2$, an alternating path transferring $2$ units from $y$ to $z$ always exists: in $M_y \cup M_z$, common leave neighbors and the edge $\{y, z\}$ cancel, so the difference between the number of paths with both endpoints uncovered at $y$ and the number with both endpoints uncovered at $z$ equals $(d_y - d_z)/2 \ge 1$.
+
+\smallskip
+\noindent\emph{Stage 1 (deterministic cleaning of $E$).} Fix a deterministic rule processing vertices of $E$ in label order. For each $v \in E$, while $|\delta_v| > h^{2/3}/2$, pick the smallest available \emph{fresh} vertex $u \notin E$ initially having $|\delta_u^{(0)}| \le h^{2/3}/4$ and apply a deterministic $2$-unit transfer between $v$ and $u$, retiring $u$ from the fresh pool. Since $\|\delta^{(0)}\|_\infty \le h/10$, each $v \in E$ needs at most $O(h)$ transfers, so Stage~1 takes $T_1 \le O(|E|\cdot h) = O(N h^{-5})$ steps in total. When $v \in E$ is a receiver (gaining edges), we additionally forbid choosing any fresh donor $u$ that currently has a leave neighbor in the \emph{saturated set} $S_{\rm sat}$ of vertices already used $\lceil h^{2/3}\rceil$ times as passive endpoints of exceptional gains. Since at most $2 T_1 = O(N h^{-5})$ passive endpoints occur across all of Stage~1, $|S_{\rm sat}| \le O(N h^{-5}/h^{2/3}) = O(N h^{-17/3})$. Because every vertex degree stays $O(h)$, at most $O(h |S_{\rm sat}|) = O(N h^{-14/3})$ vertices have a neighbor in $S_{\rm sat}$; meanwhile the pool of fresh vertices with $|\delta_u^{(0)}| \le h^{2/3}/4$ has size $N - O(N h^{-1/3})$ by~\eqref{eq:event-C} (and Chebyshev on $\|\delta\|_2^2 \le C N h$). Hence a valid fresh donor always exists, and every transfer from it avoids $S_{\rm sat}$ at both endpoints.
+
+Recording the triple $(y_t, z_t, w_t)$ (anchors and one endpoint) at each Stage~1 step specifies the inverse switch uniquely (by Lemma~\ref{lem:switch-involution}), so the number of inputs mapping to the same Stage~1 output $P^{(T_1)}$ is at most $\sum_{t \le O(N h^{-5})} (N^3)^t = \exp\bigl(O((1 + N h^{-5})\log N)\bigr) = \exp(o(N))$. Note also that after Stage~1, $\|\delta^{(T_1)}\|_1 \le \|\delta^{(0)}\|_1 + 4 T_1 \le \sqrt{N}\|\delta^{(0)}\|_2 + O(N h^{-5}) \le C N\sqrt{h}$, so the remaining number of Stage~2 transfers is $k := \frac{1}{4}\|\delta^{(T_1)}\|_1 \le C N \sqrt{h}$.
+
+\smallskip
+\noindent\emph{Stage 2 (branching history count).} Partition the Stage~1 outputs $P^{(T_1)}$ by their exact remaining transfer count $k \le C N\sqrt{h}$, and select the most populous value of $k$ (losing at most a polynomial factor $O(N\sqrt{h})$). Starting from each selected $P^{(T_1)}$, generate ALL \emph{marked balancing histories} $(P^{(T_1)}, \dots, P^{(T_1 + k)})$ of length $k$ as follows: at a stage with $r \in \{1, \dots, k\}$ transfers remaining, since the total positive deviation is $2r$ and every vertex has $|\delta_v| \le h^{2/3} \le h$, each of the two sign classes $\{v : d_v > h\}$ and $\{v : d_v < h\}$ has size at least $2r / h$. Branch over EVERY ordered choice $(y, z)$ with $d_y > h$ and $d_z < h$, applying a fixed deterministic $2$-unit transfer path from $y$ to $z$ for each choice $(y, z)$, and recording $(y, z, w)$ where $w$ is one of the two moved endpoints. Thus every input $P^{(T_1)}$ generates at least
+\[
+  \prod_{r=1}^{k} \left(\frac{2r}{h}\right)^2 = \left(\frac{2}{h}\right)^{2k} (k!)^2
+\]
+distinct marked histories. Conversely, given any terminal packing $P^{(T)}$ and working backward one step at a time, at each step there are at most $N^2$ choices for the anchors $(y, z)$ and at most $d_z \le 2h$ choices for the endpoint $w$ (which must be a current leave neighbor of the receiving anchor $z$). Hence each terminal output $P^{(T)}$ can be reached by at most $(2 N^2 h)^k$ marked histories.
+
+By Lemma~\ref{lem:net-change-spec}, \emph{every} terminal output $P^{(T)}$ reached by any legal history belongs to $\Omega_I^{\rm reg, exp}(N)$. Double counting marked histories therefore gives
+\[
+  \frac{\#\{P^{(T_1)} \text{ with parameter } k\}}{|\Omega_I^{\rm reg, exp}(N)|}
+  \;\le\; \frac{(2 N^2 h)^k}{(2/h)^{2k} (k!)^2}
+  \;=\; \prod_{r=1}^{k} \frac{N^2 h^3}{2 r^2}
+  \;\le\; \left(\frac{\ee^2 N^2 h^3}{2 k^2}\right)^k.
+\]
+The function $x \mapsto x\log(\ee^2 N^2 h^3 / (2 x^2))$ is increasing on $0 < x \le N h^{3/2}/\sqrt{2}$, so its maximum over $k \le C N \sqrt{h}$ occurs at $k = C N \sqrt{h}$, where it equals $O(N\sqrt{h}\log h)$. Combining the Stage~1 multiplicity $\exp(o(N))$ and the polynomial loss $O(N\sqrt{h})$ proves~\eqref{eq:balancing-count}.
+\end{proof}
+
+\subsection{Completion via Ferber--Jain and proof of Theorem~\ref{thm:main-sts} (lower bound)}
+
+We invoke Ferber and Jain's $1$-factorization theorem~\cite[Theorem~1.6]{FerberJain2018}, stated in our notation below (note in particular that the degree threshold $D(\varepsilon)$ depends \emph{only} on $\varepsilon$, with no logarithmic lower bound in $n$).
+
+\begin{theorem}[Ferber--Jain~\cite{FerberJain2018}, Theorem~1.6]
+\label{thm:ferber-jain}
+For any $\varepsilon > 0$, there exist $D = D(\varepsilon), N_1 = N_1(\varepsilon) \in \mathbb{N}$ such that for all even integers $N \ge N_1(\varepsilon)$ and for all $h \ge D(\varepsilon)$, the number of $1$-factorizations in any $(N, h, \lambda)$-graph with $\lambda \le h^{0.9}$ is at least $\bigl((1 - \varepsilon) h / (2 \ee^2)\bigr)^{h N / 2}$.
+\end{theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-sts} (lower bound)]
+Let $n \equiv 1, 3 \pmod{6}$ be sufficiently large, choose $h \equiv 1, 3 \pmod{6}$ in $[2 C_0\log n, 2 C_0\log n + 6]$, and set $N = n - h$ and $I = N(N - 1 - h)/6$. Reserve the last $h$ vertices $R_{\rm res} = \{N + 1, \dots, n\}$ and fix a single Steiner triple system $S_{\rm res}$ on $R_{\rm res}$ (which exists by Kirkman's theorem~\cite{Kirkman1847}).
+
+For every packing $P \in \Omega_I^{\rm reg, exp}(N)$ on $[N]$, its leave graph $G_P$ is a simple $h$-regular graph on an even number $N$ of vertices with all nonprincipal eigenvalues at most $h^{0.9}$ in absolute value. Since $h \to \infty$ with $n$, for all sufficiently large $n$ we have $h \ge D(1/2)$ and $N \ge N_1(1/2)$, so Theorem~\ref{thm:ferber-jain} (with $\varepsilon = 1/2$) gives at least $\bigl(h / (4 \ee^2)\bigr)^{N h / 2}$ distinct $1$-factorizations of $G_P$. For each $1$-factorization $\{M_1, \dots, M_h\}$ of $G_P$, assign its $h$ perfect matchings to the $h$ reserved vertices $N + 1, \dots, n$ (even discarding an $h! = \exp(O(\log n\log\log n))$ ordering ambiguity) and form the $Nh/2$ cross triples $\{N + c, u, v\}$ for $\{u, v\} \in M_c$. Together with the $I$ triples of $P$ and the $h(h-1)/6$ triples of $S_{\rm res}$, we obtain a valid $\STS(n)$ of size $b = I + Nh/2 + h(h-1)/6$ (Lemma~\ref{lem:residue-parity}).
+
+Moreover, this construction is \emph{injective}: given the resulting $\STS(n)$, its blocks contained in $[N]$ recover $P$ uniquely, its blocks meeting $R_{\rm res}$ in one vertex recover the coloured $1$-factorization $\{M_1, \dots, M_h\}$ uniquely, and its blocks inside $R_{\rm res}$ recover $S_{\rm res}$.
+
+Writing $r = N h / 6$ (so $3r = N h / 2 = O(n\log n)$) and $p_I = h / (N - 1)$, combining Proposition~\ref{prop:integration-T}, Proposition~\ref{prop:balancing-count} (noting $N\sqrt{h}\log h = o(n\log n)$), and Theorem~\ref{thm:ferber-jain} gives
+\begin{align*}
+  \log S_n
+  &\ge \log a_I(N) - O(N\sqrt{h}\log h) + 3r \log\!\left(\frac{h}{4\ee^2}\right) \\
+  &= I\bigl(\log(N - 2) - 2 - \log(1 - p_I)\bigr) + 3r\log\!\left(\frac{N - 1}{h}\right) + 3r\log h - O(n\log n) \\
+  &= I(\log N - 2) + 3r\log(N - 1) - O(n\log n),
+\end{align*}
+since $-I\log(1 - p_I) \ge 0$ and $3r = O(n\log n)$. Notice that the two $3r\log h = \Theta(n\log n \log\log n)$ terms cancel identically. Finally, $b - I - 3r = h(h-1)/6 = O(\log^2 n)$, $I\log(n/N) = I\log(1 + h/N) = O(n\log n)$, and $2 \cdot 3r = N h = O(n\log n)$, yielding
+\[
+  \log S_n \;\ge\; b(\log n - 2) - O(n\log n). \qedhere
+\]
+\end{proof}
+
+% =============================================================================
+\section{Sub-Packing Inequality and Proof of Theorem~\ref{thm:partial-sts}}
+\label{sec:partial}
+% =============================================================================
+
+In this section we work on arbitrary $n \ge 3$ (not necessarily admissible) with $m = \binom{n}{2}$, $d = n - 2$, $b = m/3$, and $N_3 = \binom{n}{3} = bd$. For $t \in (0, 1)$, set $u = 1 - t$ and $z = t / (d u^3)$, and let $P$ be a random partial triple system on $[n]$ with $\Prob_z(P) = z^{|P|} / Z_n(z)$. Write $\rho = \rho_n(t) = 1 - \Exp_z|P|/b$ for the probability that a fixed pair is uncovered, and $q = q_n(t)$ for the probability that all three pairs of a fixed triple are uncovered.
+
+\begin{lemma}[Exact marginal equivalence and one-sided vacancy bound]
+\label{lem:marginal-one-sided}
+For every $t \in (0, 1)$,
+\begin{equation}
+  q - \rho^3 = (1 - t - \rho)\left(\frac{u^3}{t} + u^2 + u\rho + \rho^2\right),
+  \label{eq:marginal-equiv}
+\end{equation}
+so $q \ge \rho^3 \iff \rho \le 1 - t$. Moreover, for every fixed $a \in (0, 1)$ and all $t \in \bigl[a,\; 1 - (\log n)^{20}/(n - 1)\bigr]$,
+\begin{equation}
+  \rho_n(t) \;\le\; 1 - t + O_a\!\left(\frac{1}{n}\right).
+  \label{eq:one-sided-rho}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Inserting a specified uncovered triple into a partial packing multiplies its Gibbs weight by $z$ and bijects onto packings containing that triple; hence $\Prob_z(T \in P) = z q$. Summing over the $d$ triples containing a fixed pair gives $1 - \rho = d z q = (t / u^3) q$, i.e., $q = (1 - \rho) u^3 / t$. Direct algebra (machine-checked in Lean~4.37.0 as \texttt{marginal\_sign\_equivalence\_identity} and \texttt{marginal\_sign\_iff}) yields~\eqref{eq:marginal-equiv}.
+
+For~\eqref{eq:one-sided-rho}, let $X = 1 - |P|/b$ be the random uncovered pair fraction, so $\Exp_z[X] = \rho$. Set $p_{\rm cut} = (\log n)^{12}/(n - 1)$. Summing the lower bound of Theorem~\ref{thm:level-ratio} (with $N = n$ and $\varepsilon_h = 1/h$ strictly above $p_{\rm cut}$) multiplied by $z^{i+1} a_i (i + 1) / Z_n(z)$ over all $i$ with $(n - 1) X > (\log n)^{12}$ (using $\binom{n}{3}/b = d$ and $dz = t/u^3$) yields
+\[
+  1 - \rho = \frac{1}{b}\Exp_z|P| \;\ge\; \frac{t}{u^3}\Exp_z\!\left[X^3\left(1 - \frac{C_1}{n X}\right)\one\{X > p_{\rm cut}\}\right].
+\]
+Choose $D_1 = C_1$ so that $(x - D_1/n)_+^3 \le x^3(1 - C_1/(nx))$ for all $x > p_{\rm cut}$. Since $x \mapsto (x - D_1/n)_+^3$ is convex on $[0, 1]$, removing the indicator costs at most $p_{\rm cut}^3$, and applying Jensen's inequality gives
+\[
+  \frac{u^3}{t}(1 - \rho) + p_{\rm cut}^3 \;\ge\; \Exp_z\!\left[\left(X - \frac{D_1}{n}\right)_+^3\right] \;\ge\; \left(\rho - \frac{D_1}{n}\right)_+^3.
+\]
+If $\rho \le u$,~\eqref{eq:one-sided-rho} holds trivially. If $\rho > u$, then $1 - \rho < 1 - u = t$, so $\frac{u^3}{t}(1 - \rho) < u^3$. Taking cube roots gives $\rho - D_1/n \le (u^3 + p_{\rm cut}^3)^{1/3} \le u + p_{\rm cut}^3 / (3 u^2)$. Because $u \ge (\log n)^{20}/(n - 1)$ and $p_{\rm cut} = (\log n)^{12}/(n - 1)$, we have $p_{\rm cut}^3 / u^2 \le (\log n)^{36 - 40}/(n - 1) = o(1/n)$, proving~\eqref{eq:one-sided-rho}.
+\end{proof}
+
+To prove the reverse bound on $\rho_n(t)$ and evaluate $\log Z_n(1)$ without needing any external estimate on the top $O(n\log n)$ levels, we use the following elementary sub-packing inequality.
+
+\begin{lemma}[Sub-packing upper inequality]
+\label{lem:sub-packing}
+For every integer $n \ge 3$ and all $0 \le i_0 \le i \le \lfloor b \rfloor$, writing $r = i - i_0$ and $N_3 = \binom{n}{3}$,
+\begin{equation}
+  a_i(n)\binom{i}{r} \;\le\; a_{i_0}(n)\binom{N_3 - i_0}{r} \;\le\; a_{i_0}(n)\binom{N_3}{r}.
+  \label{eq:sub-packing}
+\end{equation}
+In particular, for any level $i_0$ with mean leave degree $h_{i_0} \in [C_0\log n,\; 3 C_0\log n]$, every level $i \ge i_0$ satisfies
+\begin{equation}
+  \log a_i(n) \;\le\; i(\log n - 2) + O(n\log^2 n).
+  \label{eq:top-level-upper}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Every $i$-block partial Steiner triple system contains exactly $\binom{i}{i_0} = \binom{i}{r}$ sub-packings of size $i_0$. Conversely, any $i_0$-block partial system can be extended to an $i$-block partial system in at most $\binom{N_3 - i_0}{r} \le \binom{N_3}{r}$ ways (by choosing $r$ additional triples from the remaining $N_3 - i_0$ triples). Double counting pairs $(P, Q)$ with $Q \subseteq P$ gives~\eqref{eq:sub-packing} (machine-checked in Lean~4.37.0 as \texttt{sub\_packing\_upper\_inequality}).
+
+For~\eqref{eq:top-level-upper}, let $i_0$ have $h_{i_0} \in [C_0\log n,\; 3 C_0\log n]$. Then $r = i - i_0 \le b - i_0 = O(n\log n)$. By Proposition~\ref{prop:integration-T} (noting $p_{i_0} = O(\log n / n)$ so $-3(b - i_0)\log p_{i_0} = O(n\log^2 n)$ and $-i_0\log(1 - p_{i_0}) = O(n\log n)$),
+\[
+  \log a_{i_0}(n) \le i_0(\log n - 2) + O(n\log^2 n).
+\]
+Moreover, $\log\frac{\binom{N_3}{r}}{\binom{i}{r}} \le r\log\frac{\ee N_3}{i} = r(\log n + O(1))$ (since $i \ge i_0 = \frac{1}{6}n^2(1 - o(1))$ and $N_3 = \frac{1}{6}n^3(1 - o(1))$). Adding gives $\log a_i(n) \le i_0(\log n - 2) + r\log n + O(n\log^2 n) = i(\log n - 2) + O(n\log^2 n)$.
+\end{proof}
+
+\begin{remark}
+Taking $i = b$ in~\eqref{eq:top-level-upper} already gives a completely self-contained proof of $\log S_n \le b(\log n - 2) + O(n\log^2 n)$ directly from Part~I, independent of Part~II.
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:partial-sts}]
+\emph{Part 1: Middle-range vacancy~\eqref{eq:middle-vacancy}.}
+Fix $a \in (0, 1)$ and $t \in \bigl[a, 1 - (\log n)^{20}/(n - 1)\bigr]$, and set $u = 1 - t$, $H = (n - 1)u \ge (\log n)^{20}$, $i_* = bt$, and $w_i = a_i(n) z^i$. By Lemma~\ref{lem:marginal-one-sided}, it suffices to prove the upper bound $\Exp_z|P| \le bt + O_a(n)$ (equivalently $\rho_n(t) \ge 1 - t - O_a(1/n)$).
+
+Choose $k = \lceil i_* + K_1 n \rceil$ for a sufficiently large constant $K_1$. Let $i_0$ be the largest level with $h_{i_0} \ge 2 C_0\log n$ (so $h_{i_0} \in [2 C_0\log n,\; 3 C_0\log n]$ for large $n$). By Theorem~\ref{thm:level-ratio}, for every $i \in [k, i_0)$:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item If $h_i \ge H/2$, then $h_i = H - 6(i - i_*)/n \le H - 6 K_1$, so
+  \[
+    \log\frac{w_{i+1}}{w_i} = \log\frac{bt}{i+1} + 3\log\frac{h_i}{H} + O\!\left(\frac{1}{H}\right)
+    \le 3\log\!\left(1 - \frac{6 K_1}{H}\right) + O\!\left(\frac{1}{H}\right) \le -\frac{c_2}{H}
+  \]
+  for $K_1$ large enough.
+  \item If $2 C_0\log n \le h_i < H/2$, then $(h_i / H)^3 < 1/8$, so $w_{i+1}/w_i \le 1/2$ for large $n$.
+\end{itemize}
+Comparing the tail $\{k \le i \le i_0\}$ with a geometric progression of ratio $\ee^{-c_2/H}$ shows that
+\[
+  \frac{\sum_{i=k}^{i_0} (i - k) w_i}{\sum_{i \le i_0} w_i} \;\le\; \frac{\sum_{s \ge 0} s\,\ee^{-c_2 s / H}}{\sum_{s \ge 0} \ee^{-c_2 s / H}} = O(H) = O(n).
+\]
+For the remaining levels $i > i_0$, compare $w_i$ against $w_{\lfloor i_* \rfloor}$ via the normalized weight $e^{2bt} u^m w_i$:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item At $i = \lfloor i_* \rfloor$, Proposition~\ref{prop:integration-T} gives $\log(e^{2bt} u^m w_{\lfloor i_* \rfloor}) \ge -O_a(n\log n)$ (rounding $i_*$ costs $O_a(\log n)$).
+  \item For every $i > i_0$, Lemma~\ref{lem:sub-packing} gives $\log a_i(n) \le i(\log n - 2) + O(n\log^2 n)$, while $z^i = t^i d^{-i} u^{-3i}$ and $m - 3i = 3(b - i) \ge 0$, so
+  \begin{align*}
+    \log(e^{2bt} u^m w_i)
+    &\le 2bt + 3(b - i)\log u + i\log\frac{n}{n-2} - 2i + i\log t + O(n\log^2 n) \\
+    &\le -2 b u + 2(b - i) + O(n\log^2 n).
+  \end{align*}
+\end{itemize}
+Because $b - i \le b - i_0 = O(n\log n)$ whereas $2 b u = \frac{1}{3} n H \ge \frac{1}{3} n (\log n)^{20}$, the term $-2 b u$ dominates $O(n\log^2 n)$ completely. Hence $\sum_{i > i_0} w_i / w_{\lfloor i_* \rfloor} \le \exp(-\Omega(n(\log n)^{20}))$, so the levels $i > i_0$ contribute $o(1)$ to $\Exp_z|P|$. Therefore $\Exp_z|P| \le k + O(n) = bt + O_a(n)$, proving~\eqref{eq:middle-vacancy}.
+
+\smallskip
+\noindent\emph{Part 2: Unrestricted partial triple systems at $z = 1$,~\eqref{eq:Zn1}--\eqref{eq:E1P}.}
+Setting $z = 1$ corresponds to the unique root $u = 1 - t \in (0, 1)$ of $d u^3 = 1 - u$. Asymptotically,
+\[
+  u = d^{-1/3} - \frac{1}{3} d^{-2/3} + O(d^{-1}) = n^{-1/3} - \frac{1}{3} n^{-2/3} + O(n^{-1}).
+\]
+Notice $u \asymp n^{-1/3} \gg (\log n)^{20}/(n - 1)$, so $t = 1 - u$ lies strictly inside the validity range of~\eqref{eq:middle-vacancy}. Applying~\eqref{eq:middle-vacancy} gives
+\[
+  \Exp_1|P| = b(1 - \rho_n(1 - u)) = b(1 - u) + O(n) = b - \frac{1}{6} n^{5/3} + \frac{1}{18} n^{4/3} + O(n),
+\]
+proving~\eqref{eq:E1P} (using $b u = \frac{n(n-1)}{6}(n^{-1/3} - \frac{1}{3}n^{-2/3} + O(n^{-1})) = \frac{1}{6}n^{5/3} - \frac{1}{18}n^{4/3} + O(n)$).
+
+For $\log Z_n(1) = \log \sum_{i=0}^{\lfloor b \rfloor} a_i(n)$, Proposition~\ref{prop:integration-T} gives $\log a_i(n) = b\,\varphi(p_i) + O(n\log n)$ uniformly for all $i \le i_0$, where
+\[
+  \varphi(p) := (1 - p)\bigl(\log d - 2 - \log(1 - p)\bigr) - 3p\log p.
+\]
+Its derivative is $\varphi'(p) = \log\frac{1 - p}{d p^3}$, which vanishes uniquely at $p = u$ with $\varphi''(p) < 0$. By exact algebra (machine-checked in Lean~4.37.0 as \texttt{partial\_sts\_saddle\_value}),
+\[
+  \varphi(u) = -3\log u - 2 + 2u = \log d - 2 - \log(1 - u) + 2u.
+\]
+Expanding $-\log(1 - u) + 2u = 3u + \frac{1}{2}u^2 + O(u^3)$ and substituting $u = d^{-1/3} - \frac{1}{3} d^{-2/3} + O(d^{-1})$ yields
+\[
+  b\,\varphi(u) = b(\log d - 2) + b\left(3 d^{-1/3} - \frac{1}{2} d^{-2/3} + O(d^{-1})\right)
+  = b(\log d - 2) + \frac{1}{2} n^{5/3} - \frac{1}{12} n^{4/3} + O(n).
+\]
+Choosing $i = \lfloor b(1 - u) \rfloor \le i_0$ gives the lower bound on $\log Z_n(1)$. For the upper bound, all $i \le i_0$ satisfy $\log a_i(n) \le b\,\varphi(u) + O(n\log n)$ by concavity of $\varphi$, while all $i > i_0$ satisfy $\log a_i(n) \le b(\log d - 2) + O(n\log^2 n)$ by Lemma~\ref{lem:sub-packing}, which is smaller than $b\,\varphi(u)$ by $\Omega(n^{5/3})$. Summing over at most $b + 1 = O(n^2)$ levels adds $O(\log n)$, proving~\eqref{eq:Zn1}.
+\end{proof}
+
+% =============================================================================
+\part*{Part II: Linear-Error Upper Bound via Weighted Matching Entropy}
+\addcontentsline{toc}{part}{Part II: Linear-Error Upper Bound via Weighted Matching Entropy}
+% =============================================================================
+
+% =============================================================================
+\section{A Second-Order Weighted Perfect-Matching Upper Bound}
+\label{sec:matching-lemma}
+% =============================================================================
+
+For a real symmetric nonnegative $k \times k$ matrix $M$ of even order $k \ge 2$, define its perfect-matching sum
+\[
+  \pmfun(M) = \sum_{\pi \in \mathcal{M}_k} \prod_{\{a,b\} \in \pi} M_{ab},
+\]
+where $\mathcal{M}_k$ is the set of perfect matchings of $[k]$ (diagonal entries of $M$ do not enter $\pmfun(M)$), with $\log 0 = -\infty$.
+
+We first record the complex Gaussian completion identity used to isolate the sharp $+\frac{1}{4}\tr M^2$ trace term without taking premature absolute values.
+
+\begin{lemma}[Complex Gaussian completion]
+\label{lem:gaussian-completion}
+Let $B \in \mathbb{R}^{k \times k}$ be a real symmetric matrix with spectral norm $\|B\| \le \delta_{\rm cut} < 1/16$, and let $X_B = C_{\rm fac} Z$ be a complex Gaussian vector with real standard normal $Z \sim \mathcal{N}(0, I_k)$ and bilinear covariance $C_{\rm fac} C_{\rm fac}^T = B$ (constructed from a real orthonormal eigenbasis $\{e_j\}$ of $B$ by setting column $j$ of $C_{\rm fac}$ to $\sqrt{\lambda_j}\,e_j$, using principal square roots $\ii\sqrt{|\lambda_j|}$ when $\lambda_j < 0$). Let $w \in \mathbb{C}^k$ satisfy $\|w\|_\infty \le 2$, put $P_{\rm diag} = \diag(w_1^2, \dots, w_k^2)$, $\Gamma = (I + B P_{\rm diag})^{-1} B$, and $\mu = \Gamma w$. Then:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+  \item $I + B P_{\rm diag}$ is invertible, $\Gamma = \Gamma^T$ is complex symmetric with $\|\Gamma\| \le 2\delta_{\rm cut}$, $\|\Gamma\|_F \le 2\|B\|_F$, and $\|\Gamma - B\|_F \le 8\delta_{\rm cut}\|B\|_F$.
+  \item Letting $A_{\rm T}$ be a Takagi factor of $\Gamma$ ($A_{\rm T} A_{\rm T}^T = \Gamma$, $\|A_{\rm T}\|^2 = \|\Gamma\|$, $\|A_{\rm T} A_{\rm T}^*\|_F = \|\Gamma\|_F$) and $X_\Gamma = A_{\rm T} Z$, for every entire function $f : \mathbb{C}^k \to \mathbb{C}$ satisfying $|f(x)| \le C_f \exp(c_f \|x\|_2^2)$ with $c_f \delta_{\rm cut} < 1/32$,
+  \begin{equation}
+  \begin{split}
+    \Exp_B\bigl[f(X_B)\bigr]
+    &= \det(I + B P_{\rm diag})^{-1/2}\, \ee^{w^T \Gamma w / 2}\\
+    &\quad \cdot \Exp_\Gamma\!\left[f(\mu + X_\Gamma)\,\exp\!\left(-w^T(\mu + X_\Gamma) + \tfrac{1}{2}(\mu + X_\Gamma)^T P_{\rm diag}(\mu + X_\Gamma)\right)\right],
+  \end{split}
+  \label{eq:gaussian-completion}
+  \end{equation}
+  where the square root $\det(I + B P_{\rm diag})^{-1/2}$ is the principal branch continuing continuously from $B = 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $\|P_{\rm diag}\| \le 4$ and $\|B\| \le \delta_{\rm cut} < 1/16$, we have $\|B P_{\rm diag}\| \le 4\delta_{\rm cut} < 1/4$, so $I + B P_{\rm diag}$ is invertible with $\|(I + B P_{\rm diag})^{-1}\| \le 4/3 \le 2$, giving $\|\Gamma\| \le 2\delta_{\rm cut}$, $\|\Gamma\|_F \le 2\|B\|_F$, and $\|\Gamma - B\|_F = \|(I + B P_{\rm diag})^{-1} B P_{\rm diag} B\|_F \le 8\delta_{\rm cut}\|B\|_F$. Symmetry of $B$ and $P_{\rm diag}$ gives $\Gamma^T = B(I + P_{\rm diag} B)^{-1} = (I + B P_{\rm diag})^{-1} B = \Gamma$.
+
+In the real Gaussian coordinates $Z \sim \mathcal{N}(0, I_k)$, the Hermitian real part of the tilted precision matrix $I + C_{\rm fac}^T P_{\rm diag} C_{\rm fac}$ is at least $(1 - 4\delta_{\rm cut})I$, and $\det(I + C_{\rm fac}^T P_{\rm diag} C_{\rm fac}) = \det(I + B P_{\rm diag})$ by Sylvester's determinant identity (including when $B$ is singular). Testing the identity against probe exponentials $\exp(a^T X_B)$ ($a \in \mathbb{C}^k$) and completing the square in the convergent real Gaussian integral gives determinant factor $\det(I + B P_{\rm diag})^{-1/2}$ and exponent $\frac{1}{2}(w + a)^T C_{\rm fac}(I + C_{\rm fac}^T P_{\rm diag} C_{\rm fac})^{-1} C_{\rm fac}^T (w + a) = \frac{1}{2}(w + a)^T \Gamma (w + a)$, matching the right-hand side of~\eqref{eq:gaussian-completion}. Differentiating in $a$ proves~\eqref{eq:gaussian-completion} for all polynomials. For any entire $f$ with $|f(x)| \le C_f \ee^{c_f \|x\|_2^2}$ and $c_f \delta_{\rm cut} < 1/32$, the integrand on both sides is dominated by an integrable Gaussian majorant (since $\|X_B\|_2^2 \le \delta_{\rm cut}\|Z\|_2^2$, $\|X_\Gamma\|_2^2 \le 2\delta_{\rm cut}\|Z\|_2^2$, and $\|P_{\rm diag}\| \le 4$), so dominated convergence extends~\eqref{eq:gaussian-completion} from Taylor polynomials to $f$. Note that Takagi factorization $\Gamma = U\Sigma U^T$ with $A_{\rm T} = U\Sigma^{1/2}$ satisfies $A_{\rm T} A_{\rm T}^T = \Gamma$ and $A_{\rm T} A_{\rm T}^* = U\Sigma U^*$, giving $\|A_{\rm T}\|^2 = \|\Gamma\|$ and $\|A_{\rm T} A_{\rm T}^*\|_F = \|\Gamma\|_F$, and holomorphic expectations depend only on $\Gamma = A_{\rm T} A_{\rm T}^T$.
+\end{proof}
+
+We now prove the main weighted matching upper bound. Note that $\Lambda$ below is an \emph{arbitrary free positive parameter} (later specialized to $\Lambda = D = np^3$ in Section~\ref{sec:cancellation}).
+
+\begin{proposition}[Second-order weighted perfect-matching upper bound]
+\label{prop:matching-lemma}
+There exist absolute constants $\delta_0, \Lambda_0, C_{\rm pm} > 0$ such that for every real symmetric nonnegative $k \times k$ matrix $M$ ($k \ge 2$ even) with $\|M\| = 1$ having $1$ as an eigenvalue, every free parameter $\Lambda \ge \Lambda_0$, and every spectral cutoff $0 < \delta_{\rm cut} \le \delta_0$,
+\begin{equation}
+  \log \pmfun(M) \;\le\; -\frac{k}{2} + \frac{1}{4}\tr M^2
+  + C_{\rm pm}\!\left(1 + \frac{k}{\Lambda^2} + \tr M + \sqrt{\delta_{\rm cut}}\,\tr M^2 + \delta_{\rm cut}^{-4}\log\Lambda\,(\tr M^4 - 1)\right).
+  \label{eq:matching-lemma}
+\end{equation}
+\end{proposition}
+
+Note the removal of precisely \emph{one} eigenvalue from $\tr M^4 - 1$: incurring a $\log\Lambda$ penalty on the principal eigenvalue $1$ at every exposure step would cost $\Theta(n\log n)$ overall, whereas Proposition~\ref{prop:matching-lemma} charges only $O(1)$ for rank~$1$.
+
+\begin{proof}
+\emph{Step 1: Spectral split on a real orthonormal eigenbasis.}
+Choose a \emph{real} orthonormal eigenbasis $\{e_1, \dots, e_k\}$ of the real symmetric matrix $M$ with eigenvalues $\lambda_1, \dots, \lambda_k \in [-1, 1]$ ordered so $\lambda_1 = 1$, $|\lambda_j| > \delta_{\rm cut}$ for $1 \le j \le r$, and $|\lambda_j| \le \delta_{\rm cut}$ for $j > r$. Decompose $M = M_{\rm hi} + M_{\rm lo}$ where $M_{\rm hi} = \sum_{j=1}^r \lambda_j e_j e_j^T$ has rank $r \ge 1$ and $M_{\rm lo} = \sum_{j=r+1}^k \lambda_j e_j e_j^T$ has $\|M_{\rm lo}\| \le \delta_{\rm cut}$. Define independent complex Gaussian vectors
+\[
+  h = \sum_{j=1}^r \sqrt{\lambda_j}\, y_j e_j, \qquad X_{\rm lo} = \sum_{j=r+1}^k \sqrt{\lambda_j}\, z_j e_j,
+\]
+where $y_1, \dots, y_r, z_{r+1}, \dots, z_k$ are i.i.d.\ standard real normals $\mathcal{N}(0, 1)$ and $\sqrt{\lambda_j} = \ii\sqrt{|\lambda_j|}$ for $\lambda_j < 0$. Then $h + X_{\rm lo}$ has bilinear covariance $M$, so Wick's theorem gives
+\[
+  \pmfun(M) = \Exp_h\,\Exp_{\rm lo}\!\left[\prod_{i=1}^k (h_i + X_{{\rm lo}, i})\right].
+\]
+Crucially, because every basis vector $e_j$ is \emph{real} and lies in $\ker(M_{\rm lo})$ for $1 \le j \le r$, \emph{both} $h$ and its componentwise complex conjugate $\bar{h} = \sum_{j=1}^r \overline{\sqrt{\lambda_j}}\, y_j e_j$ lie in $\ker(M_{\rm lo})$. (Machine-checked in Lean~4.37.0 as \texttt{real\_eigenbasis\_\allowbreak nullity\_and\_conj}.)
+
+Fix any realization of $h$ and set $F_{\rm rad} = \sum_{i=1}^k (|h_i| - 1)^2$. We claim that for an absolute constant $c > 0$,
+\begin{equation}
+\begin{split}
+  \left|\Exp_{\rm lo}\!\left[\prod_{i=1}^k (h_i + X_{{\rm lo}, i})\right]\right|
+  \;\le\; \exp\!\Biggl\{&\frac{\|h\|_2^2 - k}{2} - c F_{\rm rad} + \frac{1}{4}\tr M_{\rm lo}^2 \\
+  &+ C\!\left(\sqrt{\delta_{\rm cut}}\,\tr M_{\rm lo}^2 + \sum_{i=1}^k |(M_{\rm lo})_{ii}|\right)\Biggr\}.
+\end{split}
+\label{eq:fixed-h-bound}
+\end{equation}
+
+\smallskip
+\noindent\emph{Step 2: Bilinear tilt and determinant.}
+Call an index $i \in [k]$ \emph{near} if $1/2 \le |h_i| \le 3/2$ and \emph{far} otherwise. Set $w_i = 1/h_i$ for $i$ near and $w_i = 0$ for $i$ far, $P_{\rm diag} = \diag(w_i^2)$, $\Gamma = (I + M_{\rm lo} P_{\rm diag})^{-1} M_{\rm lo}$, and $\mu = \Gamma w$. Since $M_{\rm lo} \bar{h} = 0$, we have $\Gamma \bar{h} = 0$, and since $\Gamma = \Gamma^T$ is complex symmetric, $\bar{h}^T \Gamma = (\Gamma \bar{h})^T = 0$. Therefore, using the \emph{complex bilinear} form (no Hermitian adjoint),
+\begin{equation}
+  w^T \Gamma w = (w - \bar{h})^T \Gamma (w - \bar{h}), \qquad \mu = \Gamma(w - \bar{h}),
+  \label{eq:bilinear-tilt}
+\end{equation}
+machine-checked in Lean~4.37.0 (\texttt{complex\_bilinear\_tilt\_identity}). For near $i$, $|1/h_i - \bar{h}_i| = |1 - |h_i|^2|/|h_i| \le 5\bigl||h_i| - 1\bigr|$; for far $i$, $|h_i| \le 3\bigl||h_i| - 1\bigr|$ (Lean: \texttt{near\_inv\_sub\_conj\_bound}, \texttt{far\_norm\_bound}). Hence $\|w - \bar{h}\|_2^2 \le 25 F_{\rm rad}$, yielding
+\[
+  |w^T \Gamma w| \le C\delta_{\rm cut} F_{\rm rad}, \qquad \|\mu\|_2 \le C\delta_{\rm cut}\sqrt{F_{\rm rad}}.
+\]
+Define $g_i(z) = (h_i + z)\exp(-w_i z + \frac{1}{2} w_i^2 z^2)$. Applying Lemma~\ref{lem:gaussian-completion} to $f(x) = \prod_{i=1}^k (h_i + x_i)$ (a polynomial, hence entire of quadratic growth $0$) gives
+\begin{equation}
+  \Exp_{\rm lo}\!\left[\prod_{i=1}^k (h_i + X_{{\rm lo}, i})\right]
+  = \det(I + M_{\rm lo} P_{\rm diag})^{-1/2}\,\ee^{w^T \Gamma w / 2}\,\Exp_\Gamma\!\left[\prod_{i=1}^k g_i(\mu_i + X_i)\right].
+  \label{eq:completed-prod}
+\end{equation}
+Expand $-\frac{1}{2}\RePart\log\det(I + M_{\rm lo} P_{\rm diag}) = \frac{1}{2}\RePart\sum_{m \ge 1}\frac{(-1)^m}{m}\tr((M_{\rm lo} P_{\rm diag})^m)$:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item $m = 1$: at most $\frac{1}{2}\sum_i |(M_{\rm lo})_{ii}|\cdot |w_i|^2 \le 2\sum_i |(M_{\rm lo})_{ii}|$.
+  \item $m = 2$: $\frac{1}{4}\RePart\sum_{i,j} (M_{\rm lo})_{ij}^2 w_i^2 w_j^2 \le \frac{1}{4}\sum_{i,j} (M_{\rm lo})_{ij}^2 |w_i|^2 |w_j|^2$. Setting $\ell_i = \sum_j (M_{\rm lo})_{ij}^2 \le \delta_{\rm cut}^2$ (since $\|M_{\rm lo}\| \le \delta_{\rm cut}$), we have $|w_i|^2 \le 1 + C\bigl||h_i| - 1\bigr|$ for all $i$ (both near and far), and $|w_i|^2|w_j|^2 - 1 \le C(\bigl||h_i| - 1\bigr| + \bigl||h_j| - 1\bigr|)$. Thus the $m = 2$ term is at most
+  \[
+    \frac{1}{4}\tr M_{\rm lo}^2 + C\sum_{i=1}^k \ell_i \bigl||h_i| - 1\bigr|
+    \;\le\; \frac{1}{4}\tr M_{\rm lo}^2 + \epsilon F_{\rm rad} + C_\epsilon \delta_{\rm cut}^2 \tr M_{\rm lo}^2
+  \]
+  for any fixed small $\epsilon > 0$ (using $\sum_i \ell_i^2 \le \delta_{\rm cut}^2 \tr M_{\rm lo}^2$ and Young's inequality).
+  \item $m \ge 3$: $|\tr((M_{\rm lo} P_{\rm diag})^m)| \le \|M_{\rm lo} P_{\rm diag}\|_F^2 \|M_{\rm lo} P_{\rm diag}\|^{m-2} \le 16 \tr M_{\rm lo}^2 \cdot (4\delta_{\rm cut})^{m-2}$, summing to $O(\delta_{\rm cut}\tr M_{\rm lo}^2)$.
+\end{itemize}
+
+\smallskip
+\noindent\emph{Step 3: Pointwise control and exponential moment of $\prod_i g_i(\mu_i + X_i)$.}
+Set $S_m(x) = |x|^m / (1 + |x|^2)^{(m-2)/2}$ for $m \in \{4, 5\}$ on $\mathbb{C}$, and choose a smooth radial cutoff $\chi : \mathbb{C} \to [0, 1]$ with $\chi(x) = 1$ for $|x| \le 1/16$ and $\chi(x) = 0$ for $|x| \ge 1/8$. Define
+\[
+  V_i(x) = \begin{cases}
+    \chi(x)\RePart\!\left(\frac{1}{3} w_i^3 x^3 - \frac{1}{4} w_i^4 x^4\right) + C_V\bigl(S_5(x) + \delta_{\rm cut} S_4(x)\bigr) & \text{if } i \text{ is near},\\
+    C_V |x|^2 & \text{if } i \text{ is far}.
+  \end{cases}
+\]
+We claim that for $c_0 = 1/4$ and a sufficiently large absolute constant $C_V$ (chosen before shrinking $\delta_0$), uniformly for all $x, \mu_i \in \mathbb{C}$,
+\begin{equation}
+  \log|g_i(x + \mu_i)| \;\le\; \frac{|h_i|^2 - 1}{2} - c_0(|h_i| - 1)^2 + V_i(x) + C_V \delta_{\rm cut}^{-1} |\mu_i|^2.
+  \label{eq:pointwise-5}
+\end{equation}
+To verify~\eqref{eq:pointwise-5}:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Far index $i$:} Here $w_i = 0$ and $(|h_i| - 1)^2 > 1/4$. Using $\log|h_i + x + \mu_i| \le |h_i| - 1 + |x| + |\mu_i|$ and $|h_i| - 1 = \frac{|h_i|^2 - 1}{2} - \frac{1}{2}(|h_i| - 1)^2$, Young's inequality $|x| + |\mu_i| \le \frac{1}{16} + C(|x|^2 + |\mu_i|^2)$ leaves slack $\frac{1}{4}(|h_i| - 1)^2$, giving~\eqref{eq:pointwise-5}.
+  \item \emph{Near index $i$, Case A ($|x| < 1/16$ and $|\mu_i| < 1/16$):} Here $\chi(x) = 1$, $|w_i| \le 2$, and $|w_i(x + \mu_i)| \le 1/4$. Using $\log|h_i| \le |h_i| - 1 = \frac{|h_i|^2 - 1}{2} - \frac{1}{2}(|h_i| - 1)^2$ and expanding $\log(1 + w_i z) - w_i z + \frac{1}{2} w_i^2 z^2 = \frac{1}{3} w_i^3 z^3 - \frac{1}{4} w_i^4 z^4 + O(|z|^5)$ at $z = x + \mu_i$, shifting $x$ to $x + \mu_i$ changes the cubic/quartic terms by $O(|\mu_i|\,|x|^2 + |\mu_i|^3)$. By Young's inequality, $|\mu_i|\,|x|^2 \le \delta_{\rm cut}|x|^4 + \delta_{\rm cut}^{-1}|\mu_i|^2$, and $|\mu_i|^3 \le |\mu_i|^2$, giving~\eqref{eq:pointwise-5}.
+  \item \emph{Near index $i$, Case B ($|x| \ge 1/16$):} Here $\log|1 + w_i z| + \RePart(-w_i z + \frac{1}{2} w_i^2 z^2) \le C(|x|^2 + |\mu_i|^2)$, while $S_5(x) \asymp |x|^2$ on $|x| \ge 1/16$, so increasing $C_V$ absorbs both the $O(|x|^2)$ bound and the bounded cutoff term.
+  \item \emph{Near index $i$, Case C ($|x| < 1/16 \le |\mu_i|$):} Again $\log|1 + w_i z| + \RePart(-w_i z + \frac{1}{2}w_i^2 z^2) \le C(|x|^2 + |\mu_i|^2) \le C'|\mu_i|^2$, while the cubic/quartic term in $V_i(x)$ can be negative of size at most $C|x|^3 \le C'|\mu_i|^2$, which is absorbed into $C_V \delta_{\rm cut}^{-1}|\mu_i|^2$.
+\end{itemize}
+This establishes~\eqref{eq:pointwise-5} in all cases.
+
+Now let $X = A_{\rm T} Z$ with $Z \sim \mathcal{N}(0, I_k)$ and set $\sigma_i = \Exp|X_i|^2 = (A_{\rm T} A_{\rm T}^*)_{ii} \le 2\delta_{\rm cut}$, so $\sum_i \sigma_i^2 \le \|A_{\rm T} A_{\rm T}^*\|_F^2 = \|\Gamma\|_F^2 \le 4\tr M_{\rm lo}^2$. Put $V = \sum_{i=1}^k V_i(X_i)$ and $T_{\rm exp} = \sum_{i \text{ near}} S_4(X_i) + \sum_{i \text{ far}} |X_i|^2$. By radial symmetry of $\chi$ and $X \stackrel{d}{=} -X$, the cubic term has expectation $0$. Removing $\chi$ from the quartic term costs $O(\Exp|X_i|^5) = O(\sigma_i^{5/2})$, and $\Exp[X_i^4] = 3\Gamma_{ii}^2$, with $\sum_i |\Gamma_{ii}|^2 \le 2\sum_i |(M_{\rm lo})_{ii}|^2 + 2\|\Gamma - M_{\rm lo}\|_F^2 \le 2\sum_i |(M_{\rm lo})_{ii}| + O(\delta_{\rm cut}^2 \tr M_{\rm lo}^2)$. Since there are at most $4 F_{\rm rad}$ far indices,
+\[
+  \Exp[V] \le C\bigl(\sqrt{\delta_{\rm cut}}\,\tr M_{\rm lo}^2 + \sum_i |(M_{\rm lo})_{ii}| + \delta_{\rm cut} F_{\rm rad}\bigr), \qquad
+  \Exp[T_{\rm exp}] \le C\bigl(\tr M_{\rm lo}^2 + \delta_{\rm cut} F_{\rm rad}\bigr).
+\]
+Viewing $V$ and $T_{\rm exp}$ as smooth functions of the real standard normal vector $Z$, the near-set derivatives satisfy $|\nabla_x V_i(x)| + |\nabla_x S_4(x)| = O(\min(|x|^2, |x|)) = O(\sqrt{S_4(x)})$ and the far-set derivatives are $O(|x|)$. Pulling back by $A_{\rm T}$ (with operator norm $\|A_{\rm T}\| \le \sqrt{2\delta_{\rm cut}}$) gives
+\[
+  |\nabla_Z V|^2 + |\nabla_Z T_{\rm exp}|^2 \;\le\; C_1 \delta_{\rm cut} T_{\rm exp}.
+\]
+By Pisier's rotation inequality (for any smooth $f(Z)$, taking independent $Z'$, rotating $Z_\theta = Z\cos\theta + Z'\sin\theta$ over $[0, \pi/2]$, and applying Jensen twice gives $\Exp[\ee^{s(f(Z) - \Exp f)}] \le \Exp[\ee^{\pi^2 s^2 |\nabla f(Z)|^2 / 8}]$),
+\[
+  \log \Exp[\ee^V] \;\le\; \Exp[V] + \log \Exp\!\left[\ee^{C_2 \delta_{\rm cut} T_{\rm exp}}\right].
+\]
+Set $\psi(s) = \log \Exp[\ee^{s T_{\rm exp}}]$. Since $T_{\rm exp} \le 2\|X\|_2^2 \le 4\delta_{\rm cut}\|Z\|_2^2$, $\psi(s) < \infty$ for $0 \le s \le (16\delta_{\rm cut})^{-1}$ (in particular at $s = C_2 \delta_{\rm cut}$ for $\delta_0$ small). Applying Pisier's inequality to $T_{\rm exp}$ gives $\psi(s) \le s\,\Exp[T_{\rm exp}] + \psi(C_3 \delta_{\rm cut} s^2)$. At $s = C_2 \delta_{\rm cut}$, we have $C_3 \delta_{\rm cut} s^2 = (C_3 C_2 \delta_{\rm cut}^2) s \le s/2$ for $\delta_0$ small; by convexity of $\psi$ and $\psi(0) = 0$, $\psi(C_3 \delta_{\rm cut} s^2) \le \frac{1}{2}\psi(s)$, whence $\psi(C_2 \delta_{\rm cut}) \le 2 C_2 \delta_{\rm cut}\Exp[T_{\rm exp}]$.
+
+Summing~\eqref{eq:pointwise-5} over $i = 1, \dots, k$, noting $\sum_i C_V \delta_{\rm cut}^{-1}|\mu_i|^2 = O(\delta_{\rm cut} F_{\rm rad})$, and combining with~\eqref{eq:completed-prod} and Step~2 (choosing $\epsilon$ and $\delta_0$ small enough to preserve $-c F_{\rm rad}$) proves~\eqref{eq:fixed-h-bound}.
+
+\smallskip
+\noindent\emph{Step 4: Integrating out the large modes $h$.}
+Observe that $\sum_i |(M_{\rm lo})_{ii}| \le \tr M + \sum_i |(M_{\rm hi})_{ii}| \le \tr M + r$ (as $|(M_{\rm hi})_{ii}| \le \sum_{j=1}^r |\lambda_j| e_{ji}^2 \le \sum_{j=1}^r e_{ji}^2$, summing to $r$), and since $\lambda_1 = 1$ while $|\lambda_j| > \delta_{\rm cut}$ for $2 \le j \le r$,
+\[
+  r - 1 \;\le\; \delta_{\rm cut}^{-4}(\tr M^4 - 1).
+\]
+In the real standard normal coordinates $y_1, \dots, y_r$ of $h$, set $u = \|h\|_2 = \bigl(\sum_{j=1}^r |\lambda_j| y_j^2\bigr)^{1/2} = \sqrt{y_1^2 + a^2}$ where $a^2 = \sum_{j=2}^r |\lambda_j| y_j^2$. By the triangle inequality, $F_{\rm rad} = \sum_i (|h_i| - 1)^2 \ge (u - \sqrt{k})^2$. Multiplying the Gaussian density $(2\pi)^{-r/2}\ee^{-\sum_{j=1}^r y_j^2 / 2}$ by $\ee^{\|h\|_2^2 / 2}$ leaves the nonpositive quadratic exponent $-\frac{1}{2}\sum_{j=2}^r (1 - |\lambda_j|) y_j^2$.
+
+Split $-c F_{\rm rad} \le -\frac{c}{2}(u - \sqrt{k})^2 - \frac{c}{2}(u - \sqrt{k})^2$. For the second half, use $u^2 \le 2(u - \sqrt{k})^2 + 2k$ and $\Lambda \ge \Lambda_0$ (so $2/\Lambda^2 \le c/2$) to get $-\frac{c}{2}(u - \sqrt{k})^2 \le -\frac{2}{\Lambda^2}(u - \sqrt{k})^2 \le \frac{2k}{\Lambda^2} - \frac{u^2}{\Lambda^2}$. Combining with $-\frac{1}{2}(1 - |\lambda_j|) y_j^2$ gives a quadratic decay rate in coordinate $y_j$ ($j \ge 2$) of at least $|\lambda_j|/\Lambda^2 + (1 - |\lambda_j|)/2 \ge \Lambda^{-2}$ (even if $\lambda_j$ is near $-1$). For the $y_1$ integral, keeping $-\frac{c}{2}(\sqrt{y_1^2 + a^2} - \sqrt{k})^2$: on $|y_1| \le a$ the interval has length $2a$, while on $|y_1| > a$ the derivative $|\frac{\dd}{\dd y_1}\sqrt{y_1^2 + a^2}| = |y_1|/\sqrt{y_1^2 + a^2} \ge 1/\sqrt{2}$, yielding
+\[
+  \int_{\mathbb{R}} \ee^{-\frac{c}{2}(\sqrt{y_1^2 + a^2} - \sqrt{k})^2}\,\dd y_1 \;\le\; C(1 + a).
+\]
+Integrating $C(1 + a)$ against $(2\pi)^{-(r-1)/2} \ee^{-\sum_{j=2}^r y_j^2 / (2\Lambda^2)}$ gives at most $C$ if $r = 1$, and at most $(C\Lambda)^{r-1}(1 + C\Lambda\sqrt{r - 1}) \le \exp\bigl(O((r - 1)\log\Lambda)\bigr)$ if $r \ge 2$. Substituting $\tr M_{\rm lo}^2 \le \tr M^2$ and $r - 1 \le \delta_{\rm cut}^{-4}(\tr M^4 - 1)$ proves~\eqref{eq:matching-lemma}.
+\end{proof}
+
+% =============================================================================
+\section{Random Vertex Order, Codegree Tilt, and Exposure Traces}
+\label{sec:exposure}
+% =============================================================================
+
+We now construct the codegree-tilted comparison process for counting $\STS(n)$ of admissible order $n \equiv 1, 3 \pmod{6}$. Assign every vertex $v \in [n]$ an independent $\mathrm{Unif}[0, 1]$ mark $p_v$, independent of a uniformly chosen $\STS(n)$, and process vertices in decreasing order of mark. When vertex $v$ of mark $p = p_v$ is processed, let $R = \{v\} \cup \{z : p_z < p\}$ and let $G$ denote the graph on $R$ of pairs not yet covered by earlier blocks. Set
+\[
+  I = N_G(v), \qquad k = |I|, \qquad H = G[I], \qquad
+  d_x = \deg_H(x), \qquad c_{xy} = |N_G(x) \cap N_G(y)|,
+\]
+and define the scale parameters
+\[
+  D = n p^3, \qquad \mu_I = (n - 1) p^2.
+\]
+The next step chooses a perfect matching $P_v$ of $H$ (forming blocks $\{v, x, y\}$ for $\{x, y\} \in P_v$) and removes $v$ and the edges of $P_v$ from $G$.
+
+Fix a large absolute constant $D_0 \ge \Lambda_0$. Write $[s] := \max(-1/2, \min(s, 1/2))$ for clipping to $[-1/2, 1/2]$, and define
+\[
+  t_x = \left[\frac{d_x}{D} - 1\right], \qquad
+  u_{xy} = \begin{cases}
+    \left[\dfrac{c_{xy}}{D} - 1\right] & \text{if } D \ge D_0,\\
+    0 & \text{if } D < D_0.
+  \end{cases}
+\]
+The \emph{comparison process} $Q$ uses the same i.i.d.\ uniform marks and, at each vertex $v$, chooses a perfect matching $P$ of $H$ with probability proportional to $\exp(-\sum_{\{x,y\} \in P} u_{xy})$ (entering a terminal failure state if $H$ has no perfect matching). Note that $u_{xy}$ depends solely on the currently uncovered graph $G$ and mark $p$, hence is measurable with respect to the prefix. Let $U$ denote the joint law of marks and completed histories of a uniform $\STS(n)$. Conditional on the marks, completed histories biject to $\STS(n)$ and a realized history has $Q$-probability $\exp(-\sum_v A_v)$, where the per-vertex log cost is
+\begin{equation}
+  A_v = \log \pmfun(\one_H \ee^{-u}) + \sum_{\{x,y\} \in P_v} u_{xy}
+  \label{eq:Av-def}
+\end{equation}
+(with $\pmfun(\emptyset) = 1$). By nonnegativity of Kullback--Leibler divergence,
+\begin{equation}
+  \log S_n + \KL(U \| Q) = \Exp_U\!\left[\sum_{v=1}^n A_v\right], \qquad \text{hence}\quad \log S_n \le \sum_{v=1}^n \Exp_U[A_v].
+  \label{eq:KL-upper}
+\end{equation}
+Crucially, we will prove the conditional upper bound~\eqref{eq:per-step-bound} below \emph{for every fixed $\STS(n)$} (and every fixed vertex $v$ and mark $p$), so averaging over the uniform design $U$ is trivial and requires no distributional assumption on intermediate graphs.
+
+\subsection{Retention means, moment bounds, and mixed-product averages}
+
+Fix a single $\STS(n)$, a vertex $v \in [n]$, and its mark $p \in (0, 1)$. For distinct $x, y \in [n]$, write $xy$ for the unique third vertex of the block containing $\{x, y\}$ in the fixed design; for each $x$, the map $y \mapsto xy$ is a fixed-point-free involution on $[n]\setminus\{x\}$. Conditional on $p$, the retention indicators $R_z = \one\{p_z < p\}$ ($z \ne v$) are independent $\mathrm{Bernoulli}(p)$ with $R_v = 1$. A pair $\{x, y\}$ is in $G$ iff $R_x = R_y = R_{xy} = 1$. Thus $x \in I$ iff $R_x = R_{vx} = 1$, giving $\Exp[k \mid p] = \mu_I = (n-1)p^2$. Call a potential pair $\{x, y\}$ (with $x, y \ne v$) \emph{true} if $xy = v$ (so $\{x, y\} \in P_v$ whenever present) and \emph{false} otherwise.
+
+\begin{lemma}[Retention means, moments, and fixed-$v$ mixed-product averages]
+\label{lem:retention-moments}
+Fix an $\STS(n)$, a vertex $v \in [n]$, and a mark $p \in (0, 1)$ with $D = np^3 \ge 1$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+  \item \emph{Conditional means:}
+  \begin{align}
+    \Exp[d_x \mid x \in I] &= D + 1 - 3p^3, \label{eq:mean-dx}\\
+    \Exp[c_{xy} \mid \{x, y\} \in H] &= D + 1 - 3p^3 \qquad\text{for a true pair } \{x, y\}, \label{eq:mean-c-true}\\
+    \Exp[c_{xy} \mid \{x, y\} \in H] &= D + 2 + O(p) \qquad\text{for a false pair } \{x, y\}. \label{eq:mean-c-false}
+  \end{align}
+  \item \emph{Concentration and moments:} For each of the three counts $Y \in \{d_x, c_{xy}^{\rm true}, c_{xy}^{\rm false}\}$ (also after additionally conditioning on any bounded number of retained vertices),
+  \begin{equation}
+    \Exp\bigl[|Y - D|^r\bigr] \le C_r D^{r/2}\quad (r \ge 2), \qquad
+    \Prob\bigl(|Y - D| > D/4\bigr) \le C\ee^{-c D}.
+    \label{eq:moments-10}
+  \end{equation}
+  For the three primary conditionings (with no extra forced vertices), $\Exp[(Y - D)^2] = D + O(Dp + 1)$.
+  \item \emph{Mixed products averaged over $\{x, y\}$ with $v$ fixed:} For $(Y, Z) \in \{(d_x, d_y), (d_x, c_{xy})\}$, averaging over all ordered false potential pairs $\{x, y\}$ (each having equal presence probability $p^5$) with $v$ fixed gives
+  \[
+    \frac{1}{(n-1)(n-3)}\sum_{\substack{x \ne y \in [n]\setminus\{v\} \\ xy \ne v}}
+    \bigl|\Exp[(Y - D)(Z - D) \mid \{x, y\} \in H]\bigr| \;=\; O(D p + 1).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Given $x \in I$, the forced retained vertices are $\{v, x, vx\}$, and $vx$ contributes $1$ to $d_x$; every $w \notin \{v, x, vx\}$ contributes $R_w R_{vw} R_{xw}$, a product of three distinct independent indicators, giving~\eqref{eq:mean-dx}. A true pair $\{x, y\} \in H$ forces $\{v, x, y\}$, and $w = v$ contributes $1$ to $c_{xy}$, with the remaining $n - 3$ centers $w \notin \{v, x, y\}$ contributing $R_w R_{xw} R_{yw}$, giving~\eqref{eq:mean-c-true}. A false pair $\{x, y\} \in H$ forces the six distinct vertices $F_6 := \{v, x, y, vx, vy, xy\}$ (probability $p^5$ since $R_v = 1$). In $c_{xy} = 1 + \sum_{w \notin \{x, y, xy\}} R_w R_{xw} R_{yw}$, the initial $1$ counts $w = xy$ and $w = v$ contributes a second forced $1$. No other summand is forced: if $w = vx$, its triple $\{vx, x(vx)=v, y(vx)\}$ requires $y(vx) \notin F_6$ (indeed $y(vx) = v \implies vx = vy$, $y(vx) = x \implies vx = xy$, $y(vx) = y$ is impossible, $y(vx) = vx$ is impossible, $y(vx) = vy \implies vx = v$, and $y(vx) = xy \implies vx = x$ --- all contradictions), and $w = vy$ is symmetric. At most $O(1)$ summands intersect $F_6$, each contributing $O(p)$ to the mean, giving~\eqref{eq:mean-c-false}.
+
+For~(ii), in any anchor sum $\sum_w R_w R_{aw} R_{bw}$, the $3$-element sets $T_w = \{w, aw, bw\}$ are distinct as sets (if $w' = aw$, then $aw' = w$, and $bw' = bw$ contradicts injectivity of $u \mapsto bu$) and each vertex belongs to at most $3$ sets $T_w$. Discarding the $O(1)$ summands meeting forced vertices, the dependency graph on the remaining indicators has maximum degree at most $6$, hence partitions into at most $7$ independent classes of i.i.d.\ $\mathrm{Bernoulli}(p^3)$ variables. Applying Bernstein's inequality to each class and integrating yields~\eqref{eq:moments-10}. For the variance, distinct overlapping free triples share $1$ or $2$ vertices and have joint probability at most $p^4$, with $O(n)$ ordered overlapping pairs (contributing $O(n p^4) = O(Dp)$), while the $O(1)$ affected summands have total covariance $O(1)$, giving $\Exp[(Y - D)^2] = D + O(Dp + 1)$.
+
+For~(iii), with $v$ fixed, the same covariance calculation applies to $(Y - D)(Z - D)$ except for \emph{identical} free triples appearing in both sums (which have covariance $p^3$, not $O(p^4)$). Fix $v, x, w$: the triple $T_w^{(v,x)} = \{w, vw, xw\}$ contains only $3$ pairs, and any second triple $\{w', uw', yw'\}$ coinciding with it must contain a pair whose third point is $y$, leaving at most $3$ possible values of $y$. Thus across all $O(n^2)$ false potential pairs $\{x, y\}$ (at fixed $v$), there are only $O(n^2)$ identical-triple coincidences in total, i.e., $O(1)$ per false potential pair on average. Because every false potential pair has identical presence probability $p^5$, averaging over $\{x, y\}$ gives $O(D p + 1)$. Clipping to $[-1/2, 1/2]$ alters any normalized moment by $O_r(D^{-r})$ for arbitrary fixed $r$ by~\eqref{eq:moments-10} and Cauchy--Schwarz.
+\end{proof}
+
+\subsection{Normalized weight matrix and trace estimates}
+
+For $D \ge D_0$, define the symmetric $k \times k$ matrix $W^{\rm u}_{xy} = \one_{\{x,y\} \in H} \exp(-t_x - t_y - u_{xy}) / D$ (zero diagonal), row sums $s_x = \sum_{y \in I} W^{\rm u}_{xy}$, diagonal padding $\ell_x = (1/2 - s_x)_+$, and $s'_x = s_x + \ell_x \ge 1/2$. Form the normalized symmetric nonnegative matrix
+\[
+  M_{xy} = \frac{W^{\rm u}_{xy} + \ell_x \delta_{xy}}{\sqrt{s'_x s'_y}}, \qquad x, y \in I.
+\]
+Whenever $k > 0$, $M$ is similar to a stochastic matrix (with eigenvector $(\sqrt{s'_x})_{x \in I}$ at eigenvalue $1$), so $\|M\| = 1$ and $1$ is an eigenvalue. Because diagonal additions do not alter $\pmfun$, extracting vertex factors gives
+\begin{equation}
+  \log \pmfun(\one_H \ee^{-u}) = \frac{k}{2}\log D + \sum_{x \in I} t_x + \frac{1}{2}\sum_{x \in I} \log s'_x + \log \pmfun(M).
+  \label{eq:pm-normalize}
+\end{equation}
+
+\begin{proposition}[Trace estimates for the normalized matching matrix]
+\label{prop:traces}
+Uniformly in the fixed $\STS(n)$, vertex $v$, and mark $p$ with $D = np^3 \ge D_0$, for every fixed $r \ge 2$,
+\begin{align}
+  \Exp\left[\sum_{x \in I}\ell_x\right] + \Exp[\tr M] &\le C_r \mu_I D^{-r}, \label{eq:tr1}\\
+  \Exp[\tr M^2] &\le \frac{\mu_I}{D} + O(\mu_I D^{-3/2}), \label{eq:tr2}\\
+  \Exp\bigl[\tr M^4 - \one_{k > 0}\bigr] &\le C\left(D^{-1/2} + \frac{\mu_I}{D^2}\right). \label{eq:tr4}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+Conditional on $x \in I$ (and any bounded set of extra retained vertices), since $|t_x|, |t_y|, |u_{xy}| \le 1/2$,
+\[
+  |s_x - 1| \;\le\; \left|\frac{d_x}{D} - 1\right| + \frac{C}{D}\sum_{y \sim_H x} (|t_x| + |t_y| + |u_{xy}|).
+\]
+For any fixed $r \ge 2$, raising the sum to the $r$-th power via Hölder's inequality gives $d_x^{r-1}\sum_{y \sim_H x}(|t_x|^r + |t_y|^r + |u_{xy}|^r)$; conditioning on each potential edge $\{x, y\} \in H$, applying Cauchy--Schwarz between $d_x^{r-1}$ and the summand using~\eqref{eq:moments-10}, and summing over potential neighbors (total conditional probability $O(D)$) gives $\Exp[|s_x - 1|^r \mid x \in I] = O_r(D^{-r/2})$. By Markov's inequality at $1/2$ (with order $2r$) and $M_{xx} = \ell_x / s'_x \le 2\ell_x$, we obtain~\eqref{eq:tr1}.
+
+For any bounded pattern of distinct active edges, every present off-diagonal entry $M_{xy}$ is at most $C/D$ and has the form $D^{-1}(1 + \epsilon_{xy})$ with conditional $\Exp|\epsilon_{xy}| = O(D^{-1/2})$ (by the row-sum moment bound,~\eqref{eq:moments-10}, and Lipschitz continuity of $s \mapsto \max(1/2, s)^{-1/2}$ on $[0, \infty)$). Telescoping gives the same relative error $O(D^{-1/2})$ for products along any bounded pattern. Since the expected number of directed edges in $H$ is $\mu_I(D + 1 - 3p^3)$, summing $M_{xy}^2$ over directed edges and adding $\Exp[\sum_x M_{xx}^2] \le \Exp[\tr M]$ yields~\eqref{eq:tr2}.
+
+For~\eqref{eq:tr4}, expand $\tr M^4 = \sum_{x_1, x_2, x_3, x_4 \in I} M_{x_1 x_2} M_{x_2 x_3} M_{x_3 x_4} M_{x_4 x_1}$ into the six exhaustive walk types summarized in Table~\ref{tab:four-cycles}:
+\begin{table}[htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.1cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}
+\toprule
+Walk type in $\tr M^4$ & Bound on $\Exp[\tr M^4]$ contribution & Justification \\
+\midrule
+Contains a diagonal loop & $\le 4\,\Exp[\tr M] = O_r(\mu_I D^{-r})$ & Cyclicity, $M \ge 0$, $\|M\| = 1$ \\
+Repeated vertex ($x_1 x_2 x_1 x_3$, etc.) & $O(D^{-4}\Exp[\sum_{x \in I} d_x^2]) = O(\mu_I / D^2)$ & $M_{xy} \le C/D$ and~\eqref{eq:moments-10} \\
+Simple $4$-cycle, $4$ free steps & $\le (n^4 p^{12}/D^4)(1 + O(D^{-1/2})) = 1 + O(D^{-1/2})$ & Batches $2 + 3 + 3 + 4 = 12$ marks \\
+Simple $4$-cycle, $3$ free steps & $O(n^3 p^8 / D^4) = O(1/(np^4)) = O(\mu_I / D^2)$ & $\ge 8$ fresh marks; $\mu_I/D^2 \asymp (np^4)^{-1}$ \\
+Simple $4$-cycle, $2$ free steps & $O(n^2 p^5 / D^4) = O((\mu_I/D^2) D^{-1})$ & $\ge 5$ fresh marks; $D \ge 1$ \\
+Simple $4$-cycle, $1$ free step & $O(n p^2 / D^4) = O((\mu_I/D^2) D^{-2})$ & First step always free ($\ge 2$ marks) \\
+\bottomrule
+\end{tabular}
+\caption{Complete walk classification for $\Exp[\tr M^4]$ in Proposition~\ref{prop:traces}.}
+\label{tab:four-cycles}
+\end{table}
+
+To justify the four simple-$4$-cycle rows, expose the four distinct vertices $(x_1, x_2, x_3, x_4)$ in cyclic order. At each step list the vertex, its mate under $v$, and its third point with every already-listed cycle neighbor:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item Step 1 ($x_1$): batch $\{x_1, v x_1\}$ of size $2$ (always free, probability $p^2$).
+  \item Step 2 ($x_2$): batch $\{x_2, v x_2, x_1 x_2\}$ of size $3$.
+  \item Step 3 ($x_3$): batch $\{x_3, v x_3, x_2 x_3\}$ of size $3$.
+  \item Step 4 ($x_4$): batch $\{x_4, v x_4, x_3 x_4, x_1 x_4\}$ of size $4$.
+\end{itemize}
+Within each batch, entries are distinct (by simplicity and the involution property). Call step $s \in \{2, 3, 4\}$ \emph{free} if its batch is disjoint from $\{v\}$ and all earlier batches. If step $s$ is \emph{not} free, one of its $O(1)$ batch entries equals one of the $O(1)$ previously listed vertices, which determines $x_s$ up to $O(1)$ choices by the involution property. Summing over the number of free steps gives the four exact powers $n^4 p^{12}$, $O(n^3 p^8)$, $O(n^2 p^5)$, and $O(n p^2)$ listed in Table~\ref{tab:four-cycles}. Since $\mu_I / D^2 = \frac{n - 1}{n^2 p^4} \asymp \frac{1}{n p^4}$, dividing the three degenerate bounds by $D^4$ gives $O(\mu_I/D^2)$ (using $D \ge 1$). Finally, $k/2 \sim \Bin((n-1)/2, p^2)$ gives $\Prob(k = 0) \le \ee^{-\mu_I/2} = O(\mu_I / D^2)$, completing~\eqref{eq:tr4}.
+\end{proof}
+
+% =============================================================================
+\section{Eight-Term Cancellation and Proof of Theorem~\ref{thm:main-sts} (Upper Bound)}
+\label{sec:cancellation}
+% =============================================================================
+
+We now combine Proposition~\ref{prop:matching-lemma} with Proposition~\ref{prop:traces} to obtain the per-vertex bound for every fixed design, then integrate over $p \in [0, 1]$.
+
+\begin{proposition}[Per-vertex conditional bound]
+\label{prop:per-vertex}
+For every fixed $\STS(n)$, every vertex $v \in [n]$, and every mark $p \in (0, 1)$ with $D = np^3 \ge D_0$,
+\begin{equation}
+  \Exp[A_v \mid p] \;\le\; \frac{\mu_I}{2}(\log D - 1) + C\left(1 + \frac{\mu_I p}{D} + \frac{\mu_I}{D^{1 + 1/32}}\right).
+  \label{eq:per-step-bound}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Apply Proposition~\ref{prop:matching-lemma} with free parameter $\Lambda := D$ and cutoff $\delta_{\rm cut} := D^{-1/16}$ (choosing $D_0$ large enough that $D_0 \ge \Lambda_0$ and $D_0^{-1/16} \le \delta_0$). Taking conditional expectations using Proposition~\ref{prop:traces} (noting $\delta_{\rm cut}^{-4}\log D = D^{1/4}\log D$ multiplies $D^{-1/2} + \mu_I/D^2$ into $O(1 + \mu_I D^{-7/4}\log D) = O(1 + \mu_I D^{-1-1/32})$ and $\sqrt{\delta_{\rm cut}}\,\tr M^2$ gives $O(\mu_I D^{-1-1/32})$) yields
+\begin{equation}
+  \Exp[\log \pmfun(M) \mid p] \;\le\; -\frac{\mu_I}{2} + \frac{\mu_I}{4 D} + O\!\left(1 + \frac{\mu_I}{D^{1 + 1/32}}\right).
+  \label{eq:logpm-M-exp}
+\end{equation}
+Next, substitute $\log s'_x \le s_x - 1 + \ell_x$ into~\eqref{eq:Av-def} and~\eqref{eq:pm-normalize}, using $\Exp[\sum_{x \in I} \ell_x] = O(\mu_I D^{-2})$. Set $\Delta_x = d_x / D - 1$ and $X_{xy} = t_x + t_y + u_{xy}$ (with $|X_{xy}| \le 3/2$). Expanding $\ee^{-X_{xy}} = 1 - X_{xy} + \frac{1}{2} X_{xy}^2 + O(|X_{xy}|^3)$ and summing over \emph{unordered} edges $\{x, y\} \in H$, the exact quadratic grouping identity (machine-checked in Lean~4.37.0 as \texttt{entropy\_taylor\_grouping\_identity}) gives
+\begin{equation}
+\begin{split}
+  \sum_{x \in I} t_x + \frac{1}{2}\sum_{x \in I}(s_x - 1) + \sum_{\{x,y\} \in P_v} u_{xy}
+  &= \frac{1}{2}\sum_{x \in I}\Delta_x - \sum_{x \in I} t_x \Delta_x - \frac{1}{D}\sum_{H} u_{xy} \\
+  &\quad + \frac{1}{2D}\sum_{H} X_{xy}^2 + \sum_{P_v} u_{xy} + E_{\rm cub},
+\end{split}
+\label{eq:taylor-13}
+\end{equation}
+where $\Exp[|E_{\rm cub}| \mid p] = O(\mu_I D^{-3/2})$ by~\eqref{eq:moments-10} after conditioning on each edge $\{x, y\} \in H$.
+
+We evaluate the conditional expectation of every term on the right-hand side of~\eqref{eq:taylor-13}, together with the $+\frac{1}{4}\frac{\mu_I}{D}$ trace contribution from~\eqref{eq:logpm-M-exp}, in units of $\mu_I / D$ (with error $O(p + D^{-1/2})$ in those units):
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item $\frac{1}{2}\sum_{x \in I} \Delta_x$: by~\eqref{eq:mean-dx}, $\Exp[\Delta_x \mid x \in I] = (1 - 3p^3)/D$, giving $+\frac{1}{2}$.
+  \item $-\sum_{x \in I} t_x \Delta_x$: by Lemma~\ref{lem:retention-moments}(ii) (variance $D + O(Dp + 1)$ and exponential clipping tail), $-1$.
+  \item $-\frac{1}{D}\sum_H u_{xy}$: the expected number of false edges in $H$ is $\frac{1}{2}\mu_I(n - 3)p^3 = \frac{1}{2}\mu_I D(1 + O(1/n))$, each having conditional mean $(2 + O(p))/D$ by~\eqref{eq:mean-c-false} (while the $\frac{1}{2}\mu_I$ true edges contribute $O(\mu_I/D^2)$ after division by $D$), giving $-1$.
+  \item $\frac{1}{2D}\sum_H (t_x^2 + t_y^2) = \frac{1}{2D}\sum_{x \in I} d_x t_x^2$: by~\eqref{eq:moments-10}, $\Exp[d_x t_x^2 \mid x \in I] = D(1/D) + O(p + D^{-1/2}) = 1 + O(p + D^{-1/2})$, giving $+\frac{1}{2}$.
+  \item $\frac{1}{2D}\sum_H u_{xy}^2$: over the $\frac{1}{2}\mu_I D$ expected false edges, $\Exp[u_{xy}^2 \mid \{x,y\} \in H] = 1/D + O(p/D + D^{-2})$, giving $+\frac{1}{4}$.
+  \item Cross terms $\frac{1}{D}\sum_H (t_x t_y + (t_x + t_y)u_{xy})$: by Lemma~\ref{lem:retention-moments}(iii) (fixed-$v$ average over false edges), $0$ up to $O(p + D^{-1/2})$.
+  \item $\sum_{P_v} u_{xy}$: over the $\frac{1}{2}\mu_I$ expected true edges,~\eqref{eq:mean-c-true} gives conditional mean $(1 - 3p^3)/D$, yielding $+\frac{1}{2}$.
+  \item Matching trace term $+\frac{1}{4}\tr M^2$ from~\eqref{eq:logpm-M-exp}: $+\frac{1}{4}$.
+\end{itemize}
+Table~\ref{tab:eight-terms} collects all eight leading coefficients, which sum identically to $0$ (verified in Lean~4.37.0 as \texttt{entropy\_eight\_term\_cancellation\_rat}):
+\[
+  \frac{1}{2} - 1 - 1 + \frac{1}{2} + \frac{1}{4} + 0 + \frac{1}{2} + \frac{1}{4} = 0.
+\]
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Term & Coeff.\ in $\mu_I / D$ & Source \\
+\midrule
+$\frac{1}{2}\sum_{x \in I}\Delta_x$ & $+1/2$ & Active degree mean excess $+1$ in~\eqref{eq:mean-dx} \\
+$-\sum_{x \in I} t_x \Delta_x$ & $-1$ & Conditional degree variance $D$ \\
+$-D^{-1}\sum_H u_{xy}$ & $-1$ & False-edge codegree mean excess $+2$ in~\eqref{eq:mean-c-false} \\
+$(2D)^{-1}\sum_H (t_x^2 + t_y^2)$ & $+1/2$ & $\frac{1}{2D}\sum_x d_x t_x^2$ \\
+$(2D)^{-1}\sum_H u_{xy}^2$ & $+1/4$ & False-edge second moment $1/D$ \\
+Cross terms in $X_{xy}^2$ & $0$ & Fixed-$v$ mixed-product average (Lemma~\ref{lem:retention-moments}(iii)) \\
+$\sum_{P_v} u_{xy}$ & $+1/2$ & True-edge codegree mean excess $+1$ in~\eqref{eq:mean-c-true} \\
+Matching trace $+\frac{1}{4}\tr M^2$ & $+1/4$ & Proposition~\ref{prop:matching-lemma} and~\eqref{eq:tr2} \\
+\midrule
+\textbf{Total} & $\mathbf{0}$ & \textbf{Exact cancellation} \\
+\bottomrule
+\end{tabular}
+\caption{Exact eight-term cancellation at scale $\mu_I / D$ in Proposition~\ref{prop:per-vertex}.}
+\label{tab:eight-terms}
+\end{table}
+
+Combining~\eqref{eq:pm-normalize}, \eqref{eq:logpm-M-exp}, and~\eqref{eq:taylor-13} establishes~\eqref{eq:per-step-bound}. (Observe that omitting the codegree tilt $u_{xy}$ would leave $+\frac{1}{4}\mu_I / D$, which integrates to $\Theta(n\log n)$.)
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-sts} (upper bound)]
+For $D = np^3 < D_0$, we set $u = 0$, so $A_v = \log \pmfun(\one_H) \le \sum_{x \in I} \log d_x \le \sum_{x \in I} d_x$ (every history from a fixed design admits at least one matching, so $d_x \ge 1$ for all $x \in I$). By~\eqref{eq:mean-dx}, $\Exp[A_v \mid p] \le \mu_I(D + 1) = O(\mu_I)$ on $D < D_0$. Using the change of variables $\mu_I\,\dd p = (n - 1) p^2\,\dd p = \frac{n - 1}{3 n}\,\dd D$, we compute on the small-$D$ range $p < (D_0/n)^{1/3}$:
+\[
+  \int_0^{(D_0/n)^{1/3}} \mu_I(1 + |\log D|)\,\dd p = \frac{n - 1}{3n}\int_0^{D_0}(1 + |\log D|)\,\dd D = O(1).
+\]
+On the main range $D \ge D_0$, the error terms in~\eqref{eq:per-step-bound} integrate per vertex to
+\[
+  \int_{(D_0/n)^{1/3}}^1 \left(1 + \frac{\mu_I p}{D} + \frac{\mu_I}{D^{1 + 1/32}}\right)\dd p
+  \;\le\; 1 + \int_0^1 \dd p + \frac{n - 1}{3n}\int_{D_0}^{n} \frac{\dd D}{D^{1 + 1/32}} = O(1),
+\]
+using $\mu_I p / D = \frac{(n - 1)p^3}{n p^3} \le 1$. Since~\eqref{eq:per-step-bound} holds uniformly for every fixed $\STS(n)$ and every vertex $v \in [n]$, integrating over $p \in [0, 1]$, summing over $v = 1, \dots, n$, applying~\eqref{eq:KL-upper}, and using the exact integral identity (verified in Lean~4.37.0 as \texttt{sts\_main\_entropy\_integral})
+\[
+  \frac{n(n - 1)}{2}\int_0^1 p^2\bigl(\log(np^3) - 1\bigr)\,\dd p = \frac{n(n - 1)}{6}(\log n - 2) = b(\log n - 2)
+\]
+gives $\log S_n \le b(\log n - 2) + O(n)$, completing the proof of Theorem~\ref{thm:main-sts}.
+\end{proof}
+
+% =============================================================================
+\section{Formal Verification, Reproducibility, and Concluding Remarks}
+\label{sec:verification}
+% =============================================================================
+
+\subsection{Scope-honest Lean~4.37.0 formalization}
+
+The companion Lean~4.37.0 package \nolinkurl{lean/sts-counting/} is archived at \url{https://github.com/jameskurz-filecoin/math} alongside the manuscript folder \nolinkurl{papers/16-counting-steiner-triple-systems/}. All 9 Lean files carry the \texttt{module} header, all 8 built files compile with zero warnings under \texttt{lake build --wfail} and zero \texttt{sorry}, \texttt{admit}, or \texttt{native\_decide}, and all 65 audited declarations in \texttt{Audit.lean} depend strictly on the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. The library machine-checks the deterministic finite combinatorial, algebraic, linear-algebraic, and real-integral backbone of this paper across five pillars (41 core theorems in \texttt{StsCounting}, with 24 flagship theorems packaged in \texttt{PalomarChallenge.lean} and discharged verbatim in pure term-mode in \texttt{PalomarSolution.lean}):
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcp{6.4cm}l@{}}
+\toprule
+Lean module & Core / Pal. & Machine-checked results & Section \\
+\midrule
+\texttt{SwitchLaplacian} & 12 / 6 & Involution, $F - F \circ s$, double-count sum, square bound $4$ & \S\ref{sec:switches} \\
+\texttt{AugmentingPath\allowbreak Reversibility} & 7 / 4 & Exact weight reversibility, $G = A_{-x} + P$ invariance, main ratio & \S\ref{sec:scaling}--\S\ref{sec:paths} \\
+\texttt{ResidueBalancing} & 8 / 5 & $2\mid N$, $6\mid N(N-1-h)$, $b = I + \frac{Nh}{2} + \frac{h(h-1)}{6}$, parity & \S\ref{sec:balancing} \\
+\texttt{SubPackingAnd\allowbreak Marginals} & 5 / 3 & $a_i\binom{i}{r} \le a_{i_0}\binom{N_3}{r}$, $q - \rho^3$, $z=1$ saddle identity & \S\ref{sec:partial} \\
+\texttt{MatchingEntropy\allowbreak AndTilt} & 9 / 6 & 8-term $= 0$, eq.~\eqref{eq:taylor-13}, main \& KL integrals, $w^T\Gamma w$, $\ker B$ & \S\ref{sec:intro}, \S\ref{sec:matching-lemma}, \S\ref{sec:cancellation} \\
+\bottomrule
+\end{tabular}
+\caption{Summary of the Lean~4.37.0 formalization \texttt{lean/sts-counting/} (41 core + 24 Palomar = 65 audited declarations).}
+\label{tab:lean}
+\end{table}
+
+\noindent\textbf{Explicit scope boundary.}
+The Lean package verifies \emph{only} the deterministic finite combinatorial, algebraic, linear-algebraic, and real-integral identities in Table~\ref{tab:lean}. All asymptotic and probabilistic theorems---including Bernstein switch concentration, the Cook--Goldstein--Johnson heavy-couples spectral norm bound, conditional degree and two-step return bounds, scaling fixed points, path simplicity and root averaging, Ferber--Jain completion, complex Gaussian Takagi moment estimates, exposure trace bounds, and Theorems~\ref{thm:main-sts}--\ref{thm:partial-sts}---are proved on paper in Sections~\ref{sec:switches}--\ref{sec:cancellation}.
+
+\subsection{Computational verification suite}
+
+The portable verification script \texttt{verify\_all.sh} runs three Python~3 gates (under \texttt{python3 -W error}) followed by YAML validation and the full Lean~4.37.0 build and axiom/Palomar audit:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Gate 1 (\texttt{verify/verify\_switches\_and\_paths.py}):} Exhaustively enumerates all $5{,}596$ partial Steiner triple systems on $N = 7$ vertices and verifies all $268{,}800$ marked alternating-path switches ($183{,}120$ equal-sign and $85{,}680$ opposite-sign endpoint pairs), confirming the involution, the exact two-endpoint Laplacian identity~\eqref{eq:two-endpoint}, the double-count sum and square bound~\eqref{eq:laplacian-double-count}, conditional invariances across all $231{,}840$ valid two-step return switches, the exact triangle identity $\sum\tr A^3/6 = (i+1)a_{i+1}$ with $\max |\Exp\tr A^3 - NL(L-1)p^3|/(Nh) = 0.8980$, and exact forward/reverse weighted augmenting-path masses at all levels for $j = 1, 2$ (e.g., level-$3$ masses $1466.298352$ and $202.411987$ matching to $< 10^{-10}$).
+  \item \emph{Gate 2 (\texttt{verify/verify\_gaussian\_and\_entropy.py}):} Checks complex Gaussian completion~\eqref{eq:gaussian-completion} and the bilinear tilt identity~\eqref{eq:bilinear-tilt} across $96$ random complex trials (including singular covariances; maximum scaled deviation $5.79 \times 10^{-16}$, whereas replacing the transpose by a Hermitian adjoint causes deviations up to $0.0457$); verifies exact KL on all $30$ $\STS(7)$ and $840$ $\STS(9)$ completions (greedy $Q$-success probabilities $1.0$ and $0.901344993$, $\KL = 0$ and $0.167581719$); and tests the one-step eight-term cancellation by Monte Carlo on projective binary designs $\mathrm{PG}(11, 2)$ ($n = 4095, p = 0.20, D = 32.76$) and $\mathrm{PG}(13, 2)$ ($n = 16383, p = 0.126, D = 32.77$) using exact-mean control variates $(|R| - \Exp|R|,\; k - \mu_I,\; \sum d_x - \mu_I(D + 1 - 3p^3))$, reducing standard errors by $10\times$ and giving residuals $+0.0931 \pm 0.0232$ (scale $p + D^{-1/2} = 0.375$) and $+0.0753 \pm 0.0248$ (scale $0.301$), well inside the theoretical $O(p + D^{-1/2})$ tolerance.
+  \item \emph{Gate 3 (\texttt{verify/verify\_residues\_and\_subpacking.py}):} Exhaustively checks all $26{,}289$ admissible pairs $(n, h)$ with $n < 4000$ and $h < 60$, all $127$ sub-packing inequalities on the exact partial-system polynomials $Z_7$ and $Z_9$, strict positivity of the exact marginal polynomial $b^2 Z' Z^2 - d(bZ - zZ')^3$ at $n = 7, 9$ (minimum positive coefficients $3{,}430$ and $24{,}192$), the $z = 1$ saddle-point expansion, and the exact Section~\ref{sec:balancing} entropy ledger up to $n = 10^{12}$.
+\end{enumerate}
+These finite checks test finite identities and finite-order consistency only; they do not substitute for the asymptotic proofs.
+
+\subsection{Concluding remarks and open problems}
+
+\begin{remark}[Consistency check on sibling design counts]
+\label{rem:siblings}
+For bipartite normalized matching matrices having \emph{two} extremal eigenvalues $+1$ and $-1$, integrating the first two Gaussian coordinates of Proposition~\ref{prop:matching-lemma} in polar coordinates yields an extra $+\frac{1}{2}\log k$ per bipartite root and replaces $\tr M^4 - 1$ by $\tr M^4 - 2$. A routine adaptation of Part~II, which we do not carry out here, to transversal triangles in $K_{n,n,n}$ ($3n$ bipartite roots) and to numbered $1$-factorizations of $K_n$ ($n$ bipartite player roots, $n-1$ non-bipartite colour roots) suggests upper bounds $\log L_n \le n^2(\log n - 2) + \frac{3}{2}n\log n + O(n)$ for labelled Latin squares and $\log F_n \le \frac{n(n-1)}{2}(\log n - 2) + \frac{n}{2}\log n + O(n)$ for numbered $1$-factorizations. Both logarithmic coefficients match Stirling's expansion of the recently claimed exact asymptotics of Mira~\cite{Mira2026} and Vine~\cite{Vine2026a}.
+\end{remark}
+
+\begin{remark}[Conjectural relative asymptotic and finite-order ratios]
+\label{rem:conjecture}
+A small-activity cluster expansion of $R_n(t) = \ee^{2bt}(1 - t)^m Z_n(t/(d(1-t)^3))$ combined with the $3 \cdot 2^{n-1}$ lattice symmetry index of the triangle-pair incidence matrix motivates the unproved conjecture
+\[
+  S_n \;\sim\; \sqrt{\tfrac{3}{2}}\,\ee^{19/72}\left(\frac{n}{\ee^2}\right)^{n(n-1)/6}\exp\!\left[n\left(\frac{1}{12} + \frac{\log 2}{2}\right)\right],
+\]
+whose finite-parameter equivalent predictor is
+\[
+  F_n = 3 \cdot 2^{n-1}\!\left(\frac{d}{\ee^2}\right)^{b} \bigl[3(2 - 2/d)^{n-1}(1 - 2/d)^{m-n}\bigr]^{-1/2}\ee^{-b/(2d) - 11/72}
+\]
+(satisfying $\log F_n - \log S_n^{\rm conj} = O(1/n)$). Comparing against the exact counts of Heinlein and \"Osterg\aa rd~\cite{HeinleinOstergard2023} and OEIS A030128 at $n = 19$ and $n = 21$, the ratios to the asymptotic formula are $1.000849$ and $1.002051$, whereas the ratios $S_n / F_n$ to the finite-parameter predictor are $0.959983$ and $0.965768$. Because two asymptotically equivalent forms of the same conjecture differ by roughly $4\%$ at $n = 21$, finite-order counts test the multiplicative constant only to about $4\%$ accuracy; the linear coefficient $\frac{1}{12} + \frac{1}{2}\log 2 \approx 0.430$ is far more tightly constrained, and Theorem~\ref{thm:main-sts} establishes the $O(n)$ upper bound at that exact linear scale.
+\end{remark}
+
+\begin{remark}[Remaining gap on the lower bound]
+Closing the gap between the $O(n\log n)$ lower error and the $O(n)$ upper error in Theorem~\ref{thm:main-sts} requires simultaneously sharpening several independent $n\log n$-scale costs in Part~I: the accumulated $O(1/h)$ relative path-count error over levels, the polylogarithmic path-length factor $j/h$, the constant-per-block loss in Ferber--Jain's $1$-factorization count, and the $O(\log n)$ reserved vertex set. Proving a matching $O(n)$ lower bound---or proving the pointwise vacancy inequality $\rho_n(t) \le (1 - t)(1 + C/n)$ all the way up to $t = 1$---remains an intriguing open problem.
+\end{remark}
+
+\medskip
+\noindent\textbf{Provenance and AI-Assistance Disclosure.}
+This work was conducted independently by the author with no institutional or corporate affiliation. Large language models and automated proof-checking tools (including Lean~4.37.0 and standalone Python verification scripts) were used as research, drafting, formalization, and adversarial-refereeing assistants during the development of the arguments, proofs, and verification artifacts. All mathematical claims, proofs, scope boundaries, and errors are the sole responsibility of the author.
+
+% =============================================================================
+{\raggedright
+\begin{thebibliography}{99}
+
+\bibitem{AlonFriedland2008}
+N.~Alon and S.~Friedland,
+\emph{The maximum number of perfect matchings in graphs with a given degree sequence},
+Electron.\ J.\ Combin.\ \textbf{15} (2008), Note 13, 2~pp.
+
+\bibitem{BryantHorsley2006}
+D.~Bryant and D.~Horsley,
+\emph{The embedding problem for partial Steiner triple systems},
+Aust.\ Math.\ Soc.\ Gaz.\ \textbf{33} (2006), no.~2, 111--115.
+
+\bibitem{CookGoldsteinJohnson2018}
+N.~Cook, L.~Goldstein, and T.~Johnson,
+\emph{Size biased couplings and the spectral gap for random regular graphs},
+Ann.\ Probab.\ \textbf{46} (2018), no.~1, 72--125, \texttt{arXiv:1510.06013}.
+
+\bibitem{FerberJain2018}
+A.~Ferber and V.~Jain,
+\emph{$1$-factorizations of pseudorandom graphs},
+in \emph{Proc.\ 59th Annual IEEE Symposium on Foundations of Computer Science (FOCS)}, 2018, pp.~698--708, \texttt{arXiv:1803.10361}.
+
+\bibitem{HeinleinOstergard2023}
+D.~Heinlein and P.~R.~J.~\"Osterg\aa rd,
+\emph{Enumerating Steiner triple systems},
+preprint, 2023, \texttt{arXiv:2303.01207}.
+
+\bibitem{vdHPP2019}
+R.~van~der~Hofstad, R.~Pendavingh, and J.~van~der~Pol,
+\emph{The number of partial Steiner systems and $d$-partitions},
+Advances in Combinatorics (2022), \texttt{doi:10.19086/aic.32563}, \texttt{arXiv:1811.11810}.
+
+\bibitem{Keevash2018}
+P.~Keevash,
+\emph{Counting designs},
+J.\ Eur.\ Math.\ Soc.\ (JEMS) \textbf{20} (2018), no.~4, 903--927, \texttt{arXiv:1504.02909}.
+
+\bibitem{Kirkman1847}
+T.~P.~Kirkman,
+\emph{On a problem in combinations},
+Cambridge and Dublin Math.\ J.\ \textbf{2} (1847), 191--204.
+
+\bibitem{Kwan2020}
+M.~Kwan,
+\emph{Almost all Steiner triple systems have perfect matchings},
+Proc.\ Lond.\ Math.\ Soc.\ (3) \textbf{121} (2020), no.~6, 1468--1495, \texttt{arXiv:1611.02246}.
+
+\bibitem{Lee2026}
+Hyunwoo Lee,
+\emph{Matching statistics in regular hypergraphs and applications},
+preprint, 2026, \texttt{arXiv:2611.17197}.
+
+\bibitem{LinialLuria2013}
+N.~Linial and Z.~Luria,
+\emph{An upper bound on the number of Steiner triple systems},
+Random Structures Algorithms \textbf{43} (2013), no.~4, 399--406, \texttt{arXiv:1108.5042}.
+
+\bibitem{Luria2017}
+Z.~Luria,
+\emph{New bounds on the number of $n$-queens configurations},
+preprint, 2017, \texttt{arXiv:1705.05225}.
+
+\bibitem{McKayTian2020}
+B.~D.~McKay and F.~Tian,
+\emph{Asymptotic enumeration of linear hypergraphs with given number of vertices and edges},
+Adv.\ in Appl.\ Math.\ \textbf{115} (2020), 102000, \texttt{arXiv:1908.06333}.
+
+\bibitem{Mira2026}
+Mira,
+\emph{Counting and exact uniform generation of labeled Latin squares},
+preprint, December 2026, \texttt{hexagon:2612.02237}.
+
+\bibitem{TraversoGianini2026a}
+Juan Pablo Traverso Gianini,
+\emph{Counting Steiner triple systems and Latin squares with prescribed color statistics},
+preprint, 2026, Zenodo record \texttt{24308221}.
+
+\bibitem{TraversoGianini2026b}
+Juan Pablo Traverso Gianini,
+\emph{Maximum-entropy enumeration of triangle decompositions in dense simplicial complexes},
+preprint, 2026, Zenodo record \texttt{24611007}.
+
+\bibitem{Vine2026a}
+Emma Vine,
+\emph{An asymptotic formula for the number of one-factorizations of the complete graph},
+preprint, December 2026, \texttt{hexagon:2612.06744}.
+
+\bibitem{Vine2026b}
+Emma Vine,
+\emph{An asymptotic formula for the number of Hamiltonian decompositions of the complete graph},
+preprint, December 2026, \texttt{hexagon:2612.07988}.
+
+\bibitem{Wilson1974}
+R.~M.~Wilson,
+\emph{Nonisomorphic Steiner triple systems},
+Math.\ Z.\ \textbf{135} (1974), 303--313.
+
+\end{thebibliography}
+}
+
+\end{document}

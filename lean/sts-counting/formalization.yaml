@@ -1,0 +1,363 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Finite Combinatorial, Algebraic, and Integral Backbone for Counting Steiner Triple Systems to Near-Linear Logarithmic Precision"
+  description: >-
+    Twenty-four Palomar-packaged flagship theorems covering all five finite
+    combinatorial, algebraic, linear-algebraic, and real-integral backbone
+    pillars (selected from 41 audited public theorems across 5 core modules;
+    8 built proof, solution, and audit files totaling 1,867 lines: 1,490 lines
+    across the 5 core modules, 35 lines in root StsCounting.lean, 89 lines in
+    Audit.lean, and 253 lines in PalomarSolution.lean, with 65 declarations
+    audited in Audit.lean, zero sorry, zero warnings under `lake build --wfail`,
+    zero admit, zero native_decide, and strictly standard axioms [propext,
+    Classical.choice, Quot.sound], accompanied by the 275-line Mathlib-only
+    PalomarChallenge.lean stub which intentionally contains 24 sorry
+    placeholders by design as the unproved challenge statement stub; 2,142
+    lines total across 9 Lean 4.37.0 files, every file starting with the
+    `module` header).
+    Across the five core modules, this package verifies ONLY the deterministic
+    finite combinatorial, algebraic, linear-algebraic, and real-integral
+    sub-identities used in the companion preprint on counting Steiner triple
+    systems:
+    (Pillar 1, SwitchLaplacian, 12 core decls, 6 Palomar twins) alternating-path
+    two-endpoint switch involution on symmetric leave matrices, non-anchor
+    degree and total edge conservation, exact two-endpoint Laplacian difference
+    identity F - F o s with zero opposite-sign cancellation, exact double-count
+    Laplacian sum 2 g^T D A = 2(Y - c_bar sum A), and exact global square bound
+    <= 4 sum_{e ~ f} (g_e - g_f)^2 (A_e + A_f);
+    (Pillar 2, AugmentingPathReversibility, 7 core decls, 4 Palomar twins)
+    exact weighted augmenting-path reversibility identity
+    prod_{added} W = (f_{start} f_{end} / h) prod_{removed} W for every path
+    length j, exact edge-disjoint invariance of G = A_{-x} + P under augmenting
+    swaps, and exact forward-to-reverse main-term ratio identity;
+    (Pillar 3, ResidueBalancing, 8 core decls, 5 Palomar twins) admissible
+    residue arithmetic (n, h = 1 or 3 mod 6), evenness of N = n - h, exact
+    integrality of I = N(N - 1 - h)/6, exact block conservation
+    b = I + Nh/2 + h(h - 1)/6, leave-degree parity d_v = h (mod 2), and
+    balancing excess-deficit conservation;
+    (Pillar 4, SubPackingAndMarginals, 5 core decls, 3 Palomar twins) sharp
+    sub-packing upper inequality a_i C(i, r) <= a_{i_0} C(N_3, r) for arbitrary
+    downward-closed finite families, exact marginal sign equivalence
+    q - rho^3 = (1 - t - rho)(u^3/t + u^2 + u rho + rho^2), and the z = 1
+    saddle-point value identity;
+    and (Pillar 5, MatchingEntropyAndTilt, 9 core decls, 6 Palomar twins)
+    exact eight-term matching entropy cancellation summing identically to 0,
+    exact finite-graph quadratic Taylor-grouping identity, exact real integrals
+    (n(n-1)/2) int_0^1 p^2 (log(np^3) - 1) dp = b(log n - 2) and Kahn--Lovasz
+    baseline integral int_{n^{-1/3}}^1 log(np^3)/(4p) dp = (1/24)(log n)^2,
+    complex symmetric bilinear tilt identity w^T Gamma w = (w - h_bar)^T Gamma (w - h_bar),
+    real-eigenbasis conjugation nullity, and near/far complex modulus bounds.
+    All 41 audited core theorems and all 24 Palomar-packaged twins are finite
+    deterministic combinatorial, algebraic, linear-algebraic, and real-integral
+    theorems proved from Mathlib; the asymptotic and probabilistic arguments
+    (Bernstein switch concentration, Cook--Goldstein--Johnson heavy-couples
+    spectral norm bounds, conditional degree and two-step return bounds,
+    scaling fixed points, path simplicity and root averaging, Ferber--Jain
+    1-factorization completion, complex Gaussian Takagi completion and
+    exponential-moment estimates, random-vertex-order exposure traces, and the
+    full asymptotic Theorems 1--3) remain proved on paper outside this Lean
+    formalization.
+  authors:
+    - James Kurz
+  responsible_maintainers:
+    - James Kurz
+  license: MIT
+
+classification:
+  arxiv:
+    - math.CO
+    - math.PR
+  msc2020:
+    - 05B07
+    - 05A16
+    - 05C70
+    - 60C05
+
+sources:
+  - title: "Counting Steiner Triple Systems to Near-Linear Logarithmic Precision via Augmenting Link Matchings and Weighted Matching Entropy"
+    authors:
+      - James Kurz
+    id: "sts-counting-near-linear-preprint"
+    type: paper
+    location: "Companion repository https://github.com/jameskurz-filecoin/math (papers/16-counting-steiner-triple-systems/ and lean/sts-counting/)"
+    relationship: formalizes
+    author_endorsement: participated
+    note: >-
+      Preprint by James Kurz (ORCID 0009-0005-1784-7675, independent
+      researcher). This Lean 4.37.0 package formalizes 41 audited public core
+      theorems across 5 modules (24 flagship theorems packaged in
+      PalomarChallenge.lean and discharged verbatim in pure term-mode in
+      PalomarSolution.lean; 65 audited declarations in Audit.lean) with zero
+      sorry in all 8 built library/solution/audit files, zero warnings under
+      `lake build --wfail`, and strictly standard axioms [propext,
+      Classical.choice, Quot.sound]. All asymptotic and probabilistic theorems
+      (concentration inequalities, heavy-couples spectral bounds, conditional
+      degree and two-step return estimates, scaling fixed points, path
+      simplicity and root averaging, Ferber--Jain 1-factorization completion,
+      complex Gaussian matching lemma, exposure trace bounds, and Theorems
+      1--3) remain proved on paper outside this Lean formalization.
+  - title: "Counting designs"
+    authors:
+      - Peter Keevash
+    id: "arXiv:1504.02909"
+    type: paper
+    location: "J. Eur. Math. Soc. (JEMS) 20 (2018), no. 4, 903--927 (arXiv:1504.02909)"
+    relationship: background
+    note: "Matching lower bound log S_n = b(log n - 2) + O(n^{2-a}) via randomized algebraic constructions and absorbing templates."
+  - title: "An upper bound on the number of Steiner triple systems"
+    authors:
+      - Nati Linial
+      - Zur Luria
+    id: "arXiv:1108.5042"
+    type: paper
+    location: "Random Structures Algorithms 43 (2013), no. 4, 399--406 (arXiv:1108.5042)"
+    relationship: background
+    note: "Entropy upper bound S_n <= ((1 + o(1)) n / e^2)^{n^2/6}."
+  - title: "1-factorizations of pseudorandom graphs"
+    authors:
+      - Asaf Ferber
+      - Vishesh Jain
+    id: "arXiv:1803.10361"
+    type: paper
+    location: "Proc. 59th Annual IEEE Symposium on Foundations of Computer Science (FOCS), 2018, pp. 698--708 (arXiv:1803.10361)"
+    relationship: background
+    note: "1-factorization completion theorem used on paper in Section 6 on the balanced h-regular expander."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Partial formalization in Lean 4.37.0 of 41 audited public core theorems
+    across five finite proof-engine modules (24 flagship theorems packaged in
+    PalomarChallenge.lean and PalomarSolution.lean; 65 audited declarations in
+    Audit.lean). All 8 built library, solution, and audit files (1,867 lines:
+    1,490 lines across the 5 core modules, 35 lines in StsCounting.lean, 89
+    lines in Audit.lean, and 253 lines in PalomarSolution.lean; 2,142 lines
+    total including the 275-line Mathlib-only PalomarChallenge.lean stub) start
+    with the `module` header and compile with zero sorry, zero warnings
+    (`lake build --wfail`), zero admit, zero native_decide, zero custom axioms,
+    and strictly standard Lean axioms [propext, Classical.choice, Quot.sound].
+    PalomarChallenge.lean intentionally contains 24 sorry placeholders by design
+    as the unproved challenge statement stub whose 24 theorem statements and all
+    shared definitions are discharged character-for-character verbatim in
+    PalomarSolution.lean via pure term-mode forwarding wrappers with zero sorry,
+    zero tactic blocks (`by`), zero `private` declarations, and zero
+    `native_decide`. Every formalized declaration is a finite deterministic
+    combinatorial, algebraic, linear-algebraic, or real-integral theorem proved
+    from Mathlib; all asymptotic and probabilistic arguments (Bernstein switch
+    concentration, Cook--Goldstein--Johnson heavy-couples spectral bounds,
+    conditional local bounds, scaling fixed points, path simplicity and root
+    averaging, Ferber--Jain 1-factorization completion, complex Gaussian Takagi
+    moment estimates, exposure traces, and Theorems 1--3) remain proved on paper
+    outside this Lean formalization.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  main_results:
+    - declaration: PalomarStsCounting.switchMatrix_involutive
+      file: lean/sts-counting/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-counting/comparator_sts_counting.json
+      literature_dependencies: []
+    - declaration: PalomarStsCounting.two_endpoint_laplacian_identity
+      file: lean/sts-counting/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-counting/comparator_sts_counting.json
+      literature_dependencies: []
+    - declaration: PalomarStsCounting.switchMatrix_preserves_nonanchor_degree
+      file: lean/sts-counting/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-counting/comparator_sts_counting.json
+      literature_dependencies: []
+    - declaration: PalomarStsCounting.laplacian_double_count_sum
+      file: lean/sts-counting/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-counting/comparator_sts_counting.json
+      literature_dependencies: []
+    - declaration: PalomarStsCounting.laplacian_global_square_bound
+      file: lean/sts-counting/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-counting/comparator_sts_counting.json
+      literature_dependencies: []
+    - declaration: PalomarStsCounting.laplacian_centered_linear_stat
+      file: lean/sts-counting/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-counting/comparator_sts_counting.json
+      literature_dependencies: []
+    - declaration: PalomarStsCounting.augmenting_path_weight_reversibility
+      file: lean/sts-counting/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-counting/comparator_sts_counting.json
+      literature_dependencies: []
+    - declaration: PalomarStsCounting.augment_swap_preserves_sum
+      file: lean/sts-counting/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-counting/comparator_sts_counting.json
+      literature_dependencies: []
+    - declaration: PalomarStsCounting.augment_swap_preserves_disjoint
+      file: lean/sts-counting/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-counting/comparator_sts_counting.json
+      literature_dependencies: []
+    - declaration: PalomarStsCounting.path_ratio_main_term_identity
+      file: lean/sts-counting/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-counting/comparator_sts_counting.json
+      literature_dependencies: []
+    - declaration: PalomarStsCounting.complement_even_of_admissible
+      file: lean/sts-counting/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-counting/comparator_sts_counting.json
+      literature_dependencies: []
+    - declaration: PalomarStsCounting.six_dvd_packing_level_I
+      file: lean/sts-counting/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-counting/comparator_sts_counting.json
+      literature_dependencies: []
+    - declaration: PalomarStsCounting.admissible_block_conservation
+      file: lean/sts-counting/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-counting/comparator_sts_counting.json
+      literature_dependencies: []
+    - declaration: PalomarStsCounting.leave_degree_deviation_even
+      file: lean/sts-counting/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-counting/comparator_sts_counting.json
+      literature_dependencies: []
+    - declaration: PalomarStsCounting.balancing_excess_eq_deficit
+      file: lean/sts-counting/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-counting/comparator_sts_counting.json
+      literature_dependencies: []
+    - declaration: PalomarStsCounting.sub_packing_upper_inequality
+      file: lean/sts-counting/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-counting/comparator_sts_counting.json
+      literature_dependencies: []
+    - declaration: PalomarStsCounting.marginal_sign_equivalence_identity
+      file: lean/sts-counting/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-counting/comparator_sts_counting.json
+      literature_dependencies: []
+    - declaration: PalomarStsCounting.partial_sts_saddle_value
+      file: lean/sts-counting/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-counting/comparator_sts_counting.json
+      literature_dependencies: []
+    - declaration: PalomarStsCounting.entropy_eight_term_cancellation_rat
+      file: lean/sts-counting/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-counting/comparator_sts_counting.json
+      literature_dependencies: []
+    - declaration: PalomarStsCounting.entropy_taylor_grouping_identity
+      file: lean/sts-counting/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-counting/comparator_sts_counting.json
+      literature_dependencies: []
+    - declaration: PalomarStsCounting.sts_main_entropy_integral
+      file: lean/sts-counting/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-counting/comparator_sts_counting.json
+      literature_dependencies: []
+    - declaration: PalomarStsCounting.kahn_lovasz_baseline_integral
+      file: lean/sts-counting/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-counting/comparator_sts_counting.json
+      literature_dependencies: []
+    - declaration: PalomarStsCounting.complex_bilinear_tilt_identity
+      file: lean/sts-counting/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-counting/comparator_sts_counting.json
+      literature_dependencies: []
+    - declaration: PalomarStsCounting.real_eigenbasis_nullity_and_conj
+      file: lean/sts-counting/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/sts-counting/comparator_sts_counting.json
+      literature_dependencies: []
+
+alignment:
+  - informal_claim: "Section 2: Alternating-path two-endpoint switch involution on symmetric leave matrices, non-anchor degree and total edge conservation, exact two-endpoint Laplacian identity F - F o s (zero opposite-sign cancellation), exact double-count Laplacian sum 2 g^T D A = 2(Y - c_bar sum A), and global square bound <= 4 sum_{e ~ f} (g_e - g_f)^2 (A_e + A_f)."
+    declaration: PalomarStsCounting.two_endpoint_laplacian_identity
+    module: PalomarChallenge
+    status: proved
+    note: "Accompanied by switchMatrix_involutive, switchMatrix_preserves_nonanchor_degree, laplacian_double_count_sum, laplacian_global_square_bound, and laplacian_centered_linear_stat (plus 6 additional core lemmas in StsCounting.SwitchLaplacian)."
+  - informal_claim: "Sections 4--5: Exact weighted augmenting-path reversibility identity prod_{added} W = (f_{start} f_{end} / h) prod_{removed} W for every path length j, exact edge-disjoint invariance of G = A_{-x} + P under augmenting swaps, and exact forward-to-reverse main-term ratio identity."
+    declaration: PalomarStsCounting.augmenting_path_weight_reversibility
+    module: PalomarChallenge
+    status: proved
+    note: "Accompanied by augment_swap_preserves_sum, augment_swap_preserves_disjoint, and path_ratio_main_term_identity (plus 3 additional core lemmas in StsCounting.AugmentingPathReversibility)."
+  - informal_claim: "Section 6: Admissible residue arithmetic (n, h = 1 or 3 mod 6), evenness of N = n - h, exact integrality of I = N(N - 1 - h)/6, exact block conservation b = I + Nh/2 + h(h - 1)/6, leave-degree parity d_v = h (mod 2), and balancing excess-deficit conservation."
+    declaration: PalomarStsCounting.admissible_block_conservation
+    module: PalomarChallenge
+    status: proved
+    note: "Accompanied by complement_even_of_admissible, six_dvd_packing_level_I, leave_degree_deviation_even, and balancing_excess_eq_deficit (plus 3 additional core lemmas in StsCounting.ResidueBalancing)."
+  - informal_claim: "Section 7: Sharp sub-packing upper inequality a_i C(i, r) <= a_{i_0} C(N_3, r) for arbitrary downward-closed finite families, exact marginal sign equivalence q - rho^3 = (1 - t - rho)(u^3/t + u^2 + u rho + rho^2), and the z = 1 saddle-point value identity."
+    declaration: PalomarStsCounting.sub_packing_upper_inequality
+    module: PalomarChallenge
+    status: proved
+    note: "Accompanied by marginal_sign_equivalence_identity and partial_sts_saddle_value (plus 2 additional core lemmas in StsCounting.SubPackingAndMarginals)."
+  - informal_claim: "Sections 1, 8, and 10: Exact eight-term matching entropy cancellation summing identically to 0, exact finite-graph quadratic Taylor-grouping identity (eq. (10.3)), exact real integrals (n(n-1)/2) int_0^1 p^2 (log(np^3) - 1) dp = b(log n - 2) and Kahn--Lovasz baseline integral int_{n^{-1/3}}^1 log(np^3)/(4p) dp = (1/24)(log n)^2, complex symmetric bilinear tilt identity w^T Gamma w = (w - h_bar)^T Gamma (w - h_bar), and real-eigenbasis conjugation nullity."
+    declaration: PalomarStsCounting.entropy_eight_term_cancellation_rat
+    module: PalomarChallenge
+    status: proved
+    note: "Accompanied by entropy_taylor_grouping_identity, sts_main_entropy_integral, kahn_lovasz_baseline_integral, complex_bilinear_tilt_identity, and real_eigenbasis_nullity_and_conj (plus 3 additional core lemmas in StsCounting.MatchingEntropyAndTilt)."
+  - informal_claim: "Asymptotic and probabilistic proofs: Bernstein switch concentration, Cook--Goldstein--Johnson heavy-couples spectral norm bounds, conditional degree and two-step return bounds, scaling fixed points, path simplicity and root averaging, Ferber--Jain 1-factorization completion, complex Gaussian Takagi completion and exponential-moment estimates, random-vertex-order exposure traces, and the full asymptotic Theorems 1--3."
+    declaration: ""
+    module: ""
+    status: not-formalized
+    note: "Proved on paper in the companion manuscript outside this Lean 4.37.0 formalization; this package verifies 41 finite deterministic combinatorial, algebraic, linear-algebraic, and real-integral sub-identities (24 packaged in PalomarChallenge.lean and PalomarSolution.lean) with no asymptotic or probabilistic spaces formalized in Lean."
+
+automation:
+  methods:
+    - method: agent
+      models:
+        - Anthropic Claude
+        - Google Gemini
+      tool_setup: >-
+        Human-directed proof architecture, Lean 4 formalization, refactoring,
+        and adversarial auditing orchestrated by James Kurz across coding and
+        reasoning agents with local Lean 4 kernel verification.
+      notes: >-
+        James Kurz directed the research program, selected theorem statements
+        and verification boundaries, reviewed the definitions and main results,
+        and takes full responsibility for the formalization and companion
+        manuscript.
+
+review:
+  status: self-assessed
+  notes: >-
+    Verified mechanically by the Lean 4 kernel (v4.37.0, zero sorry in all 8
+    built library, solution, and audit files -- while PalomarChallenge.lean
+    intentionally contains 24 sorrys by design as the unproved challenge stub --
+    zero warnings under `lake build --wfail`, zero admit, zero native_decide,
+    strictly [propext, Classical.choice, Quot.sound]) and checked for definition
+    alignment and scope honesty. Not externally peer-reviewed.

@@ -629,6 +629,76 @@ jobs:
               PalomarHadwigerGnp.dtSensitivity_regime_identities
               PalomarHadwigerGnp.stdNormalCDF_symm_interval_lt_one
               PalomarHadwigerGnp.stdNormalCDF_two_point_le_symm
+          - name: sts-counting
+            dir: lean/sts-counting
+            build_cmd: lake build --wfail
+            audit_cmd: lake env lean Audit.lean
+            required_decls: >-
+              StsCounting.switchMatrix_symm
+              StsCounting.switchMatrix_isLeaveMatrix
+              StsCounting.switchMatrix_involutive
+              StsCounting.switchMatrix_diff_entry
+              StsCounting.two_endpoint_laplacian_identity
+              StsCounting.switchMatrix_preserves_total_edges
+              StsCounting.switchMatrix_preserves_nonanchor_degree
+              StsCounting.switchMatrix_anchor_degree_change
+              StsCounting.laplacian_double_count_sum
+              StsCounting.two_endpoint_square_bound
+              StsCounting.laplacian_global_square_bound
+              StsCounting.laplacian_centered_linear_stat
+              StsCounting.prod_even_pairs_eq_all
+              StsCounting.prod_odd_pairs_eq_interior
+              StsCounting.augmenting_path_weight_reversibility
+              StsCounting.augment_swap_preserves_sum
+              StsCounting.augment_swap_preserves_disjoint
+              StsCounting.augment_swap_involutive
+              StsCounting.path_ratio_main_term_identity
+              StsCounting.isAdmissible_odd
+              StsCounting.six_dvd_mul_pred_of_admissible
+              StsCounting.complement_even_of_admissible
+              StsCounting.two_dvd_cross_blocks
+              StsCounting.six_dvd_packing_level_I
+              StsCounting.admissible_block_conservation
+              StsCounting.leave_degree_deviation_even
+              StsCounting.balancing_excess_eq_deficit
+              StsCounting.sub_packing_upper_inequality_sharp
+              StsCounting.sub_packing_upper_inequality
+              StsCounting.marginal_sign_equivalence_identity
+              StsCounting.marginal_sign_iff
+              StsCounting.partial_sts_saddle_value
+              StsCounting.entropy_eight_term_cancellation_rat
+              StsCounting.entropy_eight_term_cancellation_real
+              StsCounting.entropy_taylor_grouping_identity
+              StsCounting.sts_main_entropy_integral
+              StsCounting.kahn_lovasz_baseline_integral
+              StsCounting.complex_bilinear_tilt_identity
+              StsCounting.real_eigenbasis_nullity_and_conj
+              StsCounting.near_inv_sub_conj_bound
+              StsCounting.far_norm_bound
+              PalomarStsCounting.switchMatrix_involutive
+              PalomarStsCounting.two_endpoint_laplacian_identity
+              PalomarStsCounting.switchMatrix_preserves_nonanchor_degree
+              PalomarStsCounting.laplacian_double_count_sum
+              PalomarStsCounting.laplacian_global_square_bound
+              PalomarStsCounting.laplacian_centered_linear_stat
+              PalomarStsCounting.augmenting_path_weight_reversibility
+              PalomarStsCounting.augment_swap_preserves_sum
+              PalomarStsCounting.augment_swap_preserves_disjoint
+              PalomarStsCounting.path_ratio_main_term_identity
+              PalomarStsCounting.complement_even_of_admissible
+              PalomarStsCounting.six_dvd_packing_level_I
+              PalomarStsCounting.admissible_block_conservation
+              PalomarStsCounting.leave_degree_deviation_even
+              PalomarStsCounting.balancing_excess_eq_deficit
+              PalomarStsCounting.sub_packing_upper_inequality
+              PalomarStsCounting.marginal_sign_equivalence_identity
+              PalomarStsCounting.partial_sts_saddle_value
+              PalomarStsCounting.entropy_eight_term_cancellation_rat
+              PalomarStsCounting.entropy_taylor_grouping_identity
+              PalomarStsCounting.sts_main_entropy_integral
+              PalomarStsCounting.kahn_lovasz_baseline_integral
+              PalomarStsCounting.complex_bilinear_tilt_identity
+              PalomarStsCounting.real_eigenbasis_nullity_and_conj
     steps:
       - uses: actions/checkout@v4
       - name: Install elan
@@ -679,6 +749,8 @@ jobs:
               if not axs.issubset(allowed):
                   raise SystemExit(f"Disallowed axioms for {decl}: {sorted(axs)}")
               found[decl] = axs
+          for m in re.finditer(r"'([^']+)' does not depend on any axioms", report):
+              found[m.group(1)] = set()
           missing = [d for d in required if d not in found]
           if missing:
               raise SystemExit(f"Missing audited declarations ({len(missing)}): {missing[:10]}")

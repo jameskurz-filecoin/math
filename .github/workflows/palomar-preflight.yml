@@ -146,3 +146,14 @@ jobs:
       mode: full
       execution_profile: palomar-standard-v1
       options: '{"project_path":"lean/hadwiger-gnp","formalization_metadata_path":"lean/hadwiger-gnp/formalization.yaml","comparator_config_path":"lean/hadwiger-gnp/comparator_hadwiger_gnp.json","authorization_relationship":"I am a responsible author or maintainer"}'
+
+  preflight-stscounting:
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@da3848c7ad9afbcc0b500209447885d2578bd38a
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: da3848c7ad9afbcc0b500209447885d2578bd38a
+      request_id: preflightsc1
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: '{"project_path":"lean/sts-counting","formalization_metadata_path":"lean/sts-counting/formalization.yaml","comparator_config_path":"lean/sts-counting/comparator_sts_counting.json","authorization_relationship":"I am a responsible author or maintainer"}'

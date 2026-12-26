@@ -1,0 +1,36 @@
+{
+  "challenge_module": "PalomarChallenge",
+  "solution_module": "PalomarSolution",
+  "definition_names": [],
+  "theorem_names": [
+    "PalomarStsCounting.switchMatrix_involutive",
+    "PalomarStsCounting.two_endpoint_laplacian_identity",
+    "PalomarStsCounting.switchMatrix_preserves_nonanchor_degree",
+    "PalomarStsCounting.laplacian_double_count_sum",
+    "PalomarStsCounting.laplacian_global_square_bound",
+    "PalomarStsCounting.laplacian_centered_linear_stat",
+    "PalomarStsCounting.augmenting_path_weight_reversibility",
+    "PalomarStsCounting.augment_swap_preserves_sum",
+    "PalomarStsCounting.augment_swap_preserves_disjoint",
+    "PalomarStsCounting.path_ratio_main_term_identity",
+    "PalomarStsCounting.complement_even_of_admissible",
+    "PalomarStsCounting.six_dvd_packing_level_I",
+    "PalomarStsCounting.admissible_block_conservation",
+    "PalomarStsCounting.leave_degree_deviation_even",
+    "PalomarStsCounting.balancing_excess_eq_deficit",
+    "PalomarStsCounting.sub_packing_upper_inequality",
+    "PalomarStsCounting.marginal_sign_equivalence_identity",
+    "PalomarStsCounting.partial_sts_saddle_value",
+    "PalomarStsCounting.entropy_eight_term_cancellation_rat",
+    "PalomarStsCounting.entropy_taylor_grouping_identity",
+    "PalomarStsCounting.sts_main_entropy_integral",
+    "PalomarStsCounting.kahn_lovasz_baseline_integral",
+    "PalomarStsCounting.complex_bilinear_tilt_identity",
+    "PalomarStsCounting.real_eigenbasis_nullity_and_conj"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}
