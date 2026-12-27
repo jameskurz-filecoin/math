@@ -1,8 +1,10 @@
-"""STS Exact Linear Term & Power Saving — Verification Script 2:
-Random masked-host tests of the two-coloring CLL bound (Theorem 2.1, with unequal masks),
+"""Finite tests for Section 2.  All pseudorandom generators have fixed seeds, so every run
+tests the same cases.
+
+Sampled masked-host tests of the two-coloring CLL bound (Theorem 2.1, with unequal masks),
 Carlen-Lieb-Loss permanent inequality checks, non-trivial two-end exchangeability and
 entropy-inequality checks (Theorem 2.2), and bipartite trace-transfer splitting ratio <= 3
-tests (Theorem 2.4).
+tests (Corollary 2.6).
 Run with: python3 -B -W error verify_two_coloring_and_splitting.py
 """
 from collections import Counter
@@ -410,4 +412,4 @@ if __name__ == "__main__":
     verify_two_coloring_random_masked_hosts()
     verify_two_end_exchangeability()
     verify_bipartite_trace_transfer()
-    print("ALL SCRIPT 2 CHECKS PASSED.")
+    print("ALL SECTION 2 CHECKS PASSED.")

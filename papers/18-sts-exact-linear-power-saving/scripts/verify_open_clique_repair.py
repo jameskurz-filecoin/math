@@ -1,4 +1,6 @@
-"""STS Exact Linear Term & Power Saving — Verification Script 3:
+"""Finite tests of the reserve repair in Section 7.  The pseudorandom generator has a fixed
+seed, so every run tests the same cases.
+
 Small-scale structural and modified-threshold stress tests of deterministic
 open-clique reserve repair (Phases 1 & 2), invariant checks, operation/deficit
 accounting, and exact recovery of the initial block set upon undoing operations.
@@ -395,4 +397,4 @@ def run_repair_tests():
 
 if __name__ == "__main__":
     run_repair_tests()
-    print("ALL SCRIPT 3 CHECKS PASSED.")
+    print("ALL REPAIR CHECKS PASSED.")

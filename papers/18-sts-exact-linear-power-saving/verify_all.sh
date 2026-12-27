@@ -23,14 +23,11 @@ fi
 START_TIME=$(python3 -c "import time; print(time.time())")
 
 echo "========================================================================"
-echo "STS Exact Linear Term & Power Saving — Verification Suite (python3 -B -W error + Lean 4.37.0)"
+echo "Paper 18 v3.0 — Verification Suite (12 Python scripts under -B -W error + Lean 4.37.0)"
 echo "========================================================================"
 
-echo "=== [1/4] Python Verification Suite ==="
-python3 -B -W error "$ROOT_DIR/scripts/verify_linear_constant_and_lp.py"
-python3 -B -W error "$ROOT_DIR/scripts/verify_two_coloring_and_splitting.py"
-python3 -B -W error "$ROOT_DIR/scripts/verify_open_clique_repair.py"
-python3 -B -W error "$ROOT_DIR/scripts/verify_link_paths.py"
+echo "=== [1/4] Python Verification Suite (12 scripts) ==="
+bash "$ROOT_DIR/scripts/run_all.sh"
 
 echo ""
 echo "=== [2/4] YAML Parse Check (formalization.yaml) ==="
